@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { countries } from '../data';
+import { countries, GREENLAND } from '../data';
 import { countryName, t } from '../i18n';
 import { mapOf, target, type Round } from '../engine/round';
 import { clue } from './geo';
@@ -49,7 +49,7 @@ export function Game({ round: r, onPick, onNext, onExit }: Props) {
   return (
     <main className="game">
       <RoundHeader round={r} label={t.findOnMap} title={countryName(asked)} onExit={onExit} />
-      <MapView blank={r.level === 'brutal'} onGreenland={() => setGreenlandAt(r.index)} map={map} active={active} marks={marks} labels={labels} focus={outcome === 'missed' ? asked : null} resetKey={r.index} onTap={tap} />
+      <MapView blank={r.level === 'brutal'} greenland={r.phase !== 'retry' && r.regions.includes(GREENLAND.region) && (map === 'world' || map === GREENLAND.region)} onGreenland={() => setGreenlandAt(r.index)} map={map} active={active} marks={marks} labels={labels} focus={outcome === 'missed' ? asked : null} resetKey={r.index} onTap={tap} />
       <footer className={`is-${outcome ?? r.phase}`} aria-live="polite">
         {r.phase === 'ask' && <p>{greenlandAt === r.index ? t.greenland : t.askHelp}</p>}
         {r.phase === 'retry' && <p><strong>{t.thatIs(wrongName)}</strong> {lastWrong && t.clue(clue(lastWrong, asked))}</p>}

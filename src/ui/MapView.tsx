@@ -29,11 +29,14 @@ interface Props {
   resetKey: number;
   /** Everything under the finger: a small country's marker and the country beneath it. */
   onTap: (ids: string[]) => void;
+  /** Draw Greenland in colour like the countries around it, and call this when it is tapped. */
+  greenland?: boolean;
   onGreenland?: () => void;
 }
 
-const Shapes = memo(function Shapes({ data, active, marks, blank }: { data: Layout; active: Set<string>; marks: Record<string, Mark>; blank: boolean }) {
-  const cls = (id: string) => (marks[id] ? `m-${marks[id]}` : active.has(id) ? (blank ? 'blank' : `c${country(id).color}`) : 'off');
+const Shapes = memo(function Shapes({ data, active, marks, blank, greenland }: { data: Layout; active: Set<string>; marks: Record<string, Mark>; blank: boolean; greenland: boolean }) {
+  const cls = (id: string) => (marks[id] ? `m-${marks[id]}` : id === GREENLAND.id ? (!greenland ? 'off' : blank ? 'blank' : `c${GREENLAND.color}`)
+    : active.has(id) ? (blank ? 'blank' : `c${country(id).color}`) : 'off');
   return (
     <>
       {data.paths.map((p, i) => <path key={i} d={p.d} data-id={p.id || undefined} className={cls(p.id)} />)}
@@ -46,7 +49,7 @@ const Shapes = memo(function Shapes({ data, active, marks, blank }: { data: Layo
 
 const NO_LABELS: string[] = [];
 
-export function MapView({ map, active, marks, blank = false, labels = NO_LABELS, focus, resetKey, onTap, onGreenland }: Props) {
+export function MapView({ map, active, marks, blank = false, greenland = false, labels = NO_LABELS, focus, resetKey, onTap, onGreenland }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<SVGGElement>(null);
@@ -185,7 +188,7 @@ export function MapView({ map, active, marks, blank = false, labels = NO_LABELS,
     <div className="map" ref={wrap}>
       <svg ref={svg} width={w} height={h} onClick={tap} onPointerMove={hover} onPointerLeave={() => highlight(null)} role="img" aria-label={text.map}>
         <g ref={g}>
-          {data && <Shapes data={data} active={active} marks={marks} blank={blank} />}
+          {data && <Shapes data={data} active={active} marks={marks} blank={blank} greenland={greenland} />}
           <path ref={outline} className="hover" />
           <circle ref={halo} className="hover" />
           {spots.map((p) => (
