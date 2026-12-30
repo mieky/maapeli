@@ -72,6 +72,8 @@ h1, h2, .primary { font-family: var(--display); }
 .dots .second { background: var(--half); }
 .dots .missed { background: var(--bad); }
 
+.tally { grid-column: 1 / -1; font-weight: 700; }
+
 .map { flex: 1; min-height: 0; position: relative; }
 .map svg { position: absolute; inset: 0; display: block; touch-action: none; -webkit-user-select: none; user-select: none; }
 .map path { stroke: #fff; stroke-linejoin: round; }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { country } from '../data';
-import { answer, fromQuestions, isFinished, next, startRound, target, type Outcome, type Round } from '../engine/round';
+import { answer, fromQuestions, ENDLESS, isFinished, next, startRound, stop, streak, target, type Outcome, type Round } from '../engine/round';
 import { loadSettings, saveSettings } from '../engine/settings';
 import { countCountries, difficult, loadProgress, record, saveProgress, statusOf } from '../engine/progress';
 import { shuffle } from '../engine/shuffle';
@@ -44,9 +44,7 @@ export function App() {
       if (outcome === 'missed') playWrong();
       else if (statusOf(progress, id) === 'learning' && statusOf(p, id) === 'known') playMastered();
       else {
-        let streak = 0;
-        for (let i = r.outcomes.length - 1; i >= 0 && r.outcomes[i] !== 'missed'; i--) streak++;
-        playCorrect(streak);
+        playCorrect(streak(r));
       }
       setProgress(p);
       saveProgress(p);
@@ -60,7 +58,7 @@ export function App() {
     setRound(fromQuestions({ regions, level: settings.level }, shuffle(ids)));
   };
   const hardOnes = difficult(progress);
-  const practiseHardOnes = () => practise(hardOnes.slice(0, settings.length));
+  const practiseHardOnes = () => practise(hardOnes.slice(0, settings.length === ENDLESS ? 20 : settings.length));
   const advance = () => {
     if (!round) return;
     const r = next(round);
@@ -68,6 +66,11 @@ export function App() {
     setRound(r);
   };
   const exit = () => {
+    if (round?.endless && round.outcomes.length > 0) {
+      playRoundEnd();
+      setRound(stop(round));
+      return;
+    }
     if (round && round.outcomes.length > 0 && !window.confirm(t.confirmQuit)) return;
     setRound(null);
   };

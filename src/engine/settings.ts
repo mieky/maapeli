@@ -1,8 +1,8 @@
 import { regions } from '../data';
-import type { Settings } from './round';
+import { ENDLESS, type Settings } from './round';
 
 const KEY = 'maapeli.settings';
-export const LENGTHS = [5, 10, 20];
+export const LENGTHS = [5, 10, 20, ENDLESS];
 export const defaults: Settings = { regions: ['europe'], level: 'easy', length: 10 };
 
 export function parseSettings(raw: unknown): Settings {

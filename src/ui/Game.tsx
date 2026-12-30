@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { countries } from '../data';
 import { countryName, t } from '../i18n';
-import { mapOf, target, type Round } from '../engine/round';
+import { mapOf, streak, target, type Round } from '../engine/round';
 import { MapView, type Mark } from './MapView';
 
 interface Props {
@@ -47,9 +47,9 @@ export function Game({ round: r, onPick, onNext, onExit }: Props) {
           <span>{t.findOnMap}</span>
           <h1>{countryName(asked)}</h1>
         </div>
-        <ol className="dots" aria-label={t.questionOf(r.index + 1, r.questions.length)}>
+        {r.endless ? <p className="tally">{t.tally(r.outcomes.filter((o) => o !== 'missed').length, streak(r))}</p> : <ol className="dots" aria-label={t.questionOf(r.index + 1, r.questions.length)}>
           {r.questions.map((q, i) => <li key={q} className={r.outcomes[i] ?? (i === r.index ? 'now' : '')} />)}
-        </ol>
+        </ol>}
       </header>
       <MapView map={map} active={active} marks={marks} label={outcome === 'second' ? null : named} focus={outcome === 'missed' ? asked : null} resetKey={r.index} onTap={tap} />
       <footer className={`is-${outcome ?? r.phase}`} aria-live="polite">
@@ -58,7 +58,7 @@ export function Game({ round: r, onPick, onNext, onExit }: Props) {
         {outcome === 'first' && <p><strong>{t.correct}</strong></p>}
         {outcome === 'second' && <p><strong>{t.correctSecond}</strong></p>}
         {outcome === 'missed' && <p><strong>{named ? t.thatIs(wrongName) : t.wrong}</strong> {t.shownInGreen(countryName(asked))}</p>}
-        {outcome && <button className="primary" onClick={onNext} autoFocus>{r.index + 1 < r.questions.length ? t.next : t.results}</button>}
+        {outcome && <button className="primary" onClick={onNext} autoFocus>{r.endless || r.index + 1 < r.questions.length ? t.next : t.results}</button>}
       </footer>
     </main>
   );

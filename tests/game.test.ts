@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { countries, regions } from '../src/data';
 import { countryName } from '../src/i18n';
-import { answer, fromQuestions, mapOf, next, pool, startRound, target } from '../src/engine/round';
+import { answer, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, target } from '../src/engine/round';
 import { difficult, parseProgress, record, statusOf } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
 import { mulberry32 } from '../src/engine/shuffle';
@@ -74,6 +74,28 @@ describe('round', () => {
     const two = ['europe' as const, 'africa' as const];
     expect(mapOf(fromQuestions({ regions: two, level: 'easy' }, ['EG']))).toBe('africa');
     expect(mapOf(fromQuestions({ regions: two, level: 'hard' }, ['EG']))).toBe('world');
+  });
+  it('endless: never runs out, never repeats back to back, and brings misses back soon', () => {
+    const rng = mulberry32(3);
+    let r = startRound({ regions: ['oceania'], level: 'hard', length: ENDLESS }, rng);
+    const missedAt: number[] = [];
+    for (let i = 0; i < 200; i++) {
+      expect(isFinished(r)).toBe(false);
+      const id = target(r);
+      const miss = i % 7 === 0;
+      if (miss) missedAt.push(i);
+      r = next(answer(r, miss ? (id === 'AU' ? 'NZ' : 'AU') : id, rng));
+      expect(target(r)).not.toBe(id);
+    }
+    for (const i of missedAt) if (i < 190) expect(r.questions.slice(i + 1, i + 6)).toContain(r.questions[i]);
+    const s = stop(r);
+    expect(isFinished(s)).toBe(true);
+    expect(s.questions).toHaveLength(200);
+  });
+  it('endless works with the smallest pool', () => {
+    let r = startRound({ regions: ['oceania'], level: 'easy', length: ENDLESS }, mulberry32(4));
+    for (let i = 0; i < 50; i++) r = next(answer(r, target(r)));
+    expect(isFinished(r)).toBe(false);
   });
   it('broken settings fall back to defaults', () => {
     expect(parseSettings({ regions: ['x'], length: 3 })).toEqual(defaults);

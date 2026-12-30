@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { countries, regions, type RegionId } from '../data';
 import { LENGTHS } from '../engine/settings';
 import { t } from '../i18n';
-import { pool, type Level, type Settings } from '../engine/round';
+import { ENDLESS, pool, type Level, type Settings } from '../engine/round';
 import { layout } from './geo';
 
 function Silhouette({ region }: { region: RegionId }) {
@@ -82,12 +82,12 @@ export function Home({ settings: s, onChange, onStart, known, difficult, onDiffi
       <h2>{t.howMany}</h2>
       <div className="row">
         {LENGTHS.map((x) => (
-          <button key={x} className="option" aria-pressed={s.length === x} onClick={() => onChange({ ...s, length: x })}><strong>{x}</strong></button>
+          <button key={x} className="option" aria-pressed={s.length === x} onClick={() => onChange({ ...s, length: x })}>{x === ENDLESS ? <><strong>∞</strong><small>{t.endless}</small></> : <strong>{x}</strong>}</button>
         ))}
       </div>
 
       <div className="start">
-        <button className="primary" onClick={onStart}>{t.play(n)}</button>
+        <button className="primary" onClick={onStart}>{s.length === ENDLESS ? t.playEndless : t.play(n)}</button>
       </div>
       <p className="version">{t.version} {__VERSION__}</p>
     </main>

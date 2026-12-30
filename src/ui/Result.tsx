@@ -7,7 +7,8 @@ export function Result({ round: r, onAgain, onPractise, onHome }: Props) {
   const first = r.outcomes.filter((o) => o === 'first').length;
   const found = r.outcomes.filter((o) => o !== 'missed').length;
   const total = r.questions.length;
-  const retry = r.questions.filter((_, i) => r.outcomes[i] !== 'first');
+  // An endless round may ask the same country several times
+  const retry = [...new Set(r.questions.filter((_, i) => r.outcomes[i] !== 'first'))];
   const title = first === total ? t.perfect : found >= total * 0.7 ? t.great : t.goodPractice;
   return (
     <main className="home result">
