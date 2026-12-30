@@ -324,7 +324,7 @@ h1, h2, .primary { font-family: var(--display); }
 /* Four games on one row: where it is narrow, long names get more room than short ones */
 @media (max-width: 560px), (min-width: 1000px) {
   .home .modes { gap: 2px; }
-  .home .modes button { flex: 1 1 auto; padding-inline: 4px; font-size: clamp(.75rem, 3.7vw, .92rem); }
+  .home .modes button { flex: 1 1 auto; padding-inline: 4px; font-size: clamp(.7rem, 3.2vw, .85rem); font-weight: 600; }
 }
 @media (orientation: landscape) and (max-height: 480px) {
   .quiz.places { --stage: 56dvh; }
