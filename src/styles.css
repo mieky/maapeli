@@ -142,6 +142,7 @@ h1, h2, .primary { font-family: var(--display); }
 /* .map prefix: must win over the white country borders */
 .map .hover { fill: none; stroke: var(--ink); stroke-opacity: .6; pointer-events: none; }
 .map .name { fill: var(--ink); stroke: var(--paper); stroke-linejoin: round; paint-order: stroke; font-family: var(--display); font-weight: 700; pointer-events: none; }
+.map .name.is-bad { fill: var(--bad-text); }
 .ring { pointer-events: none; fill-opacity: .55; stroke: var(--ink); }
 .zoom { position: absolute; right: calc(14px + env(safe-area-inset-right)); bottom: 14px; display: grid; gap: 8px; }
 .zoom button { width: 48px; height: 48px; border-radius: 14px; border: 0; background: var(--paper); font-size: 1.6rem; line-height: 1; font-weight: 600; }

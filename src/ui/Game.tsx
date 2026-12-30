@@ -40,11 +40,15 @@ export function Game({ round: r, onPick, onNext, onExit }: Props) {
 
   // The hard level gives no extra help: it does not name the wrong pick
   const named = r.level === 'easy' ? lastWrong : undefined;
+  const labels = useMemo(
+    () => (outcome === 'missed' ? [asked, ...(named ? [named] : [])] : r.phase === 'retry' && named ? [named] : []),
+    [outcome, asked, named, r.phase],
+  );
   const wrongName = lastWrong ? countryName(lastWrong) : '';
   return (
     <main className="game">
       <RoundHeader round={r} label={t.findOnMap} title={countryName(asked)} onExit={onExit} />
-      <MapView map={map} active={active} marks={marks} label={outcome === 'second' ? null : named} focus={outcome === 'missed' ? asked : null} resetKey={r.index} onTap={tap} />
+      <MapView map={map} active={active} marks={marks} labels={labels} focus={outcome === 'missed' ? asked : null} resetKey={r.index} onTap={tap} />
       <footer className={`is-${outcome ?? r.phase}`} aria-live="polite">
         {r.phase === 'ask' && <p>{t.askHelp}</p>}
         {r.phase === 'retry' && <p><strong>{t.thatIs(wrongName)}</strong> {lastWrong && t.clue(clue(lastWrong, asked))}</p>}
