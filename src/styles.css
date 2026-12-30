@@ -13,6 +13,7 @@
   --bad-text: #c8372d;
   --sun: #ffc83d;            /* the button that moves the game on */
   --sun-edge: #d99a12;
+  --all: #a3d3e3;            /* "whole world": a shortcut for all the others */
   --rest: #eef3ee;           /* continents not chosen */
   --off: #dfe5e1;
   --border: #ffffff;         /* country borders */
@@ -40,6 +41,7 @@
     --bad-text: #ff9a90;
     --sun: #f7bf3a;
     --sun-edge: #a8780c;
+    --all: #2c627f;
     --rest: #274153;
     --off: #274153;
     --border: #0f2433;
@@ -87,6 +89,7 @@ h1, h2, .primary { font-family: var(--display); }
 .world .rest { fill: var(--rest); }
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .chips button { min-height: 44px; padding: 6px 16px; border: 0; border-radius: 22px; background: var(--paper); font-size: 1rem; font-weight: 600; }
+.chips .all { background: var(--all); }
 .chips button[aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
 
 .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
@@ -108,10 +111,11 @@ h1, h2, .primary { font-family: var(--display); }
 }
 .start .primary { width: 100%; min-height: 60px; font-size: 1.35rem; }
 
+.result { max-width: 560px; justify-content: center; text-align: center; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
 .score { font-size: 1.3rem; }
-.names { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.names { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .names li { background: var(--paper); border-radius: 10px; padding: 6px 14px; font-weight: 600; }
-.stack { display: grid; gap: 14px; margin-top: 12px; max-width: 420px; }
+.stack { display: grid; gap: 14px; margin: 12px auto 0; width: 100%; max-width: 420px; }
 
 /* Game: the map fills whatever the bars leave */
 .game { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: none; }
@@ -261,7 +265,8 @@ h1, h2, .primary { font-family: var(--display); }
 .tier2 { --rim: #8c9aa6; --face: #d3dce3; --relief: #66747f; }
 .tier3 { --rim: #d99a12; --face: #ffd45e; --relief: #a56f00; }
 .won .coin { width: 104px; height: 104px; animation: land .5s cubic-bezier(.2, 1.4, .4, 1); }
-.won ul { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+.won ul { display: flex; flex-wrap: wrap; justify-content: center; }
+.won li { width: 130px; }
 @keyframes land { from { transform: scale(.3) rotate(-40deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .won .coin { animation: none; } }
 @media (min-width: 1000px) {
