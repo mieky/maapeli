@@ -35,7 +35,7 @@ export function ProgressView({ progress, onBack, onPractise }: Props) {
           ))}
         </nav>
       </header>
-      <MapView map={map} active={active} marks={marks} focus={null} resetKey={0} onTap={(ids) => setSelected(ids[ids.length - 1] ?? null)} />
+      <MapView map={map} active={active} marks={marks} focus={null} resetKey={0} onTap={(ids) => setSelected(ids[0] ?? null)} />
       <footer>
         {selected
           ? <p><strong>{countryName(selected)}</strong><br />{t.status[statusOf(progress, selected)]}</p>

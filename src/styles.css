@@ -81,6 +81,8 @@ h1, h2, .primary { font-family: var(--display); }
 .m-bad { fill: var(--bad); }
 .map .m-reveal { animation: blink .5s 3 alternate; }
 @keyframes blink { from { fill-opacity: 1; } to { fill-opacity: .35; } }
+/* .map prefix: must win over the white country borders */
+.map .hover { fill: none; stroke: var(--ink); stroke-opacity: .6; pointer-events: none; }
 .ring { pointer-events: none; fill-opacity: .55; stroke: var(--ink); }
 .zoom { position: absolute; right: calc(14px + env(safe-area-inset-right)); bottom: 14px; display: grid; gap: 8px; }
 .zoom button { width: 48px; height: 48px; border-radius: 14px; border: 0; background: var(--paper); font-size: 1.6rem; line-height: 1; font-weight: 600; }

@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import { select } from 'd3-selection';
 import 'd3-transition';
 import { zoom, zoomIdentity, type ZoomBehavior } from 'd3-zoom';
@@ -42,6 +42,8 @@ export function MapView({ map, active, marks, focus, resetKey, onTap }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<SVGGElement>(null);
+  const outline = useRef<SVGPathElement>(null);
+  const halo = useRef<SVGCircleElement>(null);
   const zoomer = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
   const k = useRef(1);
   const [size, setSize] = useState<[number, number]>([0, 0]);
@@ -62,6 +64,9 @@ export function MapView({ map, active, marks, focus, resetKey, onTap }: Props) {
     if (!g.current || !data) return;
     const z = k.current;
     g.current.setAttribute('stroke-width', String(0.8 / z));
+    outline.current?.setAttribute('stroke-width', String(1.5 / z));
+    halo.current?.setAttribute('stroke-width', String(1.5 / z));
+    halo.current?.setAttribute('r', '0');
     g.current.querySelectorAll<SVGCircleElement>('[data-spot]').forEach((c) => {
       const s = data.spots.get(c.dataset.spot!);
       c.setAttribute('r', s && s.size * z < SMALL && (map !== 'world' || z >= WORLD_RING_ZOOM || marks[s.id] === 'reveal') ? String(RING / z) : '0');
@@ -105,14 +110,13 @@ export function MapView({ map, active, marks, focus, resetKey, onTap }: Props) {
     select(svg.current!).transition().duration(700).call(zoomer.current.transform, t);
   }, [focus, data]);
 
-  const tap = (e: MouseEvent<SVGSVGElement>) => {
-    if (!data || !g.current) return;
-    const m = g.current.getScreenCTM();
-    if (!m) return;
+  /** Active countries at a screen point, the most likely one first. */
+  const hit = (e: MouseEvent<SVGSVGElement>): string[] => {
+    const m = g.current?.getScreenCTM();
+    if (!data || !m) return [];
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-    const ids: string[] = [];
-    const under = (e.target as Element).getAttribute('data-id');
-    if (under && active.has(under)) ids.push(under);
+    const id = (e.target as Element).getAttribute('data-id');
+    const under = id && active.has(id) ? id : null;
     let near: string | null = null;
     let best = TOUCH / k.current;
     for (const s of data.spots.values()) {
@@ -120,9 +124,32 @@ export function MapView({ map, active, marks, focus, resetKey, onTap }: Props) {
       const dist = Math.hypot(s.x - p.x, s.y - p.y);
       if (dist < best) { best = dist; near = s.id; }
     }
-    if (near && near !== under) ids.push(near);
+    // Inside the marker itself the small country wins, around it the one beneath
+    const order = best <= RING / k.current ? [near, under] : [under, near];
+    return [...new Set(order.filter((x) => x !== null))];
+  };
+
+  const tap = (e: MouseEvent<SVGSVGElement>) => {
+    const ids = hit(e);
     if (ids.length) onTap(ids);
   };
+
+  // Drawn on top of the map so that neighbours do not cover the outline.
+  // Set directly on the elements: re-rendering 200+ shapes on every move would be slow.
+  const highlight = (id: string | null) => {
+    const s = id ? data?.spots.get(id) : undefined;
+    const ring = s && s.size * k.current < SMALL;
+    outline.current?.setAttribute('d', (s && !ring && data?.paths.find((p) => p.id === id)?.d) || '');
+    const c = halo.current;
+    if (!c) return;
+    c.setAttribute('r', ring ? String((RING + 2) / k.current) : '0');
+    if (s) { c.setAttribute('cx', String(s.x)); c.setAttribute('cy', String(s.y)); }
+  };
+  const hover = (e: PointerEvent<SVGSVGElement>) => {
+    if (e.pointerType !== 'touch') highlight(e.buttons ? null : hit(e)[0] ?? null);
+  };
+  // The hovered country may no longer be tappable, or its shape may have changed
+  useEffect(() => highlight(null), [data, active]);
 
   const step = (f: number) => {
     if (zoomer.current) select(svg.current!).transition().duration(250).call(zoomer.current.scaleBy, f);
@@ -130,8 +157,12 @@ export function MapView({ map, active, marks, focus, resetKey, onTap }: Props) {
 
   return (
     <div className="map" ref={wrap}>
-      <svg ref={svg} width={w} height={h} onClick={tap} role="img" aria-label={text.map}>
-        <g ref={g}>{data && <Shapes data={data} active={active} marks={marks} />}</g>
+      <svg ref={svg} width={w} height={h} onClick={tap} onPointerMove={hover} onPointerLeave={() => highlight(null)} role="img" aria-label={text.map}>
+        <g ref={g}>
+          {data && <Shapes data={data} active={active} marks={marks} />}
+          <path ref={outline} className="hover" />
+          <circle ref={halo} className="hover" />
+        </g>
       </svg>
       <div className="zoom">
         <button onClick={() => step(2)} aria-label={text.zoomIn}>+</button>
