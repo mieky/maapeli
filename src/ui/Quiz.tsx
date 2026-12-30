@@ -30,12 +30,16 @@ export function Quiz({ round: r, onPick, onNext, onExit }: Props) {
     <main className="game quiz">
       <RoundHeader round={r} label={label} title={title} onExit={onExit} />
       <div className="board">
-        {outcome ? <CountryCard id={asked} /> : !r.reverse && <div className="stage"><Flag id={asked} /></div>}
+        {/* Fixed height, so the choices stay put when the card replaces the flag */}
+        <div className="stage">
+          {outcome ? <CountryCard id={asked} /> : r.reverse ? <span className="unknown" aria-hidden="true">?</span> : <Flag id={asked} />}
+        </div>
         <div className={`choices ${pickFlag ? 'flags' : r.options.length > 3 ? 'many' : ''}`} key={r.index}>
           {r.options.map((id) => (
             <button key={id} className={cls(id)} disabled={r.phase === 'done' || r.wrong.includes(id)} onClick={() => onPick(id)}>
               {pickFlag ? <Flag id={id} /> : text(id)}
-              {pickFlag && outcome && r.level === 'easy' && <small>{countryName(id)}</small>}
+              {/* Takes up its space from the start; the name is revealed after the answer */}
+              {pickFlag && r.level === 'easy' && <small aria-hidden={!outcome}>{outcome ? countryName(id) : '\u00a0'}</small>}
             </button>
           ))}
         </div>

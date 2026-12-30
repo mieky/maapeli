@@ -5,7 +5,12 @@ import { layout } from './geo';
 
 /** alt must not give the answer away, so it is generic unless a name is passed. */
 export function Flag({ id, alt = t.flag }: { id: string; alt?: string }) {
-  return <img className="flag" src={`${import.meta.env.BASE_URL}flags/${id.toLowerCase()}.svg`} alt={alt} draggable={false} />;
+  // The wrapper keeps its size while the picture loads
+  return (
+    <span className="flag">
+      <img src={`${import.meta.env.BASE_URL}flags/${id.toLowerCase()}.svg`} alt={alt} draggable={false} />
+    </span>
+  );
 }
 
 const W = 180;
