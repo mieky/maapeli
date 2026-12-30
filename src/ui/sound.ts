@@ -11,6 +11,26 @@ export function setSoundEnabled(on: boolean): void {
   try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch { /* no storage */ }
 }
 
+// Put the audio device to sleep ourselves after a short silence. Otherwise Chromium does it
+// after about 30 s in its own way: the context still claims to be running, and sounds made while
+// the device wakes up are buffered and then played one after another.
+const IDLE_MS = 5000;
+let idle: ReturnType<typeof setTimeout> | undefined;
+function sleep(): void {
+  if (ctx?.state === 'running') void ctx.suspend().catch(() => {});
+}
+function stayAwake(): void {
+  clearTimeout(idle);
+  idle = setTimeout(sleep, IDLE_MS);
+}
+
+/** The latest sounds, for finding out who is to blame if odd ones are heard: run maapeliSounds() in the console. */
+interface LogEntry { at: string; sound: string; result: 'played' | 'dropped' | 'waiting'; state: string; waitedMs: number; latency: number }
+const log: LogEntry[] = [];
+if (typeof window !== 'undefined') {
+  (window as unknown as { maapeliSounds: () => LogEntry[] }).maapeliSounds = () => { console.table(log); return log; };
+}
+
 function getCtx(): AudioContext | null {
   try {
     if (!ctx) {
@@ -19,7 +39,8 @@ function getCtx(): AudioContext | null {
       ctx = new AC();
     }
     // iOS may leave it in the 'suspended' or 'interrupted' state (e.g. after a call or a lock).
-    if (ctx.state !== 'running') void ctx.resume();
+    if (ctx.state !== 'running') void ctx.resume().catch(() => {});
+    stayAwake();
     return ctx;
   } catch { return null; }
 }
@@ -31,6 +52,7 @@ function audio(): AudioContext | null {
 // iOS Safari: audio can only be "unlocked" directly from a touch event. We unlock it on every
 // touch (cheap) by playing a silent sample – after that later playback works.
 function unlock() {
+  if (!soundEnabled()) return;
   const ac = getCtx();
   if (!ac) return;
   try {
@@ -78,13 +100,18 @@ function silence(): void {
 /** Plays once the AudioContext is running: waking up takes a moment, and during that time
  *  currentTime stands still. Sounds requested meanwhile are dropped, except the latest;
  *  otherwise they would all burst out together when the device wakes up. */
-function play(fn: (ac: AudioContext, t: number) => void): void {
+function play(sound: string, fn: (ac: AudioContext, t: number) => void): void {
   const ac = audio();
   if (!ac) return;
   const id = ++latest;
   const asked = performance.now();
+  const entry: LogEntry = { at: new Date().toISOString().slice(11, 23), sound, result: 'waiting', state: ac.state, waitedMs: 0, latency: ac.outputLatency ?? 0 };
+  log.push(entry);
+  if (log.length > 60) log.shift();
   const run = () => {
-    if (id !== latest || performance.now() - asked > MAX_WAIT_MS) return;
+    entry.waitedMs = Math.round(performance.now() - asked);
+    if (id !== latest || entry.waitedMs > MAX_WAIT_MS) { entry.result = 'dropped'; return; }
+    entry.result = 'played';
     silence();
     output = ac.createGain();
     output.connect(ac.destination);
@@ -97,7 +124,7 @@ function play(fn: (ac: AudioContext, t: number) => void): void {
 // Nothing may keep sounding, or continue later, once the game is in the background
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') { latest++; silence(); }
+    if (document.visibilityState === 'hidden') { latest++; silence(); sleep(); }
   });
 }
 
@@ -106,7 +133,7 @@ const streakShift = (streak: number) => Math.pow(2, Math.min(Math.max(streak - 1
 /** Chime for a correct answer; the pitch rises with the streak (max +7 semitones). */
 export function playCorrect(streak: number): void {
   const shift = streakShift(streak);
-  play((ac, t) => {
+  play('correct', (ac, t) => {
   tone(ac, 784 * shift, t, 0.18);          // G5
   tone(ac, 1175 * shift, t + 0.08, 0.35);  // D6
   tone(ac, 2350 * shift, t + 0.08, 0.25, 0.04, 'triangle'); // sparkle
@@ -115,7 +142,7 @@ export function playCorrect(streak: number): void {
 
 /** A small fanfare for a full round. */
 export function playFanfare(): void {
-  play((ac, t) => {
+  play('fanfare', (ac, t) => {
     const notes = [523, 659, 784, 1047, 784, 1047, 1319];
     notes.forEach((f, i) => tone(ac, f, t + i * 0.11, i === notes.length - 1 ? 0.7 : 0.16, 0.16, 'triangle'));
     tone(ac, 262, t + 0.66, 0.7, 0.1, 'sine');
@@ -124,7 +151,7 @@ export function playFanfare(): void {
 
 /** A soft low note for a wrong answer. */
 export function playWrong(): void {
-  play((ac, t) => {
+  play('wrong', (ac, t) => {
     tone(ac, 294, t, 0.18, 0.12, 'triangle');
     tone(ac, 233, t + 0.12, 0.3, 0.12, 'triangle');
   });
@@ -132,12 +159,12 @@ export function playWrong(): void {
 
 /** A short tick for buttons. */
 export function playTap(): void {
-  play((ac, t) => tone(ac, 660, t, 0.06, 0.06, 'triangle'));
+  play('tap', (ac, t) => tone(ac, 660, t, 0.06, 0.06, 'triangle'));
 }
 
 /** "Try again": two notes that end upward, friendlier than a wrong answer. */
 export function playHint(): void {
-  play((ac, t) => {
+  play('hint', (ac, t) => {
     tone(ac, 330, t, 0.14, 0.12, 'triangle');
     tone(ac, 440, t + 0.13, 0.22, 0.12, 'triangle');
   });
@@ -145,10 +172,10 @@ export function playHint(): void {
 
 /** A difficult country is now known: a quick rising run. */
 export function playMastered(): void {
-  play((ac, t) => [784, 988, 1175, 1568].forEach((f, i) => tone(ac, f, t + i * 0.07, i === 3 ? 0.45 : 0.14, 0.15, 'triangle')));
+  play('mastered', (ac, t) => [784, 988, 1175, 1568].forEach((f, i) => tone(ac, f, t + i * 0.07, i === 3 ? 0.45 : 0.14, 0.15, 'triangle')));
 }
 
 /** End of a round that was not perfect. */
 export function playRoundEnd(): void {
-  play((ac, t) => [523, 659, 784].forEach((f, i) => tone(ac, f, t + i * 0.13, i === 2 ? 0.5 : 0.16, 0.14, 'triangle')));
+  play('roundend', (ac, t) => [523, 659, 784].forEach((f, i) => tone(ac, f, t + i * 0.13, i === 2 ? 0.5 : 0.16, 0.14, 'triangle')));
 }
