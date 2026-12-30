@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { countries, regions } from '../src/data';
 import fs from 'node:fs';
 import { askable, identical, lookalikes, modes, NO_CAPITAL } from '../src/data/modes';
-import { capitalName, countryName } from '../src/i18n';
+import { landmark, landmarks } from '../src/data/landmarks';
+import { capitalName, countryName, landmarkFact, landmarkName } from '../src/i18n';
 import { answer, fromMix, plan, surprise, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, target } from '../src/engine/round';
 import { brutalOpen, difficult, parseProgress, record, statusOf } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
@@ -150,12 +151,12 @@ describe('flags and capitals', () => {
   });
   it('old settings without a mode open the map game', () => {
     expect(parseSettings({ regions: ['asia'], level: 'hard', length: 5 }).mode).toBe('find');
-    expect(modes).toHaveLength(3);
+    expect(modes).toHaveLength(4);
   });
 });
 
 describe('trophies', () => {
-  const none = { find: {}, flags: {}, capitals: {} };
+  const none = { find: {}, flags: {}, capitals: {}, landmarks: {} };
   const zero: Stats = { rounds: 0, perfect: 0, bestStreak: 0, comebacks: 0, longest: 0 };
   const know = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, { streak: 1, misses: 0 }]));
   it('goals rise and bronze is within reach of the easy level', () => {
@@ -252,11 +253,11 @@ describe('brutal', () => {
   it('opens after fifty different countries on the hard level, for good', () => {
     const ids = countries.slice(0, 50).map((c) => c.id);
     const play = (level: 'easy' | 'hard', list: string[], p = {}) => list.reduce((acc, id) => record(acc, id, 'first', 1, level), p);
-    expect(brutalOpen(play('easy', ids))).toBe(false);
-    expect(brutalOpen(play('hard', [...ids.slice(0, 49), ...ids.slice(0, 49)]))).toBe(false);
+    expect(brutalOpen(play('easy', ids), 'find')).toBe(false);
+    expect(brutalOpen(play('hard', [...ids.slice(0, 49), ...ids.slice(0, 49)]), 'find')).toBe(false);
     const open = play('hard', ids);
-    expect(brutalOpen(open)).toBe(true);
-    expect(brutalOpen(parseProgress(JSON.parse(JSON.stringify(record(open, ids[0]!, 'missed', 2, 'hard')))))).toBe(true);
+    expect(brutalOpen(open, 'find')).toBe(true);
+    expect(brutalOpen(parseProgress(JSON.parse(JSON.stringify(record(open, ids[0]!, 'missed', 2, 'hard')))), 'find')).toBe(true);
   });
   it('accepts every name as written and without accents', () => {
     for (const c of countries) {
@@ -298,5 +299,42 @@ describe('surprise round', () => {
       expect(r.outcomes).toHaveLength(20);
     }
     expect(fromMix([{ id: 'FI', mode: 'capitals', level: 'easy' }]).options).toContain('FI');
+  });
+});
+
+describe('landmarks', () => {
+  it('each has a photo, a name, a short fact, credits and a known country', () => {
+    expect(landmarks.length).toBeGreaterThan(80);
+    for (const l of landmarks) {
+      expect(countries.some((c) => c.id === l.country)).toBe(true);
+      expect(fs.existsSync(`public/landmarks/${l.id}.webp`)).toBe(true);
+      expect(landmarkName(l.id)).not.toBe(l.id);
+      expect(landmarkFact(l.id).length).toBeGreaterThan(20);
+      expect(landmarkFact(l.id).length).toBeLessThanOrEqual(110);
+      // The fact is shown after the answer, but the name must be a name and not the whole story
+      expect(landmarkName(l.id).length).toBeLessThan(32);
+      expect(l.author && l.license && l.source).toBeTruthy();
+    }
+  });
+  it.each(['easy', 'hard'] as const)('%s: shows a landmark of the asked country, with one right option', (level) => {
+    const rng = mulberry32(8);
+    const shown = new Set<string>();
+    let r = startRound({ mode: 'landmarks', level, regions, length: ENDLESS }, {}, rng);
+    for (let i = 0; i < 400; i++) {
+      const l = landmark(r.landmark);
+      shown.add(l.id);
+      expect(l.country).toBe(target(r));
+      expect(r.reverse).toBe(false);
+      expect(new Set(r.options).size).toBe(level === 'easy' ? 3 : 6);
+      expect(r.options).toContain(target(r));
+      for (const x of l.also ?? []) expect(r.options).not.toContain(x);
+      r = next(answer(r, target(r), rng), rng);
+    }
+    expect(shown.size).toBeGreaterThan(landmarks.length * 0.9);
+  });
+  it('a mountain on a border is right with either country', () => {
+    const r = fromQuestions({ mode: 'landmarks', level: 'brutal', regions }, ['NP'], mulberry32(1));
+    expect(answer(r, 'CN').outcomes).toEqual(['first']);
+    expect(answer(r, 'IN').outcomes).toEqual(['missed']);
   });
 });

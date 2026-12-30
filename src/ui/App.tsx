@@ -7,6 +7,7 @@ import { brutalOpen, countCountries, hardCount, difficult, loadAll, record, save
 import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, type Stats } from '../engine/trophies';
 import { shuffle } from '../engine/shuffle';
 import { t } from '../i18n';
+import { Credits } from './Credits';
 import { Game } from './Game';
 import { Home } from './Home';
 import { Quiz } from './Quiz';
@@ -28,7 +29,7 @@ export function App() {
   const [earned, setEarned] = useState(() => award(loadEarned(), progress, stats));
   const [won, setWon] = useState<string[]>([]);  // trophies raised during this round
   const [opened, setOpened] = useState<Mode | null>(null);  // brutal level opened during this round
-  const [page, setPage] = useState<'home' | 'progress' | 'trophies'>('home');
+  const [page, setPage] = useState<'home' | 'progress' | 'trophies' | 'credits'>('home');
   const [sound, setSound] = useState(soundEnabled);
 
   // Apply a downloaded app update only on the home screen, never mid-round
@@ -71,7 +72,7 @@ export function App() {
       // Saved after every answer, so quitting mid-round loses nothing
       const old = progress[r.mode];
       const p = record(old, id, outcome, Date.now(), r.level);
-      if (!brutalOpen(old) && brutalOpen(p)) setOpened(r.mode);
+      if (!brutalOpen(old, r.mode) && brutalOpen(p, r.mode)) setOpened(r.mode);
       const mastered = statusOf(old, id) === 'learning' && statusOf(p, id) === 'known';
       if (outcome === 'missed') playWrong();
       else if (mastered) playMastered();
@@ -85,7 +86,7 @@ export function App() {
   };
   const change = (wanted: Settings) => {
     // The level is shared by the modes, but brutal opens in each one separately
-    const s: Settings = wanted.level === 'brutal' && !brutalOpen(progress[wanted.mode]) ? { ...wanted, level: 'hard' } : wanted;
+    const s: Settings = wanted.level === 'brutal' && !brutalOpen(progress[wanted.mode], wanted.mode) ? { ...wanted, level: 'hard' } : wanted;
     setSettings(s);
     saveSettings(s);
   };
@@ -96,7 +97,7 @@ export function App() {
   };
   const surpriseMe = () => {
     // Brutal only in the games where it is open
-    const levelOf = (m: Mode) => (settings.level === 'brutal' && !brutalOpen(progress[m]) ? 'hard' : settings.level);
+    const levelOf = (m: Mode) => (settings.level === 'brutal' && !brutalOpen(progress[m], m) ? 'hard' : settings.level);
     begin(surprise(progress, levelOf, settings.length === ENDLESS ? SURPRISE_LENGTH : settings.length));
   };
   const hardOnes = difficult(progress[settings.mode]);
@@ -116,6 +117,7 @@ export function App() {
     setRound(null);
   };
 
+  if (!round && page === 'credits') return <Credits onBack={() => setPage('home')} />;
   if (!round && page === 'trophies') {
     return <Trophies progress={progress} stats={stats} earned={earned} onBack={() => setPage('home')} />;
   }
@@ -136,6 +138,7 @@ export function App() {
         onDifficult={practiseHardOnes}
         onProgress={() => setPage('progress')}
         medals={medalCount(earned)}
+        onCredits={() => setPage('credits')}
         onTrophies={() => setPage('trophies')}
         sound={sound}
         onSound={() => { setSoundEnabled(!sound); setSound(!sound); if (!sound) playCorrect(1); }}

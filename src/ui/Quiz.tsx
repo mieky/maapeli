@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { meaning } from '../engine/spelling';
 import { capitalName, countryName, t } from '../i18n';
 import { target, type Round } from '../engine/round';
-import { CountryCard, Flag } from './Country';
+import { CountryCard, Flag, LandmarkCard, Photo } from './Country';
 import { NextButton, RoundHeader } from './Header';
 
 /** Brutal level: no options, the answer is typed. */
@@ -36,10 +36,11 @@ export function Quiz({ round: r, onPick, onNext, onExit }: Props) {
   const outcome = r.phase === 'done' ? r.outcomes[r.index] : undefined;
   const lastWrong = r.wrong[r.wrong.length - 1];
   const pickFlag = flags && r.reverse;
-  const pickCapital = !flags && !r.reverse;
+  const places = r.mode === 'landmarks';
+  const pickCapital = r.mode === 'capitals' && !r.reverse;
   const text = (id: string) => (pickCapital ? capitalName(id) : countryName(id));
 
-  const [label, title] = flags
+  const [label, title] = places ? [t.landmark, t.whereIsThis] : flags
     ? r.reverse ? [t.pickFlag, countryName(asked)] : [t.flag, t.whoseFlag]
     : r.reverse ? [t.whoseCapital, capitalName(asked)] : [t.whatCapital, countryName(asked)];
 
@@ -51,12 +52,13 @@ export function Quiz({ round: r, onPick, onNext, onExit }: Props) {
 
   const cls = (id: string) => (r.phase === 'done' && id === asked ? 'right' : r.wrong.includes(id) ? 'wrong' : r.phase === 'done' ? 'dim' : '');
   return (
-    <main className="game quiz">
+    <main className={`game quiz ${places ? 'places' : ''}`}>
       <RoundHeader round={r} label={label} title={title} onExit={onExit} />
       <div className="board">
         {/* Fixed height, so the choices stay put when the card replaces the flag */}
         <div className="stage">
-          {outcome ? <CountryCard id={asked} /> : r.reverse ? <span className="unknown" aria-hidden="true">?</span> : <Flag id={asked} />}
+          {places ? (outcome ? <LandmarkCard id={r.landmark} /> : <Photo key={r.landmark} id={r.landmark} />)
+            : outcome ? <CountryCard id={asked} /> : r.reverse ? <span className="unknown" aria-hidden="true">?</span> : <Flag id={asked} />}
         </div>
         {r.level === 'brutal' ? <TypedAnswer key={r.index} round={r} onPick={onPick} /> : (
         <div className={`choices ${pickFlag ? 'flags' : r.options.length > 3 ? 'many' : ''}`} key={r.index}>

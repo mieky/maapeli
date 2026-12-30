@@ -7,3 +7,6 @@ export const t: Strings = fi;
 export const capitalName = (id: string): string => t.capitals[id] ?? '';
 
 export const countryName = (id: string): string => t.countries[id] ?? id;
+
+export const landmarkName = (id: string): string => t.landmarks[id]?.[0] ?? id;
+export const landmarkFact = (id: string): string => t.landmarks[id]?.[1] ?? '';

@@ -72,6 +72,9 @@ function projectionFor(map: MapId, width: number, height: number, pad: number): 
   return projection.rotate(v.rotate).fitExtent([[pad, pad], [Math.max(width - pad, pad + 1), Math.max(height - pad, pad + 1)]], fit);
 }
 
+/** Where a place falls on a map made with the same measures by layout(). */
+export const project = (map: MapId, width: number, height: number, pad: number, point: [number, number]) => projectionFor(map, width, height, pad)(point);
+
 const outlines = new Map<RegionId, string>();
 /**
  * A continent as one small, simplified shape for the trophies, 64 x 60. Computed once: the full

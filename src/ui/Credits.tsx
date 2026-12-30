@@ -1,0 +1,39 @@
+import { landmarks } from '../data/landmarks';
+import { landmarkName, t } from '../i18n';
+
+const Link = ({ href, children }: { href: string; children: string }) => <a href={href} target="_blank" rel="noreferrer">{children}</a>;
+
+export function Credits({ onBack }: { onBack: () => void }) {
+  return (
+    <main className="home credits">
+      <header>
+        <button className="round-btn" onClick={onBack} aria-label={t.back}>←</button>
+        <div className="ask"><h1>{t.credits}</h1></div>
+      </header>
+      <section>
+        <dl>
+          <dt>{t.madeBy}</dt><dd>Mike</dd>
+          <dt>{t.testedBy}</dt><dd>Viima, Halla, Jessica</dd>
+        </dl>
+      </section>
+      <section>
+        <h2>{t.sources}</h2>
+        <ul>
+          <li>{t.modes.flags}: <Link href="https://github.com/lipis/flag-icons">flag-icons</Link> (MIT)</li>
+          <li>{t.map}: <Link href="https://www.naturalearthdata.com/">Natural Earth</Link> (public domain), <Link href="https://github.com/topojson/world-atlas">world-atlas</Link> (ISC)</li>
+        </ul>
+      </section>
+      <section>
+        <h2>{t.photos}</h2>
+        <p>{t.photosText}</p>
+        <ul>
+          {landmarks.map((l) => (
+            <li key={l.id}>
+              <Link href={l.source}>{landmarkName(l.id)}</Link>: {l.author}, {l.licenseUrl ? <Link href={l.licenseUrl}>{l.license}</Link> : l.license}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  );
+}

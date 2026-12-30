@@ -4,8 +4,8 @@ A browser game for learning the countries of the world, made for kids and touch 
 
 **Play: https://mieky.github.io/maapeli/**
 
-- Three games: find the country on the map, recognise its flag, know its capital
-- "Surprise me": all games mixed in one round
+- Four games: find the country on the map, recognise its flag, know its capital, tell where a landmark is
+- "Mix it up": all games in one round
 - One continent at a time or the whole world
 - Easy level (starts from the best-known countries and widens gradually, a hint and a second try), hard level (all 197 countries, one try) and brutal level (a map without borders, typed answers; opens by playing on hard)
 - Trophies from bronze to gold for each continent and for playing
@@ -20,8 +20,9 @@ pnpm dev      # add --host to test on a phone or tablet
 pnpm test
 pnpm build
 pnpm data     # regenerate the map and country data
+pnpm landmarks  # download the landmark photos again
 ```
 
 Pushing to `main` deploys to GitHub Pages. UI text and country names live in `src/i18n`.
 
-Flags: [flag-icons](https://github.com/lipis/flag-icons) (MIT). Map data: [Natural Earth](https://www.naturalearthdata.com/) (public domain) via [world-atlas](https://github.com/topojson/world-atlas).
+Landmark photos: Wikimedia Commons, credited one by one in the game and in `src/data/landmarks.json`. Flags: [flag-icons](https://github.com/lipis/flag-icons) (MIT). Map data: [Natural Earth](https://www.naturalearthdata.com/) (public domain) via [world-atlas](https://github.com/topojson/world-atlas).

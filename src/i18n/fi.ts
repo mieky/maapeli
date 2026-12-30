@@ -3,6 +3,7 @@ import type { Feat } from '../engine/trophies';
 import type { Clue, Direction } from '../ui/geo';
 import type { Mode } from '../data/modes';
 import capitalNames from './capitals.fi.json';
+import landmarkTexts from './landmarks.fi.json';
 import countryNames from './countries.fi.json';
 
 // All text shown in the game. To add a language: copy this file, translate it,
@@ -17,16 +18,18 @@ const regionNames: Record<RegionId, string> = {
 };
 
 const directions: Record<Direction, string> = { north: 'pohjoisempana', south: 'etelämpänä', east: 'idempänä', west: 'lännempänä' };
-const modeNames: Record<Mode, string> = { find: 'Kartta', flags: 'Liput', capitals: 'Pääkaupungit' };
+const modeNames: Record<Mode, string> = { find: 'Kartta', flags: 'Liput', capitals: 'Pääkaupungit', landmarks: 'Nähtävyydet' };
 const easyTexts: Record<Mode, string> = {
   find: 'Tutuimmat maat ensin, kaksi yritystä ja vihje',
   flags: 'Tutuimmat maat ensin, kolme vaihtoehtoa',
   capitals: 'Tutuimmat maat ensin, kolme vaihtoehtoa',
+  landmarks: 'Tutuimmat maat ensin, kolme vaihtoehtoa',
 };
 const hardTexts: Record<Mode, string> = {
   find: 'Kaikki maat, yksi yritys',
   flags: 'Kaikki maat, samannäköisiä lippuja',
   capitals: 'Kaikki maat, kuusi vaihtoehtoa',
+  landmarks: 'Kaikki nähtävyydet, kuusi vaihtoehtoa',
 };
 
 const feats: Record<Feat, { name: string; text: string }> = {
@@ -42,6 +45,7 @@ const brutalTexts: Record<Mode, string> = {
   find: 'Kartta ilman rajoja, yksi yritys',
   flags: 'Kirjoita maan nimi itse',
   capitals: 'Kirjoita vastaus itse',
+  landmarks: 'Kirjoita maan nimi itse',
 };
 /** Also right when typed. */
 const otherNames: { countries: Record<string, string[]>; capitals: Record<string, string[]> } = {
@@ -62,6 +66,8 @@ export const fi = {
   otherNames,
   countries: countryNames as Record<string, string>,
   capitals: capitalNames as Record<string, string>,
+  /** Name and one fact for each. */
+  landmarks: landmarkTexts as Record<string, string[]>,
   regions: regionNames,
   modes: modeNames,
   whatToPractise: 'Mitä harjoitellaan?',
@@ -88,7 +94,7 @@ export const fi = {
   answer: 'Vastaa',
   dontKnow: 'En tiedä',
   howMany: 'Montako maata?',
-  surprise: 'Yllätä minut',
+  surprise: 'Sekoita!',
   play: (n: number) => `Pelaa: ${n} maata`,
   playEndless: 'Pelaa',
   endless: 'Loputon',
@@ -108,6 +114,14 @@ export const fi = {
   shownInGreen: (name: string) => `${name} näkyy nyt vihreänä.`,
   flag: 'Lippu',
   capital: 'Pääkaupunki',
+  landmark: 'Nähtävyys',
+  whereIsThis: 'Missä maassa tämä on?',
+  credits: 'Tekijät',
+  madeBy: 'Vibetys',
+  testedBy: 'Pelitestaus',
+  sources: 'Liput ja kartta',
+  photos: 'Nähtävyyksien kuvat',
+  photosText: 'Kuvat ovat Wikimedia Commonsista. Ne on pienennetty peliä varten.',
   whoseFlag: 'Minkä maan lippu?',
   pickFlag: 'Valitse oikea lippu',
   whatCapital: 'Mikä on pääkaupunki?',

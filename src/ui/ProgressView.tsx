@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
+import { landmarksIn } from '../data/landmarks';
 import { regions } from '../data';
 import { askable, modes, type Mode } from '../data/modes';
-import { capitalName, countryName, t } from '../i18n';
+import { capitalName, countryName, landmarkName, t } from '../i18n';
 import { countCountries, difficult, statusOf, type Progress, type Status } from '../engine/progress';
 import { Flag } from './Country';
 import type { MapId } from './geo';
@@ -45,7 +46,7 @@ export function ProgressView({ mode, onMode, progress, onBack, onPractise }: Pro
       <MapView map={map} active={active} marks={marks} focus={null} resetKey={0} onTap={(ids) => setSelected(ids[0] ?? null)} />
       <footer>
         {selected
-          ? <div className="about"><Flag id={selected} alt="" /><p><strong>{countryName(selected)}</strong>{capitalName(selected) && `, ${capitalName(selected)}`}<br />{t.status[statusOf(progress, selected)]}</p></div>
+          ? <div className="about"><Flag id={selected} alt="" /><p><strong>{countryName(selected)}</strong>{mode === 'landmarks' ? `: ${landmarksIn(selected).map((l) => landmarkName(l.id)).join(', ')}` : capitalName(selected) && `, ${capitalName(selected)}`}<br />{t.status[statusOf(progress, selected)]}</p></div>
           : (
             <ul className="legend">
               <li className="known">{t.legend.known(n('known'))}</li>

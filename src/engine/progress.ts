@@ -32,9 +32,9 @@ export function countCountries(p: Progress, mode: Mode, status: Status, region?:
 }
 
 /** The brutal level opens in a game mode after this many different countries on the hard level. */
-export const BRUTAL_GOAL = 50;
+export const brutalGoal = (mode: Mode) => (mode === 'landmarks' ? 25 : 50);
 export const hardCount = (p: Progress) => Object.values(p).filter((e) => e.hard).length;
-export const brutalOpen = (p: Progress) => hardCount(p) >= BRUTAL_GOAL;
+export const brutalOpen = (p: Progress, mode: Mode) => hardCount(p) >= brutalGoal(mode);
 
 /** Missed at some point and not yet known again; the weakest first. */
 export function difficult(p: Progress): string[] {

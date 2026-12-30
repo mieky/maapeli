@@ -1,7 +1,7 @@
 import { memo, useMemo, useState, type ReactNode } from 'react';
 import { country, GREENLAND, regions, type RegionId } from '../data';
 import { askable, modes, type Mode } from '../data/modes';
-import { BRUTAL_GOAL } from '../engine/progress';
+import { brutalGoal } from '../engine/progress';
 import { LENGTHS } from '../engine/settings';
 import { t } from '../i18n';
 import { ENDLESS, type Level, type Settings } from '../engine/round';
@@ -26,6 +26,7 @@ const WorldPicker = memo(function WorldPicker({ picked, onToggle }: { picked: Re
 
 // Drawn like the symbols of a printed map: a place, a flag, a capital
 const ICONS: Record<Mode, ReactNode> = {
+  landmarks: <path d="M12 2 2 7.500V10h20V7.500ZM4 11.500h3.200V18H4Zm6.400 0h3.200V18h-3.200Zm6.400 0H20V18h-3.200ZM2 19.500h20V22H2Z" />,
   find: <path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.6A2.6 2.6 0 1 1 12 6.400a2.6 2.6 0 0 1 0 5.200Z" />,
   flags: <path d="M5 2h2v1h12l-3 5 3 5H7v9H5Z" />,
   capitals: <path fillRule="evenodd" d="M12 1.500a10.500 10.500 0 1 0 0 21 10.500 10.500 0 0 0 0-21Zm0 3.700 2 4.500 4.900.5-3.700 3.200 1.100 4.800L12 15.700l-4.300 2.500 1.100-4.800-3.700-3.200 4.900-.5Z" />,
@@ -46,11 +47,12 @@ interface Props {
   onProgress: () => void;
   medals: number;
   onTrophies: () => void;
+  onCredits: () => void;
   sound: boolean;
   onSound: () => void;
 }
 
-export function Home({ settings: s, onChange, available, onStart, onSurprise, known, hardKnown, difficult, onDifficult, onProgress, medals, onTrophies, sound, onSound }: Props) {
+export function Home({ settings: s, onChange, available, onStart, onSurprise, known, hardKnown, difficult, onDifficult, onProgress, medals, onTrophies, onCredits, sound, onSound }: Props) {
   const all = s.regions.length === regions.length;
   const toggle = (id: RegionId) => {
     const has = s.regions.includes(id);
@@ -60,7 +62,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, kn
   };
   const n = Math.min(s.length, available);
   const [askedLock, setAskedLock] = useState(false);
-  const open = hardKnown >= BRUTAL_GOAL;
+  const open = hardKnown >= brutalGoal(s.mode);
   const total = askable(s.mode).length;
   const levels: { id: Level; name: string }[] = [{ id: 'easy', name: t.easy }, { id: 'hard', name: t.hard }, { id: 'brutal', name: t.brutal }];
   return (
@@ -100,7 +102,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, kn
               </button>
             ))}
           </div>
-          <p aria-live="polite">{askedLock && !open ? t.brutalLocked(hardKnown, BRUTAL_GOAL) : { easy: t.easyText, hard: t.hardText, brutal: t.brutalText }[s.level][s.mode]}</p>
+          <p aria-live="polite">{askedLock && !open ? t.brutalLocked(hardKnown, brutalGoal(s.mode)) : { easy: t.easyText, hard: t.hardText, brutal: t.brutalText }[s.level][s.mode]}</p>
         </div>
         <div>
           <h2>{t.howMany}</h2>
@@ -130,7 +132,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, kn
           </button>
         )}
       </section>
-      <p className="version">{t.version} {__VERSION__}</p>
+      <p className="version"><button onClick={onCredits}>{t.credits}</button> {t.version} {__VERSION__}</p>
 
       <div className="start">
         <button className="primary" onClick={onStart}>{s.length === ENDLESS ? t.playEndless : t.play(n)}</button>

@@ -1,13 +1,17 @@
 import { countries } from '.';
+import { landmarks } from './landmarks';
 
-export type Mode = 'find' | 'flags' | 'capitals';
-export const modes: Mode[] = ['find', 'flags', 'capitals'];
+export type Mode = 'find' | 'flags' | 'capitals' | 'landmarks';
+export const modes: Mode[] = ['find', 'flags', 'capitals', 'landmarks'];
 
 /** The capital of these is internationally disputed, so it is not asked. */
 export const NO_CAPITAL = ['IL', 'PS'];
 
+const withLandmark = new Set(landmarks.map((l) => l.country));
 export const askable = (mode: Mode) =>
-  mode === 'capitals' ? countries.filter((c) => !NO_CAPITAL.includes(c.id)) : countries;
+  mode === 'capitals' ? countries.filter((c) => !NO_CAPITAL.includes(c.id))
+    : mode === 'landmarks' ? countries.filter((c) => withLandmark.has(c.id))
+    : countries;
 
 /** Flags that look alike: good wrong options on the hard level, avoided on the easy one. */
 const LOOKALIKES = [

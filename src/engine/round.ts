@@ -1,4 +1,5 @@
 import { country, regions, type Country, type RegionId } from '../data';
+import { landmark, landmarksIn } from '../data/landmarks';
 import { askable, identical, lookalikes, modes, type Mode } from '../data/modes';
 import { statusOf, type Progress } from './progress';
 import { sample, shuffle, type Rng } from './shuffle';
@@ -37,6 +38,7 @@ export interface Round {
   hint: string[];            // on retry: the remaining options, target included
   wrong: string[];           // wrong picks for the current question; '' = no known country
   options: string[];         // flags and capitals: the choices, target included
+  landmark: string;          // landmarks: which one of the country's is shown
   reverse: boolean;          // flags and capitals: from the name to the flag, or from the capital to the country
 }
 
@@ -77,7 +79,7 @@ export function startRound(s: Settings, progress: Progress = {}, rng: Rng = Math
 }
 
 export function fromQuestions(s: Pick<Settings, 'mode' | 'regions' | 'level'>, questions: string[], rng: Rng = Math.random): Round {
-  return prepare({ mode: s.mode, level: s.level, regions: s.regions, endless: false, questions, outcomes: [], index: 0, phase: 'ask', hint: [], wrong: [], options: [], reverse: false }, rng);
+  return prepare({ mode: s.mode, level: s.level, regions: s.regions, endless: false, questions, outcomes: [], index: 0, phase: 'ask', hint: [], wrong: [], options: [], landmark: '', reverse: false }, rng);
 }
 
 /** "Surprise me": all games mixed, from the whole world, each country at most once. */
@@ -106,14 +108,15 @@ const OPTIONS: Record<Level, number> = { easy: 3, hard: 6, brutal: 0 };
 const MAX_LOOKALIKES = 3;
 
 /** Picks the choices for the current question. */
-function prepare(r: Round, rng: Rng): Round {
-  const id = r.questions[r.index];
-  if (r.mode === 'find' || id === undefined) return r;
+function prepare(round: Round, rng: Rng): Round {
+  const id = round.questions[round.index];
+  if (round.mode === 'find' || id === undefined) return round;
+  const r = round.mode === 'landmarks' ? { ...round, landmark: (sample(landmarksIn(id), 1, rng)[0]?.id ?? '') } : round;
   const flags = r.mode === 'flags';
-  if (r.level === 'brutal') return { ...r, reverse: !flags && rng() < 0.5 };
+  if (r.level === 'brutal') return { ...r, reverse: r.mode === 'capitals' && rng() < 0.5 };
   const similar = flags ? lookalikes(id) : [];
-  const banned = new Set([id, ...(flags ? identical(id) : []), ...(r.level === 'easy' ? similar : [])]);
-  const from = (regionIds: RegionId[]) => shuffle(pool({ mode: r.mode, level: optionLevel(r, id), regions: regionIds }).map((c) => c.id), rng);
+  const banned = new Set([id, ...alsoRight(r), ...(flags ? identical(id) : []), ...(r.level === 'easy' ? similar : [])]);
+  const from = (regionIds: RegionId[]) => shuffle(pool({ mode: r.mode === 'landmarks' ? 'find' : r.mode, level: optionLevel(r, id), regions: regionIds }).map((c) => c.id), rng);
   // Wrong options: look-alike flags (hard), then the same region, then anywhere if that is not enough
   const candidates = [...(r.level === 'hard' ? sample(similar, MAX_LOOKALIKES, rng) : []), ...from([country(id).region]), ...from(regions)];
   const wrong: string[] = [];
@@ -124,9 +127,12 @@ function prepare(r: Round, rng: Rng): Round {
     // No two options may look the same, even when both are wrong
     for (const y of [x, ...(flags ? identical(x) : [])]) banned.add(y);
   }
-  const chance = flags ? 0.4 : r.level === 'hard' ? 0.4 : 0;
+  const chance = r.mode === 'landmarks' ? 0 : flags ? 0.4 : r.level === 'hard' ? 0.4 : 0;
   return { ...r, options: shuffle([id, ...wrong], rng), reverse: rng() < chance };
 }
+
+/** A mountain on a border belongs to both countries: the other one is never a wrong answer. */
+const alsoRight = (r: Round): string[] => (r.landmark ? landmark(r.landmark).also ?? [] : []);
 
 /** Keeps enough questions queued on an endless round: the longest unasked, with a new country now and then. */
 function topUp(r: Round, rng: Rng): Round {
@@ -178,7 +184,7 @@ export function mapOf(r: Round): RegionId | 'world' {
 export function answer(r: Round, picked: string, rng: Rng = Math.random): Round {
   if (r.phase === 'done') return r;
   const t = target(r);
-  if (picked === t) {
+  if (picked === t || alsoRight(r).includes(picked)) {
     return finish(r, r.phase === 'ask' ? 'first' : 'second', rng);
   }
   const wrong = [...r.wrong, picked];
@@ -193,7 +199,7 @@ export function answer(r: Round, picked: string, rng: Rng = Math.random): Round 
 
 export function next(r: Round, rng: Rng = Math.random): Round {
   const q = r.mix?.[r.index + 1];
-  return prepare({ ...r, ...(q ? { mode: q.mode, level: q.level } : {}), index: r.index + 1, phase: 'ask', hint: [], wrong: [], options: [], reverse: false }, rng);
+  return prepare({ ...r, ...(q ? { mode: q.mode, level: q.level } : {}), index: r.index + 1, phase: 'ask', hint: [], wrong: [], options: [], landmark: '', reverse: false }, rng);
 }
 
 export const isFinished = (r: Round) => r.index >= r.questions.length;
