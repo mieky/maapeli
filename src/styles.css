@@ -115,7 +115,9 @@ h1, h2, .primary { font-family: var(--display); }
   position: sticky; bottom: 0; z-index: 1; margin: auto calc(50% - 50vw) 0; background: var(--paper);
   padding: 14px max(20px, calc(50vw - 360px)) calc(18px + env(safe-area-inset-bottom));
 }
-.start .primary { width: 100%; min-height: 60px; font-size: 1.35rem; }
+.start { display: flex; gap: 10px; }
+.start .primary { flex: 1 1 auto; min-height: 60px; padding-inline: 12px; font-size: 1.3rem; }
+.start .secondary { flex: 0 1 auto; padding-inline: 16px; border-width: 2px; }
 
 .result { max-width: 560px; justify-content: center; text-align: center; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
 .score { font-size: 1.3rem; }

@@ -1,5 +1,5 @@
 import { country, regions, type Country, type RegionId } from '../data';
-import { askable, identical, lookalikes, type Mode } from '../data/modes';
+import { askable, identical, lookalikes, modes, type Mode } from '../data/modes';
 import { statusOf, type Progress } from './progress';
 import { sample, shuffle, type Rng } from './shuffle';
 
@@ -20,7 +20,12 @@ export function pool(s: Pick<Settings, 'mode' | 'regions' | 'level'>): Country[]
 }
 
 export type Outcome = 'first' | 'second' | 'missed';
+/** One question of a mixed round. */
+export interface Mixed { id: string; mode: Mode; level: Level }
+
 export interface Round {
+  /** On a mixed round, the game and level of each question; `mode` and `level` then follow the current one. */
+  mix?: Mixed[];
   mode: Mode;
   level: Level;
   regions: RegionId[];
@@ -73,6 +78,28 @@ export function startRound(s: Settings, progress: Progress = {}, rng: Rng = Math
 
 export function fromQuestions(s: Pick<Settings, 'mode' | 'regions' | 'level'>, questions: string[], rng: Rng = Math.random): Round {
   return prepare({ mode: s.mode, level: s.level, regions: s.regions, endless: false, questions, outcomes: [], index: 0, phase: 'ask', hint: [], wrong: [], options: [], reverse: false }, rng);
+}
+
+/** "Surprise me": all games mixed, from the whole world, each country at most once. */
+export function surprise(progress: Record<Mode, Progress>, levelOf: (m: Mode) => Level, length: number, rng: Rng = Math.random): Round {
+  // Every game gets an equal share, in random order but never three times in a row
+  const order: Mode[] = [];
+  while (order.length < length) order.push(...shuffle(modes, rng));
+  const plans = Object.fromEntries(modes.map((m) => [m, plan({ mode: m, regions, level: levelOf(m) }, progress[m], rng)])) as Record<Mode, string[]>;
+  const used = new Set<string>();
+  const mix: Mixed[] = [];
+  for (const mode of order.slice(0, length)) {
+    const id = plans[mode].find((x) => !used.has(x));
+    if (!id) continue;
+    used.add(id);
+    mix.push({ id, mode, level: levelOf(mode) });
+  }
+  return fromMix(mix, rng);
+}
+
+export function fromMix(mix: Mixed[], rng: Rng = Math.random): Round {
+  const first = mix[0] as Mixed;
+  return { ...fromQuestions({ mode: first.mode, level: first.level, regions }, mix.map((x) => x.id), rng), mix };
 }
 
 const OPTIONS: Record<Level, number> = { easy: 3, hard: 6, brutal: 0 };
@@ -165,7 +192,8 @@ export function answer(r: Round, picked: string, rng: Rng = Math.random): Round 
 }
 
 export function next(r: Round, rng: Rng = Math.random): Round {
-  return prepare({ ...r, index: r.index + 1, phase: 'ask', hint: [], wrong: [], options: [], reverse: false }, rng);
+  const q = r.mix?.[r.index + 1];
+  return prepare({ ...r, ...(q ? { mode: q.mode, level: q.level } : {}), index: r.index + 1, phase: 'ask', hint: [], wrong: [], options: [], reverse: false }, rng);
 }
 
 export const isFinished = (r: Round) => r.index >= r.questions.length;

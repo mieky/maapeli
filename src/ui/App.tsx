@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { country } from '../data';
 import type { Mode } from '../data/modes';
-import { answer, fromQuestions, ENDLESS, isFinished, next, plan, startRound, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
+import { answer, fromMix, fromQuestions, surprise, ENDLESS, isFinished, next, plan, startRound, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
 import { loadSettings, saveSettings } from '../engine/settings';
 import { brutalOpen, countCountries, hardCount, difficult, loadAll, record, saveProgress, statusOf, type AllProgress } from '../engine/progress';
 import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, type Stats } from '../engine/trophies';
@@ -15,6 +15,9 @@ import { Result } from './Result';
 import { playCorrect, playFanfare, playHint, playMastered, playRoundEnd, playTap, playWrong, setSoundEnabled, soundEnabled } from './sound';
 import { NewTrophies, Trophies } from './Trophies';
 import { applyUpdate, useUpdateReady } from './update';
+
+/** Length of a surprise round when the chosen length is endless. */
+const SURPRISE_LENGTH = 10;
 
 export function App() {
   const [settings, setSettings] = useState(loadSettings);
@@ -91,6 +94,11 @@ export function App() {
     const regions = [...new Set(ids.map((id) => country(id).region))];
     begin(fromQuestions({ mode, regions, level: settings.level }, shuffle(ids)));
   };
+  const surpriseMe = () => {
+    // Brutal only in the games where it is open
+    const levelOf = (m: Mode) => (settings.level === 'brutal' && !brutalOpen(progress[m]) ? 'hard' : settings.level);
+    begin(surprise(progress, levelOf, settings.length === ENDLESS ? SURPRISE_LENGTH : settings.length));
+  };
   const hardOnes = difficult(progress[settings.mode]);
   const practiseHardOnes = () => practise(settings.mode, hardOnes.slice(0, settings.length === ENDLESS ? 20 : settings.length));
   const advance = () => {
@@ -120,6 +128,7 @@ export function App() {
         settings={settings}
         onChange={change}
         available={plan(settings, progress[settings.mode]).length}
+        onSurprise={surpriseMe}
         onStart={() => begin(startRound(settings, progress[settings.mode]))}
         known={countCountries(progress[settings.mode], settings.mode, 'known')}
         hardKnown={hardCount(progress[settings.mode])}
@@ -138,8 +147,8 @@ export function App() {
       <Result
         round={round}
         won={<>{opened && <h2 className="opened">{t.brutalOpened(t.modes[opened])}</h2>}<NewTrophies ids={won} earned={earned} /></>}
-        onAgain={() => begin(startRound(settings, progress[settings.mode]))}
-        onPractise={(ids) => practise(round.mode, ids)}
+        onAgain={round.mix ? surpriseMe : () => begin(startRound(settings, progress[settings.mode]))}
+        onPractise={(ids) => (round.mix ? begin(fromMix(shuffle(round.mix.filter((q) => ids.includes(q.id))))) : practise(round.mode, ids))}
         onHome={() => setRound(null)}
       />
     );

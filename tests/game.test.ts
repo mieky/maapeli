@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { countries, regions } from '../src/data';
 import fs from 'node:fs';
-import { identical, lookalikes, modes, NO_CAPITAL } from '../src/data/modes';
+import { askable, identical, lookalikes, modes, NO_CAPITAL } from '../src/data/modes';
 import { capitalName, countryName } from '../src/i18n';
-import { answer, plan, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, target } from '../src/engine/round';
+import { answer, fromMix, plan, surprise, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, target } from '../src/engine/round';
 import { brutalOpen, difficult, parseProgress, record, statusOf } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
 import { meaning } from '../src/engine/spelling';
@@ -275,5 +275,28 @@ describe('brutal', () => {
     for (const a of countries) for (const b of countries) {
       if (a.id !== b.id && meaning('country', countryName(b.id), a.id) === a.id) throw new Error(`${b.id} taken for ${a.id}`);
     }
+  });
+});
+
+describe('surprise round', () => {
+  it('mixes every game evenly, never repeats a country and records each answer in its own game', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const rng = mulberry32(seed);
+      const none = Object.fromEntries(modes.map((m) => [m, {}])) as Record<(typeof modes)[number], {}>;
+      let r = surprise(none, (m) => (m === 'flags' ? 'hard' : 'easy'), 20, rng);
+      expect(new Set(r.questions).size).toBe(20);
+      const seen: Record<string, number> = {};
+      while (!isFinished(r)) {
+        expect(r.mode).toBe(r.mix![r.index]!.mode);
+        expect(r.level).toBe(r.mode === 'flags' ? 'hard' : 'easy');
+        expect(askable(r.mode).some((c) => c.id === target(r))).toBe(true);
+        expect(r.options.length).toBe(r.mode === 'find' ? 0 : r.level === 'hard' ? 6 : 3);
+        seen[r.mode] = (seen[r.mode] ?? 0) + 1;
+        r = next(answer(r, target(r), rng), rng);
+      }
+      expect(Math.max(...Object.values(seen)) - Math.min(...Object.values(seen))).toBeLessThanOrEqual(1);
+      expect(r.outcomes).toHaveLength(20);
+    }
+    expect(fromMix([{ id: 'FI', mode: 'capitals', level: 'easy' }]).options).toContain('FI');
   });
 });

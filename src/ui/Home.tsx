@@ -37,6 +37,7 @@ interface Props {
   /** How many different countries a round can have now. */
   available: number;
   onStart: () => void;
+  onSurprise: () => void;
   known: number;
   /** Different countries found on the hard level in this mode. */
   hardKnown: number;
@@ -49,7 +50,7 @@ interface Props {
   onSound: () => void;
 }
 
-export function Home({ settings: s, onChange, available, onStart, known, hardKnown, difficult, onDifficult, onProgress, medals, onTrophies, sound, onSound }: Props) {
+export function Home({ settings: s, onChange, available, onStart, onSurprise, known, hardKnown, difficult, onDifficult, onProgress, medals, onTrophies, sound, onSound }: Props) {
   const all = s.regions.length === regions.length;
   const toggle = (id: RegionId) => {
     const has = s.regions.includes(id);
@@ -133,6 +134,7 @@ export function Home({ settings: s, onChange, available, onStart, known, hardKno
 
       <div className="start">
         <button className="primary" onClick={onStart}>{s.length === ENDLESS ? t.playEndless : t.play(n)}</button>
+        <button className="secondary" onClick={onSurprise}>{t.surprise}</button>
       </div>
     </main>
   );

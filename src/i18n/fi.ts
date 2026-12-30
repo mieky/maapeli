@@ -88,6 +88,7 @@ export const fi = {
   answer: 'Vastaa',
   dontKnow: 'En tiedä',
   howMany: 'Montako maata?',
+  surprise: 'Yllätä minut',
   play: (n: number) => `Pelaa: ${n} maata`,
   playEndless: 'Pelaa',
   endless: 'Loputon',
