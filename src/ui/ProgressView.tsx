@@ -1,24 +1,26 @@
 import { useMemo, useState } from 'react';
-import { countries, regions } from '../data';
-import { countryName, t } from '../i18n';
+import { regions } from '../data';
+import { askable, modes, type Mode } from '../data/modes';
+import { capitalName, countryName, t } from '../i18n';
 import { countCountries, difficult, statusOf, type Progress, type Status } from '../engine/progress';
+import { Flag } from './Country';
 import type { MapId } from './geo';
 import { MapView, type Mark } from './MapView';
 
-interface Props { progress: Progress; onBack: () => void; onPractise: () => void }
+interface Props { mode: Mode; onMode: (m: Mode) => void; progress: Progress; onBack: () => void; onPractise: () => void }
 
-export function ProgressView({ progress, onBack, onPractise }: Props) {
+export function ProgressView({ mode, onMode, progress, onBack, onPractise }: Props) {
   const [map, setMap] = useState<MapId>('world');
   const [selected, setSelected] = useState<string | null>(null);
   const region = map === 'world' ? undefined : map;
-  const shown = useMemo(() => countries.filter((c) => !region || c.region === region), [region]);
+  const shown = useMemo(() => askable(mode).filter((c) => !region || c.region === region), [mode, region]);
   const active = useMemo(() => new Set(shown.map((c) => c.id)), [shown]);
   const marks = useMemo(() => {
     const m: Record<string, Mark> = {};
     for (const c of shown) m[c.id] = c.id === selected ? 'selected' : statusOf(progress, c.id);
     return m;
   }, [shown, progress, selected]);
-  const n = (s: Status) => countCountries(progress, s, region);
+  const n = (s: Status) => countCountries(progress, mode, s, region);
   const tabs: { id: MapId; name: string }[] = [{ id: 'world', name: t.world }, ...regions.map((id) => ({ id, name: t.regions[id] }))];
 
   return (
@@ -30,6 +32,11 @@ export function ProgressView({ progress, onBack, onPractise }: Props) {
           <h1>{t.countriesOf(n('known'), shown.length)}</h1>
         </div>
         <nav className="tabs">
+          {modes.map((m) => (
+            <button key={m} aria-pressed={mode === m} onClick={() => { onMode(m); setSelected(null); }}>{t.modes[m]}</button>
+          ))}
+        </nav>
+        <nav className="tabs">
           {tabs.map((tab) => (
             <button key={tab.id} aria-pressed={map === tab.id} onClick={() => { setMap(tab.id); setSelected(null); }}>{tab.name}</button>
           ))}
@@ -38,7 +45,7 @@ export function ProgressView({ progress, onBack, onPractise }: Props) {
       <MapView map={map} active={active} marks={marks} focus={null} resetKey={0} onTap={(ids) => setSelected(ids[0] ?? null)} />
       <footer>
         {selected
-          ? <p><strong>{countryName(selected)}</strong><br />{t.status[statusOf(progress, selected)]}</p>
+          ? <div className="about"><Flag id={selected} alt="" /><p><strong>{countryName(selected)}</strong>{capitalName(selected) && `, ${capitalName(selected)}`}<br />{t.status[statusOf(progress, selected)]}</p></div>
           : (
             <ul className="legend">
               <li className="known">{t.legend.known(n('known'))}</li>

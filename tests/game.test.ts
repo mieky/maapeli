@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { countries, regions } from '../src/data';
-import { countryName } from '../src/i18n';
+import fs from 'node:fs';
+import { identical, lookalikes, modes, NO_CAPITAL } from '../src/data/modes';
+import { capitalName, countryName } from '../src/i18n';
 import { answer, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, target } from '../src/engine/round';
 import { difficult, parseProgress, record, statusOf } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
@@ -50,7 +52,7 @@ describe('progress', () => {
 });
 
 describe('round', () => {
-  const easy = { regions: ['europe' as const], level: 'easy' as const };
+  const easy = { mode: 'find' as const, regions: ['europe' as const], level: 'easy' as const };
   it('asks distinct countries from the chosen pool', () => {
     const r = startRound({ ...easy, length: 10 }, mulberry32(1));
     expect(new Set(r.questions).size).toBe(10);
@@ -72,12 +74,12 @@ describe('round', () => {
   });
   it('several regions: easy shows the right continent, hard the whole world', () => {
     const two = ['europe' as const, 'africa' as const];
-    expect(mapOf(fromQuestions({ regions: two, level: 'easy' }, ['EG']))).toBe('africa');
-    expect(mapOf(fromQuestions({ regions: two, level: 'hard' }, ['EG']))).toBe('world');
+    expect(mapOf(fromQuestions({ mode: 'find', regions: two, level: 'easy' }, ['EG']))).toBe('africa');
+    expect(mapOf(fromQuestions({ mode: 'find', regions: two, level: 'hard' }, ['EG']))).toBe('world');
   });
   it('endless: never runs out, never repeats back to back, and brings misses back soon', () => {
     const rng = mulberry32(3);
-    let r = startRound({ regions: ['oceania'], level: 'hard', length: ENDLESS }, rng);
+    let r = startRound({ mode: 'find', regions: ['oceania'], level: 'hard', length: ENDLESS }, rng);
     const missedAt: number[] = [];
     for (let i = 0; i < 200; i++) {
       expect(isFinished(r)).toBe(false);
@@ -93,11 +95,49 @@ describe('round', () => {
     expect(s.questions).toHaveLength(200);
   });
   it('endless works with the smallest pool', () => {
-    let r = startRound({ regions: ['oceania'], level: 'easy', length: ENDLESS }, mulberry32(4));
+    let r = startRound({ mode: 'find', regions: ['oceania'], level: 'easy', length: ENDLESS }, mulberry32(4));
     for (let i = 0; i < 50; i++) r = next(answer(r, target(r)));
     expect(isFinished(r)).toBe(false);
   });
   it('broken settings fall back to defaults', () => {
-    expect(parseSettings({ regions: ['x'], length: 3 })).toEqual(defaults);
+    expect(parseSettings({ mode: 'y', regions: ['x'], length: 3 })).toEqual(defaults);
+  });
+});
+
+describe('flags and capitals', () => {
+  it('every country has a flag, and a capital unless it is disputed', () => {
+    for (const c of countries) {
+      expect(fs.existsSync(`public/flags/${c.id.toLowerCase()}.svg`), c.id).toBe(true);
+      expect(capitalName(c.id) === '', c.id).toBe(NO_CAPITAL.includes(c.id));
+    }
+    const names = countries.map((c) => capitalName(c.id)).filter(Boolean);
+    expect(new Set(names).size).toBe(names.length);
+  });
+  it.each(['flags', 'capitals'] as const)('%s: every question has distinct options with the answer among them', (mode) => {
+    for (const level of ['easy', 'hard'] as const) {
+      const rng = mulberry32(5);
+      const s = { mode, level, regions };
+      let r = fromQuestions(s, pool(s).map((c) => c.id), rng);
+      while (!isFinished(r)) {
+        const id = target(r);
+        expect(new Set(r.options).size).toBe(level === 'easy' ? 3 : 6);
+        expect(r.options).toContain(id);
+        if (mode === 'flags') {
+          for (const x of identical(id)) expect(r.options).not.toContain(x);
+          if (level === 'easy') for (const x of lookalikes(id)) expect(r.options).not.toContain(x);
+        } else expect(r.options.some((x) => NO_CAPITAL.includes(x))).toBe(false);
+        r = next(answer(r, id, rng), rng);
+      }
+    }
+  });
+  it('easy: a wrong choice gives a second try', () => {
+    let r = fromQuestions({ mode: 'flags', level: 'easy', regions: ['europe'] }, ['FI']);
+    r = answer(r, r.options.find((x) => x !== 'FI')!);
+    expect(r.phase).toBe('retry');
+    expect(answer(r, 'FI').outcomes).toEqual(['second']);
+  });
+  it('old settings without a mode open the map game', () => {
+    expect(parseSettings({ regions: ['asia'], level: 'hard', length: 5 }).mode).toBe('find');
+    expect(modes).toHaveLength(3);
   });
 });

@@ -1,5 +1,5 @@
 // Builds src/data/world.json (map shapes), src/data/countries.json (regions, markers)
-// and src/i18n/countries.<lang>.json (names).
+// and src/i18n/countries.<lang>.json (names), and copies the flags to public/flags.
 // Run with `npm run data`. Map: Natural Earth 1:50m (public domain) via world-atlas.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -106,6 +106,11 @@ for (const [region, r] of Object.entries(regions)) {
     }
     countries.push({ id, region, easy: easy.has(id), color: i < 0 ? 0 : color[i], point });
   }
+}
+// Flags: flag-icons (MIT), 4:3
+for (const c of countries) {
+  const file = `${c.id.toLowerCase()}.svg`;
+  fs.copyFileSync(`node_modules/flag-icons/flags/4x3/${file}`, `public/flags/${file}`);
 }
 delete world.objects.land;
 fs.writeFileSync('src/data/world.json', JSON.stringify(world));

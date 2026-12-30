@@ -1,14 +1,15 @@
 import { countries, type RegionId } from '../data';
+import { askable, modes, type Mode } from '../data/modes';
 import type { Outcome } from './round';
 
-const KEY = 'maapeli.progress.find';  // one record per game mode
+const key = (mode: Mode) => `maapeli.progress.${mode}`;
 const KNOWN_STREAK = 2;  // needed once a country has been missed; otherwise one is enough
 
 export interface Entry {
   streak: number;  // first-try answers in a row
   misses: number;  // times not found on the first try
 }
-/** Only countries that have been asked. */
+/** Only countries that have been asked. Each game mode has its own record. */
 export type Progress = Record<string, Entry>;
 export type Status = 'unseen' | 'learning' | 'known';
 
@@ -23,8 +24,8 @@ export function statusOf(p: Progress, id: string): Status {
   return e.streak >= (e.misses > 0 ? KNOWN_STREAK : 1) ? 'known' : 'learning';
 }
 
-export function countCountries(p: Progress, status: Status, region?: RegionId): number {
-  return countries.filter((c) => (!region || c.region === region) && statusOf(p, c.id) === status).length;
+export function countCountries(p: Progress, mode: Mode, status: Status, region?: RegionId): number {
+  return askable(mode).filter((c) => (!region || c.region === region) && statusOf(p, c.id) === status).length;
 }
 
 /** Missed at some point and not yet known again; the weakest first. */
@@ -46,9 +47,13 @@ export function parseProgress(raw: unknown): Progress {
   }
   return out;
 }
-export function loadProgress(): Progress {
-  try { return parseProgress(JSON.parse(localStorage.getItem(KEY) ?? 'null')); } catch { return {}; }
+export type AllProgress = Record<Mode, Progress>;
+export function loadAll(): AllProgress {
+  return Object.fromEntries(modes.map((m) => [m, loadProgress(m)])) as AllProgress;
 }
-export function saveProgress(p: Progress): void {
-  try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* no storage */ }
+function loadProgress(mode: Mode): Progress {
+  try { return parseProgress(JSON.parse(localStorage.getItem(key(mode)) ?? 'null')); } catch { return {}; }
+}
+export function saveProgress(mode: Mode, p: Progress): void {
+  try { localStorage.setItem(key(mode), JSON.stringify(p)); } catch { /* no storage */ }
 }

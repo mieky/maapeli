@@ -1,8 +1,9 @@
-import { countries, country, type Country, type RegionId } from '../data';
+import { country, regions, type Country, type RegionId } from '../data';
+import { askable, identical, lookalikes, type Mode } from '../data/modes';
 import { sample, shuffle, type Rng } from './shuffle';
 
 export type Level = 'easy' | 'hard';
-export interface Settings { regions: RegionId[]; level: Level; length: number }
+export interface Settings { mode: Mode; regions: RegionId[]; level: Level; length: number }
 
 export const HINT_SIZE = 4;
 /** Round length meaning "until the player stops". */
@@ -11,12 +12,13 @@ export const ENDLESS = 0;
 const REPEAT_AFTER = 4;
 
 /** Countries that can be asked with these settings. */
-export function pool(s: Pick<Settings, 'regions' | 'level'>): Country[] {
-  return countries.filter((c) => s.regions.includes(c.region) && (s.level === 'hard' || c.easy));
+export function pool(s: Pick<Settings, 'mode' | 'regions' | 'level'>): Country[] {
+  return askable(s.mode).filter((c) => s.regions.includes(c.region) && (s.level === 'hard' || c.easy));
 }
 
 export type Outcome = 'first' | 'second' | 'missed';
 export interface Round {
+  mode: Mode;
   level: Level;
   regions: RegionId[];
   endless: boolean;
@@ -26,15 +28,35 @@ export interface Round {
   phase: 'ask' | 'retry' | 'done';
   hint: string[];            // on retry: the remaining options, target included
   wrong: string[];           // wrong picks for the current question
+  options: string[];         // flags and capitals: the choices, target included
+  reverse: boolean;          // flags and capitals: from the name to the flag, or from the capital to the country
 }
 
 export function startRound(s: Settings, rng: Rng = Math.random): Round {
-  if (s.length === ENDLESS) return topUp({ ...fromQuestions(s, []), endless: true }, rng);
-  return fromQuestions(s, sample(pool(s), s.length, rng).map((c) => c.id));
+  if (s.length === ENDLESS) return prepare(topUp({ ...fromQuestions(s, []), endless: true }, rng), rng);
+  return fromQuestions(s, sample(pool(s), s.length, rng).map((c) => c.id), rng);
 }
 
-export function fromQuestions(s: Pick<Settings, 'regions' | 'level'>, questions: string[]): Round {
-  return { level: s.level, regions: s.regions, endless: false, questions, outcomes: [], index: 0, phase: 'ask', hint: [], wrong: [] };
+export function fromQuestions(s: Pick<Settings, 'mode' | 'regions' | 'level'>, questions: string[], rng: Rng = Math.random): Round {
+  return prepare({ mode: s.mode, level: s.level, regions: s.regions, endless: false, questions, outcomes: [], index: 0, phase: 'ask', hint: [], wrong: [], options: [], reverse: false }, rng);
+}
+
+const OPTIONS: Record<Level, number> = { easy: 3, hard: 6 };
+const MAX_LOOKALIKES = 3;
+
+/** Picks the choices for the current question. */
+function prepare(r: Round, rng: Rng): Round {
+  const id = r.questions[r.index];
+  if (r.mode === 'find' || id === undefined) return r;
+  const flags = r.mode === 'flags';
+  const similar = flags ? lookalikes(id) : [];
+  const banned = new Set([id, ...(flags ? identical(id) : []), ...(r.level === 'easy' ? similar : [])]);
+  const from = (regionIds: RegionId[]) => shuffle(pool({ mode: r.mode, level: r.level, regions: regionIds }).map((c) => c.id), rng);
+  // Wrong options: look-alike flags (hard), then the same region, then anywhere if that is not enough
+  const candidates = [...(r.level === 'hard' ? sample(similar, MAX_LOOKALIKES, rng) : []), ...from([country(id).region]), ...from(regions)];
+  const wrong = [...new Set(candidates)].filter((x) => !banned.has(x)).slice(0, OPTIONS[r.level] - 1);
+  const chance = flags ? 0.4 : r.level === 'hard' ? 0.4 : 0;
+  return { ...r, options: shuffle([id, ...wrong], rng), reverse: rng() < chance };
 }
 
 /** Keeps enough questions queued on an endless round; never the same country twice in a row. */
@@ -89,15 +111,16 @@ export function answer(r: Round, picked: string, rng: Rng = Math.random): Round 
   }
   const wrong = [...r.wrong, picked];
   if (r.level === 'easy' && r.phase === 'ask') {
-    const others = pool({ regions: [country(t).region], level: 'easy' }).filter((c) => c.id !== t && c.id !== picked);
+    if (r.mode !== 'find') return { ...r, phase: 'retry', wrong };
+    const others = pool({ mode: 'find', regions: [country(t).region], level: 'easy' }).filter((c) => c.id !== t && c.id !== picked);
     const hint = shuffle([t, ...sample(others, HINT_SIZE - 1, rng).map((c) => c.id)], rng);
     return { ...r, phase: 'retry', hint, wrong };
   }
   return finish({ ...r, wrong }, 'missed', rng);
 }
 
-export function next(r: Round): Round {
-  return { ...r, index: r.index + 1, phase: 'ask', hint: [], wrong: [] };
+export function next(r: Round, rng: Rng = Math.random): Round {
+  return prepare({ ...r, index: r.index + 1, phase: 'ask', hint: [], wrong: [], options: [], reverse: false }, rng);
 }
 
 export const isFinished = (r: Round) => r.index >= r.questions.length;

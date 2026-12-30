@@ -1,4 +1,6 @@
 import type { RegionId } from '../data';
+import type { Mode } from '../data/modes';
+import capitalNames from './capitals.fi.json';
 import countryNames from './countries.fi.json';
 
 // All text shown in the game. To add a language: copy this file, translate it,
@@ -12,9 +14,24 @@ const regionNames: Record<RegionId, string> = {
   oceania: 'Oseania',
 };
 
+const modeNames: Record<Mode, string> = { find: 'Kartta', flags: 'Liput', capitals: 'Pääkaupungit' };
+const easyTexts: Record<Mode, string> = {
+  find: 'Tutuimmat maat, kaksi yritystä ja vihje',
+  flags: 'Tutuimmat maat, kolme vaihtoehtoa',
+  capitals: 'Tutuimmat maat, kolme vaihtoehtoa',
+};
+const hardTexts: Record<Mode, string> = {
+  find: 'Kaikki maat, yksi yritys',
+  flags: 'Kaikki maat, samannäköisiä lippuja',
+  capitals: 'Kaikki maat, kuusi vaihtoehtoa',
+};
+
 export const fi = {
   countries: countryNames as Record<string, string>,
+  capitals: capitalNames as Record<string, string>,
   regions: regionNames,
+  modes: modeNames,
+  whatToPractise: 'Mitä harjoitellaan?',
   world: 'Koko maailma',
   soundOn: 'Äänet päällä',
   soundOff: 'Äänet pois',
@@ -25,14 +42,14 @@ export const fi = {
   where: 'Missä pelataan?',
   level: 'Vaikeustaso',
   easy: 'Helppo',
-  easyText: 'Tutuimmat maat, kaksi yritystä ja vihje',
+  easyText: easyTexts,
   hard: 'Vaikea',
-  hardText: 'Kaikki maat, yksi yritys',
+  hardText: hardTexts,
   howMany: 'Montako maata?',
   play: (n: number) => `Pelaa: ${n} maata`,
   playEndless: 'Pelaa',
   endless: 'Loputon',
-  tally: (found: number, streak: number) => `Löydetty ${found}${streak >= 3 ? ` · ${streak} putkeen!` : ''}`,
+  tally: (found: number, streak: number) => `Oikein ${found}${streak >= 3 ? ` · ${streak} putkeen!` : ''}`,
   version: 'versio',
   quit: 'Lopeta',
   confirmQuit: 'Lopetetaanko kierros?',
@@ -45,6 +62,19 @@ export const fi = {
   wrong: 'Ei ihan.',
   correctSecond: 'Oikein, löysit sen!',
   shownInGreen: (name: string) => `${name} näkyy nyt vihreänä.`,
+  flag: 'Lippu',
+  capital: 'Pääkaupunki',
+  whoseFlag: 'Minkä maan lippu?',
+  pickFlag: 'Valitse oikea lippu',
+  whatCapital: 'Mikä on pääkaupunki?',
+  whoseCapital: 'Minkä maan pääkaupunki?',
+  chooseHelp: 'Valitse oikea vaihtoehto.',
+  oneMoreTry: 'Kokeile vielä kerran!',
+  thatFlagIs: (name: string) => `Tuon lipun maa on ${name}.`,
+  thatCapitalIs: (city: string, name: string) => `${city} on toisen maan pääkaupunki (${name}).`,
+  notThat: (name: string) => `${name} ei ole oikein.`,
+  rightAnswer: (name: string) => `Oikea vastaus on ${name}.`,
+  answersRight: 'oikein',
   next: 'Seuraava',
   results: 'Tulokset',
   map: 'Kartta',

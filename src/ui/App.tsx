@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { country } from '../data';
-import { answer, fromQuestions, ENDLESS, isFinished, next, startRound, stop, streak, target, type Outcome, type Round } from '../engine/round';
+import type { Mode } from '../data/modes';
+import { answer, fromQuestions, ENDLESS, isFinished, next, startRound, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
 import { loadSettings, saveSettings } from '../engine/settings';
-import { countCountries, difficult, loadProgress, record, saveProgress, statusOf } from '../engine/progress';
+import { countCountries, difficult, loadAll, record, saveProgress, statusOf } from '../engine/progress';
 import { shuffle } from '../engine/shuffle';
 import { t } from '../i18n';
 import { Game } from './Game';
 import { Home } from './Home';
+import { Quiz } from './Quiz';
 import { ProgressView } from './ProgressView';
 import { Result } from './Result';
 import { playCorrect, playFanfare, playHint, playMastered, playRoundEnd, playTap, playWrong, setSoundEnabled, soundEnabled } from './sound';
@@ -15,7 +17,7 @@ import { applyUpdate, useUpdateReady } from './update';
 export function App() {
   const [settings, setSettings] = useState(loadSettings);
   const [round, setRound] = useState<Round | null>(null);
-  const [progress, setProgress] = useState(loadProgress);
+  const [progress, setProgress] = useState(loadAll);
   const [showProgress, setShowProgress] = useState(false);
   const [sound, setSound] = useState(soundEnabled);
 
@@ -40,25 +42,25 @@ export function App() {
       const id = target(r);
       const outcome = r.outcomes[r.index] as Outcome;
       // Saved after every answer, so quitting mid-round loses nothing
-      const p = record(progress, id, outcome);
+      const old = progress[r.mode];
+      const p = record(old, id, outcome);
       if (outcome === 'missed') playWrong();
-      else if (statusOf(progress, id) === 'learning' && statusOf(p, id) === 'known') playMastered();
-      else {
-        playCorrect(streak(r));
-      }
-      setProgress(p);
-      saveProgress(p);
+      else if (statusOf(old, id) === 'learning' && statusOf(p, id) === 'known') playMastered();
+      else playCorrect(streak(r));
+      setProgress({ ...progress, [r.mode]: p });
+      saveProgress(r.mode, p);
     }
     setRound(r);
   };
-  const practise = (ids: string[]) => {
+  const change = (s: Settings) => { setSettings(s); saveSettings(s); };
+  const practise = (mode: Mode, ids: string[]) => {
     if (ids.length === 0) return;
     const regions = [...new Set(ids.map((id) => country(id).region))];
     setShowProgress(false);
-    setRound(fromQuestions({ regions, level: settings.level }, shuffle(ids)));
+    setRound(fromQuestions({ mode, regions, level: settings.level }, shuffle(ids)));
   };
-  const hardOnes = difficult(progress);
-  const practiseHardOnes = () => practise(hardOnes.slice(0, settings.length === ENDLESS ? 20 : settings.length));
+  const hardOnes = difficult(progress[settings.mode]);
+  const practiseHardOnes = () => practise(settings.mode, hardOnes.slice(0, settings.length === ENDLESS ? 20 : settings.length));
   const advance = () => {
     if (!round) return;
     const r = next(round);
@@ -76,15 +78,15 @@ export function App() {
   };
 
   if (!round && showProgress) {
-    return <ProgressView progress={progress} onBack={() => setShowProgress(false)} onPractise={practiseHardOnes} />;
+    return <ProgressView mode={settings.mode} onMode={(mode) => change({ ...settings, mode })} progress={progress[settings.mode]} onBack={() => setShowProgress(false)} onPractise={practiseHardOnes} />;
   }
   if (!round) {
     return (
       <Home
         settings={settings}
-        onChange={(s) => { setSettings(s); saveSettings(s); }}
+        onChange={change}
         onStart={() => setRound(startRound(settings))}
-        known={countCountries(progress, 'known')}
+        known={countCountries(progress[settings.mode], settings.mode, 'known')}
         difficult={hardOnes.length}
         onDifficult={practiseHardOnes}
         onProgress={() => setShowProgress(true)}
@@ -98,10 +100,11 @@ export function App() {
       <Result
         round={round}
         onAgain={() => setRound(startRound(settings))}
-        onPractise={practise}
+        onPractise={(ids) => practise(round.mode, ids)}
         onHome={() => setRound(null)}
       />
     );
   }
-  return <Game round={round} onPick={pick} onNext={advance} onExit={exit} />;
+  const Play = round.mode === 'find' ? Game : Quiz;
+  return <Play round={round} onPick={pick} onNext={advance} onExit={exit} />;
 }

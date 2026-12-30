@@ -13,7 +13,7 @@ export function Result({ round: r, onAgain, onPractise, onHome }: Props) {
   return (
     <main className="home result">
       <h1>{title}</h1>
-      <p className="score"><strong>{found}/{total}</strong> {t.countriesFound}{r.level === 'easy' && first < found ? `, ${t.onFirstTry(first)}` : ''}.</p>
+      <p className="score"><strong>{found}/{total}</strong> {r.mode === 'find' ? t.countriesFound : t.answersRight}{r.level === 'easy' && first < found ? `, ${t.onFirstTry(first)}` : ''}.</p>
       {retry.length > 0 && (
         <>
           <h2>{t.worthPractising}</h2>

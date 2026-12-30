@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { countries, regions, type RegionId } from '../data';
+import { askable, modes, type Mode } from '../data/modes';
 import { LENGTHS } from '../engine/settings';
 import { t } from '../i18n';
 import { ENDLESS, pool, type Level, type Settings } from '../engine/round';
@@ -12,6 +13,8 @@ function Silhouette({ region }: { region: RegionId }) {
   }, [region]);
   return <svg viewBox="0 0 120 90" aria-hidden="true"><path d={d} /></svg>;
 }
+
+const ICONS: Record<Mode, string> = { find: '🗺️', flags: '🚩', capitals: '🏛️' };
 
 interface Props {
   settings: Settings;
@@ -35,8 +38,8 @@ export function Home({ settings: s, onChange, onStart, known, difficult, onDiffi
   };
   const n = Math.min(s.length, pool(s).length);
   const levels: { id: Level; name: string; text: string }[] = [
-    { id: 'easy', name: t.easy, text: t.easyText },
-    { id: 'hard', name: t.hard, text: t.hardText },
+    { id: 'easy', name: t.easy, text: t.easyText[s.mode] },
+    { id: 'hard', name: t.hard, text: t.hardText[s.mode] },
   ];
   return (
     <main className="home">
@@ -45,10 +48,20 @@ export function Home({ settings: s, onChange, onStart, known, difficult, onDiffi
         <button className="round-btn" onClick={onSound} aria-label={sound ? t.soundOn : t.soundOff} aria-pressed={sound}>{sound ? '🔊' : '🔇'}</button>
       </header>
 
+      <h2>{t.whatToPractise}</h2>
+      <div className="regions modes">
+        {modes.map((m) => (
+          <button key={m} className="region" aria-pressed={s.mode === m} onClick={() => onChange({ ...s, mode: m })}>
+            <i aria-hidden="true">{ICONS[m]}</i>
+            <span>{t.modes[m]}</span>
+          </button>
+        ))}
+      </div>
+
       <div className="row shortcuts">
         <button className="option" onClick={onProgress}>
           <strong>{t.myProgress}</strong>
-          <small>{t.youKnow(known, countries.length)}</small>
+          <small>{t.youKnow(known, askable(s.mode).length)}</small>
         </button>
         <button className="option" onClick={onDifficult} disabled={difficult === 0}>
           <strong>{t.practiseHard}</strong>
