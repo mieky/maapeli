@@ -325,19 +325,11 @@ h1, h2, .primary { font-family: var(--display); }
   .place div > span { font-size: .88rem; line-height: 1.3; }
   .place strong { font-size: 1.1rem; }
 }
-/* Computer: four games in the narrow column. Long names get more room than short ones, the chosen one the most */
-@media (min-width: 1000px) {
+/* Four games on one row: where it is narrow, long names get more room than short ones */
+@media (max-width: 560px), (min-width: 1000px) {
   .home .modes { gap: 2px; }
-  .home .modes button { flex: 1 1 auto; padding-inline: 4px; font-size: .85rem; font-weight: 600; }
+  .home .modes button { flex: 1 1 auto; padding-inline: 4px; font-size: clamp(.7rem, 3.2vw, .85rem); font-weight: 600; }
   .home .modes button[aria-pressed=true] { flex-grow: 1.9; }
-}
-/* Phone: only the chosen game shows its name, the others are equally wide icons. The names stay readable for screen readers */
-@media (max-width: 560px) {
-  .home .modes { gap: 2px; }
-  .home .modes button { min-width: 40px; min-height: 60px; padding-inline: 0; font-size: clamp(.8rem, 4vw, 1rem); }
-  .home .modes button[aria-pressed=true] { flex: 0 0 auto; padding-inline: clamp(8px, 10vw - 24px, 22px); }
-  .home .modes .label { flex-direction: row; gap: 8px; vertical-align: middle; }
-  .home .modes button:not([aria-pressed=true]) .text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (orientation: landscape) and (max-height: 480px) {
   .quiz.places { --stage: 56dvh; }
