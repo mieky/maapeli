@@ -3,7 +3,7 @@ import { country, GREENLAND, regions, type RegionId } from '../data';
 import { askable, modes, type Mode } from '../data/modes';
 import { brutalGoal } from '../engine/progress';
 import { LENGTHS } from '../engine/settings';
-import { t } from '../i18n';
+import { changeLang, t } from '../i18n';
 import { ENDLESS, type Level, type Settings } from '../engine/round';
 import { trophies } from '../engine/trophies';
 import { layout } from './geo';
@@ -69,7 +69,10 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, kn
     <main className="home">
       <header>
         <h1>Maapeli</h1>
-        <button className="round-btn" onClick={onSound} aria-label={sound ? t.soundOn : t.soundOff} aria-pressed={sound}>{sound ? '🔊' : '🔇'}</button>
+        <div className="tools">
+          <button className="round-btn lang" lang={t.otherLang.id} onClick={() => changeLang(t.otherLang.id)} aria-label={t.otherLang.name}>{t.otherLang.short}</button>
+          <button className="round-btn" onClick={onSound} aria-label={sound ? t.soundOn : t.soundOff} aria-pressed={sound}>{sound ? '🔊' : '🔇'}</button>
+        </div>
       </header>
 
       <div className="switch modes" role="group" aria-label={t.whatToPractise}>

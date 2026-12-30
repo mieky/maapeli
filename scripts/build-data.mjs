@@ -35,7 +35,10 @@ const regions = {
     easy: 'AU NZ PG FJ SB',
   },
 };
-const nameOverrides = { fi: { PS: 'Palestiina', MM: 'Myanmar', GB: 'Iso-Britannia' } };
+const nameOverrides = {
+  fi: { PS: 'Palestiina', MM: 'Myanmar', GB: 'Iso-Britannia' },
+  en: { PS: 'Palestine', MM: 'Myanmar', CG: 'Republic of the Congo', CD: 'DR Congo', CI: 'Ivory Coast', CZ: 'Czechia', TR: 'Turkey', US: 'United States' },
+};
 // Where the marker goes when the largest island is not a good spot (Russia: visible on the map of Europe; Tuvalu: no shape)
 const pointOverrides = { TV: [179.2, -8.5], KI: [173, 1.4], RU: [42, 57] };
 
@@ -119,7 +122,7 @@ fs.writeFileSync('src/data/countries.json', '[\n' + countries.map((c) => JSON.st
 console.log(countries.length, 'countries');
 for (const [lang, overrides] of Object.entries(nameOverrides)) {
   const names = new Intl.DisplayNames([lang], { type: 'region' });
-  const out = Object.fromEntries(countries.map((c) => [c.id, overrides[c.id] ?? names.of(c.id)]));
+  const out = Object.fromEntries(countries.map((c) => [c.id, overrides[c.id] ?? names.of(c.id).replace('&', 'and').replace(/^St\. /, 'Saint ')]));
   fs.writeFileSync(`src/i18n/countries.${lang}.json`, JSON.stringify(out, null, 1) + '\n');
   console.log(lang, Object.values(out).join(', '));
 }

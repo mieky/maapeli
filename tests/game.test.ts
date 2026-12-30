@@ -3,7 +3,9 @@ import { countries, regions } from '../src/data';
 import fs from 'node:fs';
 import { askable, identical, lookalikes, modes, NO_CAPITAL } from '../src/data/modes';
 import { landmark, landmarks } from '../src/data/landmarks';
-import { capitalName, countryName, landmarkFact, landmarkName } from '../src/i18n';
+import { en } from '../src/i18n/en';
+import { fi } from '../src/i18n/fi';
+import { pickLang, capitalName, countryName, landmarkFact, landmarkName } from '../src/i18n';
 import { answer, fromMix, plan, surprise, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, target } from '../src/engine/round';
 import { brutalOpen, difficult, parseProgress, record, statusOf } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
@@ -336,5 +338,28 @@ describe('landmarks', () => {
     const r = fromQuestions({ mode: 'landmarks', level: 'brutal', regions }, ['NP'], mulberry32(1));
     expect(answer(r, 'CN').outcomes).toEqual(['first']);
     expect(answer(r, 'IN').outcomes).toEqual(['missed']);
+  });
+});
+
+describe('languages', () => {
+  it('Finnish for anyone whose browser knows Finnish, English for others, and the own choice first', () => {
+    expect(pickLang(null, ['fi-FI', 'en'])).toBe('fi');
+    expect(pickLang(null, ['en-US', 'fi'])).toBe('fi');
+    expect(pickLang(null, ['sv-SE', 'en'])).toBe('en');
+    expect(pickLang(null, ['fil-PH'])).toBe('en');
+    expect(pickLang('en', ['fi'])).toBe('en');
+    expect(pickLang('xx', ['fi'])).toBe('fi');
+  });
+  it('English has everything Finnish has', () => {
+    for (const k of ['countries', 'capitals', 'landmarks', 'regions', 'modes'] as const) {
+      expect(Object.keys(en[k]).sort()).toEqual(Object.keys(fi[k]).sort());
+      expect(Object.values(en[k]).every((v) => v.length > 0)).toBe(true);
+    }
+    expect(new Set(Object.values(en.countries)).size).toBe(197);
+    for (const [name, fact] of Object.values(en.landmarks) as [string, string][]) {
+      expect(name.length).toBeLessThan(32);
+      expect(fact.length).toBeGreaterThan(20);
+      expect(fact.length).toBeLessThanOrEqual(110);
+    }
   });
 });

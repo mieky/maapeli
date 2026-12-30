@@ -6,7 +6,7 @@ import capitalNames from './capitals.fi.json';
 import landmarkTexts from './landmarks.fi.json';
 import countryNames from './countries.fi.json';
 
-// All text shown in the game. To add a language: copy this file, translate it,
+// All text shown in the game, in Finnish. To add a language: copy this file, translate it,
 // generate its country names in scripts/build-data.mjs and pick it in index.ts.
 const regionNames: Record<RegionId, string> = {
   europe: 'Eurooppa',
@@ -70,6 +70,7 @@ export const fi = {
   landmarks: landmarkTexts as Record<string, string[]>,
   regions: regionNames,
   modes: modeNames,
+  otherLang: { id: 'en' as 'fi' | 'en', short: 'EN', name: 'In English' },
   whatToPractise: 'Mitä harjoitellaan?',
   world: 'Koko maailma',
   soundOn: 'Äänet päällä',

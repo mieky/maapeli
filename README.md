@@ -1,6 +1,6 @@
 # Maapeli
 
-A browser game for learning the countries of the world, made for kids and touch screens. The game is in Finnish.
+A browser game for learning the countries of the world, made for kids and touch screens. In Finnish and English; the browser's language decides which comes first.
 
 **Play: https://mieky.github.io/maapeli/**
 
