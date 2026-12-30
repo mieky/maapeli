@@ -7,6 +7,7 @@ import { t } from '../i18n';
 import { ENDLESS, type Level, type Settings } from '../engine/round';
 import { trophies } from '../engine/trophies';
 import { layout } from './geo';
+import { Switch } from './Switch';
 
 const W = 760;
 const H = 330;
@@ -64,6 +65,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, kn
   const n = Math.min(s.length, available);
   const [askedLock, setAskedLock] = useState(false);
   const open = hardKnown >= brutalGoal(s.mode);
+  const isLocked = (l: Level) => l === 'brutal' && !open;
   const total = askable(s.mode).length;
   const levels: { id: Level; name: string }[] = [{ id: 'easy', name: t.easy }, { id: 'hard', name: t.hard }, { id: 'brutal', name: t.brutal }];
   return (
@@ -76,14 +78,10 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, kn
         </div>
       </header>
 
-      <div className="switch modes" role="group" aria-label={t.whatToPractise}>
-        {modes.map((m) => (
-          <button key={m} aria-pressed={s.mode === m} onClick={() => onChange({ ...s, mode: m })}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[m]}</svg>
-            {t.modes[m]}
-          </button>
-        ))}
-      </div>
+      <Switch
+        className="modes" label={t.whatToPractise} value={s.mode} onPick={(mode) => onChange({ ...s, mode })}
+        options={modes.map((id) => ({ id, content: <><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[id]}</svg>{t.modes[id]}</> }))}
+      />
 
       <section className="where">
         <WorldPicker picked={s.regions} onToggle={toggle} />
@@ -98,23 +96,19 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, kn
       <section className="settings">
         <div>
           <h2>{t.level}</h2>
-          <div className="switch">
-            {levels.map((l) => (
-              <button key={l.id} aria-pressed={s.level === l.id} aria-disabled={l.id === 'brutal' && !open} onClick={() => (l.id === 'brutal' && !open ? setAskedLock(true) : (setAskedLock(false), onChange({ ...s, level: l.id })))}>
-                {l.name}
-                {l.id === 'brutal' && !open && <svg className="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h2v12H5V10Zm3 0h4V7a2 2 0 0 0-4 0Z" /></svg>}
-              </button>
-            ))}
-          </div>
+          <Switch
+            label={t.level} value={s.level}
+            onPick={(level) => { setAskedLock(isLocked(level)); if (!isLocked(level)) onChange({ ...s, level }); }}
+            options={levels.map((l) => ({
+              id: l.id, locked: isLocked(l.id),
+              content: <>{l.name}{isLocked(l.id) && <svg className="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h2v12H5V10Zm3 0h4V7a2 2 0 0 0-4 0Z" /></svg>}</>,
+            }))}
+          />
           <p aria-live="polite">{askedLock && !open ? t.brutalLocked(hardKnown, brutalGoal(s.mode)) : { easy: t.easyText, hard: t.hardText, brutal: t.brutalText }[s.level][s.mode]}</p>
         </div>
         <div>
           <h2>{t.howMany}</h2>
-          <div className="switch">
-            {LENGTHS.map((x) => (
-              <button key={x} aria-pressed={s.length === x} onClick={() => onChange({ ...s, length: x })}>{x === ENDLESS ? t.endless : x}</button>
-            ))}
-          </div>
+          <Switch label={t.howMany} value={s.length} onPick={(length) => onChange({ ...s, length })} options={LENGTHS.map((id) => ({ id, content: id === ENDLESS ? t.endless : id }))} />
         </div>
       </section>
 
