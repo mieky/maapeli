@@ -180,8 +180,9 @@ h1, h2, .primary { font-family: var(--display); }
 .stage > .flag { height: var(--stage); }
 .unknown { height: 100%; aspect-ratio: 4 / 3; display: grid; place-items: center; border-radius: 16px; border: 3px dashed var(--line); color: var(--muted); font: 800 4rem var(--display); }
 .choices { display: grid; gap: 12px; }
-.choices.many { grid-template-columns: 1fr 1fr; }
-.choices.flags { grid-template-columns: repeat(3, 1fr); }
+/* minmax(0, …): a long name must not widen its column */
+.choices.many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.choices.flags { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .choices button {
   min-height: 60px; padding: 8px 12px; border-radius: 16px; border: 3px solid transparent; background: var(--paper);
   font-size: 1.15rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere;
@@ -238,4 +239,31 @@ h1, h2, .primary { font-family: var(--display); }
   .settings, .mine { grid-template-columns: 1fr; }
   .settings, .mine { align-self: start; align-content: start; }
   .start { padding-inline: calc(50vw - 240px); }
+}
+
+/* Trophies: struck coins, dull until earned */
+.trophies { padding-bottom: calc(32px + env(safe-area-inset-bottom)); gap: 28px; }
+.home.trophies header { justify-content: flex-start; gap: 14px; }
+.home.trophies h1 { font-size: clamp(1.5rem, 5.5vw, 2.4rem); }
+.home.trophies h2 { font-size: 1.3rem; margin-bottom: 14px; }
+.trophies ul, .won ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 22px 12px; }
+.trophies li, .won li { display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.2; }
+.trophies li strong, .won li strong { margin-top: 8px; font-size: .98rem; }
+.trophies li span { margin-top: 3px; font-size: .85rem; }
+.trophies li small, .won li small { margin-top: 4px; font-size: .85rem; color: var(--muted); }
+.coin { width: 88px; height: 88px; }
+.coin .rim { fill: var(--rim); }
+.coin .face { fill: var(--face); }
+.coin .relief { fill: var(--relief); }
+.tier0 { --rim: var(--line); --face: var(--sea); --relief: var(--line); }
+.tier1 { --rim: #a9623a; --face: #d58e5f; --relief: #7d4322; }
+.tier2 { --rim: #8c9aa6; --face: #d3dce3; --relief: #66747f; }
+.tier3 { --rim: #d99a12; --face: #ffd45e; --relief: #a56f00; }
+.won .coin { width: 104px; height: 104px; animation: land .5s cubic-bezier(.2, 1.4, .4, 1); }
+.won ul { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+@keyframes land { from { transform: scale(.3) rotate(-40deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .won .coin { animation: none; } }
+@media (min-width: 1000px) {
+  .home.trophies { display: flex; max-width: 900px; }
+  .trophies ul { grid-template-columns: repeat(6, 1fr); }
 }

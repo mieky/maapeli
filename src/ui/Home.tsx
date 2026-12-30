@@ -4,6 +4,7 @@ import { askable, modes, type Mode } from '../data/modes';
 import { LENGTHS } from '../engine/settings';
 import { t } from '../i18n';
 import { ENDLESS, pool, type Level, type Settings } from '../engine/round';
+import { trophies } from '../engine/trophies';
 import { layout } from './geo';
 
 const W = 760;
@@ -37,11 +38,13 @@ interface Props {
   difficult: number;
   onDifficult: () => void;
   onProgress: () => void;
+  medals: number;
+  onTrophies: () => void;
   sound: boolean;
   onSound: () => void;
 }
 
-export function Home({ settings: s, onChange, onStart, known, difficult, onDifficult, onProgress, sound, onSound }: Props) {
+export function Home({ settings: s, onChange, onStart, known, difficult, onDifficult, onProgress, medals, onTrophies, sound, onSound }: Props) {
   const all = s.regions.length === regions.length;
   const toggle = (id: RegionId) => {
     const has = s.regions.includes(id);
@@ -103,6 +106,11 @@ export function Home({ settings: s, onChange, onStart, known, difficult, onDiffi
           <strong>{t.myProgress}</strong>
           <span>{t.countriesOf(known, total)}</span>
           <progress value={known} max={total} aria-hidden="true" />
+        </button>
+        <button onClick={onTrophies}>
+          <strong>{t.trophies}</strong>
+          <span>{t.medals(medals, trophies.length * 3)}</span>
+          <progress value={medals} max={trophies.length * 3} aria-hidden="true" />
         </button>
         {difficult > 0 && (
           <button onClick={onDifficult}>

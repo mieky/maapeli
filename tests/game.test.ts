@@ -7,6 +7,7 @@ import { answer, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, st
 import { difficult, parseProgress, record, statusOf } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
 import { mulberry32 } from '../src/engine/shuffle';
+import { award, finishRound, raised, trophies, type Stats } from '../src/engine/trophies';
 import { clue, layout, shapeOf } from '../src/ui/geo';
 
 describe('data', () => {
@@ -148,5 +149,35 @@ describe('flags and capitals', () => {
   it('old settings without a mode open the map game', () => {
     expect(parseSettings({ regions: ['asia'], level: 'hard', length: 5 }).mode).toBe('find');
     expect(modes).toHaveLength(3);
+  });
+});
+
+describe('trophies', () => {
+  const none = { find: {}, flags: {}, capitals: {} };
+  const zero: Stats = { rounds: 0, perfect: 0, bestStreak: 0, comebacks: 0, longest: 0 };
+  const know = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, { streak: 1, misses: 0 }]));
+  it('goals rise and bronze is within reach of the easy level', () => {
+    for (const x of trophies) {
+      expect(x.goals[0] < x.goals[1] && x.goals[1] < x.goals[2], x.id).toBe(true);
+      if (x.kind === 'region') expect(x.goals[0], x.id).toBeLessThanOrEqual(pool({ mode: x.mode, level: 'easy', regions: [x.region] }).length);
+    }
+  });
+  it('knowing a whole continent gives gold, and forgetting does not take it away', () => {
+    const sa = countries.filter((c) => c.region === 'south-america').map((c) => c.id);
+    const before = award({}, none, zero);
+    const gold = award(before, { ...none, flags: know(sa) }, zero);
+    expect(gold['flags.south-america']).toBe(3);
+    expect(gold['find.south-america']).toBe(0);
+    expect(raised(before, gold)).toEqual(['flags.south-america']);
+    expect(award(gold, none, zero)['flags.south-america']).toBe(3);
+  });
+  it('counts rounds of at least five answers', () => {
+    const play = (n: number) => {
+      let r = fromQuestions({ mode: 'find', level: 'easy', regions: ['europe'] }, ['FI', 'SE', 'NO', 'DK', 'FR'].slice(0, n));
+      while (!isFinished(r)) r = next(answer(r, target(r)));
+      return finishRound(zero, r);
+    };
+    expect(play(4)).toEqual(zero);
+    expect(play(5)).toEqual({ ...zero, rounds: 1, perfect: 1 });
   });
 });

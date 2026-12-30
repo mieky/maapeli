@@ -3,7 +3,8 @@ import { country } from '../data';
 import type { Mode } from '../data/modes';
 import { answer, fromQuestions, ENDLESS, isFinished, next, startRound, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
 import { loadSettings, saveSettings } from '../engine/settings';
-import { countCountries, difficult, loadAll, record, saveProgress, statusOf } from '../engine/progress';
+import { countCountries, difficult, loadAll, record, saveProgress, statusOf, type AllProgress } from '../engine/progress';
+import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, type Stats } from '../engine/trophies';
 import { shuffle } from '../engine/shuffle';
 import { t } from '../i18n';
 import { Game } from './Game';
@@ -12,13 +13,18 @@ import { Quiz } from './Quiz';
 import { ProgressView } from './ProgressView';
 import { Result } from './Result';
 import { playCorrect, playFanfare, playHint, playMastered, playRoundEnd, playTap, playWrong, setSoundEnabled, soundEnabled } from './sound';
+import { NewTrophies, Trophies } from './Trophies';
 import { applyUpdate, useUpdateReady } from './update';
 
 export function App() {
   const [settings, setSettings] = useState(loadSettings);
   const [round, setRound] = useState<Round | null>(null);
   const [progress, setProgress] = useState(loadAll);
-  const [showProgress, setShowProgress] = useState(false);
+  const [stats, setStats] = useState(loadStats);
+  // Knowledge from before trophies existed counts too
+  const [earned, setEarned] = useState(() => award(loadEarned(), progress, stats));
+  const [won, setWon] = useState<string[]>([]);  // trophies raised during this round
+  const [page, setPage] = useState<'home' | 'progress' | 'trophies'>('home');
   const [sound, setSound] = useState(soundEnabled);
 
   // Apply a downloaded app update only on the home screen, never mid-round
@@ -33,6 +39,23 @@ export function App() {
     return () => document.removeEventListener('click', onClick, true);
   }, []);
 
+  const begin = (r: Round) => { setWon([]); setPage('home'); setRound(r); };
+  /** Saves the new numbers and returns everything won during this round so far. */
+  const updateTrophies = (p: AllProgress, s: Stats): string[] => {
+    const now = award(earned, p, s);
+    const all = [...new Set([...won, ...raised(earned, now)])];
+    setStats(s);
+    setEarned(now);
+    setWon(all);
+    saveTrophies(s, now);
+    return all;
+  };
+  const finish = (r: Round) => {
+    const all = updateTrophies(progress, finishRound(stats, r));
+    (all.length > 0 || r.outcomes.every((o) => o === 'first') ? playFanfare : playRoundEnd)();
+    setRound(r);
+  };
+
   const pick = (id: string) => {
     if (!round) return;
     const r = answer(round, id);
@@ -44,10 +67,13 @@ export function App() {
       // Saved after every answer, so quitting mid-round loses nothing
       const old = progress[r.mode];
       const p = record(old, id, outcome);
+      const mastered = statusOf(old, id) === 'learning' && statusOf(p, id) === 'known';
       if (outcome === 'missed') playWrong();
-      else if (statusOf(old, id) === 'learning' && statusOf(p, id) === 'known') playMastered();
+      else if (mastered) playMastered();
       else playCorrect(streak(r));
-      setProgress({ ...progress, [r.mode]: p });
+      const all = { ...progress, [r.mode]: p };
+      setProgress(all);
+      updateTrophies(all, { ...stats, bestStreak: Math.max(stats.bestStreak, streak(r)), comebacks: stats.comebacks + (mastered ? 1 : 0) });
       saveProgress(r.mode, p);
     }
     setRound(r);
@@ -56,40 +82,43 @@ export function App() {
   const practise = (mode: Mode, ids: string[]) => {
     if (ids.length === 0) return;
     const regions = [...new Set(ids.map((id) => country(id).region))];
-    setShowProgress(false);
-    setRound(fromQuestions({ mode, regions, level: settings.level }, shuffle(ids)));
+    begin(fromQuestions({ mode, regions, level: settings.level }, shuffle(ids)));
   };
   const hardOnes = difficult(progress[settings.mode]);
   const practiseHardOnes = () => practise(settings.mode, hardOnes.slice(0, settings.length === ENDLESS ? 20 : settings.length));
   const advance = () => {
     if (!round) return;
     const r = next(round);
-    if (isFinished(r)) (r.outcomes.every((o) => o === 'first') ? playFanfare : playRoundEnd)();
-    setRound(r);
+    if (isFinished(r)) finish(r);
+    else setRound(r);
   };
   const exit = () => {
     if (round?.endless && round.outcomes.length > 0) {
-      playRoundEnd();
-      setRound(stop(round));
+      finish(stop(round));
       return;
     }
     if (round && round.outcomes.length > 0 && !window.confirm(t.confirmQuit)) return;
     setRound(null);
   };
 
-  if (!round && showProgress) {
-    return <ProgressView mode={settings.mode} onMode={(mode) => change({ ...settings, mode })} progress={progress[settings.mode]} onBack={() => setShowProgress(false)} onPractise={practiseHardOnes} />;
+  if (!round && page === 'trophies') {
+    return <Trophies progress={progress} stats={stats} earned={earned} onBack={() => setPage('home')} />;
+  }
+  if (!round && page === 'progress') {
+    return <ProgressView mode={settings.mode} onMode={(mode) => change({ ...settings, mode })} progress={progress[settings.mode]} onBack={() => setPage('home')} onPractise={practiseHardOnes} />;
   }
   if (!round) {
     return (
       <Home
         settings={settings}
         onChange={change}
-        onStart={() => setRound(startRound(settings))}
+        onStart={() => begin(startRound(settings))}
         known={countCountries(progress[settings.mode], settings.mode, 'known')}
         difficult={hardOnes.length}
         onDifficult={practiseHardOnes}
-        onProgress={() => setShowProgress(true)}
+        onProgress={() => setPage('progress')}
+        medals={medalCount(earned)}
+        onTrophies={() => setPage('trophies')}
         sound={sound}
         onSound={() => { setSoundEnabled(!sound); setSound(!sound); if (!sound) playCorrect(1); }}
       />
@@ -99,7 +128,8 @@ export function App() {
     return (
       <Result
         round={round}
-        onAgain={() => setRound(startRound(settings))}
+        won={<NewTrophies ids={won} earned={earned} />}
+        onAgain={() => begin(startRound(settings))}
         onPractise={(ids) => practise(round.mode, ids)}
         onHome={() => setRound(null)}
       />

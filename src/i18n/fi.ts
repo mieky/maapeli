@@ -1,4 +1,5 @@
 import type { RegionId } from '../data';
+import type { Feat } from '../engine/trophies';
 import type { Clue, Direction } from '../ui/geo';
 import type { Mode } from '../data/modes';
 import capitalNames from './capitals.fi.json';
@@ -26,6 +27,15 @@ const hardTexts: Record<Mode, string> = {
   find: 'Kaikki maat, yksi yritys',
   flags: 'Kaikki maat, samannäköisiä lippuja',
   capitals: 'Kaikki maat, kuusi vaihtoehtoa',
+};
+
+const feats: Record<Feat, { name: string; text: string }> = {
+  rounds: { name: 'Ahkera pelaaja', text: 'Pelaa kierroksia loppuun' },
+  perfect: { name: 'Virheetön', text: 'Kaikki oikein ensimmäisellä' },
+  bestStreak: { name: 'Putki päällä', text: 'Oikeita vastauksia peräkkäin' },
+  comebacks: { name: 'Sisukas', text: 'Opi maa, joka meni väärin' },
+  longest: { name: 'Kestävyys', text: 'Vastauksia loputtomassa pelissä' },
+  known: { name: 'Maailman tuntija', text: 'Osaa maita kaikissa peleissä' },
 };
 
 export const fi = {
@@ -93,6 +103,14 @@ export const fi = {
   home: 'Alkuun',
   back: 'Takaisin',
   countriesOf: (n: number, total: number) => `${n}/${total} maata`,
+  trophies: 'Trofeet',
+  medals: (n: number, total: number) => `${n}/${total} mitalia`,
+  playing: 'Pelaaminen',
+  feats,
+  tiers: ['', 'Pronssi', 'Hopea', 'Kulta'],
+  nextTier: (tier: number, n: number, goal: number) => `${['Pronssiin', 'Hopeaan', 'Kultaan'][tier]} ${n}/${goal}`,
+  newTrophy: 'Uusi trofee!',
+  newTrophies: 'Uusia trofeita!',
   status: { known: 'Osaat tämän!', learning: 'Harjoittelussa', unseen: 'Ei vielä kysytty' },
   legend: {
     known: (n: number) => `Osaan ${n}`,

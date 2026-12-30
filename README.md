@@ -7,6 +7,7 @@ A browser game for learning the countries of the world, made for kids and touch 
 - Three games: find the country on the map, recognise its flag, know its capital
 - One continent at a time or the whole world
 - Easy level (best-known countries, a hint and a second try) and hard level (all 197 countries, one try)
+- Trophies from bronze to gold for each continent and for playing
 - Progress map, and practice rounds for the countries you don't know yet
 - Works offline when added to the home screen; progress stays on the device
 
