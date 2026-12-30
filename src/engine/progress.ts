@@ -1,0 +1,54 @@
+import { countries, type RegionId } from '../data';
+import type { Outcome } from './round';
+
+const KEY = 'maapeli.progress.find';  // one record per game mode
+const KNOWN_STREAK = 2;  // needed once a country has been missed; otherwise one is enough
+
+export interface Entry {
+  streak: number;  // first-try answers in a row
+  misses: number;  // times not found on the first try
+}
+/** Only countries that have been asked. */
+export type Progress = Record<string, Entry>;
+export type Status = 'unseen' | 'learning' | 'known';
+
+export function record(p: Progress, id: string, outcome: Outcome): Progress {
+  const e = p[id] ?? { streak: 0, misses: 0 };
+  return { ...p, [id]: outcome === 'first' ? { ...e, streak: e.streak + 1 } : { streak: 0, misses: e.misses + 1 } };
+}
+
+export function statusOf(p: Progress, id: string): Status {
+  const e = p[id];
+  if (!e) return 'unseen';
+  return e.streak >= (e.misses > 0 ? KNOWN_STREAK : 1) ? 'known' : 'learning';
+}
+
+export function countCountries(p: Progress, status: Status, region?: RegionId): number {
+  return countries.filter((c) => (!region || c.region === region) && statusOf(p, c.id) === status).length;
+}
+
+/** Missed at some point and not yet known again; the weakest first. */
+export function difficult(p: Progress): string[] {
+  return Object.entries(p)
+    .filter(([id]) => statusOf(p, id) === 'learning')
+    .sort(([, a], [, b]) => a.streak - b.streak || b.misses - a.misses)
+    .map(([id]) => id);
+}
+
+const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0;
+
+export function parseProgress(raw: unknown): Progress {
+  if (typeof raw !== 'object' || raw === null) return {};
+  const out: Progress = {};
+  for (const c of countries) {
+    const e = (raw as Record<string, Partial<Entry> | undefined>)[c.id];
+    if (e && isCount(e.streak) && isCount(e.misses)) out[c.id] = { streak: e.streak, misses: e.misses };
+  }
+  return out;
+}
+export function loadProgress(): Progress {
+  try { return parseProgress(JSON.parse(localStorage.getItem(KEY) ?? 'null')); } catch { return {}; }
+}
+export function saveProgress(p: Progress): void {
+  try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* no storage */ }
+}

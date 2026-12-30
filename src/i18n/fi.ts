@@ -1,0 +1,68 @@
+import type { RegionId } from '../data';
+import countryNames from './countries.fi.json';
+
+// All text shown in the game. To add a language: copy this file, translate it,
+// generate its country names in scripts/build-data.mjs and pick it in index.ts.
+const regionNames: Record<RegionId, string> = {
+  europe: 'Eurooppa',
+  asia: 'Aasia',
+  africa: 'Afrikka',
+  'north-america': 'Pohjois- ja Väli-Amerikka',
+  'south-america': 'Etelä-Amerikka',
+  oceania: 'Oseania',
+};
+
+export const fi = {
+  countries: countryNames as Record<string, string>,
+  regions: regionNames,
+  world: 'Koko maailma',
+  soundOn: 'Äänet päällä',
+  soundOff: 'Äänet pois',
+  myProgress: 'Osaamiseni',
+  youKnow: (n: number, total: number) => `Osaat ${n}/${total} maata`,
+  practiseHard: 'Treenaa vaikeita',
+  hardWaiting: (n: number) => (n === 0 ? 'Ei treenattavaa juuri nyt' : n === 1 ? '1 maa odottaa' : `${n} maata odottaa`),
+  where: 'Missä pelataan?',
+  level: 'Vaikeustaso',
+  easy: 'Helppo',
+  easyText: 'Tutuimmat maat, kaksi yritystä ja vihje',
+  hard: 'Vaikea',
+  hardText: 'Kaikki maat, yksi yritys',
+  howMany: 'Montako maata?',
+  play: (n: number) => `Pelaa: ${n} maata`,
+  version: 'versio',
+  quit: 'Lopeta',
+  confirmQuit: 'Lopetetaanko kierros?',
+  findOnMap: 'Etsi kartalta',
+  questionOf: (i: number, total: number) => `Kysymys ${i} / ${total}`,
+  askHelp: 'Napauta oikeaa maata. Karttaa voi lähentää kahdella sormella.',
+  thatIs: (name: string) => `Tuossa on ${name}.`,
+  tryAgain: 'Kokeile vielä! Oikea maa on yksi näistä värillisistä.',
+  correct: 'Oikein!',
+  correctSecond: 'Oikein, löysit sen!',
+  shownInGreen: (name: string) => `${name} näkyy nyt vihreänä.`,
+  next: 'Seuraava',
+  results: 'Tulokset',
+  map: 'Kartta',
+  zoomIn: 'Lähennä',
+  zoomOut: 'Loitonna',
+  perfect: 'Täydellistä!',
+  great: 'Hienosti meni!',
+  goodPractice: 'Hyvä harjoitus!',
+  countriesFound: 'maata löytyi',
+  onFirstTry: (n: number) => `${n} ensimmäisellä yrityksellä`,
+  worthPractising: 'Näitä kannattaa harjoitella',
+  practiseThese: 'Harjoittele näitä',
+  newRound: 'Uusi kierros',
+  home: 'Alkuun',
+  back: 'Takaisin',
+  countriesOf: (n: number, total: number) => `${n}/${total} maata`,
+  status: { known: 'Osaat tämän!', learning: 'Harjoittelussa', unseen: 'Ei vielä kysytty' },
+  legend: {
+    known: (n: number) => `Osaan ${n}`,
+    learning: (n: number) => `Harjoittelussa ${n}`,
+    unseen: (n: number) => `Kysymättä ${n}`,
+  },
+};
+
+export type Strings = typeof fi;

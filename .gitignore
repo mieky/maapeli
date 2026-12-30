@@ -1,0 +1,17 @@
+node_modules
+dist
+dev-dist
+coverage
+
+
+# Environment and local settings
+.env
+.env.*
+*.local
+.vscode/
+.idea/
+.claude/
+
+# Logs and OS files
+*.log
+.DS_Store

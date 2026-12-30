@@ -1,0 +1,75 @@
+// Map projections and shapes. The same data can later be drawn on a globe (geoOrthographic).
+import { geoAzimuthalEqualArea, geoNaturalEarth1, geoPath, geoArea, type GeoProjection } from 'd3-geo';
+import { feature } from 'topojson-client';
+import type { Topology, GeometryCollection } from 'topojson-specification';
+import type { Feature, Geometry, MultiPoint, Polygon } from 'geojson';
+import world from '../data/world.json';
+import { countries, type RegionId } from '../data';
+
+export type MapId = RegionId | 'world';
+
+const topo = world as unknown as Topology<{ countries: GeometryCollection }>;
+export const shapes: { id: string; geo: Feature<Geometry> }[] =
+  feature(topo, topo.objects.countries).features.map((f) => ({ id: String(f.id ?? ''), geo: f }));
+export const shapeOf = new Map(shapes.filter((s) => s.id).map((s) => [s.id, s.geo]));
+
+/** Largest single polygon: overseas parts must not affect a country's size on the map. */
+function mainPart(geo: Feature<Geometry>): Polygon | null {
+  const g = geo.geometry;
+  if (g.type === 'Polygon') return g;
+  if (g.type !== 'MultiPolygon') return null;
+  let best: Polygon | null = null;
+  let bestArea = -1;
+  for (const coordinates of g.coordinates) {
+    const p: Polygon = { type: 'Polygon', coordinates };
+    const a = geoArea(p);
+    if (a > bestArea) { bestArea = a; best = p; }
+  }
+  return best;
+}
+const mainParts = new Map(countries.map((c) => {
+  const s = shapeOf.get(c.id);
+  return [c.id, s ? mainPart(s) : null] as const;
+}));
+
+// Centre of the projection and the points that must fit on screen
+const views: Record<MapId, { rotate: [number, number]; points: [number, number][] }> = {
+  europe: { rotate: [-14, -52], points: [[-24, 65], [-10, 36], [15, 34.5], [34, 34.5], [45, 47], [28, 71.5], [47, 60]] },
+  asia: { rotate: [-88, -28], points: [[27, 38], [43, 12], [95, -9], [140, -10], [146, 44], [65, 55], [120, 54]] },
+  africa: { rotate: [-17, -2], points: [[-25, 16], [10, 37.5], [58, -20], [20, -35], [51, 12]] },
+  'north-america': { rotate: [94, -40], points: [[-165, 62], [-53, 47], [-81, 7], [-59.5, 13], [-100, 76], [-65, 72]] },
+  'south-america': { rotate: [60, 22], points: [[-81.5, -4], [-34.5, -8], [-70, -55.5], [-72, 12.5]] },
+  oceania: { rotate: [-165, 17], points: [[113, -25], [146, -44], [170, -47], [134, 9], [171, 12], [-171, -14], [-173, -21]] },
+  world: { rotate: [-11, 0], points: [[-168, 0], [190, 0], [11, 80], [11, -56]] },
+};
+
+export interface Placed { id: string; d: string }
+export interface Spot { id: string; x: number; y: number; size: number; box: [[number, number], [number, number]] }
+export interface Layout { paths: Placed[]; spots: Map<string, Spot> }
+
+export function layout(map: MapId, width: number, height: number, pad = 14): Layout {
+  const v = views[map];
+  const projection: GeoProjection = map === 'world' ? geoNaturalEarth1() : geoAzimuthalEqualArea().clipAngle(100);
+  const fit: MultiPoint = { type: 'MultiPoint', coordinates: v.points };
+  projection.rotate(v.rotate).fitExtent([[pad, pad], [Math.max(width - pad, pad + 1), Math.max(height - pad, pad + 1)]], fit);
+  const path = geoPath(projection).digits(1);
+  const paths: Placed[] = [];
+  for (const s of shapes) {
+    const d = path(s.geo);
+    if (d) paths.push({ id: s.id, d });
+  }
+  const spots = new Map<string, Spot>();
+  for (const c of countries) {
+    const p = projection(c.point);
+    if (!p) continue;
+    const main = mainParts.get(c.id);
+    const box = main ? path.bounds(main) : null;
+    const ok = box && Number.isFinite(box[0][0]);
+    spots.set(c.id, {
+      id: c.id, x: p[0], y: p[1],
+      size: main && ok ? Math.sqrt(path.area(main)) : 0,
+      box: ok ? box : [[p[0], p[1]], [p[0], p[1]]],
+    });
+  }
+  return { paths, spots };
+}

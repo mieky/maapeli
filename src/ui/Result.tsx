@@ -1,0 +1,29 @@
+import { countryName, t } from '../i18n';
+import type { Round } from '../engine/round';
+
+interface Props { round: Round; onAgain: () => void; onPractise: (ids: string[]) => void; onHome: () => void }
+
+export function Result({ round: r, onAgain, onPractise, onHome }: Props) {
+  const first = r.outcomes.filter((o) => o === 'first').length;
+  const found = r.outcomes.filter((o) => o !== 'missed').length;
+  const total = r.questions.length;
+  const retry = r.questions.filter((_, i) => r.outcomes[i] !== 'first');
+  const title = first === total ? t.perfect : found >= total * 0.7 ? t.great : t.goodPractice;
+  return (
+    <main className="home result">
+      <h1>{title}</h1>
+      <p className="score"><strong>{found}/{total}</strong> {t.countriesFound}{r.level === 'easy' && first < found ? `, ${t.onFirstTry(first)}` : ''}.</p>
+      {retry.length > 0 && (
+        <>
+          <h2>{t.worthPractising}</h2>
+          <ul className="names">{retry.map((id) => <li key={id}>{countryName(id)}</li>)}</ul>
+        </>
+      )}
+      <div className="stack">
+        {retry.length > 0 && <button className="primary" onClick={() => onPractise(retry)}>{t.practiseThese}</button>}
+        <button className={retry.length ? 'secondary' : 'primary'} onClick={onAgain}>{t.newRound}</button>
+        <button className="secondary" onClick={onHome}>{t.home}</button>
+      </div>
+    </main>
+  );
+}

@@ -1,0 +1,142 @@
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { select } from 'd3-selection';
+import 'd3-transition';
+import { zoom, zoomIdentity, type ZoomBehavior } from 'd3-zoom';
+import { country } from '../data';
+import { t as text } from '../i18n';
+import { layout, type Layout, type MapId } from './geo';
+
+const RING = 9;            // marker radius on screen, px
+const TOUCH = 24;          // a tap this close to a marker counts, px
+const SMALL = 13;          // countries smaller than this on screen get a marker, px
+const MAX_ZOOM = 40;
+const WORLD_RING_ZOOM = 3; // on the world map markers would cover everything before this
+
+export type Mark = 'ok' | 'bad' | 'reveal' | 'known' | 'learning' | 'unseen' | 'selected';
+interface Props {
+  map: MapId;
+  /** Countries that can be tapped; others are drawn grey. */
+  active: Set<string>;
+  marks: Record<string, Mark>;
+  /** Zoom to this country (when the correct answer is revealed). */
+  focus: string | null;
+  /** The view returns to the start when this changes. */
+  resetKey: number;
+  /** Everything under the finger: a small country's marker and the country beneath it. */
+  onTap: (ids: string[]) => void;
+}
+
+const Shapes = memo(function Shapes({ data, active, marks }: { data: Layout; active: Set<string>; marks: Record<string, Mark> }) {
+  const cls = (id: string) => (marks[id] ? `m-${marks[id]}` : active.has(id) ? `c${country(id).color}` : 'off');
+  return (
+    <>
+      {data.paths.map((p, i) => <path key={i} d={p.d} data-id={p.id || undefined} className={cls(p.id)} />)}
+      {[...data.spots.values()].filter((s) => active.has(s.id) || marks[s.id]).map((s) => (
+        <circle key={s.id} cx={s.x} cy={s.y} data-spot={s.id} className={`ring ${cls(s.id)}`} />
+      ))}
+    </>
+  );
+});
+
+export function MapView({ map, active, marks, focus, resetKey, onTap }: Props) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const svg = useRef<SVGSVGElement>(null);
+  const g = useRef<SVGGElement>(null);
+  const zoomer = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
+  const k = useRef(1);
+  const [size, setSize] = useState<[number, number]>([0, 0]);
+
+  useLayoutEffect(() => {
+    const el = wrap.current!;
+    const measure = () => setSize([el.clientWidth, el.clientHeight]);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const [w, h] = size;
+  const data = useMemo(() => (w && h ? layout(map, w, h) : null), [map, w, h]);
+
+  // Lines and markers keep their size on screen while zooming
+  const rescale = () => {
+    if (!g.current || !data) return;
+    const z = k.current;
+    g.current.setAttribute('stroke-width', String(0.8 / z));
+    g.current.querySelectorAll<SVGCircleElement>('[data-spot]').forEach((c) => {
+      const s = data.spots.get(c.dataset.spot!);
+      c.setAttribute('r', s && s.size * z < SMALL && (map !== 'world' || z >= WORLD_RING_ZOOM || marks[s.id] === 'reveal') ? String(RING / z) : '0');
+    });
+  };
+
+  useEffect(() => {
+    if (!data) return;
+    const z = zoom<SVGSVGElement, unknown>()
+      .scaleExtent([1, MAX_ZOOM])
+      .extent([[0, 0], [w, h]])
+      .translateExtent([[-w * 0.25, -h * 0.25], [w * 1.25, h * 1.25]])
+      .clickDistance(8)
+      .on('zoom', (e) => {
+        g.current?.setAttribute('transform', e.transform.toString());
+        if (e.transform.k !== k.current) { k.current = e.transform.k; rescale(); }
+      });
+    zoomer.current = z;
+    const sel = select(svg.current!);
+    // No double-tap zoom: quick taps are answers
+    sel.call(z).on('dblclick.zoom', null).call(z.transform, zoomIdentity);
+    rescale();
+    return () => { sel.interrupt(); sel.on('.zoom', null); };
+  }, [data]);
+
+  useLayoutEffect(rescale, [data, active, marks]);
+
+  useEffect(() => {
+    if (!zoomer.current || !data) return;
+    select(svg.current!).transition().duration(350).call(zoomer.current.transform, zoomIdentity);
+  }, [resetKey]);
+
+  useEffect(() => {
+    const s = focus ? data?.spots.get(focus) : undefined;
+    if (!s || !zoomer.current) return;
+    const [[x0, y0], [x1, y1]] = s.box;
+    const span = Math.max(x1 - x0, y1 - y0, 1);
+    const scale = Math.min(12, Math.max(1, (Math.min(w, h) * 0.3) / span));
+    // Large countries are already in view
+    const t = scale < 1.3 ? zoomIdentity : zoomIdentity.translate(w / 2, h / 2).scale(scale).translate(-s.x, -s.y);
+    select(svg.current!).transition().duration(700).call(zoomer.current.transform, t);
+  }, [focus, data]);
+
+  const tap = (e: MouseEvent<SVGSVGElement>) => {
+    if (!data || !g.current) return;
+    const m = g.current.getScreenCTM();
+    if (!m) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    const ids: string[] = [];
+    const under = (e.target as Element).getAttribute('data-id');
+    if (under && active.has(under)) ids.push(under);
+    let near: string | null = null;
+    let best = TOUCH / k.current;
+    for (const s of data.spots.values()) {
+      if (!active.has(s.id) || s.size * k.current >= SMALL) continue;
+      const dist = Math.hypot(s.x - p.x, s.y - p.y);
+      if (dist < best) { best = dist; near = s.id; }
+    }
+    if (near && near !== under) ids.push(near);
+    if (ids.length) onTap(ids);
+  };
+
+  const step = (f: number) => {
+    if (zoomer.current) select(svg.current!).transition().duration(250).call(zoomer.current.scaleBy, f);
+  };
+
+  return (
+    <div className="map" ref={wrap}>
+      <svg ref={svg} width={w} height={h} onClick={tap} role="img" aria-label={text.map}>
+        <g ref={g}>{data && <Shapes data={data} active={active} marks={marks} />}</g>
+      </svg>
+      <div className="zoom">
+        <button onClick={() => step(2)} aria-label={text.zoomIn}>+</button>
+        <button onClick={() => step(0.5)} aria-label={text.zoomOut}>−</button>
+      </div>
+    </div>
+  );
+}
