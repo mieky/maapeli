@@ -19,9 +19,9 @@ const regionNames: Record<RegionId, string> = {
 const directions: Record<Direction, string> = { north: 'pohjoisempana', south: 'etelämpänä', east: 'idempänä', west: 'lännempänä' };
 const modeNames: Record<Mode, string> = { find: 'Kartta', flags: 'Liput', capitals: 'Pääkaupungit' };
 const easyTexts: Record<Mode, string> = {
-  find: 'Tutuimmat maat, kaksi yritystä ja vihje',
-  flags: 'Tutuimmat maat, kolme vaihtoehtoa',
-  capitals: 'Tutuimmat maat, kolme vaihtoehtoa',
+  find: 'Tutuimmat maat ensin, kaksi yritystä ja vihje',
+  flags: 'Tutuimmat maat ensin, kolme vaihtoehtoa',
+  capitals: 'Tutuimmat maat ensin, kolme vaihtoehtoa',
 };
 const hardTexts: Record<Mode, string> = {
   find: 'Kaikki maat, yksi yritys',

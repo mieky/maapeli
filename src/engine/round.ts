@@ -1,5 +1,6 @@
 import { country, regions, type Country, type RegionId } from '../data';
 import { askable, identical, lookalikes, type Mode } from '../data/modes';
+import { statusOf, type Progress } from './progress';
 import { sample, shuffle, type Rng } from './shuffle';
 
 export type Level = 'easy' | 'hard';
@@ -32,9 +33,40 @@ export interface Round {
   reverse: boolean;          // flags and capitals: from the name to the flag, or from the capital to the country
 }
 
-export function startRound(s: Settings, rng: Rng = Math.random): Round {
-  if (s.length === ENDLESS) return prepare(topUp({ ...fromQuestions(s, []), endless: true }, rng), rng);
-  return fromQuestions(s, sample(pool(s), s.length, rng).map((c) => c.id), rng);
+/**
+ * What to ask next, the most useful first, so that every country gets its turn: new countries,
+ * mixed with ones still being learned, then known ones starting from the longest unasked.
+ * The easy level starts from the best-known countries. Once all of those on a continent have
+ * been asked, it brings in the rest little by little.
+ */
+export function plan(s: Pick<Settings, 'mode' | 'regions' | 'level'>, progress: Progress, rng: Rng = Math.random): string[] {
+  const all = shuffle(pool({ ...s, level: 'hard' }), rng);
+  const isNew = (c: Country) => statusOf(progress, c.id) === 'unseen';
+  const basic = (c: Country) => s.level === 'hard' || c.easy;
+  const locked = new Set(all.filter((c) => basic(c) && isNew(c)).map((c) => c.region));
+  const oldestFirst = (cs: Country[]) => [...cs].sort((a, b) => (progress[a.id]?.seen ?? 0) - (progress[b.id]?.seen ?? 0));
+
+  const learning = oldestFirst(all.filter((c) => statusOf(progress, c.id) === 'learning'));
+  const extra = all.filter((c) => isNew(c) && !basic(c) && !locked.has(c.region));
+  const main = [...all.filter((c) => isNew(c) && basic(c)), ...oldestFirst(all.filter((c) => statusOf(progress, c.id) === 'known'))];
+
+  const out: string[] = [];
+  const take = (...from: Country[][]) => {
+    const c = from.find((list) => list.length > 0)?.shift();
+    if (c) out.push(c.id);
+  };
+  while (learning.length + extra.length + main.length > 0) {
+    take(main, extra, learning);
+    take(learning, main, extra);
+    take(extra, main, learning);
+  }
+  return out;
+}
+
+export function startRound(s: Settings, progress: Progress = {}, rng: Rng = Math.random): Round {
+  const planned = plan(s, progress, rng);
+  if (s.length === ENDLESS) return prepare(topUp({ ...fromQuestions(s, planned, rng), endless: true }, rng), rng);
+  return fromQuestions(s, shuffle(planned.slice(0, s.length), rng), rng);
 }
 
 export function fromQuestions(s: Pick<Settings, 'mode' | 'regions' | 'level'>, questions: string[], rng: Rng = Math.random): Round {
@@ -51,7 +83,7 @@ function prepare(r: Round, rng: Rng): Round {
   const flags = r.mode === 'flags';
   const similar = flags ? lookalikes(id) : [];
   const banned = new Set([id, ...(flags ? identical(id) : []), ...(r.level === 'easy' ? similar : [])]);
-  const from = (regionIds: RegionId[]) => shuffle(pool({ mode: r.mode, level: r.level, regions: regionIds }).map((c) => c.id), rng);
+  const from = (regionIds: RegionId[]) => shuffle(pool({ mode: r.mode, level: optionLevel(r, id), regions: regionIds }).map((c) => c.id), rng);
   // Wrong options: look-alike flags (hard), then the same region, then anywhere if that is not enough
   const candidates = [...(r.level === 'hard' ? sample(similar, MAX_LOOKALIKES, rng) : []), ...from([country(id).region]), ...from(regions)];
   const wrong: string[] = [];
@@ -66,16 +98,19 @@ function prepare(r: Round, rng: Rng): Round {
   return { ...r, options: shuffle([id, ...wrong], rng), reverse: rng() < chance };
 }
 
-/** Keeps enough questions queued on an endless round; never the same country twice in a row. */
+/** Keeps enough questions queued on an endless round: the longest unasked, with a new country now and then. */
 function topUp(r: Round, rng: Rng): Round {
-  let questions = r.questions;
+  const questions = [...r.questions];
   while (questions.length - r.index <= REPEAT_AFTER + 1) {
-    const more = shuffle(pool(r).map((c) => c.id), rng);
-    if (more.length > 1 && more[0] === questions[questions.length - 1]) more.push(more.shift() as string);
-    questions = [...questions, ...more];
+    const asked = [...new Set([...questions].reverse())].reverse();  // by last appearance, oldest first
+    const fresh = shuffle(pool({ ...r, level: 'hard' }).map((c) => c.id).filter((id) => !questions.includes(id)), rng);
+    questions.push(...asked.slice(0, 2), ...fresh.slice(0, 1));
   }
   return { ...r, questions };
 }
+
+/** Wrong options for a lesser-known country come from all countries: among famous ones it would stand out. */
+const optionLevel = (r: Round, id: string): Level => (country(id).easy ? r.level : 'hard');
 
 function finish(r: Round, outcome: Outcome, rng: Rng): Round {
   const done: Round = { ...r, phase: 'done', outcomes: [...r.outcomes, outcome] };
@@ -119,7 +154,7 @@ export function answer(r: Round, picked: string, rng: Rng = Math.random): Round 
   const wrong = [...r.wrong, picked];
   if (r.level === 'easy' && r.phase === 'ask') {
     if (r.mode !== 'find') return { ...r, phase: 'retry', wrong };
-    const others = pool({ mode: 'find', regions: [country(t).region], level: 'easy' }).filter((c) => c.id !== t && c.id !== picked);
+    const others = pool({ mode: 'find', regions: [country(t).region], level: optionLevel(r, t) }).filter((c) => c.id !== t && c.id !== picked);
     const hint = shuffle([t, ...sample(others, HINT_SIZE - 1, rng).map((c) => c.id)], rng);
     return { ...r, phase: 'retry', hint, wrong };
   }

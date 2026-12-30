@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { country } from '../data';
 import type { Mode } from '../data/modes';
-import { answer, fromQuestions, ENDLESS, isFinished, next, startRound, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
+import { answer, fromQuestions, ENDLESS, isFinished, next, plan, startRound, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
 import { loadSettings, saveSettings } from '../engine/settings';
 import { countCountries, difficult, loadAll, record, saveProgress, statusOf, type AllProgress } from '../engine/progress';
 import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, type Stats } from '../engine/trophies';
@@ -112,7 +112,8 @@ export function App() {
       <Home
         settings={settings}
         onChange={change}
-        onStart={() => begin(startRound(settings))}
+        available={plan(settings, progress[settings.mode]).length}
+        onStart={() => begin(startRound(settings, progress[settings.mode]))}
         known={countCountries(progress[settings.mode], settings.mode, 'known')}
         difficult={hardOnes.length}
         onDifficult={practiseHardOnes}
@@ -129,7 +130,7 @@ export function App() {
       <Result
         round={round}
         won={<NewTrophies ids={won} earned={earned} />}
-        onAgain={() => begin(startRound(settings))}
+        onAgain={() => begin(startRound(settings, progress[settings.mode]))}
         onPractise={(ids) => practise(round.mode, ids)}
         onHome={() => setRound(null)}
       />

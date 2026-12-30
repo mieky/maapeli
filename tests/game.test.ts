@@ -3,7 +3,7 @@ import { countries, regions } from '../src/data';
 import fs from 'node:fs';
 import { identical, lookalikes, modes, NO_CAPITAL } from '../src/data/modes';
 import { capitalName, countryName } from '../src/i18n';
-import { answer, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, target } from '../src/engine/round';
+import { answer, plan, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, target } from '../src/engine/round';
 import { difficult, parseProgress, record, statusOf } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
 import { mulberry32 } from '../src/engine/shuffle';
@@ -49,13 +49,14 @@ describe('progress', () => {
     p = record(p, 'NO', 'missed');
     expect(difficult(p)).toEqual(['NO', 'SE']);
     expect(parseProgress({ FI: { streak: 1, misses: 0 }, XX: { streak: 1, misses: 0 }, SE: 'x' })).toEqual({ FI: { streak: 1, misses: 0 } });
+    expect(parseProgress(record({}, 'FI', 'first', 5))).toEqual({ FI: { streak: 1, misses: 0, seen: 5 } });
   });
 });
 
 describe('round', () => {
   const easy = { mode: 'find' as const, regions: ['europe' as const], level: 'easy' as const };
   it('asks distinct countries from the chosen pool', () => {
-    const r = startRound({ ...easy, length: 10 }, mulberry32(1));
+    const r = startRound({ ...easy, length: 10 }, {}, mulberry32(1));
     expect(new Set(r.questions).size).toBe(10);
     const ids = pool(easy).map((c) => c.id);
     expect(r.questions.every((q) => ids.includes(q))).toBe(true);
@@ -80,7 +81,7 @@ describe('round', () => {
   });
   it('endless: never runs out, never repeats back to back, and brings misses back soon', () => {
     const rng = mulberry32(3);
-    let r = startRound({ mode: 'find', regions: ['oceania'], level: 'hard', length: ENDLESS }, rng);
+    let r = startRound({ mode: 'find', regions: ['oceania'], level: 'hard', length: ENDLESS }, {}, rng);
     const missedAt: number[] = [];
     for (let i = 0; i < 200; i++) {
       expect(isFinished(r)).toBe(false);
@@ -96,7 +97,7 @@ describe('round', () => {
     expect(s.questions).toHaveLength(200);
   });
   it('endless works with the smallest pool', () => {
-    let r = startRound({ mode: 'find', regions: ['oceania'], level: 'easy', length: ENDLESS }, mulberry32(4));
+    let r = startRound({ mode: 'find', regions: ['oceania'], level: 'easy', length: ENDLESS }, {}, mulberry32(4));
     for (let i = 0; i < 50; i++) r = next(answer(r, target(r)));
     expect(isFinished(r)).toBe(false);
   });
@@ -179,5 +180,54 @@ describe('trophies', () => {
     };
     expect(play(4)).toEqual(zero);
     expect(play(5)).toEqual({ ...zero, rounds: 1, perfect: 1 });
+  });
+});
+
+describe('question order', () => {
+  const europe = countries.filter((c) => c.region === 'europe');
+  /** Plays rounds of ten; `right` decides each answer. Returns the questions of every round. */
+  const play = (level: 'easy' | 'hard', rounds: number, right: (id: string) => boolean, seed: number) => {
+    const rng = mulberry32(seed);
+    let progress = {};
+    let clock = 1;
+    const asked: string[][] = [];
+    for (let i = 0; i < rounds; i++) {
+      const { questions } = startRound({ mode: 'find', level, regions: ['europe'], length: 10 }, progress, rng);
+      asked.push(questions);
+      for (const id of questions) progress = record(progress, id, right(id) ? 'first' : 'missed', clock++);
+    }
+    return asked;
+  };
+  it('hard: every country comes up before any is repeated', () => {
+    for (let seed = 1; seed <= 20; seed++) expect(new Set(play('hard', 5, () => true, seed).flat()).size).toBe(europe.length);
+  });
+  it('easy: starts from the best-known countries, then covers the whole continent', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const rounds = play('easy', 12, () => true, seed);
+      const easy = europe.filter((c) => c.easy).map((c) => c.id);
+      expect(rounds[0]!.every((id) => easy.includes(id))).toBe(true);
+      expect(new Set(rounds.slice(0, 2).flat()).size).toBe(easy.length);
+      expect(new Set(rounds.flat()).size).toBe(europe.length);
+      for (const r of rounds) expect(new Set(r).size).toBe(r.length);
+    }
+  });
+  it('missed countries come back without crowding out new ones', () => {
+    const rounds = play('hard', 9, (id) => id.charCodeAt(0) % 2 === 0, 3);
+    expect(new Set(rounds.flat()).size).toBe(europe.length);
+    expect(rounds[1]!.some((id) => rounds[0]!.includes(id))).toBe(true);
+  });
+  it('endless easy also reaches every country', () => {
+    let r = startRound({ mode: 'find', level: 'easy', regions: ['europe'], length: ENDLESS }, {}, mulberry32(6));
+    for (let i = 0; i < 120; i++) r = next(answer(r, target(r)));
+    expect(new Set(r.questions.slice(0, 120)).size).toBe(europe.length);
+  });
+  it('a lesser-known country is not the only odd one among the hints', () => {
+    const r = answer(fromQuestions({ mode: 'find', level: 'easy', regions: ['europe'] }, ['HR']), 'FR', mulberry32(1));
+    expect(r.hint.filter((id) => !europe.find((c) => c.id === id)!.easy).length).toBeGreaterThan(1);
+  });
+  it('plans each country once', () => {
+    const p = plan({ mode: 'find', level: 'hard', regions }, { FI: { streak: 0, misses: 1 }, SE: { streak: 1, misses: 0 } });
+    expect(p).toHaveLength(197);
+    expect(new Set(p).size).toBe(197);
   });
 });

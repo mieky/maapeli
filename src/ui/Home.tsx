@@ -3,7 +3,7 @@ import { country, regions, type RegionId } from '../data';
 import { askable, modes, type Mode } from '../data/modes';
 import { LENGTHS } from '../engine/settings';
 import { t } from '../i18n';
-import { ENDLESS, pool, type Level, type Settings } from '../engine/round';
+import { ENDLESS, type Level, type Settings } from '../engine/round';
 import { trophies } from '../engine/trophies';
 import { layout } from './geo';
 
@@ -33,6 +33,8 @@ const ICONS: Record<Mode, ReactNode> = {
 interface Props {
   settings: Settings;
   onChange: (s: Settings) => void;
+  /** How many different countries a round can have now. */
+  available: number;
   onStart: () => void;
   known: number;
   difficult: number;
@@ -44,7 +46,7 @@ interface Props {
   onSound: () => void;
 }
 
-export function Home({ settings: s, onChange, onStart, known, difficult, onDifficult, onProgress, medals, onTrophies, sound, onSound }: Props) {
+export function Home({ settings: s, onChange, available, onStart, known, difficult, onDifficult, onProgress, medals, onTrophies, sound, onSound }: Props) {
   const all = s.regions.length === regions.length;
   const toggle = (id: RegionId) => {
     const has = s.regions.includes(id);
@@ -52,7 +54,7 @@ export function Home({ settings: s, onChange, onStart, known, difficult, onDiffi
     const picked = all ? [id] : has ? s.regions.filter((r) => r !== id) : [...s.regions, id];
     if (picked.length) onChange({ ...s, regions: regions.filter((r) => picked.includes(r)) });
   };
-  const n = Math.min(s.length, pool(s).length);
+  const n = Math.min(s.length, available);
   const total = askable(s.mode).length;
   const levels: { id: Level; name: string }[] = [{ id: 'easy', name: t.easy }, { id: 'hard', name: t.hard }];
   return (
@@ -74,7 +76,7 @@ export function Home({ settings: s, onChange, onStart, known, difficult, onDiffi
       <section className="where">
         <WorldPicker picked={s.regions} onToggle={toggle} />
         <div className="chips" role="group" aria-label={t.where}>
-          <button aria-pressed={all} onClick={() => onChange({ ...s, regions: all ? ['europe'] : regions })}>{t.world}</button>
+          <button className="all" aria-pressed={all} onClick={() => onChange({ ...s, regions: all ? ['europe'] : regions })}>{t.world}</button>
           {regions.map((r) => (
             <button key={r} aria-pressed={!all && s.regions.includes(r)} onClick={() => toggle(r)}>{t.regions[r]}</button>
           ))}

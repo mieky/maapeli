@@ -8,14 +8,16 @@ const KNOWN_STREAK = 2;  // needed once a country has been missed; otherwise one
 export interface Entry {
   streak: number;  // first-try answers in a row
   misses: number;  // times not found on the first try
+  seen?: number;   // when last asked, ms; missing in records from older versions
 }
 /** Only countries that have been asked. Each game mode has its own record. */
 export type Progress = Record<string, Entry>;
 export type Status = 'unseen' | 'learning' | 'known';
 
-export function record(p: Progress, id: string, outcome: Outcome): Progress {
+export function record(p: Progress, id: string, outcome: Outcome, now = Date.now()): Progress {
   const e = p[id] ?? { streak: 0, misses: 0 };
-  return { ...p, [id]: outcome === 'first' ? { ...e, streak: e.streak + 1 } : { streak: 0, misses: e.misses + 1 } };
+  const score = outcome === 'first' ? { streak: e.streak + 1, misses: e.misses } : { streak: 0, misses: e.misses + 1 };
+  return { ...p, [id]: { ...score, seen: now } };
 }
 
 export function statusOf(p: Progress, id: string): Status {
@@ -43,7 +45,9 @@ export function parseProgress(raw: unknown): Progress {
   const out: Progress = {};
   for (const c of countries) {
     const e = (raw as Record<string, Partial<Entry> | undefined>)[c.id];
-    if (e && isCount(e.streak) && isCount(e.misses)) out[c.id] = { streak: e.streak, misses: e.misses };
+    if (e && isCount(e.streak) && isCount(e.misses)) {
+      out[c.id] = { streak: e.streak, misses: e.misses, ...(isCount(e.seen) ? { seen: e.seen } : {}) };
+    }
   }
   return out;
 }
