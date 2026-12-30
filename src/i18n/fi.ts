@@ -39,6 +39,7 @@ export const fi = {
   thatIs: (name: string) => `Tuossa on ${name}.`,
   tryAgain: 'Kokeile vielä! Oikea maa on yksi näistä värillisistä.',
   correct: 'Oikein!',
+  wrong: 'Ei ihan.',
   correctSecond: 'Oikein, löysit sen!',
   shownInGreen: (name: string) => `${name} näkyy nyt vihreänä.`,
   next: 'Seuraava',

@@ -3,10 +3,11 @@ import { select } from 'd3-selection';
 import 'd3-transition';
 import { zoom, zoomIdentity, type ZoomBehavior } from 'd3-zoom';
 import { country } from '../data';
-import { t as text } from '../i18n';
+import { countryName, t as text } from '../i18n';
 import { layout, type Layout, type MapId } from './geo';
 
 const RING = 9;            // marker radius on screen, px
+const LABEL = 20;          // country name on screen, px
 const TOUCH = 24;          // a tap this close to a marker counts, px
 const SMALL = 13;          // countries smaller than this on screen get a marker, px
 const MAX_ZOOM = 40;
@@ -18,6 +19,8 @@ interface Props {
   /** Countries that can be tapped; others are drawn grey. */
   active: Set<string>;
   marks: Record<string, Mark>;
+  /** Write this country's name on the map. */
+  label?: string | null;
   /** Zoom to this country (when the correct answer is revealed). */
   focus: string | null;
   /** The view returns to the start when this changes. */
@@ -38,12 +41,13 @@ const Shapes = memo(function Shapes({ data, active, marks }: { data: Layout; act
   );
 });
 
-export function MapView({ map, active, marks, focus, resetKey, onTap }: Props) {
+export function MapView({ map, active, marks, label = null, focus, resetKey, onTap }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<SVGGElement>(null);
   const outline = useRef<SVGPathElement>(null);
   const halo = useRef<SVGCircleElement>(null);
+  const name = useRef<SVGTextElement>(null);
   const zoomer = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
   const k = useRef(1);
   const [size, setSize] = useState<[number, number]>([0, 0]);
@@ -67,6 +71,8 @@ export function MapView({ map, active, marks, focus, resetKey, onTap }: Props) {
     outline.current?.setAttribute('stroke-width', String(1.5 / z));
     halo.current?.setAttribute('stroke-width', String(1.5 / z));
     halo.current?.setAttribute('r', '0');
+    name.current?.setAttribute('font-size', String(LABEL / z));
+    name.current?.setAttribute('stroke-width', String(5 / z));
     g.current.querySelectorAll<SVGCircleElement>('[data-spot]').forEach((c) => {
       const s = data.spots.get(c.dataset.spot!);
       c.setAttribute('r', s && s.size * z < SMALL && (map !== 'world' || z >= WORLD_RING_ZOOM || marks[s.id] === 'reveal') ? String(RING / z) : '0');
@@ -92,7 +98,7 @@ export function MapView({ map, active, marks, focus, resetKey, onTap }: Props) {
     return () => { sel.interrupt(); sel.on('.zoom', null); };
   }, [data]);
 
-  useLayoutEffect(rescale, [data, active, marks]);
+  useLayoutEffect(rescale, [data, active, marks, label]);
 
   useEffect(() => {
     if (!zoomer.current || !data) return;
@@ -102,13 +108,20 @@ export function MapView({ map, active, marks, focus, resetKey, onTap }: Props) {
   useEffect(() => {
     const s = focus ? data?.spots.get(focus) : undefined;
     if (!s || !zoomer.current) return;
-    const [[x0, y0], [x1, y1]] = s.box;
+    // Keep the labelled wrong pick in view too, so that the two can be compared
+    const other = label ? data?.spots.get(label) : undefined;
+    const boxes = other ? [s.box, other.box] : [s.box];
+    const x0 = Math.min(...boxes.map((b) => b[0][0]));
+    const y0 = Math.min(...boxes.map((b) => b[0][1]));
+    const x1 = Math.max(...boxes.map((b) => b[1][0]));
+    const y1 = Math.max(...boxes.map((b) => b[1][1]));
     const span = Math.max(x1 - x0, y1 - y0, 1);
-    const scale = Math.min(12, Math.max(1, (Math.min(w, h) * 0.3) / span));
+    const scale = Math.min(12, Math.max(1, (Math.min(w, h) * (other ? 0.65 : 0.3)) / span));
+    const [cx, cy] = other ? [(x0 + x1) / 2, (y0 + y1) / 2] : [s.x, s.y];
     // Large countries are already in view
-    const t = scale < 1.3 ? zoomIdentity : zoomIdentity.translate(w / 2, h / 2).scale(scale).translate(-s.x, -s.y);
+    const t = scale < 1.3 ? zoomIdentity : zoomIdentity.translate(w / 2, h / 2).scale(scale).translate(-cx, -cy);
     select(svg.current!).transition().duration(700).call(zoomer.current.transform, t);
-  }, [focus, data]);
+  }, [focus, label, data]);
 
   /** Active countries at a screen point, the most likely one first. */
   const hit = (e: MouseEvent<SVGSVGElement>): string[] => {
@@ -155,6 +168,10 @@ export function MapView({ map, active, marks, focus, resetKey, onTap }: Props) {
     if (zoomer.current) select(svg.current!).transition().duration(250).call(zoomer.current.scaleBy, f);
   };
 
+  const spot = label ? data?.spots.get(label) : undefined;
+  // Near the edges the name grows inwards so that it is not cut off
+  const anchor = spot && spot.x < 90 ? 'start' : spot && spot.x > w - 90 ? 'end' : 'middle';
+
   return (
     <div className="map" ref={wrap}>
       <svg ref={svg} width={w} height={h} onClick={tap} onPointerMove={hover} onPointerLeave={() => highlight(null)} role="img" aria-label={text.map}>
@@ -162,6 +179,7 @@ export function MapView({ map, active, marks, focus, resetKey, onTap }: Props) {
           {data && <Shapes data={data} active={active} marks={marks} />}
           <path ref={outline} className="hover" />
           <circle ref={halo} className="hover" />
+          {spot && <text ref={name} className="name" x={spot.x} y={spot.y} dy="-0.7em" textAnchor={anchor}>{countryName(spot.id)}</text>}
         </g>
       </svg>
       <div className="zoom">

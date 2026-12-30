@@ -36,6 +36,8 @@ export function Game({ round: r, onPick, onNext, onExit }: Props) {
     if (pick) onPick(pick);
   };
 
+  // The hard level gives no extra help: it does not name the wrong pick
+  const named = r.level === 'easy' ? lastWrong : undefined;
   const wrongName = lastWrong ? countryName(lastWrong) : '';
   return (
     <main className="game">
@@ -49,13 +51,13 @@ export function Game({ round: r, onPick, onNext, onExit }: Props) {
           {r.questions.map((q, i) => <li key={q} className={r.outcomes[i] ?? (i === r.index ? 'now' : '')} />)}
         </ol>
       </header>
-      <MapView map={map} active={active} marks={marks} focus={outcome === 'missed' ? asked : null} resetKey={r.index} onTap={tap} />
+      <MapView map={map} active={active} marks={marks} label={outcome === 'second' ? null : named} focus={outcome === 'missed' ? asked : null} resetKey={r.index} onTap={tap} />
       <footer className={`is-${outcome ?? r.phase}`} aria-live="polite">
         {r.phase === 'ask' && <p>{t.askHelp}</p>}
         {r.phase === 'retry' && <p><strong>{t.thatIs(wrongName)}</strong> {t.tryAgain}</p>}
         {outcome === 'first' && <p><strong>{t.correct}</strong></p>}
         {outcome === 'second' && <p><strong>{t.correctSecond}</strong></p>}
-        {outcome === 'missed' && <p><strong>{t.thatIs(wrongName)}</strong> {t.shownInGreen(countryName(asked))}</p>}
+        {outcome === 'missed' && <p><strong>{named ? t.thatIs(wrongName) : t.wrong}</strong> {t.shownInGreen(countryName(asked))}</p>}
         {outcome && <button className="primary" onClick={onNext} autoFocus>{r.index + 1 < r.questions.length ? t.next : t.results}</button>}
       </footer>
     </main>
