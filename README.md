@@ -12,11 +12,11 @@ A browser game for learning the countries of the world, made for kids and touch 
 ## Development
 
 ```sh
-npm install
-npm run dev      # add -- --host to test on a phone or tablet
-npm test
-npm run build
-npm run data     # regenerate the map and country data
+pnpm install
+pnpm dev      # add --host to test on a phone or tablet
+pnpm test
+pnpm build
+pnpm data     # regenerate the map and country data
 ```
 
 Pushing to `main` deploys to GitHub Pages. UI text and country names live in `src/i18n`.
