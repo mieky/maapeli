@@ -80,7 +80,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, kn
 
       <Switch
         className="modes" label={t.whatToPractise} value={s.mode} onPick={(mode) => onChange({ ...s, mode })}
-        options={modes.map((id) => ({ id, content: <><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[id]}</svg>{t.modes[id]}</> }))}
+        options={modes.map((id) => ({ id, content: <><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[id]}</svg><span className="text">{t.modes[id]}</span></> }))}
       />
 
       <section className="where">
