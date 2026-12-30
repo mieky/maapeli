@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react';
 import { country } from '../data';
 import { answer, fromQuestions, isFinished, next, startRound, target, type Outcome, type Round } from '../engine/round';
 import { loadSettings, saveSettings } from '../engine/settings';
-import { countCountries, difficult, loadProgress, record, saveProgress } from '../engine/progress';
+import { countCountries, difficult, loadProgress, record, saveProgress, statusOf } from '../engine/progress';
 import { shuffle } from '../engine/shuffle';
 import { t } from '../i18n';
 import { Game } from './Game';
 import { Home } from './Home';
 import { ProgressView } from './ProgressView';
 import { Result } from './Result';
-import { playCorrect, playFanfare, playWrong, setSoundEnabled, soundEnabled } from './sound';
+import { playCorrect, playFanfare, playHint, playMastered, playRoundEnd, playTap, playWrong, setSoundEnabled, soundEnabled } from './sound';
 import { applyUpdate, useUpdateReady } from './update';
 
 export function App() {
@@ -23,18 +23,31 @@ export function App() {
   const updateReady = useUpdateReady();
   useEffect(() => { if (updateReady && !round) applyUpdate(); }, [updateReady, round]);
 
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as Element).closest('button')) playTap();
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, []);
+
   const pick = (id: string) => {
     if (!round) return;
     const r = answer(round, id);
-    // Sound must start directly from the tap handler on iOS
-    if (r.phase === 'done' && r.outcomes[r.index] !== 'missed') {
-      let streak = 0;
-      for (let i = r.outcomes.length - 1; i >= 0 && r.outcomes[i] !== 'missed'; i--) streak++;
-      playCorrect(streak);
-    } else playWrong();
+    // Sounds must start directly from the tap handler on iOS
+    if (r.phase === 'retry') playHint();
     if (r.phase === 'done') {
+      const id = target(r);
+      const outcome = r.outcomes[r.index] as Outcome;
       // Saved after every answer, so quitting mid-round loses nothing
-      const p = record(progress, target(r), r.outcomes[r.index] as Outcome);
+      const p = record(progress, id, outcome);
+      if (outcome === 'missed') playWrong();
+      else if (statusOf(progress, id) === 'learning' && statusOf(p, id) === 'known') playMastered();
+      else {
+        let streak = 0;
+        for (let i = r.outcomes.length - 1; i >= 0 && r.outcomes[i] !== 'missed'; i--) streak++;
+        playCorrect(streak);
+      }
       setProgress(p);
       saveProgress(p);
     }
@@ -51,7 +64,7 @@ export function App() {
   const advance = () => {
     if (!round) return;
     const r = next(round);
-    if (isFinished(r) && r.outcomes.every((o) => o === 'first')) playFanfare();
+    if (isFinished(r)) (r.outcomes.every((o) => o === 'first') ? playFanfare : playRoundEnd)();
     setRound(r);
   };
   const exit = () => {
@@ -73,7 +86,7 @@ export function App() {
         onDifficult={practiseHardOnes}
         onProgress={() => setShowProgress(true)}
         sound={sound}
-        onSound={() => { setSoundEnabled(!sound); setSound(!sound); }}
+        onSound={() => { setSoundEnabled(!sound); setSound(!sound); if (!sound) playCorrect(1); }}
       />
     );
   }

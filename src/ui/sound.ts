@@ -97,3 +97,26 @@ export function playWrong(): void {
     tone(ac, 233, t + 0.12, 0.3, 0.12, 'triangle');
   });
 }
+
+/** A short tick for buttons. */
+export function playTap(): void {
+  play((ac, t) => tone(ac, 660, t, 0.06, 0.06, 'triangle'));
+}
+
+/** "Try again": two notes that end upward, friendlier than a wrong answer. */
+export function playHint(): void {
+  play((ac, t) => {
+    tone(ac, 330, t, 0.14, 0.12, 'triangle');
+    tone(ac, 440, t + 0.13, 0.22, 0.12, 'triangle');
+  });
+}
+
+/** A difficult country is now known: a quick rising run. */
+export function playMastered(): void {
+  play((ac, t) => [784, 988, 1175, 1568].forEach((f, i) => tone(ac, f, t + i * 0.07, i === 3 ? 0.45 : 0.14, 0.15, 'triangle')));
+}
+
+/** End of a round that was not perfect. */
+export function playRoundEnd(): void {
+  play((ac, t) => [523, 659, 784].forEach((f, i) => tone(ac, f, t + i * 0.13, i === 2 ? 0.5 : 0.16, 0.14, 'triangle')));
+}
