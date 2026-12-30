@@ -54,19 +54,51 @@ function tone(ac: AudioContext, freq: number, start: number, dur: number, vol = 
   gain.gain.setValueAtTime(0.0001, start);
   gain.gain.exponentialRampToValueAtTime(vol, start + 0.015);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-  osc.connect(gain).connect(ac.destination);
+  osc.connect(gain).connect(output ?? ac.destination);
   osc.start(start);
   osc.stop(start + dur + 0.02);
 }
 
-/** Schedules the sound only once the AudioContext is running: on iOS waking up takes a moment,
- *  and during that time currentTime stands still – immediately scheduled notes would go stale. */
+// Only one sound plays at a time. Its notes go through a shared output, so a new sound
+// can cut the previous one off instead of piling on top of it.
+let output: GainNode | null = null;
+let latest = 0;
+const MAX_WAIT_MS = 600;
+
+function silence(): void {
+  const old = output;
+  output = null;
+  if (!old) return;
+  try {
+    old.gain.setTargetAtTime(0, old.context.currentTime, 0.015);  // a short fade avoids a click
+    setTimeout(() => old.disconnect(), 120);
+  } catch { /* harmless */ }
+}
+
+/** Plays once the AudioContext is running: waking up takes a moment, and during that time
+ *  currentTime stands still. Sounds requested meanwhile are dropped, except the latest;
+ *  otherwise they would all burst out together when the device wakes up. */
 function play(fn: (ac: AudioContext, t: number) => void): void {
   const ac = audio();
   if (!ac) return;
-  const run = () => fn(ac, ac.currentTime + 0.03);
+  const id = ++latest;
+  const asked = performance.now();
+  const run = () => {
+    if (id !== latest || performance.now() - asked > MAX_WAIT_MS) return;
+    silence();
+    output = ac.createGain();
+    output.connect(ac.destination);
+    fn(ac, ac.currentTime + 0.03);
+  };
   if (ac.state === 'running') run();
   else ac.resume().then(run, () => {});
+}
+
+// Nothing may keep sounding, or continue later, once the game is in the background
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { latest++; silence(); }
+  });
 }
 
 const streakShift = (streak: number) => Math.pow(2, Math.min(Math.max(streak - 1, 0), 7) / 12);
