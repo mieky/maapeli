@@ -3,7 +3,7 @@ import { country, GREENLAND, regions, type RegionId } from '../data';
 import { askable, modes, type Mode } from '../data/modes';
 import { brutalGoal } from '../engine/progress';
 import { LENGTHS } from '../engine/settings';
-import { changeLang, t } from '../i18n';
+import { t } from '../i18n';
 import { ENDLESS, type Level, type Settings } from '../engine/round';
 import { trophies } from '../engine/trophies';
 import { layout } from './geo';
@@ -50,9 +50,10 @@ interface Props {
   onCredits: () => void;
   sound: boolean;
   onSound: () => void;
+  onLang: () => void;
 }
 
-export function Home({ settings: s, onChange, available, onStart, onSurprise, known, hardKnown, difficult, onDifficult, onProgress, medals, onTrophies, onCredits, sound, onSound }: Props) {
+export function Home({ settings: s, onChange, available, onStart, onSurprise, known, hardKnown, difficult, onDifficult, onProgress, medals, onTrophies, onCredits, sound, onSound, onLang }: Props) {
   const all = s.regions.length === regions.length;
   const toggle = (id: RegionId) => {
     const has = s.regions.includes(id);
@@ -70,7 +71,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, kn
       <header>
         <h1>Maapeli</h1>
         <div className="tools">
-          <button className="round-btn lang" lang={t.otherLang.id} onClick={() => changeLang(t.otherLang.id)} aria-label={t.otherLang.name}>{t.otherLang.short}</button>
+          <button className="round-btn lang" lang={t.otherLang.id} onClick={onLang} aria-label={t.otherLang.name}>{t.otherLang.short}</button>
           <button className="round-btn" onClick={onSound} aria-label={sound ? t.soundOn : t.soundOff} aria-pressed={sound}>{sound ? '🔊' : '🔇'}</button>
         </div>
       </header>

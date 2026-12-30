@@ -5,7 +5,7 @@ import { askable, identical, lookalikes, modes, NO_CAPITAL } from '../src/data/m
 import { landmark, landmarks } from '../src/data/landmarks';
 import { en } from '../src/i18n/en';
 import { fi } from '../src/i18n/fi';
-import { pickLang, capitalName, countryName, landmarkFact, landmarkName } from '../src/i18n';
+import { changeLang, pickLang, capitalName, countryName, landmarkFact, landmarkName } from '../src/i18n';
 import { answer, fromMix, plan, surprise, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, target } from '../src/engine/round';
 import { brutalOpen, difficult, parseProgress, record, statusOf } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
@@ -349,6 +349,14 @@ describe('languages', () => {
     expect(pickLang(null, ['fil-PH'])).toBe('en');
     expect(pickLang('en', ['fi'])).toBe('en');
     expect(pickLang('xx', ['fi'])).toBe('fi');
+  });
+  it('switches on the fly, typed answers included', () => {
+    changeLang('en');
+    expect(countryName('FI')).toBe('Finland');
+    expect(meaning('country', 'Germany', 'DE')).toBe('DE');
+    changeLang('fi');
+    expect(countryName('FI')).toBe('Suomi');
+    expect(meaning('country', 'Germany', 'DE')).toBe('');
   });
   it('English has everything Finnish has', () => {
     for (const k of ['countries', 'capitals', 'landmarks', 'regions', 'modes'] as const) {

@@ -6,7 +6,7 @@ import { loadSettings, saveSettings } from '../engine/settings';
 import { brutalOpen, countCountries, hardCount, difficult, loadAll, record, saveProgress, statusOf, type AllProgress } from '../engine/progress';
 import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, type Stats } from '../engine/trophies';
 import { shuffle } from '../engine/shuffle';
-import { t } from '../i18n';
+import { changeLang, t } from '../i18n';
 import { Credits } from './Credits';
 import { Game } from './Game';
 import { Home } from './Home';
@@ -30,6 +30,7 @@ export function App() {
   const [won, setWon] = useState<string[]>([]);  // trophies raised during this round
   const [opened, setOpened] = useState<Mode | null>(null);  // brutal level opened during this round
   const [page, setPage] = useState<'home' | 'progress' | 'trophies' | 'credits'>('home');
+  const [, redraw] = useState(0);
   const [sound, setSound] = useState(soundEnabled);
 
   // Apply a downloaded app update only on the home screen, never mid-round
@@ -140,6 +141,7 @@ export function App() {
         medals={medalCount(earned)}
         onCredits={() => setPage('credits')}
         onTrophies={() => setPage('trophies')}
+        onLang={() => { changeLang(t.otherLang.id); redraw((n) => n + 1); }}
         sound={sound}
         onSound={() => { setSoundEnabled(!sound); setSound(!sound); if (!sound) playCorrect(1); }}
       />

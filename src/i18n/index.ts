@@ -15,17 +15,21 @@ function currentLang(): Lang {
   try { saved = localStorage.getItem(KEY); } catch { /* no storage */ }
   return pickLang(saved, navigator.languages ?? [navigator.language]);
 }
-export const lang = currentLang();
-if (typeof document !== 'undefined') document.documentElement.lang = lang;
 
-/** Loads the page again in the other language: all text is chosen once, at the start. */
-export function changeLang(to: Lang): void {
-  try { localStorage.setItem(KEY, to); } catch { return; }
-  location.reload();
+/** Strings of the current language. Read it when drawing, never into a constant: it changes with the language. */
+export let t: Strings;
+
+function use(lang: Lang): void {
+  t = lang === 'fi' ? fi : en;
+  if (typeof document !== 'undefined') document.documentElement.lang = lang;
 }
+use(currentLang());
 
-/** Strings of the current language. */
-export const t: Strings = lang === 'fi' ? fi : en;
+/** Switches and remembers the language. The caller must draw the page again. */
+export function changeLang(to: Lang): void {
+  use(to);
+  try { localStorage.setItem(KEY, to); } catch { /* no storage: lasts until the page is closed */ }
+}
 
 /** Empty when the capital is disputed (see NO_CAPITAL). */
 export const capitalName = (id: string): string => t.capitals[id] ?? '';
