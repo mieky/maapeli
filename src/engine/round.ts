@@ -54,7 +54,14 @@ function prepare(r: Round, rng: Rng): Round {
   const from = (regionIds: RegionId[]) => shuffle(pool({ mode: r.mode, level: r.level, regions: regionIds }).map((c) => c.id), rng);
   // Wrong options: look-alike flags (hard), then the same region, then anywhere if that is not enough
   const candidates = [...(r.level === 'hard' ? sample(similar, MAX_LOOKALIKES, rng) : []), ...from([country(id).region]), ...from(regions)];
-  const wrong = [...new Set(candidates)].filter((x) => !banned.has(x)).slice(0, OPTIONS[r.level] - 1);
+  const wrong: string[] = [];
+  for (const x of candidates) {
+    if (wrong.length === OPTIONS[r.level] - 1) break;
+    if (banned.has(x)) continue;
+    wrong.push(x);
+    // No two options may look the same, even when both are wrong
+    for (const y of [x, ...(flags ? identical(x) : [])]) banned.add(y);
+  }
   const chance = flags ? 0.4 : r.level === 'hard' ? 0.4 : 0;
   return { ...r, options: shuffle([id, ...wrong], rng), reverse: rng() < chance };
 }

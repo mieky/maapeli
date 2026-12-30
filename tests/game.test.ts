@@ -124,8 +124,8 @@ describe('flags and capitals', () => {
     expect(new Set(names).size).toBe(names.length);
   });
   it.each(['flags', 'capitals'] as const)('%s: every question has distinct options with the answer among them', (mode) => {
-    for (const level of ['easy', 'hard'] as const) {
-      const rng = mulberry32(5);
+    for (const level of ['easy', 'hard'] as const) for (let seed = 1; seed <= 10; seed++) {
+      const rng = mulberry32(seed);
       const s = { mode, level, regions };
       let r = fromQuestions(s, pool(s).map((c) => c.id), rng);
       while (!isFinished(r)) {
@@ -133,7 +133,7 @@ describe('flags and capitals', () => {
         expect(new Set(r.options).size).toBe(level === 'easy' ? 3 : 6);
         expect(r.options).toContain(id);
         if (mode === 'flags') {
-          for (const x of identical(id)) expect(r.options).not.toContain(x);
+          for (const o of r.options) for (const x of identical(o)) expect(r.options, id).not.toContain(x);
           if (level === 'easy') for (const x of lookalikes(id)) expect(r.options).not.toContain(x);
         } else expect(r.options.some((x) => NO_CAPITAL.includes(x))).toBe(false);
         r = next(answer(r, id, rng), rng);
