@@ -4,7 +4,7 @@ import { feature } from 'topojson-client';
 import type { Topology, GeometryCollection } from 'topojson-specification';
 import type { Feature, Geometry, MultiPoint, Polygon } from 'geojson';
 import world from '../data/world.json';
-import { countries, type RegionId } from '../data';
+import { countries, country, type RegionId } from '../data';
 
 export type MapId = RegionId | 'world';
 
@@ -31,6 +31,24 @@ const mainParts = new Map(countries.map((c) => {
   const s = shapeOf.get(c.id);
   return [c.id, s ? mainPart(s) : null] as const;
 }));
+
+export type Direction = 'north' | 'south' | 'east' | 'west';
+export interface Clue { direction: Direction; size: 'bigger' | 'smaller' | null }
+
+const areaOf = (id: string) => { const s = shapeOf.get(id); return s ? geoArea(s) : 0; };
+
+/** Where the right country is compared to the wrong pick, and whether it is clearly bigger or smaller. */
+export function clue(picked: string, target: string): Clue {
+  const [x0, y0] = country(picked).point;
+  const [x1, y1] = country(target).point;
+  const north = y1 - y0;
+  const wrapped = ((x1 - x0 + 540) % 360) - 180;  // the short way across the date line
+  const east = wrapped * Math.cos(((y0 + y1) / 2) * Math.PI / 180);
+  const direction = Math.abs(north) > Math.abs(east) ? (north > 0 ? 'north' : 'south') : east > 0 ? 'east' : 'west';
+  const a = areaOf(picked);
+  const b = areaOf(target);
+  return { direction, size: b > a * 1.5 ? 'bigger' : a > b * 1.5 ? 'smaller' : null };
+}
 
 // Centre of the projection and the points that must fit on screen
 const views: Record<MapId, { rotate: [number, number]; points: [number, number][] }> = {

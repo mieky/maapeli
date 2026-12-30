@@ -7,7 +7,7 @@ import { answer, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, st
 import { difficult, parseProgress, record, statusOf } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
 import { mulberry32 } from '../src/engine/shuffle';
-import { layout, shapeOf } from '../src/ui/geo';
+import { clue, layout, shapeOf } from '../src/ui/geo';
 
 describe('data', () => {
   it('has 197 unique countries with Finnish names', () => {
@@ -101,6 +101,15 @@ describe('round', () => {
   });
   it('broken settings fall back to defaults', () => {
     expect(parseSettings({ mode: 'y', regions: ['x'], length: 3 })).toEqual(defaults);
+  });
+});
+
+describe('clue', () => {
+  it('compares position and size with the wrong pick', () => {
+    expect(clue('AL', 'ES')).toEqual({ direction: 'west', size: 'bigger' });
+    expect(clue('SE', 'EE')).toEqual({ direction: 'east', size: 'smaller' });
+    expect(clue('EG', 'ZA')).toEqual({ direction: 'south', size: null });
+    expect(clue('FJ', 'WS').direction).toBe('east');
   });
 });
 

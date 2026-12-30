@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { countries } from '../data';
 import { countryName, t } from '../i18n';
 import { mapOf, target, type Round } from '../engine/round';
+import { clue } from './geo';
 import { NextButton, RoundHeader } from './Header';
 import { MapView, type Mark } from './MapView';
 
@@ -46,7 +47,7 @@ export function Game({ round: r, onPick, onNext, onExit }: Props) {
       <MapView map={map} active={active} marks={marks} label={outcome === 'second' ? null : named} focus={outcome === 'missed' ? asked : null} resetKey={r.index} onTap={tap} />
       <footer className={`is-${outcome ?? r.phase}`} aria-live="polite">
         {r.phase === 'ask' && <p>{t.askHelp}</p>}
-        {r.phase === 'retry' && <p><strong>{t.thatIs(wrongName)}</strong> {t.tryAgain}</p>}
+        {r.phase === 'retry' && <p><strong>{t.thatIs(wrongName)}</strong> {lastWrong && t.clue(clue(lastWrong, asked))}</p>}
         {outcome === 'first' && <p><strong>{t.correct}</strong></p>}
         {outcome === 'second' && <p><strong>{t.correctSecond}</strong></p>}
         {outcome === 'missed' && <p><strong>{named ? t.thatIs(wrongName) : t.wrong}</strong> {t.shownInGreen(countryName(asked))}</p>}

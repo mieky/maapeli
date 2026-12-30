@@ -150,3 +150,11 @@ h1, h2, .primary { font-family: var(--display); }
 .locator circle { fill: none; stroke: var(--ok); stroke-width: 3; }
 .about { display: flex; align-items: center; gap: 14px; }
 .about .flag { width: 64px; flex: none; }
+@media (max-width: 480px) {
+  .choices.many { gap: 10px; }
+  .choices.many button { font-size: .95rem; padding: 8px 4px; }
+  .progress footer { gap: 10px; }
+  .progress footer .primary { padding: 8px 14px; font-size: 1rem; }
+  .about { gap: 10px; }
+  .about .flag { width: 48px; }
+}

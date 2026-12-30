@@ -1,4 +1,5 @@
 import type { RegionId } from '../data';
+import type { Clue, Direction } from '../ui/geo';
 import type { Mode } from '../data/modes';
 import capitalNames from './capitals.fi.json';
 import countryNames from './countries.fi.json';
@@ -14,6 +15,7 @@ const regionNames: Record<RegionId, string> = {
   oceania: 'Oseania',
 };
 
+const directions: Record<Direction, string> = { north: 'pohjoisempana', south: 'etelämpänä', east: 'idempänä', west: 'lännempänä' };
 const modeNames: Record<Mode, string> = { find: 'Kartta', flags: 'Liput', capitals: 'Pääkaupungit' };
 const easyTexts: Record<Mode, string> = {
   find: 'Tutuimmat maat, kaksi yritystä ja vihje',
@@ -57,7 +59,8 @@ export const fi = {
   questionOf: (i: number, total: number) => `Kysymys ${i} / ${total}`,
   askHelp: 'Napauta oikeaa maata. Karttaa voi lähentää kahdella sormella.',
   thatIs: (name: string) => `Tuossa on ${name}.`,
-  tryAgain: 'Kokeile vielä! Oikea maa on yksi näistä värillisistä.',
+  clue: ({ direction, size }: Clue) =>
+    `Oikea maa on ${directions[direction]}${size ? ` ja ${size === 'bigger' ? 'isompi' : 'pienempi'}` : ''}. Se on yksi värillisistä.`,
   correct: 'Oikein!',
   wrong: 'Ei ihan.',
   correctSecond: 'Oikein, löysit sen!',
