@@ -1,6 +1,6 @@
 import { countries, type RegionId } from '../data';
 import { askable, modes, type Mode } from '../data/modes';
-import type { Outcome } from './round';
+import type { Level, Outcome } from './round';
 
 const key = (mode: Mode) => `maapeli.progress.${mode}`;
 const KNOWN_STREAK = 2;  // needed once a country has been missed; otherwise one is enough
@@ -8,16 +8,17 @@ const KNOWN_STREAK = 2;  // needed once a country has been missed; otherwise one
 export interface Entry {
   streak: number;  // first-try answers in a row
   misses: number;  // times not found on the first try
+  hard?: boolean;  // found on the first try on the hard level at least once
   seen?: number;   // when last asked, ms; missing in records from older versions
 }
 /** Only countries that have been asked. Each game mode has its own record. */
 export type Progress = Record<string, Entry>;
 export type Status = 'unseen' | 'learning' | 'known';
 
-export function record(p: Progress, id: string, outcome: Outcome, now = Date.now()): Progress {
-  const e = p[id] ?? { streak: 0, misses: 0 };
+export function record(p: Progress, id: string, outcome: Outcome, now = Date.now(), level: Level = 'easy'): Progress {
+  const e: Entry = p[id] ?? { streak: 0, misses: 0 };
   const score = outcome === 'first' ? { streak: e.streak + 1, misses: e.misses } : { streak: 0, misses: e.misses + 1 };
-  return { ...p, [id]: { ...score, seen: now } };
+  return { ...p, [id]: { ...score, seen: now, ...(e.hard || (level === 'hard' && outcome === 'first') ? { hard: true } : {}) } };
 }
 
 export function statusOf(p: Progress, id: string): Status {
@@ -29,6 +30,11 @@ export function statusOf(p: Progress, id: string): Status {
 export function countCountries(p: Progress, mode: Mode, status: Status, region?: RegionId): number {
   return askable(mode).filter((c) => (!region || c.region === region) && statusOf(p, c.id) === status).length;
 }
+
+/** The brutal level opens in a game mode after this many different countries on the hard level. */
+export const BRUTAL_GOAL = 50;
+export const hardCount = (p: Progress) => Object.values(p).filter((e) => e.hard).length;
+export const brutalOpen = (p: Progress) => hardCount(p) >= BRUTAL_GOAL;
 
 /** Missed at some point and not yet known again; the weakest first. */
 export function difficult(p: Progress): string[] {
@@ -46,7 +52,7 @@ export function parseProgress(raw: unknown): Progress {
   for (const c of countries) {
     const e = (raw as Record<string, Partial<Entry> | undefined>)[c.id];
     if (e && isCount(e.streak) && isCount(e.misses)) {
-      out[c.id] = { streak: e.streak, misses: e.misses, ...(isCount(e.seen) ? { seen: e.seen } : {}) };
+      out[c.id] = { streak: e.streak, misses: e.misses, ...(isCount(e.seen) ? { seen: e.seen } : {}), ...(e.hard === true ? { hard: true } : {}) };
     }
   }
   return out;

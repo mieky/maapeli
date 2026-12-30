@@ -17,3 +17,6 @@ export function country(id: string): Country {
   if (!c) throw new Error(`Unknown country ${id}`);
   return c;
 }
+
+/** Large area that is not a country of its own: part of Denmark. Shown with its continent on the home page. */
+export const GREENLAND = { id: 'GL', region: 'north-america' as RegionId, color: 0 };

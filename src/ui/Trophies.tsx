@@ -1,15 +1,9 @@
-import { memo, useMemo, type ReactNode } from 'react';
-import { country, type RegionId } from '../data';
+import type { ReactNode } from 'react';
 import { modes } from '../data/modes';
 import type { AllProgress } from '../engine/progress';
 import { medalCount, trophies, valueOf, type Earned, type Feat, type Stats, type Tier, type Trophy } from '../engine/trophies';
 import { t } from '../i18n';
-import { layout } from './geo';
-
-const Continent = memo(function Continent({ region }: { region: RegionId }) {
-  const d = useMemo(() => layout(region, 64, 60, 2).paths.filter((p) => p.id && country(p.id).region === region).map((p) => p.d).join(''), [region]);
-  return <svg x="18" y="20" width="64" height="60" viewBox="0 0 64 60"><path d={d} /></svg>;
-});
+import { continentOutline } from './geo';
 
 // 24 x 24 symbols
 const FEATS: Record<Feat, ReactNode> = {
@@ -27,7 +21,7 @@ export function Coin({ trophy, tier }: { trophy: Trophy; tier: Tier }) {
       <circle className="rim" cx="50" cy="50" r="48" />
       <circle className="face" cx="50" cy="50" r="40" />
       <g className="relief">
-        {trophy.kind === 'region' ? <Continent region={trophy.region} /> : <svg x="26" y="26" width="48" height="48" viewBox="0 0 24 24">{FEATS[trophy.feat]}</svg>}
+        {trophy.kind === 'region' ? <svg x="18" y="20" width="64" height="60" viewBox="0 0 64 60"><path d={continentOutline(trophy.region)} /></svg> : <svg x="26" y="26" width="48" height="48" viewBox="0 0 24 24">{FEATS[trophy.feat]}</svg>}
       </g>
     </svg>
   );

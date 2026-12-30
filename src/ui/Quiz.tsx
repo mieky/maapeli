@@ -1,7 +1,31 @@
+import { useState, type FormEvent } from 'react';
+import { meaning } from '../engine/spelling';
 import { capitalName, countryName, t } from '../i18n';
 import { target, type Round } from '../engine/round';
 import { CountryCard, Flag } from './Country';
 import { NextButton, RoundHeader } from './Header';
+
+/** Brutal level: no options, the answer is typed. */
+function TypedAnswer({ round: r, onPick }: { round: Round; onPick: (id: string) => void }) {
+  const [text, setText] = useState('');
+  const kind = r.mode === 'capitals' && !r.reverse ? 'capital' : 'country';
+  const prompt = kind === 'capital' ? t.typeCapital : t.typeCountry;
+  const outcome = r.phase === 'done' ? r.outcomes[r.index] : undefined;
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!outcome && text.trim()) onPick(meaning(kind, text, target(r)));
+  };
+  return (
+    <form className="typed" onSubmit={submit}>
+      <input
+        className={outcome && (outcome === 'missed' ? 'wrong' : 'right')} value={text} onChange={(e) => setText(e.target.value)} readOnly={!!outcome}
+        placeholder={prompt} aria-label={prompt} autoFocus autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="go"
+      />
+      <button type="submit" className="secondary" disabled={!!outcome || !text.trim()}>{t.answer}</button>
+      <button type="button" className="skip" disabled={!!outcome} onClick={() => onPick('')}>{t.dontKnow}</button>
+    </form>
+  );
+}
 
 interface Props { round: Round; onPick: (id: string) => void; onNext: () => void; onExit: () => void }
 
@@ -20,7 +44,7 @@ export function Quiz({ round: r, onPick, onNext, onExit }: Props) {
     : r.reverse ? [t.whoseCapital, capitalName(asked)] : [t.whatCapital, countryName(asked)];
 
   // As on the map, only the easy level tells what the wrong pick was
-  const wrongText = !lastWrong ? '' : r.level === 'hard' ? t.wrong
+  const wrongText = lastWrong === undefined ? '' : r.level !== 'easy' ? t.wrong
     : pickFlag ? t.thatFlagIs(countryName(lastWrong))
     : pickCapital ? t.thatCapitalIs(capitalName(lastWrong), countryName(lastWrong))
     : t.notThat(countryName(lastWrong));
@@ -34,6 +58,7 @@ export function Quiz({ round: r, onPick, onNext, onExit }: Props) {
         <div className="stage">
           {outcome ? <CountryCard id={asked} /> : r.reverse ? <span className="unknown" aria-hidden="true">?</span> : <Flag id={asked} />}
         </div>
+        {r.level === 'brutal' ? <TypedAnswer key={r.index} round={r} onPick={onPick} /> : (
         <div className={`choices ${pickFlag ? 'flags' : r.options.length > 3 ? 'many' : ''}`} key={r.index}>
           {r.options.map((id) => (
             <button key={id} className={cls(id)} disabled={r.phase === 'done' || r.wrong.includes(id)} onClick={() => onPick(id)}>
@@ -43,9 +68,10 @@ export function Quiz({ round: r, onPick, onNext, onExit }: Props) {
             </button>
           ))}
         </div>
+        )}
       </div>
       <footer className={`is-${outcome ?? r.phase}`} aria-live="polite">
-        {r.phase === 'ask' && <p>{t.chooseHelp}</p>}
+        {r.phase === 'ask' && <p>{r.level === 'brutal' ? t.typeHelp : t.chooseHelp}</p>}
         {r.phase === 'retry' && <p><strong>{wrongText}</strong> {t.oneMoreTry}</p>}
         {outcome === 'first' && <p><strong>{t.correct}</strong></p>}
         {outcome === 'second' && <p><strong>{t.correctSecond}</strong></p>}

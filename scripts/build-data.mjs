@@ -76,7 +76,8 @@ for (const r of Object.values(regions)) for (const c of r.all.split(' ')) {
   if (c !== 'XK') idOf.set(iso.alpha2ToNumeric(c), c);
 }
 for (const g of obj.geometries) {
-  const c = g.properties.name === 'Kosovo' ? 'XK' : idOf.get(g.id);
+  // Greenland is not asked, but the game can tell what it is
+  const c = { Kosovo: 'XK', Greenland: 'GL' }[g.properties.name] ?? idOf.get(g.id);
   g.id = c ?? '';
   g.properties = {};
 }

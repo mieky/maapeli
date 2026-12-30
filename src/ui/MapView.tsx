@@ -2,7 +2,7 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type Mouse
 import { select } from 'd3-selection';
 import 'd3-transition';
 import { zoom, zoomIdentity, type ZoomBehavior } from 'd3-zoom';
-import { country } from '../data';
+import { country, GREENLAND } from '../data';
 import { countryName, t as text } from '../i18n';
 import { layout, type Layout, type MapId } from './geo';
 
@@ -19,6 +19,8 @@ interface Props {
   /** Countries that can be tapped; others are drawn grey. */
   active: Set<string>;
   marks: Record<string, Mark>;
+  /** No borders, colours or markers: the player has to know where countries are. */
+  blank?: boolean;
   /** Write the names of these countries on the map (at most two). */
   labels?: string[];
   /** Zoom to this country (when the correct answer is revealed). */
@@ -27,14 +29,15 @@ interface Props {
   resetKey: number;
   /** Everything under the finger: a small country's marker and the country beneath it. */
   onTap: (ids: string[]) => void;
+  onGreenland?: () => void;
 }
 
-const Shapes = memo(function Shapes({ data, active, marks }: { data: Layout; active: Set<string>; marks: Record<string, Mark> }) {
-  const cls = (id: string) => (marks[id] ? `m-${marks[id]}` : active.has(id) ? `c${country(id).color}` : 'off');
+const Shapes = memo(function Shapes({ data, active, marks, blank }: { data: Layout; active: Set<string>; marks: Record<string, Mark>; blank: boolean }) {
+  const cls = (id: string) => (marks[id] ? `m-${marks[id]}` : active.has(id) ? (blank ? 'blank' : `c${country(id).color}`) : 'off');
   return (
     <>
       {data.paths.map((p, i) => <path key={i} d={p.d} data-id={p.id || undefined} className={cls(p.id)} />)}
-      {[...data.spots.values()].filter((s) => active.has(s.id) || marks[s.id]).map((s) => (
+      {[...data.spots.values()].filter((s) => (!blank && active.has(s.id)) || marks[s.id]).map((s) => (
         <circle key={s.id} cx={s.x} cy={s.y} data-spot={s.id} className={`ring ${cls(s.id)}`} />
       ))}
     </>
@@ -43,7 +46,7 @@ const Shapes = memo(function Shapes({ data, active, marks }: { data: Layout; act
 
 const NO_LABELS: string[] = [];
 
-export function MapView({ map, active, marks, labels = NO_LABELS, focus, resetKey, onTap }: Props) {
+export function MapView({ map, active, marks, blank = false, labels = NO_LABELS, focus, resetKey, onTap, onGreenland }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<SVGGElement>(null);
@@ -149,6 +152,7 @@ export function MapView({ map, active, marks, labels = NO_LABELS, focus, resetKe
   const tap = (e: MouseEvent<SVGSVGElement>) => {
     const ids = hit(e);
     if (ids.length) onTap(ids);
+    else if ((e.target as Element).getAttribute('data-id') === GREENLAND.id) onGreenland?.();
   };
 
   // Drawn on top of the map so that neighbours do not cover the outline.
@@ -163,7 +167,7 @@ export function MapView({ map, active, marks, labels = NO_LABELS, focus, resetKe
     if (s) { c.setAttribute('cx', String(s.x)); c.setAttribute('cy', String(s.y)); }
   };
   const hover = (e: PointerEvent<SVGSVGElement>) => {
-    if (e.pointerType !== 'touch') highlight(e.buttons ? null : hit(e)[0] ?? null);
+    if (e.pointerType !== 'touch' && !blank) highlight(e.buttons ? null : hit(e)[0] ?? null);
   };
   // The hovered country may no longer be tappable, or its shape may have changed
   useEffect(() => highlight(null), [data, active]);
@@ -181,7 +185,7 @@ export function MapView({ map, active, marks, labels = NO_LABELS, focus, resetKe
     <div className="map" ref={wrap}>
       <svg ref={svg} width={w} height={h} onClick={tap} onPointerMove={hover} onPointerLeave={() => highlight(null)} role="img" aria-label={text.map}>
         <g ref={g}>
-          {data && <Shapes data={data} active={active} marks={marks} />}
+          {data && <Shapes data={data} active={active} marks={marks} blank={blank} />}
           <path ref={outline} className="hover" />
           <circle ref={halo} className="hover" />
           {spots.map((p) => (

@@ -1,6 +1,7 @@
-import { memo, useMemo, type ReactNode } from 'react';
-import { country, regions, type RegionId } from '../data';
+import { memo, useMemo, useState, type ReactNode } from 'react';
+import { country, GREENLAND, regions, type RegionId } from '../data';
 import { askable, modes, type Mode } from '../data/modes';
+import { BRUTAL_GOAL } from '../engine/progress';
 import { LENGTHS } from '../engine/settings';
 import { t } from '../i18n';
 import { ENDLESS, type Level, type Settings } from '../engine/round';
@@ -16,7 +17,7 @@ const WorldPicker = memo(function WorldPicker({ picked, onToggle }: { picked: Re
   return (
     <svg className="world" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
       {paths.map((p, i) => {
-        const c = p.id ? country(p.id) : null;
+        const c = p.id === GREENLAND.id ? GREENLAND : p.id ? country(p.id) : null;
         return <path key={i} d={p.d} className={c && picked.includes(c.region) ? `c${c.color}` : 'rest'} onClick={c ? () => onToggle(c.region) : undefined} />;
       })}
     </svg>
@@ -37,6 +38,8 @@ interface Props {
   available: number;
   onStart: () => void;
   known: number;
+  /** Different countries found on the hard level in this mode. */
+  hardKnown: number;
   difficult: number;
   onDifficult: () => void;
   onProgress: () => void;
@@ -46,7 +49,7 @@ interface Props {
   onSound: () => void;
 }
 
-export function Home({ settings: s, onChange, available, onStart, known, difficult, onDifficult, onProgress, medals, onTrophies, sound, onSound }: Props) {
+export function Home({ settings: s, onChange, available, onStart, known, hardKnown, difficult, onDifficult, onProgress, medals, onTrophies, sound, onSound }: Props) {
   const all = s.regions.length === regions.length;
   const toggle = (id: RegionId) => {
     const has = s.regions.includes(id);
@@ -55,8 +58,10 @@ export function Home({ settings: s, onChange, available, onStart, known, difficu
     if (picked.length) onChange({ ...s, regions: regions.filter((r) => picked.includes(r)) });
   };
   const n = Math.min(s.length, available);
+  const [askedLock, setAskedLock] = useState(false);
+  const open = hardKnown >= BRUTAL_GOAL;
   const total = askable(s.mode).length;
-  const levels: { id: Level; name: string }[] = [{ id: 'easy', name: t.easy }, { id: 'hard', name: t.hard }];
+  const levels: { id: Level; name: string }[] = [{ id: 'easy', name: t.easy }, { id: 'hard', name: t.hard }, { id: 'brutal', name: t.brutal }];
   return (
     <main className="home">
       <header>
@@ -88,10 +93,13 @@ export function Home({ settings: s, onChange, available, onStart, known, difficu
           <h2>{t.level}</h2>
           <div className="switch">
             {levels.map((l) => (
-              <button key={l.id} aria-pressed={s.level === l.id} onClick={() => onChange({ ...s, level: l.id })}>{l.name}</button>
+              <button key={l.id} aria-pressed={s.level === l.id} aria-disabled={l.id === 'brutal' && !open} onClick={() => (l.id === 'brutal' && !open ? setAskedLock(true) : (setAskedLock(false), onChange({ ...s, level: l.id })))}>
+                {l.name}
+                {l.id === 'brutal' && !open && <svg className="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h2v12H5V10Zm3 0h4V7a2 2 0 0 0-4 0Z" /></svg>}
+              </button>
             ))}
           </div>
-          <p>{s.level === 'easy' ? t.easyText[s.mode] : t.hardText[s.mode]}</p>
+          <p aria-live="polite">{askedLock && !open ? t.brutalLocked(hardKnown, BRUTAL_GOAL) : { easy: t.easyText, hard: t.hardText, brutal: t.brutalText }[s.level][s.mode]}</p>
         </div>
         <div>
           <h2>{t.howMany}</h2>
@@ -115,7 +123,7 @@ export function Home({ settings: s, onChange, available, onStart, known, difficu
           <progress value={medals} max={trophies.length * 3} aria-hidden="true" />
         </button>
         {difficult > 0 && (
-          <button onClick={onDifficult}>
+          <button className="train" onClick={onDifficult}>
             <strong>{t.practiseHard}</strong>
             <span>{t.hardWaiting(difficult)}</span>
           </button>

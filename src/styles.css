@@ -80,6 +80,8 @@ h1, h2, .primary { font-family: var(--display); }
 .switch { display: flex; padding: 4px; gap: 4px; background: var(--paper); border-radius: 18px; }
 .switch button { flex: 1 1 auto; min-height: 48px; padding: 6px 8px; border: 0; border-radius: 14px; background: none; font-weight: 700; }
 .switch button[aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
+.switch .lock { width: 15px; height: 15px; margin-left: 5px; vertical-align: -1px; fill: currentColor; }
+.switch [aria-disabled=true] { color: var(--muted); }
 .modes button { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 72px; }
 .modes svg { width: 28px; height: 28px; fill: currentColor; }
 
@@ -95,11 +97,15 @@ h1, h2, .primary { font-family: var(--display); }
 .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
 .settings p { margin-top: 8px; color: var(--muted); font-size: .95rem; }
 
-.mine { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 4px 20px; }
-.mine button { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 12px; align-content: center; min-height: 56px; padding: 8px 0; border: 0; border-top: 2px solid var(--line); background: none; text-align: left; }
+.mine { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px 20px; }
+.mine button { display: grid; grid-template-columns: 1fr auto auto; align-items: center; align-content: center; gap: 8px 10px; min-height: 60px; padding: 10px 18px; border: 0; border-radius: 18px; background: var(--paper); text-align: left; }
+.mine button::after { content: ""; grid-area: 1 / 3; width: 10px; height: 10px; border: solid var(--muted); border-width: 3px 3px 0 0; transform: rotate(45deg); }
+.mine .train { background: var(--all); }
+.mine .train::after { border-color: currentColor; }
 .mine span { color: var(--muted); font-size: .95rem; }
-.mine progress { grid-column: 1 / -1; -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border: 0; border-radius: 4px; overflow: hidden; background: var(--paper); }
-.mine progress::-webkit-progress-bar { background: var(--paper); }
+.mine .train span { color: inherit; }
+.mine progress { grid-column: 1 / -1; -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border: 0; border-radius: 4px; overflow: hidden; background: var(--sea); }
+.mine progress::-webkit-progress-bar { background: var(--sea); }
 .mine progress::-webkit-progress-value { background: var(--known); }
 .mine progress::-moz-progress-bar { background: var(--known); }
 .version { text-align: center; color: var(--muted); font-size: .8rem; }
@@ -139,6 +145,8 @@ h1, h2, .primary { font-family: var(--display); }
 .map path { stroke: var(--border); stroke-linejoin: round; }
 .off { fill: var(--off); }
 .c0 { fill: var(--c0); } .c1 { fill: var(--c1); } .c2 { fill: var(--c2); } .c3 { fill: var(--c3); } .c4 { fill: var(--c4); }
+/* Brutal: the seams between countries are painted over in the land colour */
+.map path.blank { fill: var(--c4); stroke: var(--c4); }
 .m-ok, .m-reveal { fill: var(--ok); }
 .m-bad { fill: var(--bad); }
 .map .m-reveal { animation: blink .5s 3 alternate; }
@@ -273,3 +281,13 @@ h1, h2, .primary { font-family: var(--display); }
   .home.trophies { display: flex; max-width: 900px; }
   .trophies ul { grid-template-columns: repeat(6, 1fr); }
 }
+
+/* Brutal: typed answers. At least 16px, or iOS zooms in on the field */
+.typed { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.typed input { min-width: 0; min-height: 60px; padding: 8px 18px; border: 3px solid var(--line); border-radius: 16px; background: var(--paper); color: inherit; font: 700 1.2rem system-ui, sans-serif; }
+.typed input:focus { outline: none; border-color: var(--ink); }
+.typed input::placeholder { color: var(--muted); font-weight: 500; }
+.typed input.right { background: var(--ok); border-color: var(--ok); color: #fff; }
+.typed input.wrong { background: var(--bad); border-color: var(--bad); color: #fff; }
+.typed button:disabled { opacity: .5; cursor: default; }
+.typed .skip { grid-column: 1 / -1; min-height: 48px; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }

@@ -65,11 +65,45 @@ export interface Placed { id: string; d: string }
 export interface Spot { id: string; x: number; y: number; size: number; box: [[number, number], [number, number]] }
 export interface Layout { paths: Placed[]; spots: Map<string, Spot> }
 
-export function layout(map: MapId, width: number, height: number, pad = 14): Layout {
+function projectionFor(map: MapId, width: number, height: number, pad: number): GeoProjection {
   const v = views[map];
   const projection: GeoProjection = map === 'world' ? geoNaturalEarth1() : geoAzimuthalEqualArea().clipAngle(100);
   const fit: MultiPoint = { type: 'MultiPoint', coordinates: v.points };
-  projection.rotate(v.rotate).fitExtent([[pad, pad], [Math.max(width - pad, pad + 1), Math.max(height - pad, pad + 1)]], fit);
+  return projection.rotate(v.rotate).fitExtent([[pad, pad], [Math.max(width - pad, pad + 1), Math.max(height - pad, pad + 1)]], fit);
+}
+
+const outlines = new Map<RegionId, string>();
+/**
+ * A continent as one small, simplified shape for the trophies, 64 x 60. Computed once: the full
+ * layout draws the whole world in detail, which made the trophy page slow to open.
+ */
+export function continentOutline(region: RegionId): string {
+  const ready = outlines.get(region);
+  if (ready !== undefined) return ready;
+  const path = geoPath(projectionFor(region, 64, 60, 2)).digits(1);
+  const d = countries.filter((c) => c.region === region).map((c) => {
+    const shape = shapeOf.get(c.id);
+    return shape ? simplify(path(shape) ?? '') : '';
+  }).join('');
+  outlines.set(region, d);
+  return d;
+}
+
+/** Leaves out points closer than about half a unit to the previous one, and islands that shrink to nothing. */
+function simplify(d: string): string {
+  return d.split('M').slice(1).map((ring) => {
+    const kept: [number, number][] = [];
+    for (const pair of ring.replace('Z', '').split('L')) {
+      const [x, y] = pair.split(',').map(Number) as [number, number];
+      const last = kept[kept.length - 1];
+      if (!last || Math.hypot(x - last[0], y - last[1]) >= 0.5) kept.push([x, y]);
+    }
+    return kept.length < 3 ? '' : `M${kept.map((p) => p.join(',')).join('L')}Z`;
+  }).join('');
+}
+
+export function layout(map: MapId, width: number, height: number, pad = 14): Layout {
+  const projection = projectionFor(map, width, height, pad);
   const path = geoPath(projection).digits(1);
   const paths: Placed[] = [];
   for (const s of shapes) {

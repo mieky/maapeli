@@ -3,7 +3,9 @@ import { askable, identical, lookalikes, type Mode } from '../data/modes';
 import { statusOf, type Progress } from './progress';
 import { sample, shuffle, type Rng } from './shuffle';
 
-export type Level = 'easy' | 'hard';
+/** easy guides, hard asks to recognise, brutal to remember: a map without borders, and typed answers. */
+export type Level = 'easy' | 'hard' | 'brutal';
+export const LEVELS: Level[] = ['easy', 'hard', 'brutal'];
 export interface Settings { mode: Mode; regions: RegionId[]; level: Level; length: number }
 
 export const HINT_SIZE = 4;
@@ -14,7 +16,7 @@ const REPEAT_AFTER = 4;
 
 /** Countries that can be asked with these settings. */
 export function pool(s: Pick<Settings, 'mode' | 'regions' | 'level'>): Country[] {
-  return askable(s.mode).filter((c) => s.regions.includes(c.region) && (s.level === 'hard' || c.easy));
+  return askable(s.mode).filter((c) => s.regions.includes(c.region) && (s.level !== 'easy' || c.easy));
 }
 
 export type Outcome = 'first' | 'second' | 'missed';
@@ -28,7 +30,7 @@ export interface Round {
   index: number;
   phase: 'ask' | 'retry' | 'done';
   hint: string[];            // on retry: the remaining options, target included
-  wrong: string[];           // wrong picks for the current question
+  wrong: string[];           // wrong picks for the current question; '' = no known country
   options: string[];         // flags and capitals: the choices, target included
   reverse: boolean;          // flags and capitals: from the name to the flag, or from the capital to the country
 }
@@ -42,7 +44,7 @@ export interface Round {
 export function plan(s: Pick<Settings, 'mode' | 'regions' | 'level'>, progress: Progress, rng: Rng = Math.random): string[] {
   const all = shuffle(pool({ ...s, level: 'hard' }), rng);
   const isNew = (c: Country) => statusOf(progress, c.id) === 'unseen';
-  const basic = (c: Country) => s.level === 'hard' || c.easy;
+  const basic = (c: Country) => s.level !== 'easy' || c.easy;
   const locked = new Set(all.filter((c) => basic(c) && isNew(c)).map((c) => c.region));
   const oldestFirst = (cs: Country[]) => [...cs].sort((a, b) => (progress[a.id]?.seen ?? 0) - (progress[b.id]?.seen ?? 0));
 
@@ -73,7 +75,7 @@ export function fromQuestions(s: Pick<Settings, 'mode' | 'regions' | 'level'>, q
   return prepare({ mode: s.mode, level: s.level, regions: s.regions, endless: false, questions, outcomes: [], index: 0, phase: 'ask', hint: [], wrong: [], options: [], reverse: false }, rng);
 }
 
-const OPTIONS: Record<Level, number> = { easy: 3, hard: 6 };
+const OPTIONS: Record<Level, number> = { easy: 3, hard: 6, brutal: 0 };
 const MAX_LOOKALIKES = 3;
 
 /** Picks the choices for the current question. */
@@ -81,6 +83,7 @@ function prepare(r: Round, rng: Rng): Round {
   const id = r.questions[r.index];
   if (r.mode === 'find' || id === undefined) return r;
   const flags = r.mode === 'flags';
+  if (r.level === 'brutal') return { ...r, reverse: !flags && rng() < 0.5 };
   const similar = flags ? lookalikes(id) : [];
   const banned = new Set([id, ...(flags ? identical(id) : []), ...(r.level === 'easy' ? similar : [])]);
   const from = (regionIds: RegionId[]) => shuffle(pool({ mode: r.mode, level: optionLevel(r, id), regions: regionIds }).map((c) => c.id), rng);
@@ -142,7 +145,7 @@ export function target(r: Round): string {
 /** Map to show: one region, or the whole world on the hard level when several are selected. */
 export function mapOf(r: Round): RegionId | 'world' {
   if (r.regions.length === 1) return r.regions[0] as RegionId;
-  return r.level === 'hard' ? 'world' : country(target(r)).region;
+  return r.level !== 'easy' ? 'world' : country(target(r)).region;
 }
 
 export function answer(r: Round, picked: string, rng: Rng = Math.random): Round {

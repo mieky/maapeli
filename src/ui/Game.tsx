@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { countries } from '../data';
 import { countryName, t } from '../i18n';
 import { mapOf, target, type Round } from '../engine/round';
@@ -15,6 +15,7 @@ interface Props {
 
 export function Game({ round: r, onPick, onNext, onExit }: Props) {
   const asked = target(r);
+  const [greenlandAt, setGreenlandAt] = useState(-1);  // question where Greenland was tapped
   const map = mapOf(r);
   const outcome = r.phase === 'done' ? r.outcomes[r.index] : undefined;
   const lastWrong = r.wrong[r.wrong.length - 1];
@@ -48,9 +49,9 @@ export function Game({ round: r, onPick, onNext, onExit }: Props) {
   return (
     <main className="game">
       <RoundHeader round={r} label={t.findOnMap} title={countryName(asked)} onExit={onExit} />
-      <MapView map={map} active={active} marks={marks} labels={labels} focus={outcome === 'missed' ? asked : null} resetKey={r.index} onTap={tap} />
+      <MapView blank={r.level === 'brutal'} onGreenland={() => setGreenlandAt(r.index)} map={map} active={active} marks={marks} labels={labels} focus={outcome === 'missed' ? asked : null} resetKey={r.index} onTap={tap} />
       <footer className={`is-${outcome ?? r.phase}`} aria-live="polite">
-        {r.phase === 'ask' && <p>{t.askHelp}</p>}
+        {r.phase === 'ask' && <p>{greenlandAt === r.index ? t.greenland : t.askHelp}</p>}
         {r.phase === 'retry' && <p><strong>{t.thatIs(wrongName)}</strong> {lastWrong && t.clue(clue(lastWrong, asked))}</p>}
         {outcome === 'first' && <p><strong>{t.correct}</strong></p>}
         {outcome === 'second' && <p><strong>{t.correctSecond}</strong></p>}

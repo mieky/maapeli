@@ -38,7 +38,28 @@ const feats: Record<Feat, { name: string; text: string }> = {
   known: { name: 'Maailman tuntija', text: 'Osaa maita kaikissa peleissä' },
 };
 
+const brutalTexts: Record<Mode, string> = {
+  find: 'Kartta ilman rajoja, yksi yritys',
+  flags: 'Kirjoita maan nimi itse',
+  capitals: 'Kirjoita vastaus itse',
+};
+/** Also right when typed. */
+const otherNames: { countries: Record<string, string[]>; capitals: Record<string, string[]> } = {
+  countries: {
+    GB: ['Britannia', 'Yhdistynyt kuningaskunta', 'UK'], US: ['USA', 'Amerikan yhdysvallat', 'Amerikka'], NL: ['Hollanti'],
+    AE: ['Yhdistyneet arabiemiirikunnat', 'Arabiemiraatit', 'Emiraatit'], CZ: ['Tšekin tasavalta'], BY: ['Belarus'], CD: ['Kongo-Kinshasa'],
+    CG: ['Kongo-Brazzaville', 'Kongo'], SZ: ['Swazimaa'], MM: ['Burma'], VA: ['Vatikaanivaltio', 'Vatikaanin kaupunkivaltio'], BA: ['Bosnia'],
+    MK: ['Makedonia'], CV: ['Cabo Verde'], TL: ['Timor-Leste'], BS: ['Bahamasaaret', 'Bahamas'], CI: ['Côte d’Ivoire'], ST: ['São Tomé'],
+  },
+  capitals: {
+    BO: ['La Paz'], ZA: ['Kapkaupunki', 'Bloemfontein'], LK: ['Kotte', 'Colombo'], MX: ['Mexico City', 'Ciudad de México'], GT: ['Guatemala City'],
+    US: ['Washington D.C.'], UA: ['Kiev', 'Kyiv'], CN: ['Beijing'], KW: ['Kuwait City'], VA: ['Vatikaanivaltio'],
+    MN: ['Ulaanbaatar'], PA: ['Panama City'], IN: ['Delhi'],
+  },
+};
+
 export const fi = {
+  otherNames,
   countries: countryNames as Record<string, string>,
   capitals: capitalNames as Record<string, string>,
   regions: regionNames,
@@ -56,6 +77,16 @@ export const fi = {
   easyText: easyTexts,
   hard: 'Vaikea',
   hardText: hardTexts,
+  brutal: 'Brutaali',
+  brutalText: brutalTexts,
+  brutalLocked: (n: number, goal: number) => `Brutaali aukeaa, kun olet osannut vaikealla ${goal} eri maata. Nyt ${n}.`,
+  brutalOpened: (mode: string) => `Brutaali taso aukesi: ${mode.toLowerCase()}!`,
+  greenland: 'Grönlanti kuuluu Tanskaan, joten sitä ei kysytä. Kokeile toista kohtaa.',
+  typeHelp: 'Pienet kirjoitusvirheet eivät haittaa.',
+  typeCountry: 'Kirjoita maa',
+  typeCapital: 'Kirjoita pääkaupunki',
+  answer: 'Vastaa',
+  dontKnow: 'En tiedä',
   howMany: 'Montako maata?',
   play: (n: number) => `Pelaa: ${n} maata`,
   playEndless: 'Pelaa',

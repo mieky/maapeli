@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import { identical, lookalikes, modes, NO_CAPITAL } from '../src/data/modes';
 import { capitalName, countryName } from '../src/i18n';
 import { answer, plan, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, target } from '../src/engine/round';
-import { difficult, parseProgress, record, statusOf } from '../src/engine/progress';
+import { brutalOpen, difficult, parseProgress, record, statusOf } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
+import { meaning } from '../src/engine/spelling';
 import { mulberry32 } from '../src/engine/shuffle';
 import { award, finishRound, raised, trophies, type Stats } from '../src/engine/trophies';
 import { clue, layout, shapeOf } from '../src/ui/geo';
@@ -229,5 +230,50 @@ describe('question order', () => {
     const p = plan({ mode: 'find', level: 'hard', regions }, { FI: { streak: 0, misses: 1 }, SE: { streak: 1, misses: 0 } });
     expect(p).toHaveLength(197);
     expect(new Set(p).size).toBe(197);
+  });
+});
+
+describe('brutal', () => {
+  it('has no options, one try, and never asks to type a flag', () => {
+    for (const mode of ['flags', 'capitals'] as const) {
+      const rng = mulberry32(7);
+      let r = startRound({ mode, level: 'brutal', regions, length: 20 }, {}, rng);
+      let reversed = 0;
+      while (!isFinished(r)) {
+        expect(r.options).toEqual([]);
+        if (r.reverse) reversed++;
+        r = next(answer(r, '', rng), rng);
+      }
+      expect(r.outcomes.every((o) => o === 'missed')).toBe(true);
+      expect(reversed > 0).toBe(mode === 'capitals');
+    }
+    expect(parseSettings({ level: 'brutal' }).level).toBe('brutal');
+  });
+  it('opens after fifty different countries on the hard level, for good', () => {
+    const ids = countries.slice(0, 50).map((c) => c.id);
+    const play = (level: 'easy' | 'hard', list: string[], p = {}) => list.reduce((acc, id) => record(acc, id, 'first', 1, level), p);
+    expect(brutalOpen(play('easy', ids))).toBe(false);
+    expect(brutalOpen(play('hard', [...ids.slice(0, 49), ...ids.slice(0, 49)]))).toBe(false);
+    const open = play('hard', ids);
+    expect(brutalOpen(open)).toBe(true);
+    expect(brutalOpen(parseProgress(JSON.parse(JSON.stringify(record(open, ids[0]!, 'missed', 2, 'hard')))))).toBe(true);
+  });
+  it('accepts every name as written and without accents', () => {
+    for (const c of countries) {
+      expect(meaning('country', countryName(c.id), c.id)).toBe(c.id);
+      expect(meaning('country', countryName(c.id).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(), c.id)).toBe(c.id);
+      if (capitalName(c.id)) expect(meaning('capital', capitalName(c.id), c.id)).toBe(c.id);
+    }
+  });
+  it('forgives typos but never takes another country for the right one', () => {
+    expect(meaning('country', 'norsunluuranikko', 'CI')).toBe('CI');
+    expect(meaning('country', 'Hollanti', 'NL')).toBe('NL');
+    expect(meaning('capital', 'reikjavik', 'IS')).toBe('IS');
+    expect(meaning('country', 'Irak', 'IR')).toBe('IQ');
+    expect(meaning('country', 'jotain muuta', 'FI')).toBe('');
+    expect(meaning('country', '  ', 'FI')).toBe('');
+    for (const a of countries) for (const b of countries) {
+      if (a.id !== b.id && meaning('country', countryName(b.id), a.id) === a.id) throw new Error(`${b.id} taken for ${a.id}`);
+    }
   });
 });

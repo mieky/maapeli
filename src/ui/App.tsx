@@ -3,7 +3,7 @@ import { country } from '../data';
 import type { Mode } from '../data/modes';
 import { answer, fromQuestions, ENDLESS, isFinished, next, plan, startRound, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
 import { loadSettings, saveSettings } from '../engine/settings';
-import { countCountries, difficult, loadAll, record, saveProgress, statusOf, type AllProgress } from '../engine/progress';
+import { brutalOpen, countCountries, hardCount, difficult, loadAll, record, saveProgress, statusOf, type AllProgress } from '../engine/progress';
 import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, type Stats } from '../engine/trophies';
 import { shuffle } from '../engine/shuffle';
 import { t } from '../i18n';
@@ -24,6 +24,7 @@ export function App() {
   // Knowledge from before trophies existed counts too
   const [earned, setEarned] = useState(() => award(loadEarned(), progress, stats));
   const [won, setWon] = useState<string[]>([]);  // trophies raised during this round
+  const [opened, setOpened] = useState<Mode | null>(null);  // brutal level opened during this round
   const [page, setPage] = useState<'home' | 'progress' | 'trophies'>('home');
   const [sound, setSound] = useState(soundEnabled);
 
@@ -39,7 +40,7 @@ export function App() {
     return () => document.removeEventListener('click', onClick, true);
   }, []);
 
-  const begin = (r: Round) => { setWon([]); setPage('home'); setRound(r); };
+  const begin = (r: Round) => { setWon([]); setOpened(null); setPage('home'); setRound(r); };
   /** Saves the new numbers and returns everything won during this round so far. */
   const updateTrophies = (p: AllProgress, s: Stats): string[] => {
     const now = award(earned, p, s);
@@ -66,7 +67,8 @@ export function App() {
       const outcome = r.outcomes[r.index] as Outcome;
       // Saved after every answer, so quitting mid-round loses nothing
       const old = progress[r.mode];
-      const p = record(old, id, outcome);
+      const p = record(old, id, outcome, Date.now(), r.level);
+      if (!brutalOpen(old) && brutalOpen(p)) setOpened(r.mode);
       const mastered = statusOf(old, id) === 'learning' && statusOf(p, id) === 'known';
       if (outcome === 'missed') playWrong();
       else if (mastered) playMastered();
@@ -78,7 +80,12 @@ export function App() {
     }
     setRound(r);
   };
-  const change = (s: Settings) => { setSettings(s); saveSettings(s); };
+  const change = (wanted: Settings) => {
+    // The level is shared by the modes, but brutal opens in each one separately
+    const s: Settings = wanted.level === 'brutal' && !brutalOpen(progress[wanted.mode]) ? { ...wanted, level: 'hard' } : wanted;
+    setSettings(s);
+    saveSettings(s);
+  };
   const practise = (mode: Mode, ids: string[]) => {
     if (ids.length === 0) return;
     const regions = [...new Set(ids.map((id) => country(id).region))];
@@ -115,6 +122,7 @@ export function App() {
         available={plan(settings, progress[settings.mode]).length}
         onStart={() => begin(startRound(settings, progress[settings.mode]))}
         known={countCountries(progress[settings.mode], settings.mode, 'known')}
+        hardKnown={hardCount(progress[settings.mode])}
         difficult={hardOnes.length}
         onDifficult={practiseHardOnes}
         onProgress={() => setPage('progress')}
@@ -129,7 +137,7 @@ export function App() {
     return (
       <Result
         round={round}
-        won={<NewTrophies ids={won} earned={earned} />}
+        won={<>{opened && <h2 className="opened">{t.brutalOpened(t.modes[opened])}</h2>}<NewTrophies ids={won} earned={earned} /></>}
         onAgain={() => begin(startRound(settings, progress[settings.mode]))}
         onPractise={(ids) => practise(round.mode, ids)}
         onHome={() => setRound(null)}

@@ -1,6 +1,6 @@
 import { regions } from '../data';
 import { modes, type Mode } from '../data/modes';
-import { ENDLESS, type Settings } from './round';
+import { ENDLESS, LEVELS, type Level, type Settings } from './round';
 
 const KEY = 'maapeli.settings';
 export const LENGTHS = [5, 10, 20, ENDLESS];
@@ -13,7 +13,7 @@ export function parseSettings(raw: unknown): Settings {
   return {
     mode: modes.includes(o.mode as Mode) ? (o.mode as Mode) : defaults.mode,
     regions: picked.length ? picked : defaults.regions,
-    level: o.level === 'hard' ? 'hard' : 'easy',
+    level: LEVELS.includes(o.level as Level) ? (o.level as Level) : defaults.level,
     length: LENGTHS.includes(o.length as number) ? (o.length as number) : defaults.length,
   };
 }
