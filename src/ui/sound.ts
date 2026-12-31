@@ -177,8 +177,8 @@ const TAPS: [string, number][] = [
 export const tapStep = (button: Element): number => TAPS.find(([part]) => button.closest(part))?.[1] ?? 0;
 
 /** A short tick for buttons. */
-export function playTap(button: Element): void {
-  const shift = 2 ** (tapStep(button) / 12);
+export function playTap(button?: Element): void {
+  const shift = 2 ** ((button ? tapStep(button) : 0) / 12);
   play((ac, t) => tone(ac, 660 * shift, t, 0.06, 0.06, 'triangle'));
 }
 

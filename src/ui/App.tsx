@@ -43,7 +43,8 @@ export function App() {
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const button = (e.target as Element).closest('button');
-      if (button) playTap(button);
+      // The sound button answers for itself: silence when turned off, a tap when turned on
+      if (button && !button.matches('.sound')) playTap(button);
     };
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);
@@ -159,7 +160,7 @@ export function App() {
         onTrophies={() => setPage('trophies')}
         onLang={() => { changeLang(t.otherLang.id); redraw((n) => n + 1); }}
         sound={sound}
-        onSound={() => { setSoundEnabled(!sound); setSound(!sound); if (!sound) playCorrect(1); }}
+        onSound={() => { setSoundEnabled(!sound); setSound(!sound); if (!sound) playTap(); }}
       />
     );
   }

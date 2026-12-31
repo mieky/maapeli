@@ -171,7 +171,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
         <div className="tools">
           <button className="round-btn lang" lang={t.otherLang.id} onClick={onLang} aria-label={t.otherLang.name}>{t.otherLang.short}</button>
           <button className="round-btn" onClick={() => { changeTheme(shown === 'dark' ? 'light' : 'dark'); setShown(theme()); }} aria-label={shown === 'dark' ? t.toLight : t.toDark}><ThemeIcon dark={shown === 'dark'} /></button>
-          <button className="round-btn" onClick={onSound} aria-label={sound ? t.soundOn : t.soundOff} aria-pressed={sound}><SoundIcon on={sound} /></button>
+          <button className="round-btn sound" onClick={onSound} aria-label={sound ? t.soundOn : t.soundOff} aria-pressed={sound}><SoundIcon on={sound} /></button>
         </div>
       </header>
 
