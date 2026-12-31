@@ -13,7 +13,7 @@ import { Home } from './Home';
 import { Quiz } from './Quiz';
 import { ProgressView } from './ProgressView';
 import { Result } from './Result';
-import { playCorrect, playFanfare, playHint, playMastered, playRoundEnd, playTap, playWrong, setSoundEnabled, soundEnabled } from './sound';
+import { playCorrect, playFanfare, playHint, playMastered, playRoundEnd, playTap, playTrophy, playWrong, setSoundEnabled, soundEnabled } from './sound';
 import { NewTrophies, Trophies } from './Trophies';
 import { applyUpdate, useUpdateReady } from './update';
 
@@ -61,7 +61,7 @@ export function App() {
   };
   const finish = (r: Round) => {
     const all = updateTrophies(progress, finishRound(stats, r));
-    (all.length > 0 || r.outcomes.every((o) => o === 'first') ? playFanfare : playRoundEnd)();
+    (all.length > 0 ? playTrophy : r.outcomes.every((o) => o === 'first') ? playFanfare : playRoundEnd)();
     setRound(r);
   };
 
