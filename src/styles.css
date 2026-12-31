@@ -350,9 +350,9 @@ h1, h2, .primary { font-family: var(--display); }
 }
 /* Four games on one row: where it is narrow, long names get more room than short ones */
 @media (max-width: 560px), (min-width: 1000px) {
-  .home .modes { gap: 2px; }
-  .home .modes button { flex: 1 1 auto; padding-inline: 4px; font-size: clamp(.7rem, 3.2vw, .85rem); font-weight: 600; }
-  .home .modes button[aria-pressed=true] { flex-grow: 1.9; }
+  .modes { gap: 2px; }
+  .modes button { flex: 1 1 auto; padding-inline: 4px; font-size: clamp(.7rem, 3.2vw, .85rem); font-weight: 600; }
+  .modes button[aria-pressed=true] { flex-grow: 1.9; }
 }
 @media (orientation: landscape) and (max-height: 480px) {
   .quiz.places { --stage: 56dvh; }
@@ -381,13 +381,31 @@ h1, h2, .primary { font-family: var(--display); }
 #root .primary:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 1px 0 var(--sun-edge); }
 
 /* Progress page: the game is chosen like on the home page, the continent with pills below it */
-.progress .modes { grid-column: 1 / -1; width: 100%; max-width: 460px; gap: 2px; }
-.progress .modes button { flex: 1 1 auto; padding-inline: 4px; font-size: clamp(.7rem, 3.2vw, .9rem); font-weight: 600; }
-.progress .modes button[aria-pressed=true] { flex-grow: 1.9; }
+.progress .modes { grid-column: 1 / -1; }
+/* ...and exactly in the same place: the paddings, gaps and columns here repeat those of .home */
+@media (min-height: 481px) {
+  .game.progress header {
+    --row: max(48px, clamp(2.2rem, 8vw, 3.4rem));
+    padding: calc(16px + env(safe-area-inset-top)) max(20px, 50% - 360px) 12px;
+    grid-template-rows: var(--row); row-gap: 20px;
+  }
+  .progress .ask h1 { font-size: clamp(1.5rem, 3.6vw, 1.9rem); }
+}
+@media (min-height: 481px) and (max-width: 560px) {
+  .game.progress header { padding-top: calc(8px + env(safe-area-inset-top)); row-gap: 12px; }
+}
+@media (min-height: 481px) and (min-width: 1000px) {
+  .game.progress header { padding-inline: max(20px, 50% - 560px); grid-template-columns: 1.7fr 1fr; column-gap: 40px; }
+  .progress header .round-btn { grid-area: 1 / 1; }
+  .progress header .ask { grid-area: 1 / 1; margin-left: 62px; }
+  .progress .modes { grid-area: 2 / 2; align-self: start; }
+  .progress .tabs { grid-area: 2 / 1; align-self: center; }
+}
 @media (max-height: 480px) {
   .game.progress header { grid-template-columns: auto auto 1fr; }
-  .progress .modes { grid-column: 3; justify-self: end; max-width: 440px; }
-  .progress .modes button { min-height: 44px; font-size: .8rem; }
+  .progress .modes { grid-column: 3; justify-self: end; width: 100%; max-width: 440px; gap: 2px; }
+  .progress .modes button { flex: 1 1 auto; min-height: 44px; padding-inline: 4px; font-size: .8rem; font-weight: 600; }
+  .progress .modes button[aria-pressed=true] { flex-grow: 1.9; }
   .progress .modes .label { flex-direction: row; gap: 6px; }
   .progress .modes svg { width: 18px; height: 18px; }
 }
