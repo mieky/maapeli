@@ -52,7 +52,7 @@ export function App() {
     const onClick = (e: MouseEvent) => {
       const button = (e.target as Element).closest('button');
       // The sound button answers for itself: silence when turned off, a tap when turned on
-      if (button && !button.matches('.sound')) playTap(button);
+      if (button && !button.closest('.sound')) playTap(button);
     };
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);

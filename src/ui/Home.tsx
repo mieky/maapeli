@@ -60,8 +60,15 @@ const SoundIcon = ({ on }: { on: boolean }) => (
 const ThemeIcon = ({ dark }: { dark: boolean }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     {dark
-      ? <><circle cx="12" cy="12" r="4.500" fill="currentColor" /><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></>
+      ? <><circle cx="12" cy="12" r="4.500" fill="currentColor" /><path d="M12 2.5v2M12 19.500v2M2.5 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></>
       : <path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z" fill="currentColor" />}
+  </svg>
+);
+
+const OptionsIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 7h9m6 0h3M3 17h3m6 0h9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+    <circle cx="15" cy="7" r="3" fill="none" stroke="currentColor" strokeWidth="2.5" /><circle cx="9" cy="17" r="3" fill="none" stroke="currentColor" strokeWidth="2.5" />
   </svg>
 );
 
@@ -111,6 +118,8 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
   // With room for it, playing comes right after the choices; otherwise it stays at the bottom edge
   const wide = useMedia('(min-width: 1000px)');
   const [changing, setChanging] = useState(false);
+  const [options, setOptions] = useState(false);
+  const look = (to: 'light' | 'dark') => { changeTheme(to); setShown(theme()); };
   const locked = t.brutalLocked(hardKnown, brutalGoal(s.mode));
   const levelTexts = { easy: t.easyText, hard: t.hardText, brutal: t.brutalText };
   const total = askable(s.mode).length;
@@ -129,7 +138,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
       ))}
       {smallOpen && (
         <button className="tiny" aria-pressed={small} onClick={() => onChange({ ...s, small: !small })}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="4" /><circle cx="17.500" cy="11" r="3" /><circle cx="10" cy="18" r="2.500" /></svg>{t.smallOnes}
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="4" /><circle cx="17.500" cy="11" r="3" /><circle cx="10" cy="18" r="2.5" /></svg>{t.smallOnes}
         </button>
       )}
     </div>
@@ -164,14 +173,17 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
       <button className="secondary" onClick={onSurprise}>{t.surprise}<small>{s.length === ENDLESS ? t.endlessCount : t.count(s.length)}</small></button>
     </div>
   );
+  const version = <p className="version"><button onClick={onCredits}>{t.about}</button> <span title={__COMMIT__}>{t.version} {__VERSION__}</span></p>;
   return (
     <main className="home">
       <header>
         <h1>{t.gameName}</h1>
         <div className="tools">
-          <button className="round-btn lang" lang={t.otherLang.id} onClick={onLang} aria-label={t.otherLang.name}>{t.otherLang.short}</button>
-          <button className="round-btn" onClick={() => { changeTheme(shown === 'dark' ? 'light' : 'dark'); setShown(theme()); }} aria-label={shown === 'dark' ? t.toLight : t.toDark}><ThemeIcon dark={shown === 'dark'} /></button>
-          <button className="round-btn sound" onClick={onSound} aria-label={sound ? t.soundOn : t.soundOff} aria-pressed={sound}><SoundIcon on={sound} /></button>
+          {narrow ? <button className="round-btn options" aria-haspopup="dialog" onClick={() => setOptions(true)} aria-label={t.options}><OptionsIcon /></button> : (<>
+            <button className="round-btn lang" lang={t.otherLang.id} onClick={onLang} aria-label={t.otherLang.name}>{t.otherLang.short}</button>
+            <button className="round-btn" onClick={() => look(shown === 'dark' ? 'light' : 'dark')} aria-label={shown === 'dark' ? t.toLight : t.toDark}><ThemeIcon dark={shown === 'dark'} /></button>
+            <button className="round-btn sound" onClick={onSound} aria-label={sound ? t.soundOn : t.soundOff} aria-pressed={sound}><SoundIcon on={sound} /></button>
+          </>)}
         </div>
       </header>
 
@@ -204,16 +216,28 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
           <span>{t.medals(medals, MEDALS)}</span>
           <progress value={medals} max={MEDALS} aria-hidden="true" />
         </button>
-        {difficult > 0 && (
+        {/* On a phone it is on the progress page only */}
+        {difficult > 0 && !narrow && (
           <button className="train" onClick={onDifficult}>
             <strong>{t.practiseHard}</strong>
             <span>{t.hardWaiting(difficult)}</span>
           </button>
         )}
       </section>
-      <p className="version"><button onClick={onCredits}>{t.about}</button> <span title={__COMMIT__}>{t.version} {__VERSION__}</span></p>
+      {!narrow && version}
 
       {!wide && start}
+
+      {narrow && options && (
+        <Sheet label={t.options} closeText={t.close} onClose={() => setOptions(false)}>
+          <section className="settings">
+            <div><h2>{t.sounds}</h2><Switch className="sound" label={t.sounds} value={sound ? 'on' : 'off'} onPick={(v) => { if ((v === 'on') !== sound) onSound(); }} options={[{ id: 'on', content: t.on }, { id: 'off', content: t.off }]} /></div>
+            <div><h2>{t.look}</h2><Switch label={t.look} value={shown} onPick={look} options={[{ id: 'light', content: t.light }, { id: 'dark', content: t.dark }]} /></div>
+            <div><h2>{t.language}</h2><Switch label={t.language} value={t.otherLang.id === 'en' ? 'fi' : 'en'} onPick={(v) => { if (v === t.otherLang.id) onLang(); }} options={[{ id: 'fi', content: 'Suomi' }, { id: 'en', content: 'English' }]} /></div>
+          </section>
+          {version}
+        </Sheet>
+      )}
     </main>
   );
 }
