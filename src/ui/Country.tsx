@@ -6,12 +6,13 @@ import { landmark } from '../data/landmarks';
 import { capitalName, countryName, landmarkFact, landmarkName, t } from '../i18n';
 import { layout, project, SHAPE_H, SHAPE_W, silhouette } from './geo';
 
+export const flagUrl = (id: string) => `${import.meta.env.BASE_URL}flags/${id.toLowerCase()}.svg`;
 /** alt must not give the answer away, so it is generic unless a name is passed. */
 export function Flag({ id, alt = t.flag }: { id: string; alt?: string }) {
   // The wrapper keeps its size while the picture loads
   return (
     <span className="flag">
-      <img src={`${import.meta.env.BASE_URL}flags/${id.toLowerCase()}.svg`} alt={alt} draggable={false} />
+      <img src={flagUrl(id)} alt={alt} draggable={false} />
     </span>
   );
 }
@@ -68,13 +69,13 @@ export function LandmarkCard({ id }: { id: string }) {
 }
 
 /** The claim and the country it was about, shown after an answer. */
-export function ClaimCard({ id }: { id: string }) {
+export function ClaimCard({ id, claim }: { id: string; claim: string }) {
   return (
     <div className="card place told">
       <Flag id={id} alt="" />
       <div>
         <strong>{countryName(id)}</strong>
-        <span>{triviaOf(id)}</span>
+        <span>{triviaOf(claim)}</span>
       </div>
       <Locator id={id} />
     </div>

@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { country, regions } from '../data';
 import type { Mode } from '../data/modes';
-import { cleared, answer, fromMix, fromQuestions, surprise, ENDLESS, isFinished, next, plan, startRound, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
+import { cleared, answer, fromMix, fromQuestions, surprise, ENDLESS, isFinished, next, plan, startRound, startWith, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
 import { loadSettings, saveSettings } from '../engine/settings';
 import { brutalOpen, brutalShown, countCountries, hardCount, difficult, loadAll, record, saveProgress, statusOf } from '../engine/progress';
-import { loadSeen, saveSeen } from '../engine/seen';
+import { loadSeen, nowSeen, saveSeen } from '../engine/seen';
 import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, trophies, valueOf, type Everything, type Stats, type Trophy } from '../engine/trophies';
 import { goalOf, goalRound, nearest } from '../engine/goals';
 import { codeInLink, isOpen, loadSpecials, openedWith, saveSpecial, specialFrom, specialRound, specials, withOpened, type SpecialId } from '../engine/specials';
@@ -74,7 +74,7 @@ export function App() {
     return () => { document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('click', onClick, true); };
   }, []);
 
-  const begin = (r: Round) => { setWon([]); setOpened([]); setPage('home'); setRound(r); };
+  const begin = (r: Round) => { setWon([]); setOpened([]); setPage('home'); setRound(startWith(r, seen)); };
   /** Saves the new numbers and returns everything won during this round so far. */
   const updateTrophies = (p: Everything, s: Stats): string[] => {
     const now = award(earned, p, s);
@@ -145,7 +145,7 @@ export function App() {
       const outcome = r.outcomes[r.index] as Outcome;
       const newLandmark = r.landmark !== '' && !seen.includes(r.landmark);
       r = { ...r, fresh: r.landmark ? newLandmark : !progress[r.mode][id]?.streak };
-      if (newLandmark) { const now = [...seen, r.landmark]; setSeen(now); saveSeen(now); }
+      if (r.landmark) { const now = nowSeen(seen, r.landmark); setSeen(now); saveSeen(now); r = { ...r, seen: now }; }
       // Saved after every answer, so quitting mid-round loses nothing
       const old = progress[r.mode];
       const p = record(old, id, outcome, Date.now(), r.level);

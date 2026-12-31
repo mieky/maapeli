@@ -6,7 +6,7 @@ import triviaFi from './trivia.fi.json';
 
 interface Facts { people: number; area: number; languages: string[]; money: string }
 const facts = data as Record<string, Facts>;
-const trivia: Record<'fi' | 'en', Record<string, string>> = { fi: triviaFi, en: triviaEn };
+const trivia: Record<'fi' | 'en', Record<string, string[]>> = { fi: triviaFi, en: triviaEn };
 const SHOWN = 3;
 
 const nameOf = (lang: string, type: 'language' | 'currency', code: string): string | undefined => {
@@ -31,4 +31,5 @@ export function languageName(code: string): string {
   const n = code === 'ber' ? t.berber : nameOf(t.otherLang.id === 'en' ? 'fi' : 'en', 'language', code) ?? code;
   return n[0]!.toUpperCase() + n.slice(1);
 }
-export const triviaOf = (id: string): string => trivia[t.otherLang.id === 'en' ? 'fi' : 'en'][id] ?? '';
+/** A claim by its id, such as FI or FI2; a country's id gives its first one. */
+export const triviaOf = (claim: string): string => trivia[t.otherLang.id === 'en' ? 'fi' : 'en'][claim.slice(0, 2)]?.[Number(claim.slice(2) || 1) - 1] ?? '';

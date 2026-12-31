@@ -920,3 +920,26 @@ html:has(.sheet[open]) { overflow: hidden; }
 #root .stage .spoken { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
 .spoken .around { width: 100%; height: auto; max-height: calc(var(--stage) - 24px); }
 .spoken .around circle { stroke-width: 2.5px; }
+
+/* The photo on the answer card is shown whole where there is room: a tall strip would cut the landmark off */
+@media (min-width: 561px) and (min-height: 501px) {
+  .stage .place:has(.photo) { grid-template-columns: 1.5fr 1.25fr .8fr; }
+  .stage .place .photo { height: auto; max-height: calc(var(--stage) - 24px); }
+}
+/* Low phones: room for the longest facts */
+@media (max-width: 560px) and (max-height: 600px) {
+  .stage .place:has(.photo) { grid-template-columns: 1fr 1.9fr; gap: 10px; padding: 10px; }
+  .stage .place .photo { height: calc(var(--stage) - 20px); }
+  .stage .place div:not(.locator) > span { font-size: .8rem; line-height: 1.22; }
+  .stage .place strong { font-size: 1rem; line-height: 1.15; }
+  .stage .place .where-is .flag { width: 22px; }
+}
+@media (max-width: 340px) {
+  .stage .place:has(.photo) { grid-template-columns: 1fr 2.6fr; }
+  .stage .place div { gap: 2px; }
+}
+@media (max-width: 340px) and (max-height: 500px) {
+  .stage .place:has(.photo) { padding: 6px; }
+  .stage .place .photo { height: calc(var(--stage) - 12px); }
+  .stage .place div:not(.locator) > span { font-size: .74rem; line-height: 1.15; }
+}

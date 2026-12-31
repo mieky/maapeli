@@ -1,6 +1,7 @@
 import { landmarksIn } from '../src/data/landmarks';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addPlayer, belongings, change, playing, players, removePlayer, switchTo } from '../src/engine/players';
+import sources from '../scripts/trivia-sources.json';
 import { factsOf, triviaOf } from '../src/i18n/facts';
 import { merge, pack, unpack } from '../src/move';
 import { join, together, codeIn, fromCode, sameAs, sumOf, takeIn, toCode, untouched } from '../src/transfer';
@@ -12,12 +13,12 @@ import { landmark, landmarks } from '../src/data/landmarks';
 import { en } from '../src/i18n/en';
 import { fi } from '../src/i18n/fi';
 import { changeLang, pickLang, capitalName, countryName, landmarkFact, landmarkName } from '../src/i18n';
-import { answer, answered, autoNext, cleared, clearedCount, fromMix, plan, surprise, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, target } from '../src/engine/round';
+import { answer, answered, autoNext, cleared, clearedCount, fromMix, plan, surprise, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, startWith, target } from '../src/engine/round';
 import { brutalOpen, brutalShown, difficult, masteryOf, parseProgress, record, statusOf } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
 import { meaning } from '../src/engine/spelling';
 import { mulberry32 } from '../src/engine/shuffle';
-import { parseSeen } from '../src/engine/seen';
+import { nowSeen, parseSeen } from '../src/engine/seen';
 import { verdict, type Verdict } from '../src/engine/verdict';
 import { award, finishRound, medalCount, MEDALS, nextMedal, raised, trophies, type Stats } from '../src/engine/trophies';
 import { askedIn, codeInLink, isOpen, knownIn, openedWith, specialRound, specials, towards, withOpened } from '../src/engine/specials';
@@ -406,18 +407,18 @@ describe('landmarks', () => {
     let r = startRound({ mode: 'landmarks', level, regions, length: ENDLESS }, {}, rng);
     for (let i = 0; i < 900; i++) {
       shown.add(r.landmark);
-      const l = isClaim(r.landmark) ? { country: r.landmark, also: [] } : landmark(r.landmark);
+      const l = isClaim(r.landmark) ? { country: r.landmark.slice(0, 2), also: [] } : landmark(r.landmark);
       expect(l.country).toBe(target(r));
       expect(r.reverse).toBe(false);
       expect(new Set(r.options).size).toBe(level === 'easy' ? 3 : 6);
       expect(r.options).toContain(target(r));
       for (const x of l.also ?? []) expect(r.options).not.toContain(x);
-      r = next(answer(r, target(r), rng), rng);
+      r = next({ ...answer(r, target(r), rng), seen: nowSeen(r.seen ?? [], r.landmark) }, rng);
     }
     expect(shown.size).toBeGreaterThan(askable('landmarks').flatMap((c) => thingsAbout(c.id)).length * 0.85);
   });
   it('a mountain on a border is right with either country', () => {
-    const r = fromQuestions({ mode: 'landmarks', level: 'brutal', regions }, ['NP'], mulberry32(1));
+    const r = { ...fromQuestions({ mode: 'landmarks', level: 'brutal', regions }, ['NP'], mulberry32(1)), landmark: 'everest' };
     expect(answer(r, 'CN').outcomes).toEqual(['first']);
     expect(answer(r, 'IN').outcomes).toEqual(['missed']);
   });
@@ -606,8 +607,12 @@ describe('facts about countries', () => {
       changeLang(lang);
       for (const c of countries) {
         expect(factsOf(c.id), c.id).toHaveLength(3);
-        expect(triviaOf(c.id).length, c.id).toBeGreaterThan(20);
-        expect(triviaOf(c.id).length, c.id).toBeLessThan(105);
+        const claims = claimsOf(c.id);
+        expect(claims.length, c.id).toBeGreaterThanOrEqual(c.region === 'south-america' ? 5 : 3);
+        for (const x of claims) {
+          expect(x.length, x).toBeGreaterThan(20);
+          expect(x.length, x).toBeLessThan(105);
+        }
       }
     }
   });
@@ -669,7 +674,37 @@ describe('clearing the map on an endless round', () => {
   });
 });
 
+/** All the claims about a country in the current language. */
+function claimsOf(id: string): string[] {
+  const all: string[] = [];
+  for (let n = 1, x; (x = triviaOf(n === 1 ? id : `${id}${n}`)); n++) all.push(x);
+  return all;
+}
+
 describe('claims', () => {
+  it('are as many in both languages, all different, each with a source', () => {
+    const count = (lang: 'fi' | 'en') => { changeLang(lang); return countries.map((c) => claimsOf(c.id)); };
+    const [en, fi] = [count('en'), count('fi')];
+    expect(fi.map((x) => x.length)).toEqual(en.map((x) => x.length));
+    for (const all of [en.flat(), fi.flat()]) expect(new Set(all).size).toBe(all.length);
+    countries.forEach((c, i) => expect((sources as Record<string, string[]>)[c.id], c.id).toHaveLength(fi[i]!.length));
+  });
+  it('are not repeated before everything about the country has been asked', () => {
+    const rng = mulberry32(5);
+    let seen: string[] = ['kaieteur', 'GY'];
+    const asked: string[] = [];
+    for (let n = 0; n < 14; n++) {
+      const r = startWith(fromQuestions(startRound({ mode: 'landmarks', level: 'easy', regions: ['south-america'], length: 5 }, {}, rng), ['GY']), seen, rng);
+      asked.push(r.landmark);
+      seen = nowSeen(seen, r.landmark);
+    }
+    const all = thingsAbout('GY');
+    expect(all).toHaveLength(6);
+    expect(new Set(asked.slice(0, 4)).size).toBe(4);
+    expect(asked.slice(0, 4)).not.toContain('kaieteur');
+    expect(asked.slice(4, 6)).toEqual(['kaieteur', 'GY']);
+    asked.slice(6).forEach((x, i) => expect(x).toBe(asked[i]));
+  });
   it('never give the country away by its name', () => {
     for (const lang of ['en', 'fi'] as const) {
       changeLang(lang);
@@ -677,14 +712,14 @@ describe('claims', () => {
         // Finnish inflects, so the beginning of the name is enough
         const name = countryName(c.id).toLowerCase();
         const stem = lang === 'fi' && name.length > 5 ? name.slice(0, -1) : name;
-        expect(triviaOf(c.id).toLowerCase(), c.id).not.toContain(stem);
+        for (const x of claimsOf(c.id)) expect(x.toLowerCase(), c.id).not.toContain(stem);
       }
     }
   });
   it('are asked about nearly every country, some with photos too', () => {
     expect(askable('landmarks').length).toBeGreaterThan(190);
-    expect(thingsAbout('FI')).toEqual(['olavinlinna', 'FI']);
-    expect(thingsAbout('SO')).toEqual([]);
+    expect(thingsAbout('FI')).toEqual(['olavinlinna', 'FI', 'FI2', 'FI3']);
+    expect(thingsAbout('SO')).toEqual(['SO2', 'SO3']);
   });
 });
 

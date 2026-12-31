@@ -1,11 +1,12 @@
 import { country } from '../data';
+import { isLanguage } from '../data/hello';
 import { isClaim } from '../data/modes';
 import { triviaOf } from '../i18n/facts';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { meaning } from '../engine/spelling';
 import { capitalName, countryName, t } from '../i18n';
 import { cleared, target, type Round } from '../engine/round';
-import { Around, ClaimCard, NeighbourCard, ShapeCard, Silhouette, CountryCard, Flag, LandmarkCard, Photo } from './Country';
+import { Around, ClaimCard, NeighbourCard, ShapeCard, Silhouette, CountryCard, Flag, flagUrl, LandmarkCard, Photo } from './Country';
 import { Bubble, HelloCard, helloHint } from './Hello';
 import { Sizes } from './Sizes';
 import { AllRight, NextButton, RoundHeader } from './Header';
@@ -37,6 +38,9 @@ interface Props { round: Round; goal?: string | undefined; onPick: (id: string) 
 /** Multiple choice for flags and capitals. `reverse` asks from the flag's or capital's name side. */
 export function Quiz({ round: r, goal, onPick, onNext, onExit }: Props) {
   const asked = target(r);
+  // The answer often shows the flag: fetched already while the question is being thought about
+  const answerFlag = r.mode !== 'flags' && !isLanguage(asked) ? asked : null;
+  useEffect(() => { if (answerFlag) new Image().src = flagUrl(answerFlag); }, [answerFlag]);
   const flags = r.mode === 'flags';
   const outcome = r.phase === 'done' ? r.outcomes[r.index] : undefined;
   const won = cleared(r);
@@ -73,7 +77,7 @@ export function Quiz({ round: r, goal, onPick, onNext, onExit }: Props) {
           {hello ? (outcome ? <HelloCard id={asked} at={right} /> : <Bubble key={asked} id={asked} say={r.level === 'easy'} />)
             : shape ? (outcome ? <ShapeCard id={asked} /> : <Silhouette key={asked} id={asked} />)
             : doors ? (outcome ? <NeighbourCard id={asked} /> : r.level === 'easy' ? <Around key={asked} id={asked} /> : <Flag id={asked} />)
-            : claim ? (outcome ? <ClaimCard id={asked} /> : <p className="claim" key={asked}>{triviaOf(asked)}</p>)
+            : claim ? (outcome ? <ClaimCard id={asked} claim={r.landmark} /> : <p className="claim" key={r.landmark}>{triviaOf(r.landmark)}</p>)
             : places ? (outcome ? <LandmarkCard id={r.landmark} /> : <Photo key={r.landmark} id={r.landmark} />)
             : outcome ? <CountryCard id={asked} /> : r.reverse ? <span className="unknown" aria-hidden="true">?</span> : <Flag id={asked} />}
         </div>

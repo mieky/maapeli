@@ -3,8 +3,11 @@ import type { Progress } from './progress';
 
 const KEY = 'maapeli.landmarks';
 
+/** The latest goes last, so that the first ones have waited the longest. */
+export const nowSeen = (seen: string[], thing: string): string[] => [...seen.filter((x) => x !== thing), thing];
+
 /**
- * Landmarks whose answer the player has seen. Kept apart from progress, which is by country: some
+ * Landmarks and claims whose answer the player has seen. Kept apart from progress, which is by country: some
  * countries have several. Before this record existed, only a country's sole landmark is certain.
  */
 export function parseSeen(raw: unknown, progress: Progress): string[] {

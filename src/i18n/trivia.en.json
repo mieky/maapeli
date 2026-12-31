@@ -1,199 +1,1014 @@
 {
-"AL":"Thousands of small concrete bunkers stand here, even on beaches and in fields.",
-"AD":"This country has two heads of state: the president of France and a Spanish bishop.",
-"AT":"The capital has the world's oldest zoo that is still open. It dates from 1752.",
-"BY":"The national library looks like a giant diamond 23 floors high.",
-"BE":"The saxophone was invented by Adolphe Sax, who came from this country.",
-"BA":"This country has only about 20 kilometres of sea coast.",
-"BG":"A gold treasure over 6,000 years old, one of the oldest in the world, was found in Varna.",
-"HR":"The cravat, an early necktie, got its name from soldiers of this country.",
-"CY":"The flag shows a map of the country itself and two olive branches.",
-"CZ":"The word robot comes from this country's language, from a play written in 1920.",
-"DK":"Lego bricks come from here. The name is from \"leg godt\", play well.",
-"EE":"The first country where people could vote online in elections for the whole country.",
-"FI":"There are about 188,000 lakes here.",
-"FR":"More foreign tourists visit this country than any other.",
-"DE":"About 3,000 kinds of bread are baked here.",
-"GR":"The first Olympic Games were held here over 2,700 years ago.",
-"HU":"Ernő Rubik, who invented Rubik's Cube, comes from this country.",
-"IS":"Most homes are heated with hot water from under the ground.",
-"IE":"The symbol of this country is a musical instrument, the harp.",
-"IT":"There are two tiny countries inside this country.",
-"XK":"The youngest country in Europe. It declared independence in 2008.",
-"LV":"The widest waterfall in Europe is here. It is low but over 100 metres wide.",
-"LI":"At the 1936 Olympics it was noticed that this country and Haiti had the same flag.",
-"LT":"There is a hill here where people have placed about 100,000 crosses.",
-"LU":"The first country to make buses, trains and trams free for everyone.",
-"MT":"There are stone temples here that are older than the pyramids of Egypt.",
-"MD":"There is a wine cellar here with about 200 kilometres of tunnels.",
-"MC":"Only one country in the world is smaller than this.",
-"ME":"The Bay of Kotor looks like a fjord, although it is by the warm Adriatic Sea.",
-"NL":"About a quarter of the country lies below sea level.",
-"MK":"Mother Teresa was born in the capital of this country in 1910.",
-"NO":"The world's longest road tunnel, over 24 kilometres, is here.",
-"PL":"There is an old salt mine here with a chapel carved out of salt.",
-"PT":"About half of the world's cork comes from here.",
-"RO":"The world's heaviest building is in the capital.",
-"RU":"This country has 11 time zones.",
-"SM":"A tiny country that is said to have been founded in the year 301.",
-"RS":"Many Roman emperors were born here, more than anywhere outside Italy.",
-"SK":"The only country whose capital lies on the border of two other countries.",
-"SI":"The highest mountain, Triglav with its three peaks, is shown on the flag.",
-"ES":"A giant tomato fight is held here every summer.",
-"SE":"A new hotel is built of ice in Jukkasjärvi every winter.",
-"CH":"The flag is square. The only other square one belongs to the world's smallest country.",
-"UA":"The capital has a metro station more than 100 metres underground.",
-"GB":"Postage stamps were invented here, so its own stamps do not name the country.",
-"VA":"The world's smallest country. You can walk across it in about 20 minutes.",
-"AF":"The national sport is buzkashi, which is played on horseback.",
-"AM":"Chess is a compulsory subject at school here.",
-"AZ":"There is a hillside here where gas from the ground burns without stopping.",
-"BH":"The Tree of Life, about 400 years old, grows all alone in the desert.",
-"BD":"One of the longest sandy beaches in the world, over 100 kilometres, is here.",
-"BT":"The forests take in more carbon dioxide than the country produces.",
-"BN":"The sultan's palace has more than 1,700 rooms.",
-"KH":"The flag shows the temple of Angkor Wat.",
-"CN":"Giant pandas live in the wild only here.",
-"GE":"Wine has been made here for about 8,000 years.",
-"IN":"Chess began here about 1,500 years ago.",
-"ID":"There are over 17,000 islands here. Komodo dragons live on a few of them.",
-"IR":"Most of the world's saffron, an expensive spice, comes from here.",
-"IQ":"One of the world's first writing systems was born here over 5,000 years ago.",
-"IL":"Modern drip irrigation, which saves water, was developed here.",
-"JP":"The world's first bullet train started running here in 1964.",
-"JO":"Several films about Mars were shot in the red desert of Wadi Rum.",
-"KZ":"The first person in space took off from here.",
-"KW":"Almost 54 degrees Celsius was measured here in 2016, a record for Asia.",
-"KG":"The national epic, Manas, is one of the longest poems in the world.",
-"LA":"An old kingdom here was called A Million Elephants.",
-"LB":"There is a cedar tree on the flag.",
-"MY":"A new king takes over here every five years: the sultans take turns.",
-"MV":"The lowest country in the world. Its highest natural point is under three metres.",
-"MN":"The country with the fewest people for its size in the world.",
-"MM":"Many people here put thanaka, a paste made from tree bark, on their faces.",
-"NP":"The only country whose flag does not have four corners.",
-"KP":"The capital has a 105-floor pyramid hotel that has never opened.",
-"OM":"There are a dagger and two swords on the flag.",
-"PK":"A large share of the world's footballs are made here, in the city of Sialkot.",
-"PS":"Jericho, one of the oldest cities in the world, is here.",
-"PH":"This country has more than 7,600 islands.",
-"QA":"The first Arab country to host the football World Cup.",
-"SA":"The largest country without a single permanent river.",
-"SG":"There is a 40-metre indoor waterfall at the airport.",
-"KR":"Many homes here have a separate fridge just for kimchi.",
-"LK":"Most of the world's true cinnamon comes from here.",
-"SY":"The capital is very old. It is called the City of Jasmine.",
-"TW":"Rubbish trucks here play music so that people know to bring out their waste.",
-"TJ":"More than 90 per cent of this country is mountains.",
-"TH":"The capital's full official name is the longest place name in the world.",
-"TL":"The youngest country in Asia. It became independent in 2002.",
-"TR":"The largest city of this country is on two continents.",
-"TM":"In the desert there is a gas crater that has burned for decades.",
-"AE":"The tallest building in the world, 828 metres, is here.",
-"UZ":"To reach the sea from here you must cross at least two countries, as from Liechtenstein.",
-"VN":"Sơn Đoòng, the largest known cave in the world, is here.",
-"YE":"There are mud-brick tower blocks here that are hundreds of years old.",
-"DZ":"The largest country in Africa. Most of it is in the Sahara.",
-"AO":"The giant sable antelope lives here and nowhere else.",
-"BJ":"There is a whole town on stilts in the middle of a lake here.",
-"BW":"There are more elephants here than in any other country.",
-"BF":"The country's name means the land of honest people.",
-"BI":"The drummers of this country carry huge drums on their heads.",
-"CV":"The island of Fogo is a volcano, and people live inside its crater.",
-"CM":"The country's name comes from the Portuguese word for shrimps.",
-"CF":"Dozens of forest elephants gather at a clearing here every day.",
-"TD":"The lake that gave this country its name shrank to a fraction of its size in the 1900s.",
-"KM":"Much of the world's ylang-ylang oil, used in perfumes, comes from here.",
-"CG":"During the Second World War its capital was the capital of Free France.",
-"CD":"The okapi, a relative of the giraffe, lives in the wild only here.",
-"CI":"This country produces more cocoa than any other.",
-"DJ":"The lowest place in Africa, 155 metres below sea level, is here.",
-"EG":"Almost everyone in this country lives along the River Nile.",
-"GQ":"The only African country where Spanish is an official language.",
-"ER":"The capital, Asmara, is a World Heritage Site because of its buildings from the 1930s.",
-"SZ":"The last country in Africa where the king holds all the power.",
-"ET":"The calendar here has 13 months.",
-"GA":"In Loango National Park, hippos and elephants come down to the beach.",
-"GM":"The smallest country in mainland Africa, a narrow strip along a river.",
-"GH":"The largest artificial lake in the world by area is here.",
-"GN":"More bauxite, used to make aluminium, is mined here than anywhere else.",
-"GW":"There are islands here where hippos swim in the sea too.",
-"KE":"The flag shows a Maasai warrior's shield and two spears.",
-"LS":"The only country that lies entirely above 1,000 metres.",
-"LR":"This country was founded by freed slaves from the United States.",
-"LY":"Here the Great Man-Made River brings water in pipes from deep under the desert.",
-"MG":"Wild lemurs live almost only here.",
-"MW":"The lake named like this country has more kinds of fish than any other lake.",
-"ML":"The largest mud-brick building in the world, a mosque, is here.",
-"MR":"An iron ore train more than two kilometres long crosses the desert here.",
-"MU":"The dodo, a bird that could not fly, lived here until the 1600s.",
-"MA":"Fez has one of the oldest universities in the world, from the year 859.",
-"MZ":"There are a book, a hoe and a rifle on the flag.",
-"NA":"There are red sand dunes over 300 metres high here.",
-"NE":"The last wild giraffes of West Africa live here.",
-"NG":"No other African country has as many people as this one.",
-"RW":"On the last Saturday of each month, people here clean and improve the country together.",
-"ST":"The equator runs across Rolas, a tiny island of this country.",
-"SN":"Lake Retba, whose water can look pink, is here.",
-"SC":"A palm with the largest seed in the world grows here.",
-"SL":"The country's name means lion mountains.",
-"SO":"There are millions of camels here, more than almost anywhere else.",
-"ZA":"This country has three capital cities.",
-"SS":"The world's youngest country. It became independent in 2011.",
-"SD":"There are more pyramids here than in Egypt.",
-"TZ":"The highest mountain in Africa, 5,895 metres, is here.",
-"TG":"A narrow country with only about 50 kilometres of sea coast.",
-"TN":"Star Wars films were shot in the desert here.",
-"UG":"About half of the world's mountain gorillas live in this country's Bwindi forest.",
-"ZM":"Every autumn, millions of fruit bats gather in one forest here.",
-"ZW":"This country is named after an old city built of stone.",
-"AG":"This country is said to have 365 beaches, one for every day of the year.",
-"BS":"On one of the islands live pigs that swim in the sea.",
-"BB":"The grapefruit comes from this island.",
-"BZ":"The only country in Central America where English is the official language.",
-"CA":"This country has the longest coastline in the world.",
-"CR":"This country has had no army since 1948.",
-"CU":"The world's smallest bird, the bee hummingbird, lives here.",
-"DM":"This island has a lake whose water boils.",
-"DO":"There is an open Bible on the flag.",
-"SV":"The smallest country on the American mainland.",
-"GD":"There is a nutmeg on the flag.",
-"GT":"The country's money is named after a green bird, the quetzal.",
-"HT":"This country became free in 1804, when enslaved people rose up and won.",
-"HN":"In the town of Yoro it is said to rain fish sometimes.",
-"JM":"A warm island that has had a bobsleigh team at the Winter Olympics.",
-"MX":"The smallest dog breed, the chihuahua, comes from here.",
-"NI":"Sharks have been found in this country's largest lake, although it is fresh water.",
-"PA":"Ships can sail through this country from one ocean to the other.",
-"KN":"The smallest country in the Americas: two islands.",
-"LC":"One of the few countries named after a woman.",
-"VC":"Pirates of the Caribbean films were shot on these islands.",
-"TT":"The steel drum was invented here. It was made from old oil barrels.",
-"US":"This country bought Alaska from Russia in 1867.",
-"AR":"One of the largest dinosaurs, Patagotitan, was found here.",
-"BO":"The largest salt flat in the world is here.",
-"BR":"More than half of the Amazon rainforest is in this country.",
-"CL":"A country over 4,000 kilometres long but very narrow.",
-"CO":"There are more kinds of birds here than in any other country.",
-"EC":"The country's name is the Spanish word for equator.",
-"GY":"There is a waterfall here more than four times as high as Niagara Falls.",
-"PY":"The two sides of the flag have different pictures.",
-"PE":"Giant pictures drawn in the desert here are seen best from the air.",
-"SR":"The only country in South America where Dutch is the official language.",
-"UY":"The first football World Cup was held here in 1930, and the hosts won.",
-"VE":"The highest waterfall in the world, 979 metres, is here.",
-"AU":"There are more kangaroos than people here.",
-"FJ":"The country's first Olympic gold came in rugby in 2016.",
-"KI":"The only country in all four hemispheres.",
-"MH":"Sailors here used to make sea charts out of sticks and shells.",
-"FM":"Huge stone discs have been used as money here.",
-"NR":"A country with no official capital city.",
-"NZ":"The first country where women could vote, in 1893.",
-"PW":"There is a lake full of jellyfish here.",
-"PG":"Over 800 languages are spoken here, more than in any other country.",
-"WS":"In 2011 this country skipped a whole day when it changed its time zone.",
-"SB":"Many people with dark skin have naturally blond hair here.",
-"TO":"The only country in the Pacific with a king of its own.",
-"TV":"This country earns money from its internet address, .tv.",
-"VU":"Here men jump from a tall tower with vines tied to their ankles."
+"AL": [
+  "Thousands of small concrete bunkers stand here, even on beaches and in fields.",
+  "The flag has a black eagle with two heads.",
+  "The people's own name for this country is often explained as Land of the Eagles."
+],
+"AD": [
+  "This country has two heads of state: the president of France and a Spanish bishop.",
+  "The only country where Catalan is the only official language.",
+  "Europe's highest capital is here, over a kilometre above the sea."
+],
+"AT": [
+  "The capital has the world's oldest zoo that is still open. It dates from 1752.",
+  "The composer Mozart was born here in 1756.",
+  "The famous chocolate cake Sachertorte comes from here."
+],
+"BY": [
+  "The national library looks like a giant diamond 23 floors high.",
+  "Bison live here in an ancient forest that continues into Poland.",
+  "The painter Marc Chagall, who painted flying people, was born here."
+],
+"BE": [
+  "The saxophone was invented by Adolphe Sax, who came from this country.",
+  "The Smurfs were invented here.",
+  "The capital has a 102-metre building in the shape of an iron crystal."
+],
+"BA": [
+  "This country has only about 20 kilometres of sea coast.",
+  "The capital of this country hosted the Winter Olympics in 1984.",
+  "The flag has a yellow triangle and a row of white stars."
+],
+"BG": [
+  "A gold treasure over 6,000 years old, one of the oldest in the world, was found in Varna.",
+  "This country has a Rose Valley that makes much of the world's rose oil.",
+  "A bacterium that makes yoghurt was discovered in the yoghurt of this country."
+],
+"HR": [
+  "The cravat, an early necktie, got its name from soldiers of this country.",
+  "The Dalmatian dog is named after the coast of this country.",
+  "A national park here has 16 lakes, with water falling from one to the next."
+],
+"CY": [
+  "The flag shows a map of the country itself and two olive branches.",
+  "In legend the goddess Aphrodite rose from the sea on the shore of this island.",
+  "The capital of this island is divided in two."
+],
+"CZ": [
+  "The word robot comes from this country's language, from a play written in 1920.",
+  "The sugar cube was invented here in 1843.",
+  "The capital has an astronomical clock from 1410 that still works."
+],
+"DK": [
+  "Lego bricks come from here. The name is from \"leg godt\", play well.",
+  "The writer of The Ugly Duckling and The Little Mermaid came from here.",
+  "This country's flag has been in use longer than any other national flag."
+],
+"EE": [
+  "The first country where people could vote online in elections for the whole country.",
+  "The video call program Skype was coded here.",
+  "A sport of swinging right over the top was invented here."
+],
+"FI": [
+  "There are about 188,000 lakes here.",
+  "The Moomins were invented here.",
+  "There are over two million saunas here."
+],
+"FR": [
+  "More foreign tourists visit this country than any other.",
+  "The most visited art museum in the world is here. It has the Mona Lisa.",
+  "People first flew in a hot-air balloon here in 1783."
+],
+"DE": [
+  "About 3,000 kinds of bread are baked here.",
+  "The first petrol car was built here in the 1880s.",
+  "Gummy bears were invented here."
+],
+"GR": [
+  "The first Olympic Games were held here over 2,700 years ago.",
+  "This country has thousands of islands. People live on about 230 of them.",
+  "The marathon run is named after a place in this country."
+],
+"HU": [
+  "Ernő Rubik, who invented Rubik's Cube, comes from this country.",
+  "The capital was made by joining cities on both sides of a river.",
+  "There is no sea here, but there is the largest lake in Central Europe."
+],
+"IS": [
+  "Most homes are heated with hot water from under the ground.",
+  "A last name here is usually made from the first name of the father or mother.",
+  "The parliament was founded in the year 930. It is one of the oldest in the world."
+],
+"IE": [
+  "The symbol of this country is a musical instrument, the harp.",
+  "The Titanic made its last stop at a port in this country.",
+  "On the national day, 17 March, people here dress in green."
+],
+"IT": [
+  "There are two tiny countries inside this country.",
+  "On the map this country looks like a boot.",
+  "Pizza comes from the city of Naples in this country."
+],
+"XK": [
+  "The youngest country in Europe. It declared independence in 2008.",
+  "The flag has a map of the country and six white stars.",
+  "Majlinda Kelmendi won the country's first Olympic gold in judo in 2016."
+],
+"LV": [
+  "The widest waterfall in Europe is here. It is low but over 100 metres wide.",
+  "Jacob Davis, who invented jeans, was born in the capital of this country.",
+  "The tiny Minox camera, a favourite of spies, was developed here in the 1930s."
+],
+"LI": [
+  "At the 1936 Olympics it was noticed that this country and Haiti had the same flag.",
+  "A tiny mountain country between Switzerland and Austria.",
+  "This tiny country won two golds at the 1980 Winter Olympics, both by Hanni Wenzel."
+],
+"LT": [
+  "There is a hill here where people have placed about 100,000 crosses.",
+  "Basketball is called the second religion here.",
+  "The language here has kept more ancient features than other languages of Europe."
+],
+"LU": [
+  "The first country to make buses, trains and trams free for everyone.",
+  "The only grand duchy in the world.",
+  "The agreement on free travel in Europe is named after a village here."
+],
+"MT": [
+  "There are stone temples here that are older than the pyramids of Egypt.",
+  "A corner of the flag shows a medal given for bravery.",
+  "The language here is related to Arabic but written in Latin letters."
+],
+"MD": [
+  "There is a wine cellar here with about 200 kilometres of tunnels.",
+  "This country lies between Romania and Ukraine and has no sea coast.",
+  "The Gagauz people live in the south. Their language is related to Turkish."
+],
+"MC": [
+  "Only one country in the world is smaller than this.",
+  "Racing cars have raced through the narrow streets here since 1929.",
+  "The most densely populated country in the world."
+],
+"ME": [
+  "The Bay of Kotor looks like a fjord, although it is by the warm Adriatic Sea.",
+  "The name of this country means black mountain.",
+  "Europe's deepest river canyon is here, up to 1,300 metres deep."
+],
+"NL": [
+  "About a quarter of the country lies below sea level.",
+  "There are more bicycles than people here.",
+  "About seven million flower bulbs are planted in a park here every year."
+],
+"MK": [
+  "Mother Teresa was born in the capital of this country in 1910.",
+  "This country changed its name in 2019.",
+  "The red flag has a yellow sun with eight rays."
+],
+"NO": [
+  "The world's longest road tunnel, over 24 kilometres, is here.",
+  "The Nobel Peace Prize is handed out here.",
+  "The cheese slicer was invented here."
+],
+"PL": [
+  "There is an old salt mine here with a chapel carved out of salt.",
+  "Marie Curie, who won two Nobel Prizes, was born here.",
+  "Copernicus, who said that the Earth goes round the Sun, was born here."
+],
+"PT": [
+  "About half of the world's cork comes from here.",
+  "Vasco da Gama left here in 1497 and found the way to India by sea.",
+  "Some of the world's highest waves, over 20 metres, have been surfed here."
+],
+"RO": [
+  "The world's heaviest building is in the capital.",
+  "Most of the Danube Delta is here. Thousands of pelicans nest in it.",
+  "Dracula got his name from a prince who ruled here in the 1400s."
+],
+"RU": [
+  "This country has 11 time zones.",
+  "The deepest lake in the world is here, over 1,600 metres.",
+  "The longest railway in the world is here, over 9,000 kilometres."
+],
+"SM": [
+  "A tiny country that is said to have been founded in the year 301.",
+  "This country has two heads of state at once, and they change every six months.",
+  "The flag shows three towers on mountain tops."
+],
+"RS": [
+  "Many Roman emperors were born here, more than anywhere outside Italy.",
+  "The tennis star Novak Djokovic was born here.",
+  "The word vampire is said to have spread from the language of this country."
+],
+"SK": [
+  "The only country whose capital lies on the border of two other countries.",
+  "The highest peak of the Tatras and all the Carpathians is here.",
+  "A flying car flew from one city to another here in 2021."
+],
+"SI": [
+  "The highest mountain, Triglav with its three peaks, is shown on the flag.",
+  "The blind olm lives in a cave here. It was once taken for a baby dragon.",
+  "The white Lipizzan horses are named after a village here."
+],
+"ES": [
+  "A giant tomato fight is held here every summer.",
+  "Flamenco comes from the south of this country.",
+  "The oldest restaurant in the world still open, from 1725, is in the capital."
+],
+"SE": [
+  "A new hotel is built of ice in Jukkasjärvi every winter.",
+  "Pippi Longstocking was invented here.",
+  "The furniture shop IKEA was founded here."
+],
+"CH": [
+  "The flag is square. The only other square one belongs to the world's smallest country.",
+  "The longest railway tunnel in the world is here, 57 kilometres.",
+  "Velcro was invented here after burrs stuck to a dog's fur."
+],
+"UA": [
+  "The capital has a metro station more than 100 metres underground.",
+  "The largest aeroplane in the world was built here. It had six engines.",
+  "There is a museum here shaped like a giant Easter egg."
+],
+"GB": [
+  "Postage stamps were invented here, so its own stamps do not name the country.",
+  "The rules of football were written here in 1863.",
+  "Harry Potter was invented here."
+],
+"VA": [
+  "The world's smallest country. You can walk across it in about 20 minutes.",
+  "The Swiss Guard in striped uniforms watches over this country.",
+  "The only state that is a World Heritage Site as a whole."
+],
+"AF": [
+  "The national sport is buzkashi, which is played on horseback.",
+  "Giant Buddhas stood carved in a cliff here until they were destroyed in 2001.",
+  "Blue lapis lazuli has been mined in the mountains here for thousands of years."
+],
+"AM": [
+  "Chess is a compulsory subject at school here.",
+  "The first country to make Christianity its state religion.",
+  "A leather shoe over 5,000 years old was found in a cave here."
+],
+"AZ": [
+  "There is a hillside here where gas from the ground burns without stopping.",
+  "There are hundreds of mud volcanoes here, more than anywhere else.",
+  "Its capital is the lowest in the world, 28 metres below sea level."
+],
+"BH": [
+  "The Tree of Life, about 400 years old, grows all alone in the desert.",
+  "An island country whose name means two seas.",
+  "The first Formula One race in the Middle East was held here in 2004."
+],
+"BD": [
+  "One of the longest sandy beaches in the world, over 100 kilometres, is here.",
+  "Most of the world's largest mangrove forest is here. Tigers live in it.",
+  "Hundreds of thousands of colourful cycle rickshaws ride in the capital."
+],
+"BT": [
+  "The forests take in more carbon dioxide than the country produces.",
+  "Television was not allowed here until 1999.",
+  "This country measures how happy its people are."
+],
+"BN": [
+  "The sultan's palace has more than 1,700 rooms.",
+  "A small country in two parts, with Malaysia in between.",
+  "The capital has a village where houses and schools stand on stilts in water."
+],
+"KH": [
+  "The flag shows the temple of Angkor Wat.",
+  "The river of the great lake here turns to flow the other way in the rainy season.",
+  "People here have ridden old railway tracks on a bamboo platform with wheels."
+],
+"CN": [
+  "Giant pandas live in the wild only here.",
+  "Paper was invented here about 2,000 years ago.",
+  "An army of thousands of clay soldiers guards an emperor's tomb here."
+],
+"GE": [
+  "Wine has been made here for about 8,000 years.",
+  "This country has an alphabet of its own with 33 round letters.",
+  "Bones of human relatives 1.8 million years old have been found here."
+],
+"IN": [
+  "Chess began here about 1,500 years ago.",
+  "The country with the most people in the world.",
+  "Bollywood films are made here."
+],
+"ID": [
+  "There are over 17,000 islands here. Komodo dragons live on a few of them.",
+  "The volcano Krakatoa exploded here in 1883. It was heard thousands of kilometres away.",
+  "This country has more Muslims than any other."
+],
+"IR": [
+  "Most of the world's saffron, an expensive spice, comes from here.",
+  "Abroad this country was long called Persia.",
+  "A satellite measured over 70 degrees on the ground of the Lut desert here."
+],
+"IQ": [
+  "One of the world's first writing systems was born here over 5,000 years ago.",
+  "Most of ancient Mesopotamia, the land between two rivers, is here.",
+  "The ruins of ancient Babylon are here."
+],
+"IL": [
+  "Modern drip irrigation, which saves water, was developed here.",
+  "People here speak an old language that was brought back to life about 100 years ago.",
+  "This country has kibbutzim, villages where everything has been shared."
+],
+"JP": [
+  "The world's first bullet train started running here in 1964.",
+  "Emojis were invented here.",
+  "Pokémon were invented here."
+],
+"JO": [
+  "Several films about Mars were shot in the red desert of Wadi Rum.",
+  "The flag has a white star with seven points.",
+  "The floor of a church here has a mosaic map over 1,400 years old."
+],
+"KZ": [
+  "The first person in space took off from here.",
+  "The largest country in the world without an ocean coast.",
+  "Apple trees come from the mountains here."
+],
+"KW": [
+  "Almost 54 degrees Celsius was measured here in 2016, a record for Asia.",
+  "This country's money is worth more than any other.",
+  "Three towers are the symbol of the capital. Their blue balls hold water."
+],
+"KG": [
+  "The national epic, Manas, is one of the longest poems in the world.",
+  "The red flag has a sun with the roof of a yurt in the middle.",
+  "A large mountain lake here rarely freezes, because its water is salty."
+],
+"LA": [
+  "An old kingdom here was called A Million Elephants.",
+  "There is a plain here with thousands of giant stone jars.",
+  "The only country in Southeast Asia without a sea coast."
+],
+"LB": [
+  "There is a cedar tree on the flag.",
+  "One of the largest temples of the Roman Empire is here.",
+  "This country has a dripstone cave whose lower part is visited by boat."
+],
+"MY": [
+  "A new king takes over here every five years: the sultans take turns.",
+  "This country is in two parts with the South China Sea in between.",
+  "The cave chamber with the largest floor in the world is here."
+],
+"MV": [
+  "The lowest country in the world. Its highest natural point is under three metres.",
+  "The government held a meeting at the bottom of the sea here in 2009.",
+  "This country is made of about 1,200 small coral islands."
+],
+"MN": [
+  "The country with the fewest people for its size in the world.",
+  "A 40-metre statue here shows Genghis Khan on a horse.",
+  "At a summer festival here people compete in wrestling, archery and horse racing."
+],
+"MM": [
+  "Many people here put thanaka, a paste made from tree bark, on their faces.",
+  "Fishermen on Inle Lake here row with one leg.",
+  "The new capital has a road 20 lanes wide that is almost empty."
+],
+"NP": [
+  "The only country whose flag does not have four corners.",
+  "Eight of the world's ten highest mountains are here or on the border.",
+  "A little girl is chosen as a living goddess here."
+],
+"KP": [
+  "The capital has a 105-floor pyramid hotel that has never opened.",
+  "One of the largest stadiums in the world is here. It looks like a flower or a parachute.",
+  "Years here were long counted from 1912, when the first leader was born."
+],
+"OM": [
+  "There are a dagger and two swords on the flag.",
+  "Frankincense has been gathered from the trees here for thousands of years.",
+  "Sinbad the Sailor of the fairy tales is said to have been born here."
+],
+"PK": [
+  "A large share of the world's footballs are made here, in the city of Sialkot.",
+  "The second highest mountain in the world is on the border of this country and China.",
+  "Malala, the youngest winner of a Nobel Prize, was born here."
+],
+"PS": [
+  "Jericho, one of the oldest cities in the world, is here.",
+  "Bethlehem, where Jesus is said to have been born, is here.",
+  "Soap has been made from olive oil in Nablus here for hundreds of years."
+],
+"PH": [
+  "This country has more than 7,600 islands.",
+  "The buses here are colourful jeepneys, first made from army jeeps.",
+  "If this country is at war, its flag is turned upside down."
+],
+"QA": [
+  "The first Arab country to host the football World Cup.",
+  "The maroon flag has an edge with nine white points.",
+  "The news channel Al Jazeera broadcasts from here."
+],
+"SA": [
+  "The largest country without a single permanent river.",
+  "The largest oil field in the world is here.",
+  "The green flag has Arabic writing and a sword."
+],
+"SG": [
+  "There is a 40-metre indoor waterfall at the airport.",
+  "Selling chewing gum is forbidden here.",
+  "This country's symbol is an animal with the head of a lion and the body of a fish."
+],
+"KR": [
+  "Many homes here have a separate fridge just for kimchi.",
+  "The boy band BTS comes from here.",
+  "Women, some over 70, dive for shellfish here without air tanks."
+],
+"LK": [
+  "Most of the world's true cinnamon comes from here.",
+  "The flag has a lion holding a sword.",
+  "There is a famous orphanage for elephants here."
+],
+"SY": [
+  "The capital is very old. It is called the City of Jasmine.",
+  "One of the oldest pieces of written music, a clay tablet, was found here.",
+  "A green soap of laurel oil comes from the city of Aleppo here."
+],
+"TW": [
+  "Rubbish trucks here play music so that people know to bring out their waste.",
+  "Bubble tea was invented here in the 1980s.",
+  "A giant ball hangs inside a skyscraper here to stop it from swaying."
+],
+"TJ": [
+  "More than 90 per cent of this country is mountains.",
+  "The flag has a crown and seven stars.",
+  "The highest mountain of the Soviet Union was here. It is 7,495 metres."
+],
+"TH": [
+  "The capital's full official name is the longest place name in the world.",
+  "New Year is celebrated here in April with a huge water fight.",
+  "The only country in Southeast Asia that was never a colony."
+],
+"TL": [
+  "The youngest country in Asia. It became independent in 2002.",
+  "Two people from here won the Nobel Peace Prize in 1996, before the country was independent.",
+  "The only country in Asia where Portuguese is an official language."
+],
+"TR": [
+  "The largest city of this country is on two continents.",
+  "Saint Nicholas, the model for Father Christmas, lived here.",
+  "There are stone pillars here over 11,000 years old, far older than Stonehenge."
+],
+"TM": [
+  "In the desert there is a gas crater that has burned for decades.",
+  "The coat of the horses from here shines like gold.",
+  "The capital has more white marble buildings than any other city."
+],
+"AE": [
+  "The tallest building in the world, 828 metres, is here.",
+  "There is an artificial island here in the shape of a palm tree.",
+  "The police here have supercars such as a Lamborghini."
+],
+"UZ": [
+  "To reach the sea from here you must cross at least two countries, as from Liechtenstein.",
+  "Ships lie in the desert here because the Aral Sea dried up.",
+  "The conqueror Tamerlane made Samarkand here his capital."
+],
+"VN": [
+  "Sơn Đoòng, the largest known cave in the world, is here.",
+  "Puppet shows are performed in water here.",
+  "More black pepper comes from this country than from any other."
+],
+"YE": [
+  "There are mud-brick tower blocks here that are hundreds of years old.",
+  "Mocha coffee is named after a port in this country.",
+  "Dragon trees that look like umbrellas grow on an island here."
+],
+"DZ": [
+  "The largest country in Africa. Most of it is in the Sahara.",
+  "There are over 15,000 ancient rock paintings and carvings in the desert here.",
+  "The flag is half green and half white, with a red crescent in the middle."
+],
+"AO": [
+  "The giant sable antelope lives here and nowhere else.",
+  "The flag has half a cogwheel and a machete.",
+  "A piece of this country, Cabinda, is apart from the rest."
+],
+"BJ": [
+  "There is a whole town on stilts in the middle of a lake here.",
+  "In the 1800s there was a kingdom here with an army of women.",
+  "Vodun, or voodoo, comes from here and has its own holiday in January."
+],
+"BW": [
+  "There are more elephants here than in any other country.",
+  "A great river here does not reach the sea but dries up in the desert.",
+  "The name of the money here means rain."
+],
+"BF": [
+  "The country's name means the land of honest people.",
+  "The largest film festival in Africa is held here.",
+  "In the village of Tiébélé here women paint patterns on the clay houses."
+],
+"BI": [
+  "The drummers of this country carry huge drums on their heads.",
+  "A giant crocodile named Gustave has lived here.",
+  "The capital was moved from the lakeside to the middle of the country in 2019."
+],
+"CV": [
+  "The island of Fogo is a volcano, and people live inside its crater.",
+  "The famous singer Cesária Évora came from here. She sang barefoot.",
+  "Ten volcanic islands in the Atlantic, west of Africa."
+],
+"CM": [
+  "The country's name comes from the Portuguese word for shrimps.",
+  "Roger Milla scored for this country at the World Cup at the age of 42.",
+  "This country is called Africa in miniature."
+],
+"CF": [
+  "Dozens of forest elephants gather at a clearing here every day.",
+  "The flag has four stripes across and one red stripe down over them.",
+  "Almost everyone here speaks Sango, although there are dozens of peoples."
+],
+"TD": [
+  "The lake that gave this country its name shrank to a fraction of its size in the 1900s.",
+  "A natural stone arch about 120 metres high stands in the desert here.",
+  "Crocodiles live in a pool in the middle of the Sahara here."
+],
+"KM": [
+  "Much of the world's ylang-ylang oil, used in perfumes, comes from here.",
+  "The coelacanth, a fish once thought extinct, has been caught here many times.",
+  "An island country with one of the largest active volcanoes on its main island."
+],
+"CG": [
+  "During the Second World War its capital was the capital of Free France.",
+  "The flag is green and red with a slanting yellow stripe between them.",
+  "The first All-Africa Games were held here in 1965."
+],
+"CD": [
+  "The okapi, a relative of the giraffe, lives in the wild only here.",
+  "The bonobo, one of our closest relatives, lives in the wild only here.",
+  "The second largest country in Africa."
+],
+"CI": [
+  "This country produces more cocoa than any other.",
+  "One of the largest churches in the world is here. It looks like St Peter's in Rome.",
+  "The flag is like the flag of Ireland the other way round."
+],
+"DJ": [
+  "The lowest place in Africa, 155 metres below sea level, is here.",
+  "There is a lake here about ten times as salty as the sea.",
+  "There is a lake here with steaming chimneys of limestone on its shore."
+],
+"EG": [
+  "Almost everyone in this country lives along the River Nile.",
+  "A canal here takes ships from the Mediterranean to the Red Sea.",
+  "The tomb of King Tutankhamun was found here in 1922."
+],
+"GQ": [
+  "The only African country where Spanish is an official language.",
+  "An Olympic swimmer who had learnt to swim that same year came from here.",
+  "Part of this country is on the mainland and part on islands. Its name has the equator in it."
+],
+"ER": [
+  "The capital, Asmara, is a World Heritage Site because of its buildings from the 1930s.",
+  "Biniam Girmay, the first Black African to win a stage of the Tour de France, is from here.",
+  "This country became independent from Ethiopia in 1993."
+],
+"SZ": [
+  "The last country in Africa where the king holds all the power.",
+  "The king changed the name of this country in 2018.",
+  "One of the oldest mines in the world is here, over 40,000 years old."
+],
+"ET": [
+  "The calendar here has 13 months.",
+  "The coffee plant comes from here.",
+  "Lucy, a human relative 3.2 million years old, was found here."
+],
+"GA": [
+  "In Loango National Park, hippos and elephants come down to the beach.",
+  "Over 80 per cent of this country is forest.",
+  "The flag has green, yellow and blue stripes: the forest, the equator and the sea."
+],
+"GM": [
+  "The smallest country in mainland Africa, a narrow strip along a river.",
+  "Kunta Kinte of the book Roots came from a village on the river here.",
+  "Senegal surrounds this country on every side except the sea."
+],
+"GH": [
+  "The largest artificial lake in the world by area is here.",
+  "This country used to be called the Gold Coast.",
+  "Colourful kente cloth comes from here. Kings used to wear it."
+],
+"GN": [
+  "More bauxite, used to make aluminium, is mined here than anywhere else.",
+  "The great Niger River begins in the highlands here.",
+  "The first country in West Africa to become independent from France, in 1958."
+],
+"GW": [
+  "There are islands here where hippos swim in the sea too.",
+  "A small country in West Africa that lives largely on cashew nuts and fish.",
+  "A small country where many speak a creole born from Portuguese. Senegal is to the north."
+],
+"KE": [
+  "The flag shows a Maasai warrior's shield and two spears.",
+  "Eliud Kipchoge, the first to run a marathon in under two hours, is from here.",
+  "There is a hotel here where giraffes put their heads in through the windows."
+],
+"LS": [
+  "The only country that lies entirely above 1,000 metres.",
+  "This country lies completely inside another country.",
+  "The flag has a black straw hat."
+],
+"LR": [
+  "This country was founded by freed slaves from the United States.",
+  "Africa's first elected woman president came from here.",
+  "The flag is like the flag of the United States but with only one star."
+],
+"LY": [
+  "Here the Great Man-Made River brings water in pipes from deep under the desert.",
+  "For over 30 years the flag of this country was plain green.",
+  "Leptis Magna, one of the best kept Roman cities, is here."
+],
+"MG": [
+  "Wild lemurs live almost only here.",
+  "A chameleon that fits on a fingertip was found here.",
+  "Most of the world's real vanilla comes from here."
+],
+"MW": [
+  "The lake named like this country has more kinds of fish than any other lake.",
+  "A boy here built a windmill from scrap to make electricity for his home.",
+  "This country's nickname is the Warm Heart of Africa."
+],
+"ML": [
+  "The largest mud-brick building in the world, a mosque, is here.",
+  "Timbuktu is here, with hundreds of thousands of old manuscripts.",
+  "Mansa Musa, one of the richest people in history, ruled here in the 1300s."
+],
+"MR": [
+  "An iron ore train more than two kilometres long crosses the desert here.",
+  "The Eye of the Sahara is here, a huge ring that can be seen from space.",
+  "One of the largest ship graveyards in the world is off a port here."
+],
+"MU": [
+  "The dodo, a bird that could not fly, lived here until the 1600s.",
+  "The flag has four stripes across: red, blue, yellow and green.",
+  "This island has dunes of earth in seven colours."
+],
+"MA": [
+  "Fez has one of the oldest universities in the world, from the year 859.",
+  "There is a town here whose houses are painted blue.",
+  "The oldest bones of modern humans, about 300,000 years old, were found here."
+],
+"MZ": [
+  "There are a book, a hoe and a rifle on the flag.",
+  "Rare dugongs, or sea cows, live around an archipelago here.",
+  "The football star Eusébio was born here."
+],
+"NA": [
+  "There are red sand dunes over 300 metres high here.",
+  "The Skeleton Coast is here, with shipwrecks and whale bones.",
+  "The largest meteorite in one piece is here. It weighs about 60 tonnes."
+],
+"NE": [
+  "The last wild giraffes of West Africa live here.",
+  "Suchomimus, a dinosaur with the snout of a crocodile, was found here.",
+  "Men here put on make-up and dance at a festival where women choose the most handsome."
+],
+"NG": [
+  "No other African country has as many people as this one.",
+  "Thousands of films are made here every year. The industry is called Nollywood.",
+  "There is a town here where unusually many twins are born."
+],
+"RW": [
+  "On the last Saturday of each month, people here clean and improve the country together.",
+  "It is called the land of a thousand hills.",
+  "The first country with more women than men in its parliament."
+],
+"ST": [
+  "The equator runs across Rolas, a tiny island of this country.",
+  "On an island here an eclipse confirmed Einstein's theory in 1919.",
+  "The second smallest country in Africa: two islands in the Gulf of Guinea."
+],
+"SN": [
+  "Lake Retba, whose water can look pink, is here.",
+  "A famous desert rally used to end in the capital of this country.",
+  "The tallest statue in Africa is here, 49 metres."
+],
+"SC": [
+  "A palm with the largest seed in the world grows here.",
+  "A huge number of giant tortoises live on an atoll here. They weigh up to 250 kilos.",
+  "This country has the fewest people in Africa."
+],
+"SL": [
+  "The country's name means lion mountains.",
+  "A diamond the size of a hen's egg was found here in 1972.",
+  "The capital was founded by freed slaves, and its name says so."
+],
+"SO": [
+  "There are millions of camels here, more than almost anywhere else.",
+  "This country has the longest coast of mainland Africa.",
+  "The light blue flag has one large white star."
+],
+"ZA": [
+  "This country has three capital cities.",
+  "This country has 12 official languages. One of them is sign language.",
+  "The first heart transplant from one person to another was done here in 1967."
+],
+"SS": [
+  "The world's youngest country. It became independent in 2011.",
+  "The Nile spreads here into a huge swamp called the Sudd.",
+  "Millions of antelopes move across this country, one of the greatest animal migrations."
+],
+"SD": [
+  "There are more pyramids here than in Egypt.",
+  "The Blue Nile and the White Nile meet in the capital.",
+  "The Kingdom of Kush was here. Its kings ruled Egypt too for a while."
+],
+"TZ": [
+  "The highest mountain in Africa, 5,895 metres, is here.",
+  "Thousands of wild animals such as lions live in the crater of an old volcano here.",
+  "Freddie Mercury, the singer of Queen, was born on an island here."
+],
+"TG": [
+  "A narrow country with only about 50 kilometres of sea coast.",
+  "People here live in clay tower houses that look like little castles.",
+  "The largest market for voodoo goods in the world is in the capital."
+],
+"TN": [
+  "Star Wars films were shot in the desert here.",
+  "Carthage was here, the city of Hannibal, who went to war with elephants.",
+  "The northernmost point of Africa is here."
+],
+"UG": [
+  "About half of the world's mountain gorillas live in this country's Bwindi forest.",
+  "The Nile leaves Lake Victoria here.",
+  "There is a crowned crane in the middle of the flag."
+],
+"ZM": [
+  "Every autumn, millions of fruit bats gather in one forest here.",
+  "When the river floods, a king here moves to dry land in a great boat.",
+  "An orange eagle flies in the corner of the green flag."
+],
+"ZW": [
+  "This country is named after an old city built of stone.",
+  "This country has 16 official languages.",
+  "A banknote for one hundred trillion dollars was printed here."
+],
+"AG": [
+  "This country is said to have 365 beaches, one for every day of the year.",
+  "One of the largest nesting places of frigatebirds in the world is here.",
+  "There is an old dockyard here named after Admiral Nelson."
+],
+"BS": [
+  "On one of the islands live pigs that swim in the sea.",
+  "Columbus is thought to have first stepped ashore in America here in 1492.",
+  "The flag has a black triangle and blue stripes with yellow between them."
+],
+"BB": [
+  "The grapefruit comes from this island.",
+  "The singer Rihanna comes from here.",
+  "The flag has a trident."
+],
+"BZ": [
+  "The only country in Central America where English is the official language.",
+  "The world's first reserve for jaguars is here.",
+  "The flag shows two workmen and a mahogany tree."
+],
+"CA": [
+  "This country has the longest coastline in the world.",
+  "Most of the world's maple syrup comes from here.",
+  "There is a town here where a polar bear may walk down the street."
+],
+"CR": [
+  "This country has had no army since 1948.",
+  "Almost all electricity here is made with water, wind and the heat of volcanoes.",
+  "Hundreds of ancient, almost perfectly round stone balls have been found here."
+],
+"CU": [
+  "The world's smallest bird, the bee hummingbird, lives here.",
+  "People here still drive American cars from the 1950s.",
+  "The largest island in the Caribbean."
+],
+"DM": [
+  "This island has a lake whose water boils.",
+  "The flag has a purple parrot.",
+  "Sperm whales live off the coast of this island all year round."
+],
+"DO": [
+  "There is an open Bible on the flag.",
+  "The dance and music called merengue come from here.",
+  "The oldest cathedral in the Americas is here."
+],
+"SV": [
+  "The smallest country on the American mainland.",
+  "The first country to make bitcoin official money, in 2021.",
+  "Volcanic ash buried a Maya village here and kept it like Pompeii."
+],
+"GD": [
+  "There is a nutmeg on the flag.",
+  "There is a sculpture park on the sea floor here that you visit by diving.",
+  "Its nickname is the Island of Spice."
+],
+"GT": [
+  "The country's money is named after a green bird, the quetzal.",
+  "Children here tell their worries to tiny dolls at bedtime.",
+  "The deepest lake in Central America is here, with three volcanoes on its shore."
+],
+"HT": [
+  "This country became free in 1804, when enslaved people rose up and won.",
+  "One of the largest fortresses in the Americas is on a mountain top here.",
+  "This country is the western part of an island. The Dominican Republic is in the east."
+],
+"HN": [
+  "In the town of Yoro it is said to rain fish sometimes.",
+  "There is a Maya stairway here with over 2,000 signs carved in its steps.",
+  "The words banana republic were first used of this country."
+],
+"JM": [
+  "A warm island that has had a bobsleigh team at the Winter Olympics.",
+  "The reggae singer Bob Marley came from here.",
+  "Usain Bolt, the fastest runner in the world, comes from here."
+],
+"MX": [
+  "The smallest dog breed, the chihuahua, comes from here.",
+  "The Day of the Dead is celebrated here with colourful skulls.",
+  "The asteroid that wiped out the dinosaurs hit here."
+],
+"NI": [
+  "Sharks have been found in this country's largest lake, although it is fresh water.",
+  "There is an island in a lake here made of two volcanoes.",
+  "There is a small rainbow with violet in the middle of the flag."
+],
+"PA": [
+  "Ships can sail through this country from one ocean to the other.",
+  "The national bird is the harpy eagle, one of the largest eagles in the world.",
+  "From the top of a volcano here you can see two oceans at once."
+],
+"KN": [
+  "The smallest country in the Americas: two islands.",
+  "A tourist train runs around the island on tracks first made for sugar cane.",
+  "Alexander Hamilton, whose face is on the ten-dollar bill, was born here."
+],
+"LC": [
+  "One of the few countries named after a woman.",
+  "The symbol of the island is two sharp mountains rising straight from the sea.",
+  "A small island that has given the world two Nobel Prize winners."
+],
+"VC": [
+  "Pirates of the Caribbean films were shot on these islands.",
+  "There are three green diamonds in the middle of the flag.",
+  "A volcano erupted here in 2021, and thousands had to leave their homes."
+],
+"TT": [
+  "The steel drum was invented here. It was made from old oil barrels.",
+  "The largest natural lake of asphalt in the world is here.",
+  "The limbo, a dance under a low bar, comes from here."
+],
+"US": [
+  "This country bought Alaska from Russia in 1867.",
+  "The first people on the Moon came from here.",
+  "The world's first national park was founded here in 1872."
+],
+"AR": [
+  "One of the largest dinosaurs, Patagotitan, was found here.",
+  "The footballer Lionel Messi comes from here.",
+  "The highest mountain in the Americas is here, 6,961 metres.",
+  "One of the widest streets in the world is in the capital.",
+  "The name comes from the Latin word for silver.",
+  "Pope Francis was born here."
+],
+"BO": [
+  "The largest salt flat in the world is here.",
+  "People here go to work and school by cable car over the city.",
+  "The government meets in a city over 3,600 metres above the sea.",
+  "This country is named after the freedom fighter Simón Bolívar.",
+  "Women here wrestle in wide skirts and bowler hats."
+],
+"BR": [
+  "More than half of the Amazon rainforest is in this country.",
+  "This country has won the football World Cup five times.",
+  "The biggest carnival in the world is held here. People dance the samba.",
+  "More coffee is grown here than anywhere else.",
+  "The only country in South America where Portuguese is official.",
+  "A single cashew tree here covers an area the size of a football pitch."
+],
+"CL": [
+  "A country over 4,000 kilometres long but very narrow.",
+  "The driest desert in the world outside the poles is here.",
+  "Some of the world's largest telescopes stand on desert mountains here.",
+  "The strongest earthquake ever measured was here in 1960.",
+  "Robinson Crusoe Island belongs to this country."
+],
+"CO": [
+  "There are more kinds of birds here than in any other country.",
+  "The singer Shakira comes from here.",
+  "Some of the most famous emeralds in the world come from here.",
+  "The only country in South America with coasts on both the Pacific and the Caribbean.",
+  "There is a river here that water plants turn red, yellow and green."
+],
+"EC": [
+  "The country's name is the Spanish word for equator.",
+  "The Galápagos Islands with their giant tortoises belong to this country.",
+  "Panama hats are really made here.",
+  "The top of a mountain here is the point farthest from the centre of the Earth.",
+  "This country sells more bananas abroad than any other."
+],
+"GY": [
+  "There is a waterfall here more than four times as high as Niagara Falls.",
+  "The only country in South America where English is the official language.",
+  "One of the tallest wooden churches in the world is in the capital.",
+  "The flag is called the Golden Arrowhead.",
+  "The coat of arms shows a giant water lily whose leaf can be over two metres wide."
+],
+"PY": [
+  "The two sides of the flag have different pictures.",
+  "Almost everyone here speaks an Indigenous language, Guarani.",
+  "This country shares a giant dam with Brazil that makes most of its electricity.",
+  "There is a children's orchestra here whose instruments are made of rubbish.",
+  "The national instrument is the harp."
+],
+"PE": [
+  "Giant pictures drawn in the desert here are seen best from the air.",
+  "Potatoes come from around here, and thousands of kinds of them grow here.",
+  "The capital of the Inca Empire was here.",
+  "Rainbow Mountain is here, with red, yellow and green stripes.",
+  "Paddington Bear of the stories travelled to London from here."
+],
+"SR": [
+  "The only country in South America where Dutch is the official language.",
+  "The smallest independent country in South America.",
+  "Over 90 per cent of this country is forest, one of the highest shares in the world.",
+  "A synagogue and a mosque stand side by side in the capital.",
+  "Bright blue poison dart frogs live here."
+],
+"UY": [
+  "The first football World Cup was held here in 1930, and the hosts won.",
+  "Five giant fingers rise from the sand on a beach here.",
+  "A president of this country lived on a small farm and drove an old Beetle.",
+  "Every primary school child here had been given a computer by 2009.",
+  "The national anthem is one of the longest in the world, about five minutes.",
+  "There are more cattle than people here, over three for every person."
+],
+"VE": [
+  "The highest waterfall in the world, 979 metres, is here.",
+  "Lightning flashes over the same lake here more than a hundred nights a year.",
+  "The name of this country means little Venice.",
+  "This country has the largest oil reserves in the world.",
+  "A cable car here climbs to over 4,700 metres."
+],
+"AU": [
+  "There are more kangaroos than people here.",
+  "The largest coral reef in the world is here.",
+  "The platypus lives here. It lays eggs but feeds its young with milk."
+],
+"FJ": [
+  "The country's first Olympic gold came in rugby in 2016.",
+  "The shield on the flag has a lion, sugar cane, bananas and a dove.",
+  "This country has over 300 islands, and people live on about one in three."
+],
+"KI": [
+  "The only country in all four hemispheres.",
+  "The end of this country's name is said quite differently from how it is written: \"-bas\".",
+  "The new year begins on the islands of this country before anywhere else."
+],
+"MH": [
+  "Sailors here used to make sea charts out of sticks and shells.",
+  "The bikini swimsuit is named after an atoll here.",
+  "The blue flag has a star with 24 points."
+],
+"FM": [
+  "Huge stone discs have been used as money here.",
+  "There are ruins of a stone city here, built on a reef in the sea.",
+  "The light blue flag has four white stars, one for each state."
+],
+"NR": [
+  "A country with no official capital city.",
+  "The smallest island country in the world, only 21 square kilometres.",
+  "This island grew rich on phosphate from bird droppings, until it ran out."
+],
+"NZ": [
+  "The first country where women could vote, in 1893.",
+  "The Lord of the Rings films were made here.",
+  "The kiwi, a bird that cannot fly, lives only here."
+],
+"PW": [
+  "There is a lake full of jellyfish here.",
+  "A promise to protect nature is stamped in visitors' passports here.",
+  "The blue flag has a yellow full moon."
+],
+"PG": [
+  "Over 800 languages are spoken here, more than in any other country.",
+  "A bird of paradise flies on the red and black flag.",
+  "The largest butterfly in the world lives here. Its wings are over 25 centimetres across."
+],
+"WS": [
+  "In 2011 this country skipped a whole day when it changed its time zone.",
+  "Robert Louis Stevenson, who wrote Treasure Island, lived his last years here.",
+  "Men here have a traditional tattoo from the waist to the knees."
+],
+"SB": [
+  "Many people with dark skin have naturally blond hair here.",
+  "There is a strait here with dozens of wrecked warships at the bottom.",
+  "Some people here still use strings of shells as money."
+],
+"TO": [
+  "The only country in the Pacific with a king of its own.",
+  "A volcano under the sea exploded here in 2022. Its shock wave went round the whole Earth.",
+  "There is a gate here built of three giant stones in the 1200s."
+],
+"TV": [
+  "This country earns money from its internet address, .tv.",
+  "People play football on the runway in the capital when no planes are coming.",
+  "The name means eight standing together, but there are nine islands."
+],
+"VU": [
+  "Here men jump from a tall tower with vines tied to their ankles.",
+  "The first post office on the sea floor was opened here.",
+  "A volcano here has glowed and erupted almost without a break for hundreds of years."
+]
 }

@@ -48,6 +48,7 @@ export interface Round {
   wrong: string[];           // wrong picks for the current question; '' = no known country
   options: string[];         // flags and capitals: the choices, target included
   landmark: string;          // landmarks: which one of the country's is shown, or the country's own id for a claim about it
+  seen?: string[];           // landmarks and claims already asked about, the latest last
   fresh?: boolean;           // new to the player: a landmark not seen before, or a country not right last time
   special?: 'states' | 'neighbours' | 'shapes' | 'bigger' | 'hello';  // a language by its greeting, US states, a neighbour of the country, the country by its outline, or the largest of a few
   neighbour?: string;        // neighbours and greetings: the right one among the options
@@ -97,6 +98,8 @@ export function fromQuestions(s: Pick<Settings, 'mode' | 'regions' | 'level' | '
 
 /** The first question again, once what is special about the round is known. */
 export const begin = (r: Round, rng: Rng = Math.random): Round => prepare(r, rng);
+/** Knowing what has been asked about, so that the first question too is a new one if there are any. */
+export const startWith = (r: Round, seen: string[], rng: Rng = Math.random): Round => (r.mode === 'landmarks' ? prepare({ ...r, seen }, rng) : { ...r, seen });
 
 /** An endless mix is planned this far ahead; after that it goes back to the longest unasked. */
 const LONG_MIX = 150;
@@ -180,6 +183,12 @@ function nextDoor(r: Round, id: string, rng: Rng): Round {
   return { ...r, neighbour: right, options: shuffle([right, ...wrong], rng) };
 }
 
+/** One not asked about yet, or else the one asked about the longest ago. */
+function leastSeen(things: string[], seen: string[], rng: Rng): string {
+  const fresh = things.filter((x) => !seen.includes(x));
+  return sample(fresh, 1, rng)[0] ?? seen.find((x) => things.includes(x)) ?? '';
+}
+
 /** Picks the choices for the current question. */
 function prepare(round: Round, rng: Rng): Round {
   const id = round.questions[round.index];
@@ -188,7 +197,7 @@ function prepare(round: Round, rng: Rng): Round {
   if (round.special === 'bigger' && id !== undefined) return bySize(round, id, rng);
   if (round.special === 'hello' && id !== undefined) return bySpeech(round, id, rng);
   if (round.mode === 'find' || id === undefined) return round;
-  const r = round.mode === 'landmarks' ? { ...round, landmark: (sample(thingsAbout(id), 1, rng)[0] ?? '') } : round;
+  const r = round.mode === 'landmarks' ? { ...round, landmark: leastSeen(thingsAbout(id), round.seen ?? [], rng) } : round;
   const flags = r.mode === 'flags';
   if (r.level === 'brutal') return { ...r, reverse: r.mode === 'capitals' && rng() < 0.5 };
   const similar = flags ? lookalikes(id) : [];
