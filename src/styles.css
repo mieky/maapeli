@@ -199,8 +199,8 @@ h1, h2, .primary { font-family: var(--display); }
 /* Progress */
 .m-known { fill: var(--known); } .m-learning { fill: var(--learning); } .m-unseen { fill: var(--unseen); } .m-selected { fill: var(--ink); }
 .progress .map path { stroke: var(--border-strong); }
-.tabs { grid-column: 1 / -1; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-.tabs button { flex: none; min-height: 44px; padding: 6px 14px; border-radius: 12px; border: 0; background: var(--paper); font-size: .95rem; font-weight: 600; }
+.tabs { grid-column: 1 / -1; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px -12px; padding: 2px 16px 14px; }  /* room for the shadows */
+.tabs button { flex: none; min-height: 44px; padding: 6px 16px; border-radius: 22px; border: 0; background: var(--paper); font-size: .95rem; font-weight: 600; }
 .tabs .all { background: var(--all); }
 .tabs button[aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
 .legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-weight: 600; }
@@ -366,3 +366,19 @@ h1, h2, .primary { font-family: var(--display); }
 #root .choices button.dim { box-shadow: none; }
 #root .primary { background-image: linear-gradient(rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 60%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 4px 0 var(--sun-edge), 0 9px 16px -5px rgba(0, 0, 0, .3); }
 #root .primary:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 1px 0 var(--sun-edge); }
+
+/* Progress page: the game is chosen like on the home page, the continent with pills below it */
+.progress .modes { grid-column: 1 / -1; width: 100%; max-width: 460px; gap: 2px; }
+.progress .modes button { flex: 1 1 auto; padding-inline: 4px; font-size: clamp(.7rem, 3.2vw, .9rem); font-weight: 600; }
+.progress .modes button[aria-pressed=true] { flex-grow: 1.9; }
+@media (max-height: 480px) {
+  .game.progress header { grid-template-columns: auto auto 1fr; }
+  .progress .modes { grid-column: 3; justify-self: end; max-width: 440px; }
+  .progress .modes button { min-height: 44px; font-size: .8rem; }
+  .progress .modes .label { flex-direction: row; gap: 6px; }
+  .progress .modes svg { width: 18px; height: 18px; }
+}
+
+/* Won coins: a soft shadow under the coin, and a light lower edge that makes the picture look engraved */
+.coin:not(.tier0) { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .28)); }
+.coin:not(.tier0) .relief { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .4)); }

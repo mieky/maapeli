@@ -20,8 +20,20 @@ export function Coin({ trophy, tier }: { trophy: Trophy; tier: Tier }) {
     <svg className={`coin tier${tier}`} viewBox="0 0 100 100" aria-hidden="true">
       <circle className="rim" cx="50" cy="50" r="48" />
       <circle className="face" cx="50" cy="50" r="40" />
-      <g className="relief">
-        {trophy.kind === 'region' ? <svg x="18" y="20" width="64" height="60" viewBox="0 0 64 60"><path d={continentOutline(trophy.region)} /></svg> : <svg x="26" y="26" width="48" height="48" viewBox="0 0 24 24">{FEATS[trophy.feat]}</svg>}
+      {/* Light from above, as on the buttons: the rim is raised and the face sunken. Only on won coins */}
+      {tier > 0 && (
+        <>
+          <linearGradient id="coin-up" x2="0" y2="1"><stop stopColor="#fff" stopOpacity=".38" /><stop offset=".5" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopOpacity="0" /><stop offset="1" stopOpacity=".22" /></linearGradient>
+          <linearGradient id="coin-down" x2="0" y2="1"><stop stopOpacity=".16" /><stop offset=".45" stopOpacity="0" /><stop offset=".45" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#fff" stopOpacity=".3" /></linearGradient>
+          <circle cx="50" cy="50" r="48" fill="url(#coin-up)" />
+          <circle className="face" cx="50" cy="50" r="40" />
+          <circle cx="50" cy="50" r="40" fill="url(#coin-down)" />
+        </>
+      )}
+      {/* A continent may go on past the coin (Russia): it is cut along the round face, not a square */}
+      <clipPath id="coin-face"><circle cx="50" cy="50" r="40" /></clipPath>
+      <g className="relief" clipPath="url(#coin-face)">
+        {trophy.kind === 'region' ? <path transform="translate(18 20)" d={continentOutline(trophy.region)} /> : <svg x="26" y="26" width="48" height="48" viewBox="0 0 24 24">{FEATS[trophy.feat]}</svg>}
       </g>
     </svg>
   );

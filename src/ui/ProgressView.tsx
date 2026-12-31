@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { landmarksIn } from '../data/landmarks';
 import { regions } from '../data';
-import { askable, modes, type Mode } from '../data/modes';
+import { askable, type Mode } from '../data/modes';
 import { capitalName, countryName, landmarkName, t } from '../i18n';
 import { countCountries, difficult, statusOf, type Progress, type Status } from '../engine/progress';
 import { Flag } from './Country';
 import type { MapId } from './geo';
+import { ModeSwitch } from './ModeSwitch';
 import { MapView, type Mark } from './MapView';
 
 interface Props { mode: Mode; onMode: (m: Mode) => void; progress: Progress; onBack: () => void; onPractise: () => void }
@@ -32,11 +33,7 @@ export function ProgressView({ mode, onMode, progress, onBack, onPractise }: Pro
           <span>{t.myProgress}</span>
           <h1>{t.countriesOf(n('known'), shown.length)}</h1>
         </div>
-        <nav className="tabs">
-          {modes.map((m) => (
-            <button key={m} aria-pressed={mode === m} onClick={() => { onMode(m); setSelected(null); }}>{t.modes[m]}</button>
-          ))}
-        </nav>
+        <ModeSwitch value={mode} onPick={(m) => { onMode(m); setSelected(null); }} />
         <nav className="tabs">
           {tabs.map((tab) => (
             <button key={tab.id} className={tab.id === 'world' ? 'all' : undefined} aria-pressed={map === tab.id} onClick={() => { setMap(tab.id); setSelected(null); }}>{tab.name}</button>
