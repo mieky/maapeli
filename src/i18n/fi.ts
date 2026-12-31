@@ -164,6 +164,9 @@ export const fi = {
   nextTier: (tier: number, n: number, goal: number) => `${['Pronssiin', 'Hopeaan', 'Kultaan'][tier]} ${n}/${goal}`,
   newTrophy: 'Uusi trofee!',
   newTrophies: 'Uusia trofeita!',
+  /** Bronze, silver and gold of one country. */
+  mastery: ['', 'Osaat: pronssi', 'Osaat: hopea', 'Osaat: kulta'],
+  nextMastery: ['', 'Hopean saa, kun vastaa oikein vaikealla.', 'Kullan saa, kun vastaa kolmesti putkeen oikein.', ''],
   status: { known: 'Osaat tämän!', learning: 'Harjoittelussa', unseen: 'Ei vielä kysytty' },
   legend: {
     known: (n: number) => `Osaan ${n}`,

@@ -3,7 +3,7 @@ import { landmarksIn } from '../data/landmarks';
 import { regions } from '../data';
 import { askable, type Mode } from '../data/modes';
 import { capitalName, countryName, landmarkName, t } from '../i18n';
-import { countCountries, difficult, statusOf, type Progress, type Status } from '../engine/progress';
+import { countCountries, difficult, masteryOf, statusOf, type Progress, type Status } from '../engine/progress';
 import { Flag } from './Country';
 import type { MapId } from './geo';
 import { ModeSwitch } from './ModeSwitch';
@@ -43,7 +43,7 @@ export function ProgressView({ mode, onMode, progress, onBack, onPractise }: Pro
       <MapView map={map} active={active} marks={marks} focus={null} resetKey={0} hoverNames onTap={(ids) => setSelected(ids[0] ?? null)} />
       <footer>
         {selected
-          ? <div className="about"><Flag id={selected} alt="" /><p><strong>{countryName(selected)}</strong>{mode === 'landmarks' ? `: ${landmarksIn(selected).map((l) => landmarkName(l.id)).join(', ')}` : capitalName(selected) && `, ${capitalName(selected)}`}<br />{t.status[statusOf(progress, selected)]}</p></div>
+          ? <div className="about"><Flag id={selected} alt="" /><p><strong>{countryName(selected)}</strong>{mode === 'landmarks' ? `: ${landmarksIn(selected).map((l) => landmarkName(l.id)).join(', ')}` : capitalName(selected) && `, ${capitalName(selected)}`}<br />{t.mastery[masteryOf(progress, selected)] || t.status[statusOf(progress, selected)]}<span className="hint"> {t.nextMastery[masteryOf(progress, selected)]}</span></p></div>
           : (
             <ul className="legend">
               <li className="known">{t.legend.known(n('known'))}</li>

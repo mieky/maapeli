@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useState } from 'react';
 import { country, GREENLAND, regions, type RegionId } from '../data';
 import { askable } from '../data/modes';
-import { brutalGoal, statusOf, type Progress } from '../engine/progress';
+import { brutalGoal, masteryOf, statusOf, type Progress } from '../engine/progress';
 import { LENGTHS } from '../engine/settings';
 import { t } from '../i18n';
 import { ENDLESS, type Level, type Settings } from '../engine/round';
@@ -18,7 +18,7 @@ const H = 330;
 
 /**
  * The world as the region picker: chosen continents are in colour. The buttons below do the same.
- * It also fills in as the player learns: the colour of a country deepens in two steps.
+ * It also fills in as the player learns: known countries turn to bronze, silver and gold.
  */
 const WorldPicker = memo(function WorldPicker({ picked, progress, onToggle }: { picked: RegionId[]; progress: Progress; onToggle: (id: RegionId) => void }) {
   const paths = useMemo(() => layout('world', W, H, 6).paths, []);
@@ -29,11 +29,14 @@ const WorldPicker = memo(function WorldPicker({ picked, progress, onToggle }: { 
           {/* Fades out evenly, without an edge that the eye would catch */}
           {[[0, 1], [0.45, 0.9], [0.65, 0.62], [0.8, 0.3], [0.92, 0.07], [1, 0]].map(([at, a]) => <stop key={at} offset={at} stopColor="var(--deep)" stopOpacity={a} />)}
         </radialGradient>
+        {[1, 2, 3].map((n) => (
+          <linearGradient key={n} id={`metal${n}`} x2="0.3" y2="1"><stop stopColor={`var(--metal${n})`} /><stop offset="1" stopColor={`var(--metal${n}-low)`} /></linearGradient>
+        ))}
       </defs>
       <ellipse className="deep" cx={W / 2} cy={H / 2} rx={W * 0.6} ry={H * 0.72} fill="url(#deep-sea)" />
       {paths.map((p, i) => {
         const c = p.id === GREENLAND.id ? GREENLAND : p.id ? country(p.id) : null;
-        return <path key={i} d={p.d} className={`${c && picked.includes(c.region) ? `c${c.color}` : 'rest'} is-${statusOf(progress, p.id)}`} onClick={c ? () => onToggle(c.region) : undefined} />;
+        return <path key={i} d={p.d} className={`${c && picked.includes(c.region) ? `c${c.color}` : 'rest'} is-${statusOf(progress, p.id)} medal${masteryOf(progress, p.id)}`} onClick={c ? () => onToggle(c.region) : undefined} />;
       })}
     </svg>
   );

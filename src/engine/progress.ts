@@ -27,6 +27,14 @@ export function statusOf(p: Progress, id: string): Status {
   return e.streak >= (e.misses > 0 ? KNOWN_STREAK : 1) ? 'known' : 'learning';
 }
 
+const SURE_STREAK = 3;
+/** How well a known country is known: 1 bronze, 2 silver (right on the hard level too), 3 gold (and three in a row). */
+export function masteryOf(p: Progress, id: string): 0 | 1 | 2 | 3 {
+  if (statusOf(p, id) !== 'known') return 0;
+  const e = p[id]!;
+  return !e.hard ? 1 : e.streak < SURE_STREAK ? 2 : 3;
+}
+
 export function countCountries(p: Progress, mode: Mode, status: Status, region?: RegionId): number {
   return askable(mode).filter((c) => (!region || c.region === region) && statusOf(p, c.id) === status).length;
 }

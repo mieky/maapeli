@@ -9,7 +9,7 @@ import { en } from '../src/i18n/en';
 import { fi } from '../src/i18n/fi';
 import { changeLang, pickLang, capitalName, countryName, landmarkFact, landmarkName } from '../src/i18n';
 import { answer, autoNext, fromMix, plan, surprise, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, target } from '../src/engine/round';
-import { brutalOpen, difficult, parseProgress, record, statusOf } from '../src/engine/progress';
+import { brutalOpen, difficult, masteryOf, parseProgress, record, statusOf } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
 import { meaning } from '../src/engine/spelling';
 import { mulberry32 } from '../src/engine/shuffle';
@@ -419,5 +419,19 @@ describe('chime', () => {
     }
     expect([8, 16, 24].every((n) => chime(n).top)).toBe(true);
     expect([1, 9, 17].map((n) => chime(n).notes.length)).toEqual([2, 3, 4]);
+  });
+});
+
+describe('mastery of a country', () => {
+  it('goes from bronze to silver on the hard level and to gold with three in a row', () => {
+    let p = record({}, 'FI', 'first', 1, 'easy');
+    expect(masteryOf(p, 'FI')).toBe(1);
+    p = record(p, 'FI', 'first', 2, 'hard');
+    expect(masteryOf(p, 'FI')).toBe(2);
+    p = record(p, 'FI', 'first', 3, 'easy');
+    expect(masteryOf(p, 'FI')).toBe(3);
+    p = record(p, 'FI', 'missed', 4, 'hard');
+    expect(masteryOf(p, 'FI')).toBe(0);
+    expect(masteryOf(p, 'SE')).toBe(0);
   });
 });

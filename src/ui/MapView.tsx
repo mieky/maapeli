@@ -151,8 +151,9 @@ export function MapView({ map, active, marks, blank = false, greenland = false, 
       const dist = Math.hypot(s.x - p.x, s.y - p.y);
       if (dist < best) { best = dist; near = s.id; }
     }
-    // Inside the marker itself the small country wins, around it the one beneath
-    const order = best <= RING / k.current ? [near, under] : [under, near];
+    // Inside the marker itself the small country wins, around it, and while markers are not shown, the one beneath
+    const markers = map !== 'world' || k.current >= WORLD_RING_ZOOM;
+    const order = markers && best <= RING / k.current ? [near, under] : [under, near];
     return [...new Set(order.filter((x) => x !== null))];
   };
 
