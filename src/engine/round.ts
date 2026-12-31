@@ -39,7 +39,7 @@ export interface Round {
   wrong: string[];           // wrong picks for the current question; '' = no known country
   options: string[];         // flags and capitals: the choices, target included
   landmark: string;          // landmarks: which one of the country's is shown
-  fresh?: boolean;           // the answered landmark was new to the player
+  fresh?: boolean;           // new to the player: a landmark not seen before, or a country not right last time
   reverse: boolean;          // flags and capitals: from the name to the flag, or from the capital to the country
 }
 
@@ -212,7 +212,8 @@ export const isFinished = (r: Round) => r.index >= r.questions.length;
  */
 export function autoNext(r: Round): number | null {
   if (r.phase !== 'done' || (r.level === 'brutal' && r.mode !== 'find')) return null;
+  if (r.mode === 'landmarks' && r.fresh) return 10000;
   if (r.outcomes[r.index] === 'missed') return 7000;
-  if (r.mode === 'landmarks') return r.fresh ? 7000 : 4000;
-  return 2000;
+  if (r.mode === 'landmarks') return 4000;
+  return r.fresh ? 3500 : 2000;
 }

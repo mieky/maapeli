@@ -383,7 +383,10 @@ describe('moving on by itself', () => {
     expect(autoNext(done('flags', 'hard', 'SE'))).toBe(7000);
     expect(autoNext(done('landmarks', 'hard', 'FI'))).toBe(4000);
     expect(autoNext(done('landmarks', 'hard', 'SE'))).toBe(7000);
-    expect(autoNext({ ...done('landmarks', 'hard', 'FI'), fresh: true })).toBe(7000);
+    expect(autoNext({ ...done('landmarks', 'hard', 'FI'), fresh: true })).toBe(10000);
+    expect(autoNext({ ...done('landmarks', 'hard', 'SE'), fresh: true })).toBe(10000);
+    expect(autoNext({ ...done('flags', 'hard', 'FI'), fresh: true })).toBe(3500);
+    expect(autoNext({ ...done('flags', 'hard', 'SE'), fresh: true })).toBe(7000);
   });
   it('waits while the question is open and after typed answers', () => {
     expect(autoNext(fromQuestions({ mode: 'flags', level: 'hard', regions }, ['FI']))).toBeNull();

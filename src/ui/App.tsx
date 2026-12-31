@@ -75,9 +75,9 @@ export function App() {
     if (r.phase === 'done') {
       const id = target(r);
       const outcome = r.outcomes[r.index] as Outcome;
-      const fresh = r.landmark !== '' && !seen.includes(r.landmark);
-      r = { ...r, fresh };
-      if (fresh) { const now = [...seen, r.landmark]; setSeen(now); saveSeen(now); }
+      const newLandmark = r.landmark !== '' && !seen.includes(r.landmark);
+      r = { ...r, fresh: r.landmark ? newLandmark : !progress[r.mode][id]?.streak };
+      if (newLandmark) { const now = [...seen, r.landmark]; setSeen(now); saveSeen(now); }
       // Saved after every answer, so quitting mid-round loses nothing
       const old = progress[r.mode];
       const p = record(old, id, outcome, Date.now(), r.level);
