@@ -570,8 +570,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 .to-next progress::-webkit-progress-bar { background: var(--line); }
 .to-next progress::-webkit-progress-value { background: var(--known); }
 .to-next progress::-moz-progress-bar { background: var(--known); }
-.trophy .secondary { width: 100%; max-width: 360px; }
+.trophy .secondary { width: 100%; max-width: 360px; margin-top: 14px; }
 :root[data-theme=dark] .sheet.trophy { background: #16303f; }
-@media (min-width: 561px) { .sheet.trophy { width: 440px; margin: auto; border-radius: 24px; } }
-@media (max-height: 760px) { .trophy .coin { width: 120px; height: 120px; } .trophy .sheet-body { gap: 10px; } .goals li { padding: 6px 0; } }
+@media (min-width: 561px) { .sheet.trophy { width: 440px; margin: auto; border-radius: 24px; } .trophy .sheet-body { padding-block: 28px; } }
+@media (max-height: 760px) { .trophy .coin { width: 120px; height: 120px; } .trophy .sheet-body { gap: 10px; } .goals li { padding: 6px 0; } .trophy .secondary { margin-top: 8px; } }
 @media (hover: hover) and (pointer: fine) { :is(.trophies, .won) li > button:hover { background-color: color-mix(in srgb, var(--ink) 7%, transparent); } }
