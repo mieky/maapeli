@@ -457,7 +457,9 @@ html:has(.sheet[open]) { overflow: hidden; }
   .mine button:not(.train) span { grid-column: 1 / -1; }
   .mine .train { grid-column: 1 / -1; min-height: 52px; }
   .home:not(.result, .trophies, .credits) { gap: 12px; padding-top: calc(8px + env(safe-area-inset-top)); }
-  .home > .where .world { height: auto; max-height: 21dvh; }
+  /* The map takes all the height that is left, which also keeps the buttons near the thumb */
+  .home > .where { position: relative; flex: 1 0 21dvh; margin-inline: calc(-1 * var(--side)); }
+  .home > .where .world { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
   .start { padding-block: 10px calc(14px + env(safe-area-inset-bottom)); }
 }
 
