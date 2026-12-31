@@ -476,3 +476,7 @@ html:has(.sheet[open]) { overflow: hidden; }
   padding: calc(10px + env(safe-area-inset-top)) calc(50vw - 50%) 10px;
 }
 .home:is(.trophies, .credits) header::after { content: ""; position: absolute; inset: 100% 0 auto; height: 14px; background: linear-gradient(var(--sea), transparent); pointer-events: none; }
+
+.explain { display: grid; }
+.explain p { grid-area: 1 / 1; }
+.explain .room { visibility: hidden; }

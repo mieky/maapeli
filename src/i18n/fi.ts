@@ -88,7 +88,7 @@ export const fi = {
   hardText: hardTexts,
   brutal: 'Brutaali',
   brutalText: brutalTexts,
-  brutalLocked: (n: number, goal: number) => `Brutaali aukeaa, kun olet osannut vaikealla ${goal} eri maata. Nyt ${n}.`,
+  brutalLocked: (n: number, goal: number) => `Aukeaa, kun osaat vaikealla ${goal} maata. Nyt ${n}.`,
   brutalOpened: (mode: string) => `Brutaali taso aukesi: ${mode.toLowerCase()}!`,
   greenland: 'Grönlanti kuuluu Tanskaan, joten sitä ei kysytä. Kokeile toista kohtaa.',
   typeHelp: 'Pienet kirjoitusvirheet eivät haittaa.',

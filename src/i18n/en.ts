@@ -74,7 +74,7 @@ export const en: Strings = {
   hardText: hardTexts,
   brutal: 'Brutal',
   brutalText: brutalTexts,
-  brutalLocked: (n, goal) => `Brutal opens when you have got ${goal} different countries right on Hard. Now ${n}.`,
+  brutalLocked: (n, goal) => `Opens when you know ${goal} countries on hard. Now ${n}.`,
   brutalOpened: (mode) => `Brutal level is now open: ${mode.toLowerCase()}!`,
   greenland: 'Greenland is part of Denmark, so it is not asked. Try another place.',
   typeHelp: 'Small typing mistakes are fine.',

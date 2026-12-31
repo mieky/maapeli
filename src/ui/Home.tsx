@@ -84,6 +84,8 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, kn
   // On a phone the choices that seldom change are behind one row, so that the page fits the screen
   const narrow = useMedia('(max-width: 560px)');
   const [changing, setChanging] = useState(false);
+  const locked = t.brutalLocked(hardKnown, brutalGoal(s.mode));
+  const levelTexts = { easy: t.easyText, hard: t.hardText, brutal: t.brutalText };
   const total = askable(s.mode).length;
   const levels: { id: Level; name: string }[] = [{ id: 'easy', name: t.easy }, { id: 'hard', name: t.hard }, { id: 'brutal', name: t.brutal }];
   const world = <WorldPicker picked={s.regions} onToggle={toggle} />;
@@ -107,7 +109,11 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, kn
             content: <>{l.name}{isLocked(l.id) && <svg className="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h2v12H5V10Zm3 0h4V7a2 2 0 0 0-4 0Z" /></svg>}</>,
           }))}
         />
-        <p aria-live="polite">{askedLock && !open ? t.brutalLocked(hardKnown, brutalGoal(s.mode)) : { easy: t.easyText, hard: t.hardText, brutal: t.brutalText }[s.level][s.mode]}</p>
+        <div className="explain">
+          <p aria-live="polite">{askedLock && !open ? locked : levelTexts[s.level][s.mode]}</p>
+          {/* Unseen, in the same place: room for the longest text, so that nothing below moves */}
+          {[locked, ...Object.values(levelTexts).flatMap((x) => Object.values(x))].map((x, i) => <p key={i} className="room" aria-hidden="true">{x}</p>)}
+        </div>
       </div>
       <div>
         <h2>{t.howMany}</h2>
