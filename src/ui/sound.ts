@@ -78,7 +78,7 @@ function silence(): void {
 /** Plays once the AudioContext is running: waking up takes a moment, and during that time
  *  currentTime stands still. Sounds requested meanwhile are dropped, except the latest;
  *  otherwise they would all burst out together when the device wakes up. */
-function play(fn: (ac: AudioContext, t: number) => void): void {
+function play(fn: (ac: AudioContext, t: number) => void, lead = 0.03): void {
   const ac = audio();
   if (!ac) return;
   const id = ++latest;
@@ -88,7 +88,7 @@ function play(fn: (ac: AudioContext, t: number) => void): void {
     silence();
     output = ac.createGain();
     output.connect(ac.destination);
-    fn(ac, ac.currentTime + 0.03);
+    fn(ac, ac.currentTime + lead);
   };
   if (ac.state === 'running') run();
   else ac.resume().then(run, () => {});
@@ -176,6 +176,21 @@ const TAPS: [string, number][] = [
 /** In semitones. */
 export const tapStep = (button: Element): number => TAPS.find(([part]) => button.closest(part))?.[1] ?? 0;
 
+/**
+ * A tap is heard when the finger comes down, as waiting for it to rise feels late. Not where the touch may
+ * be the start of a scroll, nor in a round, where the answer has a sound of its own when the finger rises.
+ */
+export function soundsOnTouch(button: Element): boolean {
+  if (button.closest('.game:not(.progress)')) return false;
+  for (let e = button.parentElement; e; e = e.parentElement) {
+    const root = e === document.documentElement;
+    const { overflowX, overflowY } = getComputedStyle(e);
+    const scrolls = (overflow: string) => root || overflow === 'auto' || overflow === 'scroll';
+    if ((scrolls(overflowX) && e.scrollWidth > e.clientWidth + 1) || (scrolls(overflowY) && e.scrollHeight > e.clientHeight + 1)) return false;
+  }
+  return true;
+}
+
 /** A soft pop for buttons: the pitch drops at once, so it is heard as a touch and not as a note. */
 export function playTap(button?: Element): void {
   const from = 430 * 2 ** ((button ? tapStep(button) : 0) / 24);  // half the steps: a hint is enough
@@ -190,7 +205,7 @@ export function playTap(button?: Element): void {
     osc.connect(gain).connect(output ?? ac.destination);
     osc.start(t);
     osc.stop(t + 0.08);
-  });
+  }, 0.008);  // hardly any lead: a touch must be heard at once
 }
 
 /** "Try again": two notes that end upward, friendlier than a wrong answer. */

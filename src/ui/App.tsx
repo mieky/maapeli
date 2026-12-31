@@ -16,7 +16,7 @@ import { Home } from './Home';
 import { Quiz } from './Quiz';
 import { ProgressView } from './ProgressView';
 import { Result } from './Result';
-import { playCorrect, playFanfare, playHint, playMastered, playRoundEnd, playTap, playTrophy, playWrong, setSoundEnabled, soundEnabled } from './sound';
+import { playCorrect, playFanfare, playHint, playMastered, playRoundEnd, playTap, playTrophy, playWrong, setSoundEnabled, soundEnabled, soundsOnTouch } from './sound';
 import { SpecialOpened } from './Specials';
 import { NearTrophy, NewTrophies, Trophies } from './Trophies';
 import { moveAway } from '../move';
@@ -54,13 +54,24 @@ export function App() {
   }, [round]);
 
   useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      const button = (e.target as Element).closest('button');
-      // The sound button answers for itself: silence when turned off, a tap when turned on
-      if (button && !button.closest('.sound')) playTap(button);
+    let heard: Element | null = null;  // already sounded when the finger came down
+    // The sound button answers for itself: silence when turned off, a tap when turned on
+    const buttonOf = (e: Event) => { const b = (e.target as Element).closest('button'); return b && !b.disabled && !b.closest('.sound') ? b : null; };
+    const onDown = (e: PointerEvent) => {
+      heard = null;
+      const button = buttonOf(e);
+      if (!button || !e.isPrimary || e.button !== 0 || !soundsOnTouch(button)) return;
+      heard = button;
+      playTap(button);
     };
+    const onClick = (e: MouseEvent) => {
+      const button = buttonOf(e);
+      if (button && button !== heard) playTap(button);
+      heard = null;
+    };
+    document.addEventListener('pointerdown', onDown, true);
     document.addEventListener('click', onClick, true);
-    return () => document.removeEventListener('click', onClick, true);
+    return () => { document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('click', onClick, true); };
   }, []);
 
   const begin = (r: Round) => { setWon([]); setOpened([]); setPage('home'); setRound(r); };
