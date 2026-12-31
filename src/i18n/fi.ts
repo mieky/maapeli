@@ -83,7 +83,7 @@ export const fi = {
   soundOff: 'Äänet pois',
   myProgress: 'Osaamiseni',
   practiseHard: 'Treenaa vaikeita',
-  hardWaiting: (n: number) => (n === 1 ? '1 maa odottaa' : `${n} maata odottaa`),
+  hardWaiting: (n: number) => (n === 0 ? 'Ei vaikeita juuri nyt' : n === 1 ? '1 maa odottaa' : `${n} maata odottaa`),
   where: 'Missä pelataan?',
   level: 'Vaikeustaso',
   easy: 'Helppo',

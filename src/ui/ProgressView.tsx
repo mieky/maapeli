@@ -22,6 +22,7 @@ export function ProgressView({ mode, onMode, progress, onBack, onPractise }: Pro
     for (const c of shown) m[c.id] = c.id === selected ? 'selected' : statusOf(progress, c.id);
     return m;
   }, [shown, progress, selected]);
+  const hard = difficult(progress).length;
   const n = (s: Status) => countCountries(progress, mode, s, region);
   const tabs: { id: MapId; name: string }[] = [{ id: 'world', name: t.world }, ...regions.map((id) => ({ id, name: t.regions[id] }))];
 
@@ -51,7 +52,7 @@ export function ProgressView({ mode, onMode, progress, onBack, onPractise }: Pro
               <li className="unseen">{t.legend.unseen(n('unseen'))}</li>
             </ul>
           )}
-        {difficult(progress).length > 0 && <button className="primary" onClick={onPractise}>{t.practiseHard}</button>}
+        <button className="primary train" disabled={!hard} onClick={onPractise}>{t.practiseHard}<small>{t.hardWaiting(hard)}</small></button>
       </footer>
     </main>
   );

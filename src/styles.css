@@ -599,3 +599,8 @@ html:has(.sheet[open]) { overflow: hidden; }
   .home > .start .secondary { padding-inline: 12px; }
 }
 @media (max-width: 350px) { .home:not(.trophies, .credits, .result) h1 { font-size: 1.8rem; } }
+
+/* Always there, so that it can be found; dimmed when there is nothing to practise */
+.progress footer .train { min-width: 164px; }
+.progress footer .train small { display: block; font-size: .8rem; font-weight: 600; line-height: 1.2; }
+#root .progress footer .train:disabled { background: color-mix(in srgb, var(--line) 40%, var(--paper)); color: var(--muted); box-shadow: none; transform: none; cursor: default; }

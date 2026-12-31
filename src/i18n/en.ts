@@ -69,7 +69,7 @@ export const en: Strings = {
   soundOff: 'Sound off',
   myProgress: 'My progress',
   practiseHard: 'Practise tricky ones',
-  hardWaiting: (n) => (n === 1 ? '1 country waiting' : `${n} countries waiting`),
+  hardWaiting: (n) => (n === 0 ? 'None right now' : n === 1 ? '1 country waiting' : `${n} countries waiting`),
   where: 'Where to play?',
   level: 'Level',
   easy: 'Easy',
