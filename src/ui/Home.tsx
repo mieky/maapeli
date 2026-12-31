@@ -168,13 +168,13 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
       <button className="secondary" onClick={onSurprise}>{t.surprise}<small>{s.length === ENDLESS ? t.endlessCount : t.count(s.length)}</small></button>
     </div>
   );
-  const version = <p className="version"><button onClick={onCredits}>{t.about}</button></p>;
   // Each picture shows how things are now; its label tells what a tap does
   const tools = (
     <>
       <button className="round-btn lang" onClick={onLang} aria-label={t.otherLang.name}>{t.short}</button>
       <button className="round-btn" onClick={() => look(shown === 'dark' ? 'light' : 'dark')} aria-label={shown === 'dark' ? t.toLight : t.toDark}><ThemeIcon dark={shown === 'dark'} /></button>
       <button className="round-btn sound" onClick={onSound} aria-label={sound ? t.soundOn : t.soundOff} aria-pressed={sound}><SoundIcon on={sound} /></button>
+      <button className="round-btn about-btn" onClick={onCredits} aria-label={t.about}>?</button>
     </>
   );
   return (
@@ -185,7 +185,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
           {!narrow ? tools : (
             <div className="menu" ref={menu}>
               <button className="round-btn options" aria-expanded={options} onClick={() => setOptions(!options)} aria-label={t.options}><OptionsIcon /></button>
-              {options && <div className="menu-box"><div>{tools}</div>{version}</div>}
+              {options && <div className="menu-box">{tools}</div>}
             </div>
           )}
         </div>
@@ -228,7 +228,6 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
           </button>
         )}
       </section>
-      {!narrow && version}
 
       {!wide && start}
     </main>
