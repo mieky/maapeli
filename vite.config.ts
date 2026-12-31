@@ -5,16 +5,15 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { execSync } from 'node:child_process';
 
 /**
- * Calendar version from the commits: 26.12.31, and 26.12.31.2 for the second one of that day.
- * Days are Finnish ones wherever this is built. Needs the whole history (fetch-depth: 0 in CI).
+ * Calendar version from the commits: 26.12.5 is the fifth one of December 2026.
+ * Months are Finnish ones wherever this is built. Needs the whole history (fetch-depth: 0 in CI).
  */
 const [version, commit] = (() => {
   try {
     const git = (args: string) => execSync(`git ${args}`, { env: { ...process.env, TZ: 'Europe/Helsinki' }, maxBuffer: 1 << 26 }).toString().trim();
-    const days = git('log --format=%cd --date=format-local:%Y-%m-%d').split('\n');
-    const [y, m, d] = days[0]!.split('-').map(Number) as [number, number, number];
-    const nth = days.filter((x) => x === days[0]).length;
-    return [`${y % 100}.${m}.${d}${nth > 1 ? `.${nth}` : ''}`, git('rev-parse --short HEAD')];
+    const months = git('log --format=%cd --date=format-local:%Y-%m').split('\n');
+    const [y, m] = months[0]!.split('-').map(Number) as [number, number];
+    return [`${y % 100}.${m}.${months.filter((x) => x === months[0]).length}`, git('rev-parse --short HEAD')];
   } catch { return ['dev', '']; }
 })();
 
