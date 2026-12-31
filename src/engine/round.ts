@@ -3,6 +3,7 @@ import { landmark } from '../data/landmarks';
 import { geoDistance } from 'd3-geo';
 import { neighboursOf, unclear } from '../data/borders';
 import { APART, smallerThan } from '../data/sizes';
+import { language } from '../data/hello';
 import { withShape } from '../data/shapes';
 import { states } from '../data/states';
 import { isClaim, thingsAbout, askable, identical, lookalikes, modes, type Mode } from '../data/modes';
@@ -48,8 +49,8 @@ export interface Round {
   options: string[];         // flags and capitals: the choices, target included
   landmark: string;          // landmarks: which one of the country's is shown, or the country's own id for a claim about it
   fresh?: boolean;           // new to the player: a landmark not seen before, or a country not right last time
-  special?: 'states' | 'neighbours' | 'shapes' | 'bigger';  // US states, a neighbour of the country, the country by its outline, or the largest of a few
-  neighbour?: string;        // neighbours: the right one among the options
+  special?: 'states' | 'neighbours' | 'shapes' | 'bigger' | 'hello';  // a language by its greeting, US states, a neighbour of the country, the country by its outline, or the largest of a few
+  neighbour?: string;        // neighbours and greetings: the right one among the options
   goal?: { trophy: string; tier: number };  // the medal this round aims at
   reverse: boolean;          // flags and capitals: from the name to the flag, or from the capital to the country
 }
@@ -151,6 +152,20 @@ function bySize(r: Round, id: string, rng: Rng): Round {
   return { ...r, options: shuffle([id, ...candidates.slice(0, r.level === 'easy' ? 2 : 3).map((c) => c.id)], rng) };
 }
 
+/** One country where the language is official, among others where it is not. */
+function bySpeech(r: Round, id: string, rng: Rng): Round {
+  const l = language(id);
+  const easy = r.level === 'easy';
+  const at = l.countries.map(country);
+  const famous = at.filter((c) => c.easy);
+  const right = sample(easy && famous.length > 0 ? famous : at, 1, rng)[0]!;
+  const others = shuffle(countries, rng).filter((c) => !l.avoid.has(c.id));
+  const here = others.filter((c) => c.region === right.region);
+  const candidates = easy ? [...others.filter((c) => c.easy)] : [...here, ...others];
+  const wrong = [...new Set(candidates.map((c) => c.id))].slice(0, OPTIONS[r.level] - 1);
+  return { ...r, neighbour: right.id, options: shuffle([right.id, ...wrong], rng) };
+}
+
 /** One neighbour among countries that are close but not next to it, or on the easy level anywhere on the continent. */
 function nextDoor(r: Round, id: string, rng: Rng): Round {
   const all = neighboursOf(id);
@@ -171,6 +186,7 @@ function prepare(round: Round, rng: Rng): Round {
   if (round.special === 'neighbours' && id !== undefined) return nextDoor(round, id, rng);
   if (round.special === 'shapes' && id !== undefined) return byShape(round, id, rng);
   if (round.special === 'bigger' && id !== undefined) return bySize(round, id, rng);
+  if (round.special === 'hello' && id !== undefined) return bySpeech(round, id, rng);
   if (round.mode === 'find' || id === undefined) return round;
   const r = round.mode === 'landmarks' ? { ...round, landmark: (sample(thingsAbout(id), 1, rng)[0] ?? '') } : round;
   const flags = r.mode === 'flags';
@@ -302,7 +318,7 @@ export function mapOf(r: Round): RegionId | 'world' | 'us' {
 export function answer(r: Round, picked: string, rng: Rng = Math.random): Round {
   if (r.phase === 'done') return r;
   const t = target(r);
-  if (r.special === 'neighbours' ? picked === r.neighbour : picked === t || alsoRight(r).includes(picked)) {
+  if (r.special === 'neighbours' || r.special === 'hello' ? picked === r.neighbour : picked === t || alsoRight(r).includes(picked)) {
     return finish(r, r.phase === 'ask' ? 'first' : 'second', rng);
   }
   const wrong = [...r.wrong, picked];

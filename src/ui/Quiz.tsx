@@ -6,6 +6,7 @@ import { meaning } from '../engine/spelling';
 import { capitalName, countryName, t } from '../i18n';
 import { cleared, target, type Round } from '../engine/round';
 import { Around, ClaimCard, NeighbourCard, ShapeCard, Silhouette, CountryCard, Flag, LandmarkCard, Photo } from './Country';
+import { Bubble, HelloCard, helloHint } from './Hello';
 import { Sizes } from './Sizes';
 import { AllRight, NextButton, RoundHeader } from './Header';
 
@@ -49,8 +50,9 @@ export function Quiz({ round: r, goal, onPick, onNext, onExit }: Props) {
   const doors = r.special === 'neighbours';
   const shape = r.special === 'shapes';
   const sizes = r.special === 'bigger';
-  const right = doors ? r.neighbour ?? asked : asked;
-  const [label, title] = sizes ? [t.bySize, t.whichIsBiggest] : doors ? [t.whichNeighbour, countryName(asked)] : shape ? [r.level === 'easy' ? t.regions[country(asked).region] : t.shape, t.whichCountry] : claim ? [t.claim, t.whichCountry] : places ? [t.landmark, t.whereIsThis] : flags
+  const hello = r.special === 'hello';
+  const right = doors || hello ? r.neighbour ?? asked : asked;
+  const [label, title] = hello ? [r.level === 'easy' ? helloHint(asked, right) : t.greeting, t.whereSpoken] : sizes ? [t.bySize, t.whichIsBiggest] : doors ? [t.whichNeighbour, countryName(asked)] : shape ? [r.level === 'easy' ? t.regions[country(asked).region] : t.shape, t.whichCountry] : claim ? [t.claim, t.whichCountry] : places ? [t.landmark, t.whereIsThis] : flags
     ? r.reverse ? [t.pickFlag, countryName(asked)] : [t.flag, t.whoseFlag]
     : r.reverse ? [t.whoseCapital, capitalName(asked)] : [t.whatCapital, countryName(asked)];
 
@@ -62,13 +64,14 @@ export function Quiz({ round: r, goal, onPick, onNext, onExit }: Props) {
 
   const cls = (id: string) => (r.phase === 'done' && id === right ? 'right' : r.wrong.includes(id) ? 'wrong' : r.phase === 'done' ? 'dim' : '');
   return (
-    <main className={`game quiz ${places || doors || shape ? 'places' : ''}`}>
+    <main className={`game quiz ${places || doors || shape || hello ? 'places' : ''}`}>
       <RoundHeader round={r} label={label} title={title} goal={goal} onExit={onExit} />
       <div className="board">
         {sizes ? <Sizes key={r.index} options={r.options} done={!!outcome} cls={cls} disabled={(id) => !!outcome || r.wrong.includes(id)} onPick={onPick} /> : <>
         {/* Fixed height, so the choices stay put when the card replaces the flag */}
         <div className="stage">
-          {shape ? (outcome ? <ShapeCard id={asked} /> : <Silhouette key={asked} id={asked} />)
+          {hello ? (outcome ? <HelloCard id={asked} at={right} /> : <Bubble key={asked} id={asked} say={r.level === 'easy'} />)
+            : shape ? (outcome ? <ShapeCard id={asked} /> : <Silhouette key={asked} id={asked} />)
             : doors ? (outcome ? <NeighbourCard id={asked} /> : r.level === 'easy' ? <Around key={asked} id={asked} /> : <Flag id={asked} />)
             : claim ? (outcome ? <ClaimCard id={asked} /> : <p className="claim" key={asked}>{triviaOf(asked)}</p>)
             : places ? (outcome ? <LandmarkCard id={r.landmark} /> : <Photo key={r.landmark} id={r.landmark} />)
@@ -88,7 +91,7 @@ export function Quiz({ round: r, goal, onPick, onNext, onExit }: Props) {
         </>}
       </div>
       <footer className={`is-${outcome ?? r.phase}`} aria-live="polite">
-        {r.phase === 'ask' && <p>{r.level === 'brutal' ? t.typeHelp : sizes ? t.sizesHelp : t.chooseHelp}</p>}
+        {r.phase === 'ask' && <p>{r.level === 'brutal' ? t.typeHelp : sizes ? t.sizesHelp : hello ? t.helloHelp : t.chooseHelp}</p>}
         {r.phase === 'retry' && <p><strong>{wrongText}</strong> {t.oneMoreTry}</p>}
         {outcome === 'first' && !won && <p><strong>{t.correct}</strong></p>}
         {outcome === 'second' && <p><strong>{t.correctSecond}</strong></p>}

@@ -95,7 +95,7 @@ function rowsOf(x: Trophy, tier: Tier, earned: Earned): Row[] {
       return { name, tier: gold === items.length ? 3 : 0, won: gold === items.length, text: t.golds(gold, items.length) };
     });
   }
-  const what = x.kind === 'region' ? 'region' : x.kind === 'special' ? (x.special === 'states' ? 'states' : 'region') : x.feat;
+  const what = x.kind === 'region' ? 'region' : x.kind === 'special' ? (x.special === 'states' || x.special === 'hello' ? x.special : 'region') : x.feat;
   return x.goals.map((g, i) => ({ name: t.tiers[i + 1]!, tier: (i + 1) as Tier, won: i < tier, text: t.trophyGoal(what, g) }));
 }
 
@@ -148,7 +148,7 @@ function TrophySheet({ trophy: x, earned, value, onAim, onClose }: { trophy: Tro
           <p>{x.kind === 'feat' && IN_ONE_GO.includes(x.feat) ? t.bestSoFar(next.tier, value, next.goal) : t.toNextTier(next.tier, Math.max(next.goal - value, 1))}</p>
         </div>
       )}
-      {(x.kind === 'region' || (x.kind === 'special' && x.special !== 'states') || x.id === 'known' || x.id === 'small') && <p className="muted">{t.countryRule}</p>}
+      {(x.kind === 'region' || (x.kind === 'special' && x.special !== 'states' && x.special !== 'hello') || x.id === 'known' || x.id === 'small') && <p className="muted">{t.countryRule}</p>}
       {next && (x.kind === 'region' || x.kind === 'special') && onAim && <button className="primary" onClick={() => onAim(x)}>{t.aimAtThis}</button>}
     </Sheet>
   );

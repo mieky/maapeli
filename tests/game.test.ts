@@ -23,6 +23,7 @@ import { award, finishRound, medalCount, MEDALS, nextMedal, raised, trophies, ty
 import { askedIn, codeInLink, isOpen, knownIn, openedWith, specialRound, specials, towards, withOpened } from '../src/engine/specials';
 import { states } from '../src/data/states';
 import { withShape } from '../src/data/shapes';
+import { language, languages } from '../src/data/hello';
 import { APART, areaOf as sizeOf } from '../src/data/sizes';
 import { silhouette } from '../src/ui/geo';
 import { neighboursOf, unclear } from '../src/data/borders';
@@ -197,8 +198,8 @@ describe('trophies', () => {
   it('special games have trophies of their own, which platinum does not need', () => {
     const know = (n: number) => Object.fromEntries(askedIn.states.slice(0, n).map((x) => [x.id, { streak: 1, misses: 0 }]));
     const own = trophies.filter((x) => x.kind === 'special');
-    expect(own.map((x) => x.id)).toEqual(['special.shapes', 'special.neighbours', 'special.bigger', 'special.states']);
-    for (const [i, goal] of own[3]!.goals.entries()) {
+    expect(own.map((x) => x.id)).toEqual(['special.shapes', 'special.neighbours', 'special.bigger', 'special.hello', 'special.states']);
+    for (const [i, goal] of own[4]!.goals.entries()) {
       expect(award({}, { ...none, states: know(goal - 1) }, zero)['special.states']).toBe(i);
       const after = award({}, { ...none, states: know(goal) }, zero);
       expect([after['special.states'], after['special.shapes'], medalCount(after)]).toEqual([i + 1, 0, i + 1]);
@@ -216,7 +217,7 @@ describe('trophies', () => {
     const done = award(almost, Object.fromEntries(modes.map((m) => [m, all(m)])) as typeof none, { rounds: 100, perfect: 20, bestStreak: 50, comebacks: 50, longest: 100 });
     expect(done.platinum).toBe(4);
     expect(raised(almost, done)).toEqual(['longest', 'platinum']);
-    expect([medalCount({}), medalCount(done), MEDALS]).toEqual([0, 98, 98 + 12]);  // twelve belong to the special games
+    expect([medalCount({}), medalCount(done), MEDALS]).toEqual([0, 98, 98 + 15]);  // fifteen belong to the special games
     expect(trophies.every((x) => x.kind === 'special' || nextMedal(x, done[x.id]!) === null)).toBe(true);
     expect(award(done, none, zero).platinum).toBe(4);
   });
@@ -1063,6 +1064,37 @@ describe('the largest country', () => {
   it('opens with silver from the capitals of two continents', () => {
     expect(isOpen('bigger', { 'capitals.europe': 2, 'flags.asia': 3 })).toBe(false);
     expect(isOpen('bigger', { 'capitals.europe': 2, 'capitals.asia': 2 })).toBe(true);
+  });
+});
+
+describe('languages', () => {
+  it('each has a greeting, a country and an id of its own', () => {
+    expect(new Set(languages.map((l) => l.id)).size).toBe(languages.length);
+    for (const l of languages) {
+      expect(l.countries.length, l.code).toBeGreaterThan(0);
+      expect(l.id).toMatch(/^L-[A-Z]{2}$/);
+      expect([l.hello, l.say.fi, l.say.en].every((x) => x.length > 1), l.code).toBe(true);
+    }
+  });
+  it.each(['easy', 'hard'] as const)('%s: official in exactly one of the options', (level) => {
+    const rng = mulberry32(6);
+    for (let i = 0; i < 60; i++) {
+      let r = specialRound('hello', {}, level, 15, rng);
+      while (!isFinished(r)) {
+        const l = language(target(r));
+        expect(new Set(r.options).size).toBe(level === 'easy' ? 3 : 6);
+        expect(r.options.filter((x) => l.avoid.has(x)), l.code).toEqual([r.neighbour]);
+        expect(l.countries).toContain(r.neighbour);
+        r = next(answer(r, r.neighbour!, rng), rng);
+      }
+      expect(r.outcomes.every((o) => o === 'first')).toBe(true);
+    }
+  });
+  it('what is known moves to another device', async () => {
+    const known = { 'L-ES': { streak: 2, misses: 1, seen: Date.UTC(2026, 11, 1) }, 'L-ZG': { streak: 1, misses: 0, seen: Date.UTC(2026, 11, 2) } };
+    const code = await toCode({ 'maapeli.progress.hello': JSON.stringify(known) }, { ids: ['a'], name: 'X' });
+    const back = await fromCode(code);
+    expect(JSON.parse(back!.things['maapeli.progress.hello']!)).toEqual(known);
   });
 });
 

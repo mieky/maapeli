@@ -1,7 +1,7 @@
 // Moving to another address. Browsers store progress separately for each address, so the game
 // at the old one hands it over in the link when the new one is ready. Nothing is deleted.
 import { modes } from './data/modes';
-import { states } from './data/states';
+import { recordOf } from './data/specials';
 import { parseProgress, statusOf, type Progress } from './engine/progress';
 
 const OLD_HOST = 'mieky.github.io';
@@ -28,8 +28,8 @@ export function merge(here: Stored, from: Stored, apart = false): Stored {
     const b = from[PREFIX + key];
     if (typeof b === 'string') out[PREFIX + key] = JSON.stringify(join(here[PREFIX + key], b));
   };
-  for (const m of [...modes, 'states', 'neighbours', 'shapes', 'bigger']) {
-    const places = m === 'states' ? states : undefined;
+  for (const m of [...modes, 'states', 'neighbours', 'shapes', 'bigger', 'hello']) {
+    const places = recordOf(m);
     both(`progress.${m}`, (a, b) => {
       const [mine, theirs] = [parseProgress(json(a), places), parseProgress(json(b), places)];
       const all: Progress = { ...mine };

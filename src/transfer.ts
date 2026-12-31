@@ -2,7 +2,7 @@
 // never send to a server. The contents are packed small, lightly scrambled and sealed with a checksum:
 // enough against changing them by hand or a link cut short, but no real protection.
 import { isClaim, modes } from './data/modes';
-import { states } from './data/states';
+import { recordOf } from './data/specials';
 import { parseProgress, statusOf, type Progress } from './engine/progress';
 import { mulberry32 } from './engine/shuffle';
 import { addPlayer, belongings, change, keepCopy, playing, players, putAside, removePlayer, switchTo, type Player } from './engine/players';
@@ -15,8 +15,8 @@ const SECRET = 0x5eaf00d;
 const HEAD = 7;  // version, 1 for compressed, salt, and four bytes of checksum
 
 // New games go last: the place in the list tells which one it is
-const GAMES = [...modes, 'states', 'neighbours', 'shapes', 'bigger'] as const;
-const parse = (game: string, raw: unknown): Progress => parseProgress(raw, game === 'states' ? states : undefined);
+const GAMES = [...modes, 'states', 'neighbours', 'shapes', 'bigger', 'hello'] as const;
+const parse = (game: string, raw: unknown): Progress => parseProgress(raw, recordOf(game));
 const json = (s: string | undefined): unknown => { try { return JSON.parse(s ?? 'null'); } catch { return null; } };
 
 // One country: id, right in a row, misses (from A on when known on the hard level), and when last asked in ten minutes
@@ -25,14 +25,14 @@ const TEN_MIN = 600_000;
 const MOST = 35;
 const digit = (n: number) => Math.min(n, MOST).toString(36);
 const entries = (p: Progress): string => Object.entries(p).map(([id, e]) =>
-  `${id.replace('US-', '')}${digit(e.streak)}${e.hard ? digit(e.misses).toUpperCase() + '!' : digit(e.misses)}${Math.max(0, Math.floor(((e.seen ?? 0) - EPOCH) / TEN_MIN)).toString(36)}`).join(' ');
+  `${id.replace(/^(US|L)-/, '')}${digit(e.streak)}${e.hard ? digit(e.misses).toUpperCase() + '!' : digit(e.misses)}${Math.max(0, Math.floor(((e.seen ?? 0) - EPOCH) / TEN_MIN)).toString(36)}`).join(' ');
 function readEntries(game: string, text: string): Progress {
   const out: Progress = {};
   for (const item of text.split(' ')) {
     const m = /^([A-Z]{2})([\da-z])([\da-zA-Z])(!?)([\da-z]+)$/.exec(item);
     if (!m) continue;
     const seen = parseInt(m[5]!, 36);
-    out[(game === 'states' ? 'US-' : '') + m[1]!] = {
+    out[(game === 'states' ? 'US-' : game === 'hello' ? 'L-' : '') + m[1]!] = {
       streak: parseInt(m[2]!, 36), misses: parseInt(m[3]!, 36),
       ...(m[4] ? { hard: true } : {}), ...(seen > 0 ? { seen: EPOCH + seen * TEN_MIN } : {}),
     };

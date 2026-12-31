@@ -26,4 +26,9 @@ export function factsOf(id: string): string[] {
     ...(money ? [t.money(money)] : []),
   ];
 }
+/** With a capital letter, as a name on its own. */
+export function languageName(code: string): string {
+  const n = code === 'ber' ? t.berber : nameOf(t.otherLang.id === 'en' ? 'fi' : 'en', 'language', code) ?? code;
+  return n[0]!.toUpperCase() + n.slice(1);
+}
 export const triviaOf = (id: string): string => trivia[t.otherLang.id === 'en' ? 'fi' : 'en'][id] ?? '';

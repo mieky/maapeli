@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { countryName, t } from '../i18n';
+import { isLanguage, language } from '../data/hello';
+import { languageName } from '../i18n/facts';
 import type { Round } from '../engine/round';
 import { verdict } from '../engine/verdict';
 
@@ -21,7 +23,7 @@ export function Result({ round: r, won, near, onAgain, onPractise, onHome }: Pro
       {retry.length > 0 && (
         <section className="retry">
           <h2>{worthRound ? t.worthPractising : t.worthRemembering(retry.length)}</h2>
-          <ul className="names">{retry.map((id) => <li key={id}>{countryName(id)}</li>)}</ul>
+          <ul className="names">{retry.map((id) => <li key={id}>{isLanguage(id) ? languageName(language(id).code) : countryName(id)}</li>)}</ul>
         </section>
       )}
       {near}
