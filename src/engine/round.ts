@@ -203,3 +203,14 @@ export function next(r: Round, rng: Rng = Math.random): Round {
 }
 
 export const isFinished = (r: Round) => r.index >= r.questions.length;
+
+/**
+ * How long an answered question stays before the game moves on by itself, in ms; null = waits for
+ * the player. A miss and a landmark's fact need time to look at. Typed answers wait, because a
+ * phone opens its keyboard only from a tap.
+ */
+export function autoNext(r: Round): number | null {
+  if (r.phase !== 'done' || (r.level === 'brutal' && r.mode !== 'find')) return null;
+  if (r.mode === 'landmarks') return 7000;
+  return r.outcomes[r.index] === 'missed' ? 5000 : 2000;
+}

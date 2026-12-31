@@ -6,7 +6,7 @@ import { landmark, landmarks } from '../src/data/landmarks';
 import { en } from '../src/i18n/en';
 import { fi } from '../src/i18n/fi';
 import { changeLang, pickLang, capitalName, countryName, landmarkFact, landmarkName } from '../src/i18n';
-import { answer, fromMix, plan, surprise, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, target } from '../src/engine/round';
+import { answer, autoNext, fromMix, plan, surprise, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, target } from '../src/engine/round';
 import { brutalOpen, difficult, parseProgress, record, statusOf } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
 import { meaning } from '../src/engine/spelling';
@@ -369,5 +369,21 @@ describe('languages', () => {
       expect(fact.length).toBeGreaterThan(20);
       expect(fact.length).toBeLessThanOrEqual(110);
     }
+  });
+});
+
+describe('moving on by itself', () => {
+  const done = (mode: (typeof modes)[number], level: 'easy' | 'hard' | 'brutal', pick: string) =>
+    answer(fromQuestions({ mode, level, regions }, ['FI']), pick);
+  it('is quick after a right answer and slower when there is something to look at', () => {
+    expect(autoNext(done('flags', 'hard', 'FI'))).toBe(2000);
+    expect(autoNext(done('flags', 'hard', 'SE'))).toBeGreaterThan(3000);
+    expect(autoNext(done('landmarks', 'hard', 'FI'))).toBeGreaterThan(5000);
+  });
+  it('waits while the question is open and after typed answers', () => {
+    expect(autoNext(fromQuestions({ mode: 'flags', level: 'hard', regions }, ['FI']))).toBeNull();
+    expect(autoNext(done('flags', 'easy', 'SE'))).toBeNull();
+    expect(autoNext(done('capitals', 'brutal', 'FI'))).toBeNull();
+    expect(autoNext(done('find', 'brutal', 'FI'))).toBe(2000);
   });
 });

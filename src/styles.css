@@ -339,3 +339,9 @@ h1, h2, .primary { font-family: var(--display); }
   .place strong { font-size: 1.05rem; }
   .place div > span { font-size: .85rem; line-height: 1.25; }
 }
+
+/* Next: fills up, then the game moves on */
+.next { position: relative; overflow: hidden; }
+.next span { position: relative; }
+.next i { position: absolute; inset: 0; background: rgba(255, 255, 255, .42); transform-origin: left; animation: fill linear both; }
+@keyframes fill { from { transform: scaleX(0); } }

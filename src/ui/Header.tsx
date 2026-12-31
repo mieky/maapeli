@@ -1,5 +1,6 @@
+import { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n';
-import { streak, type Round } from '../engine/round';
+import { autoNext, streak, type Round } from '../engine/round';
 
 interface Props { round: Round; label: string; title: string; onExit: () => void }
 
@@ -22,6 +23,25 @@ export function RoundHeader({ round: r, label, title, onExit }: Props) {
   );
 }
 
+/** Moves on by itself when its bar is full. Touching anything else stops the clock, so there is time to look around. */
 export function NextButton({ round: r, onNext }: { round: Round; onNext: () => void }) {
-  return <button className="primary" onClick={onNext} autoFocus>{r.endless || r.index + 1 < r.questions.length ? t.next : t.results}</button>;
+  const button = useRef<HTMLButtonElement>(null);
+  const [stopped, setStopped] = useState(false);
+  const delay = autoNext(r);
+  useEffect(() => {
+    const stop = (e: Event) => { if (!button.current?.contains(e.target as Node)) setStopped(true); };
+    document.addEventListener('pointerdown', stop, true);
+    document.addEventListener('wheel', stop, { capture: true, passive: true });
+    return () => {
+      document.removeEventListener('pointerdown', stop, true);
+      document.removeEventListener('wheel', stop, true);
+    };
+  }, []);
+  return (
+    <button className="primary next" ref={button} onClick={onNext} autoFocus>
+      {/* The bar is the clock: no separate timer that could disagree with what is seen */}
+      {delay !== null && !stopped && <i style={{ animationDuration: `${delay}ms` }} onAnimationEnd={onNext} />}
+      <span>{r.endless || r.index + 1 < r.questions.length ? t.next : t.results}</span>
+    </button>
+  );
 }
