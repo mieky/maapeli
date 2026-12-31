@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { country, GREENLAND, regions, type RegionId } from '../data';
 import { askable } from '../data/modes';
 import { brutalGoal } from '../engine/progress';
@@ -8,7 +8,10 @@ import { ENDLESS, type Level, type Settings } from '../engine/round';
 import { trophies } from '../engine/trophies';
 import { layout } from './geo';
 import { ModeSwitch } from './ModeSwitch';
+import { Sheet } from './Sheet';
 import { Switch } from './Switch';
+import { changeTheme, onDeviceTheme, theme } from './theme';
+import { useMedia } from './useMedia';
 
 const W = 760;
 const H = 330;
@@ -31,6 +34,15 @@ const SoundIcon = ({ on }: { on: boolean }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M3 9v6h4l5 4.500V4.500L7 9Z" fill="currentColor" />
     <path d={on ? 'M15.500 8.500a5 5 0 0 1 0 7M18 5.500a9 9 0 0 1 0 13' : 'm16 9.500 5 5m0-5-5 5'} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+  </svg>
+);
+
+/** Shows what a tap gives: the moon by day, the sun by night. */
+const ThemeIcon = ({ dark }: { dark: boolean }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    {dark
+      ? <><circle cx="12" cy="12" r="4.500" fill="currentColor" /><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></>
+      : <path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z" fill="currentColor" />}
   </svg>
 );
 
@@ -67,48 +79,68 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, kn
   const [askedLock, setAskedLock] = useState(false);
   const open = hardKnown >= brutalGoal(s.mode);
   const isLocked = (l: Level) => l === 'brutal' && !open;
+  const [shown, setShown] = useState(theme);
+  useEffect(() => onDeviceTheme(() => setShown(theme())), []);
+  // On a phone the choices that seldom change are behind one row, so that the page fits the screen
+  const narrow = useMedia('(max-width: 560px)');
+  const [changing, setChanging] = useState(false);
   const total = askable(s.mode).length;
   const levels: { id: Level; name: string }[] = [{ id: 'easy', name: t.easy }, { id: 'hard', name: t.hard }, { id: 'brutal', name: t.brutal }];
+  const world = <WorldPicker picked={s.regions} onToggle={toggle} />;
+  const chips = (
+    <div className="chips" role="group" aria-label={t.where}>
+      <button className="all" aria-pressed={all} onClick={() => onChange({ ...s, regions: all ? ['europe'] : regions })}>{t.world}</button>
+      {regions.map((r) => (
+        <button key={r} aria-pressed={!all && s.regions.includes(r)} onClick={() => toggle(r)}>{t.regions[r]}</button>
+      ))}
+    </div>
+  );
+  const choices = (
+    <section className="settings">
+      <div>
+        <h2>{t.level}</h2>
+        <Switch
+          label={t.level} value={s.level}
+          onPick={(level) => { setAskedLock(isLocked(level)); if (!isLocked(level)) onChange({ ...s, level }); }}
+          options={levels.map((l) => ({
+            id: l.id, locked: isLocked(l.id),
+            content: <>{l.name}{isLocked(l.id) && <svg className="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h2v12H5V10Zm3 0h4V7a2 2 0 0 0-4 0Z" /></svg>}</>,
+          }))}
+        />
+        <p aria-live="polite">{askedLock && !open ? t.brutalLocked(hardKnown, brutalGoal(s.mode)) : { easy: t.easyText, hard: t.hardText, brutal: t.brutalText }[s.level][s.mode]}</p>
+      </div>
+      <div>
+        <h2>{t.howMany}</h2>
+        <Switch label={t.howMany} value={s.length} onPick={(length) => onChange({ ...s, length })} options={LENGTHS.map((id) => ({ id, content: id === ENDLESS ? t.endless : id }))} />
+      </div>
+    </section>
+  );
   return (
     <main className="home">
       <header>
         <h1>Maapeli</h1>
         <div className="tools">
           <button className="round-btn lang" lang={t.otherLang.id} onClick={onLang} aria-label={t.otherLang.name}>{t.otherLang.short}</button>
+          <button className="round-btn" onClick={() => { changeTheme(shown === 'dark' ? 'light' : 'dark'); setShown(theme()); }} aria-label={shown === 'dark' ? t.toLight : t.toDark}><ThemeIcon dark={shown === 'dark'} /></button>
           <button className="round-btn" onClick={onSound} aria-label={sound ? t.soundOn : t.soundOff} aria-pressed={sound}><SoundIcon on={sound} /></button>
         </div>
       </header>
 
       <ModeSwitch value={s.mode} onPick={(mode) => onChange({ ...s, mode })} />
 
-      <section className="where">
-        <WorldPicker picked={s.regions} onToggle={toggle} />
-        <div className="chips" role="group" aria-label={t.where}>
-          <button className="all" aria-pressed={all} onClick={() => onChange({ ...s, regions: all ? ['europe'] : regions })}>{t.world}</button>
-          {regions.map((r) => (
-            <button key={r} aria-pressed={!all && s.regions.includes(r)} onClick={() => toggle(r)}>{t.regions[r]}</button>
-          ))}
-        </div>
-      </section>
-
-      <section className="settings">
-        <div>
-          <h2>{t.level}</h2>
-          <Switch
-            label={t.level} value={s.level}
-            onPick={(level) => { setAskedLock(isLocked(level)); if (!isLocked(level)) onChange({ ...s, level }); }}
-            options={levels.map((l) => ({
-              id: l.id, locked: isLocked(l.id),
-              content: <>{l.name}{isLocked(l.id) && <svg className="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h2v12H5V10Zm3 0h4V7a2 2 0 0 0-4 0Z" /></svg>}</>,
-            }))}
-          />
-          <p aria-live="polite">{askedLock && !open ? t.brutalLocked(hardKnown, brutalGoal(s.mode)) : { easy: t.easyText, hard: t.hardText, brutal: t.brutalText }[s.level][s.mode]}</p>
-        </div>
-        <div>
-          <h2>{t.howMany}</h2>
-          <Switch label={t.howMany} value={s.length} onPick={(length) => onChange({ ...s, length })} options={LENGTHS.map((id) => ({ id, content: id === ENDLESS ? t.endless : id }))} />
-        </div>
-      </section>
+      {narrow ? (
+        <>
+          <section className="where">{world}</section>
+          <button className="summary" aria-haspopup="dialog" onClick={() => setChanging(true)}>
+            <strong>{all ? t.world : s.regions.map((r) => t.regions[r]).join(', ')}</strong>
+            <span>{levels.find((l) => l.id === s.level)!.name}, {s.length === ENDLESS ? t.endless.toLowerCase() : t.count(n)}</span>
+            <em>{t.change}</em>
+          </button>
+          {changing && <Sheet label={t.change} onClose={() => setChanging(false)}><section className="where">{world}{chips}</section>{choices}</Sheet>}
+        </>
+      ) : (
+        <><section className="where">{world}{chips}</section>{choices}</>
+      )}
 
       <section className="mine">
         <button onClick={onProgress}>

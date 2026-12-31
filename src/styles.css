@@ -14,6 +14,8 @@
   --sun: #ffc83d;            /* the button that moves the game on */
   --sun-edge: #d99a12;
   --all: #a3d3e3;            /* "whole world": a shortcut for all the others */
+  --game: #7556ad;           /* which game */
+  --detail: #1f6f8b;         /* how it is played: level and length */
   --rest: #eef3ee;           /* continents not chosen */
   --off: #dfe5e1;
   --border: #ffffff;         /* country borders */
@@ -23,7 +25,7 @@
   --learning: #f2bf3d;
   --unseen: #fffdf6;
   --display: "Bricolage Grotesque Variable", system-ui, sans-serif;
-  color-scheme: light dark;
+  color-scheme: light;
   /* Light from above: raised surfaces shade towards the bottom, sunken ones have a shadow at the top */
   --shade: linear-gradient(rgba(255, 255, 255, .16), rgba(23, 50, 77, .07));
   --drop: 0 1px 2px rgba(23, 50, 77, .16), 0 5px 12px -4px rgba(23, 50, 77, .2);
@@ -31,35 +33,36 @@
   --sunken: inset 0 1px 3px rgba(23, 50, 77, .2), 0 1px 0 rgba(255, 255, 255, .5);
 }
 /* The same map at night. Declaring it also stops browsers from recolouring the page themselves. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --sea: #0f2433;
-    --paper: #1c3a4f;
-    --ink: #e8f1f5;
-    --muted: #a3bccb;
-    --line: #35586f;
-    --ok: #24885a;
-    --bad: #c9453b;
-    --half: #e0b040;
-    --on-ink: #10283a;
-    --ok-text: #6fdca4;
-    --bad-text: #ff9a90;
-    --sun: #f7bf3a;
-    --sun-edge: #a8780c;
-    --all: #2c627f;
-    --rest: #274153;
-    --off: #274153;
-    --border: #0f2433;
-    --border-strong: #0f2433;
-    --c0: #c9aa57; --c1: #c08660; --c2: #9583bd; --c3: #c07f92; --c4: #97a85c;
-    --known: #35ad70;
-    --learning: #e0b040;
-    --unseen: #54788d;
-    --shade: linear-gradient(rgba(255, 255, 255, .075), rgba(0, 0, 0, .1));
-    --drop: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 14px -4px rgba(0, 0, 0, .4);
-    --raised: inset 0 1px 0 rgba(255, 255, 255, .11), var(--drop);
-    --sunken: inset 0 1px 4px rgba(0, 0, 0, .38), 0 1px 0 rgba(255, 255, 255, .05);
-  }
+:root[data-theme=dark] {  /* set in index.html and theme.ts */
+  color-scheme: dark;
+  --sea: #0f2433;
+  --paper: #1c3a4f;
+  --ink: #e8f1f5;
+  --muted: #a3bccb;
+  --line: #35586f;
+  --ok: #24885a;
+  --bad: #c9453b;
+  --half: #e0b040;
+  --on-ink: #10283a;
+  --ok-text: #6fdca4;
+  --bad-text: #ff9a90;
+  --sun: #f7bf3a;
+  --sun-edge: #a8780c;
+  --all: #2c627f;
+  --game: #bda9ea;
+  --detail: #8ac6dc;
+  --rest: #274153;
+  --off: #274153;
+  --border: #0f2433;
+  --border-strong: #0f2433;
+  --c0: #c9aa57; --c1: #c08660; --c2: #9583bd; --c3: #c07f92; --c4: #97a85c;
+  --known: #35ad70;
+  --learning: #e0b040;
+  --unseen: #54788d;
+  --shade: linear-gradient(rgba(255, 255, 255, .075), rgba(0, 0, 0, .1));
+  --drop: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 14px -4px rgba(0, 0, 0, .4);
+  --raised: inset 0 1px 0 rgba(255, 255, 255, .11), var(--drop);
+  --sunken: inset 0 1px 4px rgba(0, 0, 0, .38), 0 1px 0 rgba(255, 255, 255, .05);
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; background: var(--sea); }
@@ -109,7 +112,7 @@ h1, h2, .primary { font-family: var(--display); }
 .chips .all { background: var(--all); }
 .chips button[aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
 
-.settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+.settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 20px; }
 .settings p { margin-top: 8px; color: var(--muted); font-size: .95rem; }
 
 .mine { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px 20px; }
@@ -408,3 +411,48 @@ h1, h2, .primary { font-family: var(--display); }
   #root .tools .round-btn:hover { color: var(--ink); }
   #root :is(.chips, .tabs) button:not([aria-pressed=true]):hover { border-color: var(--muted); }
 }
+
+/* A colour for each kind of choice: the game violet, its details blue, continents green, playing yellow */
+#root .modes .thumb { background-color: var(--game); }
+#root .settings .thumb { background-color: var(--detail); }
+.modes button:not([aria-pressed=true]) svg { fill: var(--game); }
+
+/* Phones: one row tells where and how to play, and opens the choices in a sheet */
+.summary { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 14px; min-height: 64px; padding: 10px 18px; border: 0; border-radius: 18px; background: var(--paper); text-align: left; }
+.summary strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.25; }
+.summary span { grid-row: 2; color: var(--muted); font-size: .95rem; }
+.summary em { grid-area: 1 / 2 / 3 / 3; font-style: normal; font-weight: 700; color: var(--detail); }
+#root .summary { background-image: var(--shade); box-shadow: var(--raised); }
+#root .summary:active { box-shadow: var(--sunken); }
+.sheet { width: 100%; max-width: none; max-height: calc(100dvh - 24px); margin: auto 0 0; padding: 0; border: 0; border-radius: 24px 24px 0 0; overflow-y: auto; overscroll-behavior: contain; background: var(--sea); color: inherit; outline: none; animation: rise .3s cubic-bezier(.2, .8, .2, 1); }
+.sheet::backdrop { background: rgba(8, 22, 34, .55); }
+.sheet-body { display: grid; gap: 16px; padding: 18px var(--side) calc(16px + env(safe-area-inset-bottom)); }
+.sheet .world { width: 100%; height: auto; max-height: 18dvh; margin: 0; }
+.sheet .settings { gap: 16px; }
+html:has(.sheet[open]) { overflow: hidden; }
+@keyframes rise { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+@media (max-width: 560px) {
+  .mine { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .mine button:not(.train) { grid-template-columns: 1fr auto; gap: 4px 8px; padding: 10px 14px; }
+  .mine button:not(.train)::after { grid-area: 1 / 2; }
+  .mine button:not(.train) span { grid-column: 1 / -1; }
+  .mine .train { grid-column: 1 / -1; min-height: 52px; }
+  .home:not(.result, .trophies, .credits) { gap: 12px; padding-top: calc(8px + env(safe-area-inset-top)); }
+  .home > .where .world { height: auto; max-height: 21dvh; }
+  .start { padding-block: 10px calc(14px + env(safe-area-inset-bottom)); }
+}
+
+/* Progress page: all continents in sight, as a mouse cannot swipe a row. Only low touch screens keep the one row. */
+@media (min-height: 601px), (pointer: fine) {
+  .tabs { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; gap: 6px; }
+  .tabs button { min-height: 40px; padding: 4px 13px; font-size: .9rem; }
+}
+
+/* Long pages: the way back and the title stay in sight */
+.home:is(.trophies, .credits) { padding-top: 0; }
+.home:is(.trophies, .credits) header {
+  position: sticky; top: 0; z-index: 1; margin-inline: calc(50% - 50vw); background: var(--sea);
+  padding: calc(10px + env(safe-area-inset-top)) calc(50vw - 50%) 10px;
+}
+.home:is(.trophies, .credits) header::after { content: ""; position: absolute; inset: 100% 0 auto; height: 14px; background: linear-gradient(var(--sea), transparent); pointer-events: none; }
