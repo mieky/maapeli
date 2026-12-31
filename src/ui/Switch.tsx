@@ -3,12 +3,13 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react';
 interface Option<T> { id: T; content: ReactNode; locked?: boolean }
 interface Props<T> { options: Option<T>[]; value: T; onPick: (id: T) => void; label?: string; className?: string }
 
-const SLIDE: KeyframeAnimationOptions = { duration: 280, easing: 'cubic-bezier(.3, .8, .3, 1)' };
+const SLIDE: KeyframeAnimationOptions = { duration: 240, easing: 'cubic-bezier(.3, .8, .3, 1)' };
 
 /**
  * One choice out of a few. The highlight slides to the new choice. At rest everything is plain
  * CSS layout; only the way from the old layout to the new one is animated, from where things
- * are on screen at the moment of the tap, so quick taps do not make it jump.
+ * are on screen at the moment of the tap, so quick taps do not make it jump. Only transforms
+ * are animated: they need no new layout and keep running even while the page is being drawn.
  */
 export function Switch<T extends string | number>({ options, value, onPick, label, className = '' }: Props<T>) {
   const root = useRef<HTMLDivElement>(null);
@@ -31,8 +32,8 @@ export function Switch<T extends string | number>({ options, value, onPick, labe
     for (const el of [t, ...all]) el.getAnimations().forEach((a) => a.cancel());
     const to = t.getBoundingClientRect();
     t.animate([
-      { left: `${from.thumb.left - to.left}px`, width: `${from.thumb.width}px` },
-      { left: '0px', width: `${to.width}px` },
+      { transform: `translateX(${from.thumb.left - to.left}px) scaleX(${from.thumb.width / to.width})` },
+      { transform: 'none' },
     ], SLIDE);
     all.forEach((el, i) => {
       const a = from.labels[i];

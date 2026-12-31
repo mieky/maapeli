@@ -42,7 +42,8 @@ export function App() {
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      if ((e.target as Element).closest('button')) playTap();
+      const button = (e.target as Element).closest('button');
+      if (button) playTap(button);
     };
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);

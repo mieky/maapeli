@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { country, GREENLAND, regions, SMALL, type RegionId } from '../data';
 import { askable } from '../data/modes';
 import { brutalGoal, masteryOf, statusOf, type Progress } from '../engine/progress';
@@ -115,7 +115,12 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
   const levelTexts = { easy: t.easyText, hard: t.hardText, brutal: t.brutalText };
   const total = askable(s.mode).length;
   const levels: { id: Level; name: string }[] = [{ id: 'easy', name: t.easy }, { id: 'hard', name: t.hard }, ...(showBrutal ? [{ id: 'brutal' as const, name: t.brutal }] : [])];
-  const world = <WorldPicker picked={small ? NONE : s.regions} small={small} progress={progress} onToggle={toggle} />;
+  // Drawing 200 countries takes a moment: the buttons answer first and the map follows
+  const map = useDeferredValue(useMemo(() => ({ picked: small ? NONE : s.regions, small, progress }), [small, s.regions, progress]));
+  const act = useRef(toggle);
+  act.current = toggle;
+  const [onToggle] = useState(() => (id: RegionId) => act.current(id));  // always the same, or memo would not help
+  const world = <WorldPicker {...map} onToggle={onToggle} />;
   const chips = (
     <div className="chips" role="group" aria-label={t.where}>
       <button className="all" aria-pressed={all} onClick={() => onChange({ ...s, small: false, regions: all ? ['europe'] : regions })}>{t.world}</button>

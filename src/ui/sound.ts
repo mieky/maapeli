@@ -162,9 +162,24 @@ export function playWrong(): void {
   });
 }
 
+/**
+ * Each part of the page has a tap of its own, only a little apart: going on is higher, going back lower.
+ * All steps are from one pentatonic scale, so that any taps in a row sound good together.
+ */
+const TAPS: [string, number][] = [
+  ['header .round-btn:not(.tools *), .sheet-body > .secondary', -3],  // back, close
+  ['.tools, .version, .settings', 0],
+  ['.chips, .tabs, .modes', 2],
+  ['.summary, .mine, .trophies li, .won li', 4],                      // opens something
+  ['.primary, .start', 7],                                            // plays
+];
+/** In semitones. */
+export const tapStep = (button: Element): number => TAPS.find(([part]) => button.closest(part))?.[1] ?? 0;
+
 /** A short tick for buttons. */
-export function playTap(): void {
-  play((ac, t) => tone(ac, 660, t, 0.06, 0.06, 'triangle'));
+export function playTap(button: Element): void {
+  const shift = 2 ** (tapStep(button) / 12);
+  play((ac, t) => tone(ac, 660 * shift, t, 0.06, 0.06, 'triangle'));
 }
 
 /** "Try again": two notes that end upward, friendlier than a wrong answer. */
