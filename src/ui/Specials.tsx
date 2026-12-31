@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import type { AllProgress } from '../engine/progress';
 import { askedIn, isOpen, knownIn, specials, towards, type SpecialId, type SpecialProgress } from '../engine/specials';
 import { trophies, valueOf, type Earned, type Stats } from '../engine/trophies';
@@ -12,13 +12,14 @@ const ICONS: Record<SpecialId, ReactNode> = {
 const nameOf = (x: SpecialId) => (x === 'states' ? t.states : x === 'neighbours' ? t.neighbours : t.smallOnes);
 const SMALL_FEAT = trophies.find((x) => x.id === 'small')!;
 
-interface Props { progress: AllProgress; special: SpecialProgress; stats: Stats; earned: Earned; onPlay: (x: SpecialId) => void }
+interface Props { progress: AllProgress; special: SpecialProgress; stats: Stats; earned: Earned; onPlay: (x: SpecialId) => void; onCode: (code: string) => SpecialId[] | null; /** What a link just opened. */ byLink: { opened: SpecialId[] | null } | null }
 
 /** The special games: those still locked tell how they open, but not what they are. */
-export function Specials({ progress, special, stats, earned, onPlay }: Props) {
+export function Specials({ progress, special, stats, earned, onPlay, onCode, byLink }: Props) {
   return (
     <section className="specials">
       <h2>{t.specials}</h2>
+      {byLink && <Told opened={byLink.opened} />}
       {specials.map((x) => {
         const text = t.special[x];
         if (!isOpen(x, earned)) {
@@ -39,7 +40,35 @@ export function Specials({ progress, special, stats, earned, onPlay }: Props) {
           </div>
         );
       })}
+      <CodeRow locked={specials.some((x) => !isOpen(x, earned))} onCode={onCode} />
     </section>
+  );
+}
+
+const Told = ({ opened }: { opened: SpecialId[] | null }) => (
+  <p className={`told ${opened ? 'done' : 'problem'}`} role="status">{!opened ? t.codeWrong : opened.length > 0 ? t.codeOpened(opened.map(nameOf)) : t.codeUsed}</p>
+);
+
+/** Opens a game with a code. Out of the way until asked for, and gone once everything is open. */
+function CodeRow({ locked, onCode }: { locked: boolean; onCode: Props['onCode'] }) {
+  const [code, setCode] = useState<string | null>(null);
+  const [told, setTold] = useState<{ opened: SpecialId[] | null } | null>(null);
+  const open = (e: FormEvent) => {
+    e.preventDefault();
+    const ids = onCode(code ?? '');
+    setTold({ opened: ids });
+    if (ids) setCode(null);
+  };
+  return (
+    <div className="code-row">
+      {told && <Told opened={told.opened} />}
+      {code !== null ? (
+        <form onSubmit={open}>
+          <input value={code} onChange={(e) => { setCode(e.target.value); setTold(null); }} aria-label={t.code} placeholder={t.code} autoFocus maxLength={80} autoComplete="off" autoCorrect="off" autoCapitalize="characters" spellCheck={false} enterKeyHint="go" />
+          <button className="primary" disabled={code.trim() === ''}>{t.openCode}</button>
+        </form>
+      ) : locked && <button className="link" onClick={() => { setTold(null); setCode(''); }}>{t.haveCode}</button>}
+    </div>
   );
 }
 

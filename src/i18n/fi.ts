@@ -276,6 +276,12 @@ export const fi = {
   specialOpened: (name: string) => `Erikoispeli aukesi: ${name}!`,
   tryNow: 'Kokeile heti',
   /** Until it opens only a hint is given. */
+  haveCode: 'Minulla on koodi',
+  code: 'Koodi',
+  openCode: 'Avaa',
+  codeWrong: 'Tällä koodilla ei aukea mitään. Tarkista kirjaimet.',
+  codeUsed: 'Tämän koodin pelit ovat jo auki.',
+  codeOpened: (names: string[]) => `Koodi toimi! Aukesi: ${names.join(', ')}.`,
   special: {
     small: { hint: 'Pieni, pienempi, pienin', opens: (n: number, goal: number) => `Aukeaa ${goal} mitalilla. Nyt ${n}.`, known: (n: number, total: number) => `Osaat ${n}/${total} maata, lippua ja pääkaupunkia` },
     neighbours: { hint: 'Kuka asuu aidan takana?', opens: (n: number, goal: number) => `Aukeaa kartan hopealla kahdesta maanosasta. Nyt ${n}/${goal}.`, known: (n: number, total: number) => `Osaat ${n}/${total}` },

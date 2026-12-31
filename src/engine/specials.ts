@@ -4,7 +4,7 @@ import { states } from '../data/states';
 import { parseProgress, statusOf, type AllProgress, type Progress } from './progress';
 import { begin, ENDLESS, fromQuestions, type Level, type Round } from './round';
 import { shuffle, type Rng } from './shuffle';
-import { medalCount, SMALL_AT, trophies, valueOf, type Earned, type Stats, type Tier } from './trophies';
+import { CODE, medalCount, SMALL_AT, trophies, valueOf, type Earned, type Stats, type Tier } from './trophies';
 
 /**
  * Special games are rewards for doing well. They are listed on the trophies page, but what they are is
@@ -36,8 +36,29 @@ export function towards(s: SpecialId, progress: AllProgress, stats: Stats, earne
   return { n: Math.min(n, goal), goal };
 }
 /** Medals are never lost, so what has opened stays open. */
-export const isOpen = (s: SpecialId, earned: Earned): boolean =>
-  s === 'small' ? medalCount(earned) >= SMALL_AT : s === 'neighbours' ? silverMaps(earned) >= NEIGHBOURS_AT : (earned[STATES_BY.id] ?? 0) >= SILVER;
+export const isOpen = (s: SpecialId, earned: Earned): boolean => Boolean(earned[CODE + s]) || (
+  s === 'small' ? medalCount(earned) >= SMALL_AT : s === 'neighbours' ? silverMaps(earned) >= NEIGHBOURS_AT : (earned[STATES_BY.id] ?? 0) >= SILVER);
+
+/** The codes themselves are not here, so that looking at the source does not give them away. */
+const BY_CODE: Record<number, SpecialId[]> = {
+  1337626422: ['small'],
+  2046979368: ['neighbours'],
+  1618867883: ['states'],
+  1118474610: specials,
+};
+function sumOf(text: string): number {
+  let h = 0x5eaf00d;
+  for (const b of new TextEncoder().encode(text)) h = Math.imul(h ^ b, 16777619) >>> 0;
+  return h;
+}
+/** A link opens a game too: maapeli.mike.fi/#koodi=... */
+export const codeInLink = (text: string): string | null => {
+  const found = /#(?:koodi|code)=([^\s&#]+)/i.exec(text)?.[1];
+  try { return found === undefined ? null : decodeURIComponent(found); } catch { return null; }
+};
+/** What a code, or a link with one, opens; null when it is no code. */
+export const openedWith = (code: string): SpecialId[] | null => BY_CODE[sumOf((codeInLink(code) ?? code).replace(/\s/g, '').toUpperCase())] ?? null;
+export const withOpened = (earned: Earned, ids: SpecialId[]): Earned => ({ ...earned, ...Object.fromEntries(ids.map((x) => [CODE + x, 1 as Tier])) });
 
 export const knownIn = (s: OwnSpecial, p: Progress) => askedIn[s].filter((x) => statusOf(p, x.id) === 'known').length;
 

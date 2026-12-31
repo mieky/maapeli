@@ -19,7 +19,7 @@ import { meaning } from '../src/engine/spelling';
 import { mulberry32 } from '../src/engine/shuffle';
 import { parseSeen } from '../src/engine/seen';
 import { award, finishRound, medalCount, MEDALS, nextMedal, raised, trophies, type Stats } from '../src/engine/trophies';
-import { askedIn, isOpen, knownIn, specialRound, towards } from '../src/engine/specials';
+import { askedIn, codeInLink, isOpen, knownIn, openedWith, specialRound, specials, towards, withOpened } from '../src/engine/specials';
 import { states } from '../src/data/states';
 import { neighboursOf, unclear } from '../src/data/borders';
 import { goalOf, goalRound, nearest, NEAR } from '../src/engine/goals';
@@ -980,6 +980,23 @@ describe('neighbours', () => {
       }
     }
     expect(askedIn.neighbours.length).toBeGreaterThan(145);
+  });
+  it('a code opens a game without giving medals, and the opening stays with the player', async () => {
+    const none = { find: {}, flags: {}, capitals: {}, landmarks: {} };
+    const zero = { rounds: 0, perfect: 0, bestStreak: 0, comebacks: 0, longest: 0 };
+    expect(openedWith('')).toBeNull();
+    expect(openedWith('EI OLE KOODI')).toBeNull();
+    expect(codeInLink('Kokeile: https://maapeli.mike.fi/#koodi=abc%20d ja pelaa')).toBe('abc d');
+    expect(codeInLink('https://maapeli.mike.fi/#progress=abc')).toBeNull();
+    expect(codeInLink('#koodi=%')).toBeNull();
+    const before = award({}, none, zero);
+    const now = withOpened(before, ['states']);
+    expect(specials.filter((x) => isOpen(x, now))).toEqual(['states']);
+    expect(medalCount(now)).toBe(medalCount(before));
+    expect(isOpen('states', award(now, none, zero))).toBe(true);
+    const moved = await fromCode(await toCode({ 'maapeli.trophies': JSON.stringify(now) }, { ids: ['a'], name: 'V' }));
+    expect(isOpen('states', JSON.parse(moved.things['maapeli.trophies']!))).toBe(true);
+    expect(isOpen('states', JSON.parse(merge({ 'maapeli.trophies': '{"find.europe":1}' }, moved.things)['maapeli.trophies']!))).toBe(true);
   });
   it('open with silver from the map of two continents', () => {
     expect(isOpen('neighbours', { 'find.europe': 2, 'flags.asia': 3, 'find.asia': 1 })).toBe(false);

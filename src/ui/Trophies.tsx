@@ -137,9 +137,9 @@ function TrophySheet({ trophy: x, earned, value, onAim, onClose }: { trophy: Tro
   );
 }
 
-interface Props { progress: AllProgress; stats: Stats; earned: Earned; special: SpecialProgress; onSpecial: (x: SpecialId) => void; onAim: Aim; onBack: () => void }
+interface Props { progress: AllProgress; stats: Stats; earned: Earned; special: SpecialProgress; onSpecial: (x: SpecialId) => void; onCode: (code: string) => SpecialId[] | null; byLink: { opened: SpecialId[] | null } | null; onAim: Aim; onBack: () => void }
 
-export function Trophies({ progress, stats, earned, special, onSpecial, onAim, onBack }: Props) {
+export function Trophies({ progress, stats, earned, special, onSpecial, onCode, byLink, onAim, onBack }: Props) {
   const [open, setOpen] = useState<Trophy | null>(null);
   // Remembered, so that opening a sheet only has the sheet to draw
   const list = useMemo(() => [
@@ -176,7 +176,7 @@ export function Trophies({ progress, stats, earned, special, onSpecial, onAim, o
         </div>
         <Who />
       </header>
-      <Specials progress={progress} special={special} stats={stats} earned={earned} onPlay={onSpecial} />
+      <Specials progress={progress} special={special} stats={stats} earned={earned} onPlay={onSpecial} onCode={onCode} byLink={byLink} />
       {list}
       {open && <TrophySheet trophy={open} earned={earned} value={valueOf(open, progress, stats, earned)} onAim={onAim} onClose={() => setOpen(null)} />}
     </main>

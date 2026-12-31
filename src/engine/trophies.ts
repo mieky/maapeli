@@ -70,8 +70,12 @@ export function valueOf(t: Trophy, progress: AllProgress, stats: Stats, earned: 
 export type Earned = Record<string, Tier>;
 
 /** Tiers only ever go up: a trophy stays even if a country is later forgotten. */
+/** Special games opened with a code are kept beside the medals, so they stay with the player everywhere. They are no medals. */
+export const CODE = 'code.';
+const openedByCode = (e: Record<string, unknown>): Earned => Object.fromEntries(Object.keys(e).filter((k) => k.startsWith(CODE) && e[k]).map((k) => [k, 1]));
+
 export function award(earned: Earned, progress: AllProgress, stats: Stats): Earned {
-  const out: Earned = {};
+  const out: Earned = openedByCode(earned);
   for (const t of trophies) {
     const v = valueOf(t, progress, stats, out);
     out[t.id] = Math.max(earned[t.id] ?? 0, tierAt(t, t.goals.filter((g) => v >= g).length)) as Tier;
@@ -114,7 +118,7 @@ export function loadStats(): Stats {
 }
 export function loadEarned(): Earned {
   const o = read(EARNED_KEY);
-  return Object.fromEntries(trophies.map((t) => [t.id, Math.min(count(o[t.id]), 4) as Tier]));
+  return { ...openedByCode(o), ...Object.fromEntries(trophies.map((t) => [t.id, Math.min(count(o[t.id]), 4) as Tier])) };
 }
 export function saveTrophies(stats: Stats, earned: Earned): void {
   try {

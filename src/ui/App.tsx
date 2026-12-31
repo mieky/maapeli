@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { country, regions } from '../data';
 import type { Mode } from '../data/modes';
 import { cleared, answer, fromMix, fromQuestions, surprise, ENDLESS, isFinished, next, plan, startRound, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
@@ -7,7 +7,7 @@ import { brutalOpen, brutalShown, countCountries, hardCount, difficult, loadAll,
 import { loadSeen, saveSeen } from '../engine/seen';
 import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, trophies, valueOf, type Stats, type Trophy } from '../engine/trophies';
 import { goalOf, goalRound, nearest } from '../engine/goals';
-import { isOpen, loadSpecials, saveSpecial, specialFrom, specialRound, specials, type SpecialId } from '../engine/specials';
+import { codeInLink, isOpen, loadSpecials, openedWith, saveSpecial, specialFrom, specialRound, specials, withOpened, type SpecialId } from '../engine/specials';
 import { shuffle } from '../engine/shuffle';
 import { changeLang, t } from '../i18n';
 import { Credits } from './Credits';
@@ -75,6 +75,35 @@ export function App() {
     saveTrophies(s, now);
     return all;
   };
+  /** Returns what a code opened that was not open yet; null when it is no code. */
+  const openWithCode = (code: string): SpecialId[] | null => {
+    const ids = openedWith(code);
+    const fresh = ids?.filter((x) => !isOpen(x, earned)) ?? null;
+    if (fresh && fresh.length > 0) {
+      const now = withOpened(earned, fresh);
+      setEarned(now);
+      saveTrophies(stats, now);
+      playTrophy();
+    }
+    return fresh;
+  };
+  // Arrived with a link that has a code: shows on the trophies page what it opened
+  const [byLink, setByLink] = useState<{ opened: SpecialId[] | null } | null>(null);
+  const fromLink = useRef(() => {});
+  fromLink.current = () => {
+    const code = codeInLink(location.hash);
+    if (code === null) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    setByLink({ opened: openWithCode(code) });
+    setRound(null);
+    setPage('trophies');
+  };
+  useEffect(() => {
+    const go = () => fromLink.current();
+    go();
+    addEventListener('hashchange', go);
+    return () => removeEventListener('hashchange', go);
+  }, []);
   const finish = (r: Round) => {
     // Special games count towards no trophy
     const all = r.special ? [] : updateTrophies(progress, finishRound(stats, r));
@@ -170,7 +199,7 @@ export function App() {
 
   if (!round && page === 'credits') return <Credits onBack={() => setPage('home')} />;
   if (!round && page === 'trophies') {
-    return <Trophies progress={progress} stats={stats} earned={earned} special={special} onSpecial={playSpecial} onAim={aim} onBack={() => setPage('home')} />;
+    return <Trophies progress={progress} stats={stats} earned={earned} special={special} onSpecial={playSpecial} onCode={openWithCode} byLink={byLink} onAim={aim} onBack={() => { setByLink(null); setPage('home'); }} />;
   }
   if (!round && page === 'progress') {
     return <ProgressView mode={settings.mode} onMode={(mode) => change({ ...settings, mode })} progress={progress[settings.mode]} onBack={() => setPage('home')} onPractise={practiseHardOnes} />;

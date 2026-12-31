@@ -256,6 +256,12 @@ export const en: Strings = {
   specials: 'Special games',
   specialOpened: (name) => `Special game open: ${name}!`,
   tryNow: 'Try it now',
+  haveCode: 'I have a code',
+  code: 'Code',
+  openCode: 'Open',
+  codeWrong: 'This code opens nothing. Check the letters.',
+  codeUsed: 'The games of this code are already open.',
+  codeOpened: (names) => `The code works! Now open: ${names.join(', ')}.`,
   special: {
     small: { hint: 'Small, smaller, smallest', opens: (n, goal) => `Opens with ${goal} medals. Now ${n}.`, known: (n, total) => `You know ${n}/${total} places, flags and capitals` },
     neighbours: { hint: 'Who lives behind the fence?', opens: (n, goal) => `Opens with silver from the map of two continents. Now ${n}/${goal}.`, known: (n, total) => `You know ${n}/${total}` },
