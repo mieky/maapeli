@@ -426,8 +426,8 @@ h1, h2, .primary { font-family: var(--display); }
 }
 
 /* Won coins: a soft shadow under the coin, and a light lower edge that makes the picture look engraved */
-.coin:not(.tier0) { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .28)); }
-.coin:not(.tier0) .relief { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .4)); }
+.coin { overflow: visible; }
+#root .coin .lit { fill: #fff; opacity: .4; }
 
 /*
  * Three kinds of controls. Settings of the game are raised (above). Continents belong to the map:

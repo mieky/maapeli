@@ -39,6 +39,13 @@ export function Coin({ trophy, tier }: { trophy: Trophy; tier: Tier }) {
   const r = great ? 37 : 40;
   return (
     <svg className={`coin tier${tier}`} viewBox="0 0 100 100" aria-hidden="true">
+      {/* Shadows are drawn: with CSS filters Safari froze for 0.1 s whenever a sheet opened over a page of coins */}
+      {tier > 0 && (
+        <>
+          <radialGradient id="coin-shadow"><stop offset=".86" stopOpacity=".24" /><stop offset=".93" stopOpacity=".07" /><stop offset="1" stopOpacity="0" /></radialGradient>
+          <circle cx="50" cy="52.5" r="54" fill="url(#coin-shadow)" />
+        </>
+      )}
       <path className="rim" {...edge} />
       <circle className="face" cx="50" cy="50" r={r} />
       {/* Light from above, as on the buttons: the rim is raised and the face sunken. Only on won coins */}
@@ -54,6 +61,7 @@ export function Coin({ trophy, tier }: { trophy: Trophy; tier: Tier }) {
       {/* A continent may go on past the coin (Russia): it is cut along the round face, not a square */}
       <clipPath id="coin-face"><circle cx="50" cy="50" r="40" /></clipPath>
       <g className="relief" clipPath="url(#coin-face)">
+        {tier > 0 && <g className="lit" transform="translate(0 1.2)">{relief(trophy)}</g>}
         {relief(trophy)}
       </g>
     </svg>
