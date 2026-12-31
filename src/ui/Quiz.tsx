@@ -29,10 +29,10 @@ function TypedAnswer({ round: r, onPick }: { round: Round; onPick: (id: string) 
   );
 }
 
-interface Props { round: Round; onPick: (id: string) => void; onNext: () => void; onExit: () => void }
+interface Props { round: Round; goal?: string | undefined; onPick: (id: string) => void; onNext: () => void; onExit: () => void }
 
 /** Multiple choice for flags and capitals. `reverse` asks from the flag's or capital's name side. */
-export function Quiz({ round: r, onPick, onNext, onExit }: Props) {
+export function Quiz({ round: r, goal, onPick, onNext, onExit }: Props) {
   const asked = target(r);
   const flags = r.mode === 'flags';
   const outcome = r.phase === 'done' ? r.outcomes[r.index] : undefined;
@@ -57,7 +57,7 @@ export function Quiz({ round: r, onPick, onNext, onExit }: Props) {
   const cls = (id: string) => (r.phase === 'done' && id === asked ? 'right' : r.wrong.includes(id) ? 'wrong' : r.phase === 'done' ? 'dim' : '');
   return (
     <main className={`game quiz ${places ? 'places' : ''}`}>
-      <RoundHeader round={r} label={label} title={title} onExit={onExit} />
+      <RoundHeader round={r} label={label} title={title} goal={goal} onExit={onExit} />
       <div className="board">
         {/* Fixed height, so the choices stay put when the card replaces the flag */}
         <div className="stage">

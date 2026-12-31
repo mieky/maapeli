@@ -43,6 +43,7 @@ export interface Round {
   options: string[];         // flags and capitals: the choices, target included
   landmark: string;          // landmarks: which one of the country's is shown, or the country's own id for a claim about it
   fresh?: boolean;           // new to the player: a landmark not seen before, or a country not right last time
+  goal?: { trophy: string; tier: number };  // the medal this round aims at
   reverse: boolean;          // flags and capitals: from the name to the flag, or from the capital to the country
 }
 

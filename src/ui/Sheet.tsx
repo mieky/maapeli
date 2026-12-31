@@ -10,6 +10,7 @@ export function Sheet({ label, closeText = t.done, className = '', onClose, chil
     const d = ref.current!;
     if (!d.open) d.showModal();
     d.focus();  // otherwise the first button inside gets the focus ring
+    d.scrollTop = 0;  // and may already have been scrolled to
     // Slides up only once it has been drawn: on a phone drawing took the first steps of the slide
     let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => d.classList.add('drawn')); });
     return () => cancelAnimationFrame(frame);

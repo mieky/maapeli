@@ -17,6 +17,7 @@ import { meaning } from '../src/engine/spelling';
 import { mulberry32 } from '../src/engine/shuffle';
 import { parseSeen } from '../src/engine/seen';
 import { award, finishRound, medalCount, MEDALS, nextMedal, raised, trophies, type Stats } from '../src/engine/trophies';
+import { goalOf, goalRound, nearest, NEAR } from '../src/engine/goals';
 import { clue, layout, shapeOf } from '../src/ui/geo';
 
 describe('data', () => {
@@ -661,5 +662,47 @@ describe('claims', () => {
     expect(askable('landmarks').length).toBeGreaterThan(190);
     expect(thingsAbout('FI')).toEqual(['olavinlinna', 'FI']);
     expect(thingsAbout('SO')).toEqual([]);
+  });
+});
+
+describe('aiming at a medal', () => {
+  const stats: Stats = { rounds: 0, perfect: 0, bestStreak: 0, comebacks: 0, longest: 0 };
+  const none = () => Object.fromEntries(modes.map((m) => [m, {}])) as Parameters<typeof nearest>[0];
+  const trophy = (id: string) => trophies.find((x) => x.id === id)!;
+  it('any medal is won by getting the rounds right, whatever was missed before', () => {
+    const rng = mulberry32(5);
+    for (const x of trophies.filter((y) => y.kind === 'region')) {
+      const p = none();
+      // Some already known, some missed
+      askable(x.mode).filter((c) => c.region === x.region).forEach((c, i) => { if (i % 3) p[x.mode] = record(p[x.mode], c.id, i % 3 === 1 ? 'first' : 'missed', 1); });
+      let earned = award({}, p, stats);
+      for (let rounds = 0; goalOf(x, p, stats, earned); rounds++) {
+        expect(rounds, x.id).toBeLessThan(20);
+        const g = goalOf(x, p, stats, earned)!;
+        let r = goalRound(g, p, 'easy', rng);
+        expect(r.questions.length).toBeLessThanOrEqual(15);
+        expect(r.questions.length).toBeGreaterThan(0);
+        const small = r.questions.length < 15 && g.left <= 5;
+        while (!isFinished(r)) {
+          expect(countries.find((c) => c.id === target(r))!.region).toBe(x.region);
+          p[x.mode] = record(p[x.mode], target(r), 'first', 1);
+          r = next(answer(r, target(r), rng), rng);
+        }
+        earned = award(earned, p, stats);
+        if (small) expect(earned[x.id], x.id).toBeGreaterThanOrEqual(g.tier);
+      }
+      expect(earned[x.id]).toBe(3);
+    }
+  });
+  it('suggests the nearest medal, in the game just played when there are equals, and nothing far away', () => {
+    const p = none();
+    const near = nearest(p, stats, {}, 'flags')!;
+    expect(near.trophy.mode).toBe('flags');
+    expect(near.left).toBe(Math.min(...trophies.filter((x) => x.kind === 'region').map((x) => x.goals[0]!)));
+    const all = Object.fromEntries(trophies.map((x) => [x.id, 3])) as Parameters<typeof nearest>[2];
+    expect(nearest(p, stats, all, 'flags')).toBeNull();
+    expect(nearest(p, stats, { ...all, 'find.europe': 2 }, 'flags')).toBeNull();
+    expect(46).toBeGreaterThan(NEAR);
+    expect(goalOf(trophy('rounds'), p, stats, {})).toBeNull();
   });
 });

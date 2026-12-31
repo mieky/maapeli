@@ -8,12 +8,13 @@ import { MapView, type Mark } from './MapView';
 
 interface Props {
   round: Round;
+  goal?: string | undefined;
   onPick: (id: string) => void;
   onNext: () => void;
   onExit: () => void;
 }
 
-export function Game({ round: r, onPick, onNext, onExit }: Props) {
+export function Game({ round: r, goal, onPick, onNext, onExit }: Props) {
   const asked = target(r);
   const [greenlandAt, setGreenlandAt] = useState(-1);  // question where Greenland was tapped
   const map = mapOf(r);
@@ -52,7 +53,7 @@ export function Game({ round: r, onPick, onNext, onExit }: Props) {
   const wrongName = lastWrong ? countryName(lastWrong) : '';
   return (
     <main className="game">
-      <RoundHeader round={r} label={t.findOnMap} title={countryName(asked)} onExit={onExit} />
+      <RoundHeader round={r} label={t.findOnMap} title={countryName(asked)} goal={goal} onExit={onExit} />
       <MapView blank={r.level === 'brutal'} greenland={r.phase !== 'retry' && r.regions.includes(GREENLAND.region) && (map === 'world' || map === GREENLAND.region)} onGreenland={() => setGreenlandAt(r.index)} map={map} active={active} marks={marks} labels={labels} focus={outcome === 'missed' ? asked : null} resetKey={r.index} onTap={tap} />
       <footer className={`is-${outcome ?? r.phase}`} aria-live="polite">
         {r.phase === 'ask' && <p>{greenlandAt === r.index ? t.greenland : t.askHelp}</p>}

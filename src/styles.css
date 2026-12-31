@@ -662,3 +662,15 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 /* Trivia: a claim in place of the photo */
 .claim { max-width: 24em; margin: 0; padding: 18px 22px; border-radius: 18px; background: var(--paper); box-shadow: var(--drop); font-family: var(--display); font-size: clamp(1.25rem, 5.4vw, 1.8rem); font-weight: 700; line-height: 1.3; text-align: center; text-wrap: balance; }
+
+/* A medal within reach, on the result page; and on its way in the header of a round */
+.near { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; width: 100%; max-width: 420px; margin: 4px auto 0; padding: 10px; border-radius: 18px; background: var(--paper); text-align: left; }
+.near .coin { width: 44px; height: 44px; opacity: .55; }
+.near p { line-height: 1.25; font-size: .92rem; }
+.near strong { display: block; }
+.near .secondary { min-height: 46px; padding: 6px 12px; font-size: .95rem; }
+@media (max-width: 350px) { .near { grid-template-columns: 1fr auto; } .near .coin { display: none; } }
+.near + .stack { margin-top: 0; }
+.ask span em { float: right; margin-left: 10px; font-style: normal; font-weight: 700; color: var(--ink); }
+.trophy .primary { width: 100%; max-width: 360px; margin-top: 6px; }
+.trophy .primary + .secondary { margin-top: 0; }

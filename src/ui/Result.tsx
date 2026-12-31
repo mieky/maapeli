@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 import { countryName, t } from '../i18n';
 import type { Round } from '../engine/round';
 
-interface Props { round: Round; won: ReactNode; onAgain: () => void; onPractise: (ids: string[]) => void; onHome: () => void }
+interface Props { round: Round; won: ReactNode; near?: ReactNode; onAgain: () => void; onPractise: (ids: string[]) => void; onHome: () => void }
 
-export function Result({ round: r, won, onAgain, onPractise, onHome }: Props) {
+export function Result({ round: r, won, near, onAgain, onPractise, onHome }: Props) {
   const first = r.outcomes.filter((o) => o === 'first').length;
   const found = r.outcomes.filter((o) => o !== 'missed').length;
   const total = r.questions.length;
@@ -22,6 +22,7 @@ export function Result({ round: r, won, onAgain, onPractise, onHome }: Props) {
           <ul className="names">{retry.map((id) => <li key={id}>{countryName(id)}</li>)}</ul>
         </>
       )}
+      {near}
       <div className="stack">
         {retry.length > 0 && <button className="primary" onClick={() => onPractise(retry)}>{t.practiseThese}</button>}
         <button className={retry.length ? 'secondary' : 'primary'} onClick={onAgain}>{t.newRound}</button>

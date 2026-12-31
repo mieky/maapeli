@@ -1,6 +1,7 @@
 import { memo, useMemo, useState, type ReactNode } from 'react';
 import { modes } from '../data/modes';
 import type { AllProgress } from '../engine/progress';
+import type { Goal } from '../engine/goals';
 import { medalCount, MEDALS, nextMedal, partsOf, trophies, valueOf, type Earned, type Feat, type Stats, type Tier, type Trophy } from '../engine/trophies';
 import { t } from '../i18n';
 import { Confetti } from './Confetti';
@@ -92,11 +93,14 @@ function rowsOf(x: Trophy, tier: Tier, earned: Earned): Row[] {
   return x.goals.map((g, i) => ({ name: t.tiers[i + 1]!, tier: (i + 1) as Tier, won: i < tier, text: t.trophyGoal(what, g) }));
 }
 
+/** Starts a round towards the trophy's next medal. */
+type Aim = (x: Trophy) => void;
+
 /** These are won in one go, so what is missing cannot be collected bit by bit. */
 const IN_ONE_GO: Feat[] = ['bestStreak', 'longest'];
 
 /** One trophy up close: how it is won, what each medal takes and how far the next one is. */
-function TrophySheet({ trophy: x, earned, value, onClose }: { trophy: Trophy; earned: Earned; value: number; onClose: () => void }) {
+function TrophySheet({ trophy: x, earned, value, onAim, onClose }: { trophy: Trophy; earned: Earned; value: number; onAim?: Aim | undefined; onClose: () => void }) {
   const tier = earned[x.id] ?? 0;
   const next = nextMedal(x, tier);
   const how = x.kind === 'region' ? t.trophyHow[x.mode] : x.kind === 'feat' ? t.trophyHow[x.feat] : x.kind === 'mode' ? t.finishGame : t.finishAll;
@@ -125,13 +129,14 @@ function TrophySheet({ trophy: x, earned, value, onClose }: { trophy: Trophy; ea
         </div>
       )}
       {(x.kind === 'region' || x.id === 'known' || x.id === 'small') && <p className="muted">{t.countryRule}</p>}
+      {next && x.kind === 'region' && onAim && <button className="primary" onClick={() => onAim(x)}>{t.aimAtThis}</button>}
     </Sheet>
   );
 }
 
-interface Props { progress: AllProgress; stats: Stats; earned: Earned; onBack: () => void }
+interface Props { progress: AllProgress; stats: Stats; earned: Earned; onAim: Aim; onBack: () => void }
 
-export function Trophies({ progress, stats, earned, onBack }: Props) {
+export function Trophies({ progress, stats, earned, onAim, onBack }: Props) {
   const [open, setOpen] = useState<Trophy | null>(null);
   // Remembered, so that opening a sheet only has the sheet to draw
   const list = useMemo(() => [
@@ -168,13 +173,13 @@ export function Trophies({ progress, stats, earned, onBack }: Props) {
         </div>
       </header>
       {list}
-      {open && <TrophySheet trophy={open} earned={earned} value={valueOf(open, progress, stats, earned)} onClose={() => setOpen(null)} />}
+      {open && <TrophySheet trophy={open} earned={earned} value={valueOf(open, progress, stats, earned)} onAim={onAim} onClose={() => setOpen(null)} />}
     </main>
   );
 }
 
 /** Trophies won during the round, on the result page. */
-export function NewTrophies({ ids, earned, valueIn }: { ids: string[]; earned: Earned; valueIn: (x: Trophy) => number }) {
+export function NewTrophies({ ids, earned, valueIn, onAim }: { ids: string[]; earned: Earned; valueIn: (x: Trophy) => number; onAim?: Aim }) {
   const [open, setOpen] = useState<Trophy | null>(null);
   if (ids.length === 0) return null;
   return (
@@ -190,7 +195,18 @@ export function NewTrophies({ ids, earned, valueIn }: { ids: string[]; earned: E
           </button></li>
         ))}
       </ul>
-      {open && <TrophySheet trophy={open} earned={earned} value={valueIn(open)} onClose={() => setOpen(null)} />}
+      {open && <TrophySheet trophy={open} earned={earned} value={valueIn(open)} onAim={onAim} onClose={() => setOpen(null)} />}
+    </section>
+  );
+}
+
+/** A medal within reach, suggested on the result page. */
+export function NearTrophy({ goal: { trophy, tier, left }, onAim }: { goal: Goal; onAim: Aim }) {
+  return (
+    <section className="near">
+      <Coin trophy={trophy} tier={tier} />
+      <p><strong>{trophyName(trophy)}, {t.modes[trophy.mode].toLowerCase()}</strong> {t.goalLeft(tier, left)}</p>
+      <button className="secondary" onClick={() => onAim(trophy)}>{t.aim}</button>
     </section>
   );
 }
