@@ -83,6 +83,8 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, kn
   useEffect(() => onDeviceTheme(() => setShown(theme())), []);
   // On a phone the choices that seldom change are behind one row, so that the page fits the screen
   const narrow = useMedia('(max-width: 560px)');
+  // With room for it, playing comes right after the choices; otherwise it stays at the bottom edge
+  const wide = useMedia('(min-width: 1000px)');
   const [changing, setChanging] = useState(false);
   const locked = t.brutalLocked(hardKnown, brutalGoal(s.mode));
   const levelTexts = { easy: t.easyText, hard: t.hardText, brutal: t.brutalText };
@@ -121,6 +123,12 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, kn
       </div>
     </section>
   );
+  const start = (
+    <div className="start">
+      <button className="primary" onClick={onStart}>{s.length === ENDLESS ? t.playEndless : t.play(n)}</button>
+      <button className="secondary" onClick={onSurprise}>{t.surprise}</button>
+    </div>
+  );
   return (
     <main className="home">
       <header>
@@ -148,6 +156,8 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, kn
         <><section className="where">{world}{chips}</section>{choices}</>
       )}
 
+      {wide && start}
+
       <section className="mine">
         <button onClick={onProgress}>
           <strong>{t.myProgress}</strong>
@@ -168,10 +178,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, kn
       </section>
       <p className="version"><button onClick={onCredits}>{t.credits}</button> <span title={__COMMIT__}>{t.version} {__VERSION__}</span></p>
 
-      <div className="start">
-        <button className="primary" onClick={onStart}>{s.length === ENDLESS ? t.playEndless : t.play(n)}</button>
-        <button className="secondary" onClick={onSurprise}>{t.surprise}</button>
-      </div>
+      {!wide && start}
     </main>
   );
 }

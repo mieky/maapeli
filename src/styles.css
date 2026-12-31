@@ -276,13 +276,14 @@ h1, h2, .primary { font-family: var(--display); }
 
 /* iPad on its side and computers: the map on the left, choices on the right */
 @media (min-width: 1000px) {
-  .home:not(.result) { max-width: 1160px; display: grid; grid-template-columns: 1.7fr 1fr; grid-template-rows: auto auto auto 1fr auto auto; column-gap: 40px; }
-  .home:not(.result) header, .version, .start { grid-column: 1 / -1; }
+  .home:not(.result) { max-width: 1160px; display: grid; grid-template-columns: 1.7fr 1fr; grid-template-rows: auto auto auto auto auto 1fr auto; column-gap: 40px; }
+  .home:not(.result) header, .version { grid-column: 1 / -1; }
+  .version { grid-row: 7; padding-bottom: 12px; }
   .where { grid-column: 1; grid-row: 2 / 6; align-content: center; }
-  .modes, .settings, .mine { grid-column: 2; }
-  .settings, .mine { grid-template-columns: 1fr; }
+  .modes, .settings, .mine, .start { grid-column: 2; }
+  .settings { grid-template-columns: 1fr; }
   .settings, .mine { align-self: start; align-content: start; }
-  .start { padding-inline: calc(50vw - 240px); }
+  .start { position: static; margin: 4px 0 16px; padding: 0; background: none; }
 }
 
 /* Trophies: struck coins, dull until earned */
@@ -450,12 +451,14 @@ h1, h2, .primary { font-family: var(--display); }
 html:has(.sheet[open]) { overflow: hidden; }
 @keyframes rise { from { transform: translateY(100%); } }
 @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
-@media (max-width: 560px) {
+@media (max-width: 560px), (min-width: 1000px) {
   .mine { grid-template-columns: 1fr 1fr; gap: 12px; }
   .mine button:not(.train) { grid-template-columns: 1fr auto; gap: 4px 8px; padding: 10px 14px; }
   .mine button:not(.train)::after { grid-area: 1 / 2; }
   .mine button:not(.train) span { grid-column: 1 / -1; }
   .mine .train { grid-column: 1 / -1; min-height: 52px; }
+}
+@media (max-width: 560px) {
   .home:not(.result, .trophies, .credits) { gap: 12px; padding-top: calc(8px + env(safe-area-inset-top)); }
   /* The map takes all the height that is left, which also keeps the buttons near the thumb */
   .home > .where { position: relative; flex: 1 0 21dvh; margin-inline: calc(-1 * var(--side)); }
