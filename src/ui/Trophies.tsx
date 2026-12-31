@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { memo, useMemo, useState, type ReactNode } from 'react';
 import { modes } from '../data/modes';
 import type { AllProgress } from '../engine/progress';
 import { medalCount, MEDALS, nextMedal, partsOf, trophies, valueOf, type Earned, type Feat, type Stats, type Tier, type Trophy } from '../engine/trophies';
@@ -33,7 +33,8 @@ function relief(x: Trophy): ReactNode {
   return <svg x="26" y="26" width="48" height="48" viewBox="0 0 24 24">{x.kind === 'feat' ? FEATS[x.feat] : x.kind === 'mode' ? ICONS[x.mode] : CUP}</svg>;
 }
 
-export function Coin({ trophy, tier }: { trophy: Trophy; tier: Tier }) {
+/** Remembered, so that opening a sheet does not draw a page of coins again. */
+export const Coin = memo(function Coin({ trophy, tier }: { trophy: Trophy; tier: Tier }) {
   const great = trophy.kind === 'mode' || trophy.kind === 'platinum';
   const edge = great ? { d: ROSETTE } : { d: 'M50 2a48 48 0 1 1 0 96a48 48 0 1 1 0-96Z' };
   const r = great ? 37 : 40;
@@ -66,7 +67,7 @@ export function Coin({ trophy, tier }: { trophy: Trophy; tier: Tier }) {
       </g>
     </svg>
   );
-}
+});
 
 export const trophyName = (x: Trophy) =>
   (x.kind === 'region' ? t.regions[x.region] : x.kind === 'feat' ? t.feats[x.feat].name : t.masters[x.kind === 'mode' ? x.mode : 'platinum']);
@@ -132,11 +133,31 @@ interface Props { progress: AllProgress; stats: Stats; earned: Earned; onBack: (
 
 export function Trophies({ progress, stats, earned, onBack }: Props) {
   const [open, setOpen] = useState<Trophy | null>(null);
-  const sections = [
+  // Remembered, so that opening a sheet only has the sheet to draw
+  const list = useMemo(() => [
     ...modes.map((m) => ({ title: t.modes[m], items: trophies.filter((x) => x.kind === 'region' && x.mode === m) })),
     { title: t.playing, items: trophies.filter((x) => x.kind === 'feat') },
     { title: t.finishing, items: trophies.filter((x) => x.kind === 'mode' || x.kind === 'platinum') },
-  ];
+  ].map((s) => (
+    <section key={s.title}>
+      <h2>{s.title}</h2>
+      <ul>
+        {s.items.map((x) => {
+          const tier = earned[x.id] ?? 0;
+          const medal = nextMedal(x, tier);
+          const value = valueOf(x, progress, stats, earned);
+          return (
+            <li key={x.id}><button aria-haspopup="dialog" onClick={() => setOpen(x)}>
+              <Coin trophy={x} tier={tier} />
+              <strong>{trophyName(x)}</strong>
+              {x.kind === 'feat' && <span>{t.feats[x.feat].text}</span>}
+              <small>{medal ? t.nextTier(medal.tier, Math.min(value, medal.goal), medal.goal) : t.tiers[tier]}</small>
+            </button></li>
+          );
+        })}
+      </ul>
+    </section>
+  )), [progress, stats, earned]);
   return (
     <main className="home trophies">
       <header>
@@ -146,26 +167,7 @@ export function Trophies({ progress, stats, earned, onBack }: Props) {
           <h1>{t.medals(medalCount(earned), MEDALS)}</h1>
         </div>
       </header>
-      {sections.map((s) => (
-        <section key={s.title}>
-          <h2>{s.title}</h2>
-          <ul>
-            {s.items.map((x) => {
-              const tier = earned[x.id] ?? 0;
-              const medal = nextMedal(x, tier);
-              const value = valueOf(x, progress, stats, earned);
-              return (
-                <li key={x.id}><button aria-haspopup="dialog" onClick={() => setOpen(x)}>
-                  <Coin trophy={x} tier={tier} />
-                  <strong>{trophyName(x)}</strong>
-                  {x.kind === 'feat' && <span>{t.feats[x.feat].text}</span>}
-                  <small>{medal ? t.nextTier(medal.tier, Math.min(value, medal.goal), medal.goal) : t.tiers[tier]}</small>
-                </button></li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
+      {list}
       {open && <TrophySheet trophy={open} earned={earned} value={valueOf(open, progress, stats, earned)} onClose={() => setOpen(null)} />}
     </main>
   );

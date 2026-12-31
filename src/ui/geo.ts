@@ -1,7 +1,7 @@
 // Map projections and shapes. The same data can later be drawn on a globe (geoOrthographic).
 import { geoAzimuthalEqualArea, geoNaturalEarth1, geoPath, geoArea, type GeoProjection } from 'd3-geo';
-import { feature } from 'topojson-client';
-import type { Topology, GeometryCollection } from 'topojson-specification';
+import { feature, merge } from 'topojson-client';
+import type { Topology, GeometryCollection, MultiPolygon, Polygon as TopoPolygon } from 'topojson-specification';
 import type { Feature, Geometry, MultiPoint, Polygon } from 'geojson';
 import world from '../data/world.json';
 import { countries, country, type RegionId } from '../data';
@@ -84,10 +84,10 @@ export function continentOutline(region: RegionId): string {
   const ready = outlines.get(region);
   if (ready !== undefined) return ready;
   const path = geoPath(projectionFor(region, 64, 60, 2)).digits(1);
-  const d = countries.filter((c) => c.region === region).map((c) => {
-    const shape = shapeOf.get(c.id);
-    return shape ? simplify(path(shape) ?? '') : '';
-  }).join('');
+  // Without the borders between countries, which cannot be seen at this size
+  const ids = new Set(countries.filter((c) => c.region === region).map((c) => c.id));
+  const parts = topo.objects.countries.geometries.filter((g): g is TopoPolygon | MultiPolygon => ids.has(String(g.id)) && /Polygon$/.test(g.type ?? ''));
+  const d = simplify(path(merge(topo, parts)) ?? '');
   outlines.set(region, d);
   return d;
 }

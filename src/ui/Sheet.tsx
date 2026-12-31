@@ -10,6 +10,9 @@ export function Sheet({ label, closeText = t.done, className = '', onClose, chil
     const d = ref.current!;
     if (!d.open) d.showModal();
     d.focus();  // otherwise the first button inside gets the focus ring
+    // Slides up only once it has been drawn: on a phone drawing took the first steps of the slide
+    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => d.classList.add('drawn')); });
+    return () => cancelAnimationFrame(frame);
   }, []);
   return (
     <dialog className={`sheet ${className}`} aria-label={label} tabIndex={-1} ref={ref} onClose={onClose} onClick={(e) => { if (e.target === ref.current) ref.current.close(); }}>
