@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { country, regions } from '../data';
-import type { Mode } from '../data/modes';
+import { modes, type Mode } from '../data/modes';
 import { cleared, answer, fromMix, fromQuestions, surprise, ENDLESS, isFinished, next, plan, startRound, startWith, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
 import { loadSettings, saveSettings } from '../engine/settings';
 import { brutalOpen, brutalShown, countCountries, hardCount, difficult, loadAll, record, saveProgress, statusOf } from '../engine/progress';
@@ -8,7 +8,7 @@ import { loadSeen, nowSeen, saveSeen } from '../engine/seen';
 import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, trophies, valueOf, type Everything, type Stats, type Trophy } from '../engine/trophies';
 import { goalOf, goalRound, nearest } from '../engine/goals';
 import { codeInLink, isOpen, loadSpecials, openedWith, saveSpecial, specialFrom, specialRound, specials, withOpened, type SpecialId } from '../engine/specials';
-import { bringIn, FAMILIAR, loadShown, partsEarned, saveShown, type Part } from '../engine/welcome';
+import { allOpen, bringIn, countRight, FAMILIAR, loadShown, openAll, saveShown, taste, toNext, type Part, type Shown } from '../engine/welcome';
 import { shuffle } from '../engine/shuffle';
 import { changeLang, t } from '../i18n';
 import { Credits } from './Credits';
@@ -37,9 +37,11 @@ export function App() {
   const [opened, setOpened] = useState<(Mode | SpecialId)[]>([]);  // opened during this round: the brutal level of a game, or a special game
   const [page, setPage] = useState<'home' | 'progress' | 'trophies' | 'credits'>('home');
   // The home page grows as the player gets going. What was not there before the round is told about after it
-  const [shown, setShown] = useState(() => loadShown(partsEarned(progress, stats, earned, settings)));
+  const [shown, setShown] = useState(() => loadShown(progress, earned, settings));
+  const keepShown = (x: Shown) => { setShown(x); saveShown(x); };
+  const openGames = modes.filter((m) => shown.parts.includes(m));
   // A special game opened by a code or a medal is on the trophies page
-  const parts: Part[] = !shown.includes('trophies') && specials.some((x) => isOpen(x, earned)) ? [...shown, 'trophies'] : shown;
+  const parts: Part[] = !shown.parts.includes('trophies') && specials.some((x) => isOpen(x, earned)) ? [...shown.parts, 'trophies'] : shown.parts;
   const [had, setHad] = useState(parts);
   const news = parts.filter((x) => !had.includes(x));
   const openPage = (to: typeof page) => { setHad(parts); setPage(to); };
@@ -128,9 +130,11 @@ export function App() {
     // Special games have trophies of their own but do not count as rounds played
     const after = r.special ? stats : finishRound(stats, r);
     const all = r.special ? won : updateTrophies(everything, after);
-    const more = bringIn(parts, partsEarned(progress, after, award(earned, everything, after), settings));
-    setShown(more);
-    saveShown(more);
+    const more = bringIn({ ...shown, parts }, award(earned, everything, after));
+    keepShown(more);
+    // Ready to be tried right away
+    const game = modes.find((m) => more.parts.includes(m) && !parts.includes(m));
+    if (game) change({ ...settings, mode: game });
     (all.length > 0 ? playTrophy : r.outcomes.every((o) => o === 'first') ? playFanfare : playRoundEnd)();
     setRound(r);
   };
@@ -171,6 +175,7 @@ export function App() {
       setProgress(all);
       updateTrophies({ ...everything, ...all }, { ...stats, bestStreak: Math.max(stats.bestStreak, streak(r)), comebacks: stats.comebacks + (mastered ? 1 : 0) });
       saveProgress(r.mode, p);
+      if (outcome !== 'missed') keepShown(countRight(shown, r.mode));
     }
     setRound(r);
   };
@@ -199,8 +204,12 @@ export function App() {
     const left = goalOf(x, everything, stats, earned)?.left ?? 1;
     return (earned[x.id] ?? 0) >= r.goal.tier ? t.goalReached(r.goal.tier) : t.goalShort(r.goal.tier, left);
   };
-  /** The very first round starts from countries that most know: a beginning should feel like one can do this. */
-  const play = () => begin(startRound(settings, progress[settings.mode], Math.random, !parts.includes('choices') ? FAMILIAR : undefined));
+  /** At first, countries that most know: a beginning should feel like one can do this. */
+  const play = () => {
+    if (openGames.length === 0) { begin(taste()); return; }
+    const familiar = !allOpen(shown) && settings.level === 'easy' ? new Set([...FAMILIAR].filter((id) => !progress[settings.mode][id])) : undefined;
+    begin(startRound(settings, progress[settings.mode], Math.random, familiar));
+  };
   const surpriseMe = () => {
     begin(surprise(progress, levelOf, settings.length, settings.regions));
   };
@@ -230,13 +239,15 @@ export function App() {
     return <Trophies progress={everything} stats={stats} earned={earned} special={special} onSpecial={playSpecial} onCode={openWithCode} byLink={byLink} onAim={aim} onBack={() => { setByLink(null); setPage('home'); }} />;
   }
   if (!round && page === 'progress') {
-    return <ProgressView mode={settings.mode} onMode={(mode) => change({ ...settings, mode })} progress={progress[settings.mode]} onBack={() => setPage('home')} onPractise={practiseHardOnes} />;
+    return <ProgressView open={openGames} mode={settings.mode} onMode={(mode) => change({ ...settings, mode })} progress={progress[settings.mode]} onBack={() => setPage('home')} onPractise={practiseHardOnes} />;
   }
   if (!round) {
     return (
       <Home
         parts={parts}
         news={news}
+        next={toNext(shown)}
+        onOpenAll={allOpen(shown) ? undefined : () => { if (window.confirm(t.confirmOpenAll)) { setHad([]); keepShown(openAll(shown)); } }}
         settings={settings}
         onChange={change}
         available={plan(settings, progress[settings.mode]).length}
@@ -260,16 +271,20 @@ export function App() {
     );
   }
   if (isFinished(round)) {
-    const near = round.special || !parts.includes('trophies') ? null : nearest(everything, stats, earned, round.mode);
+    const goal = round.special || !parts.includes('trophies') ? null : nearest(everything, stats, earned, round.mode);
+    const near = goal && openGames.includes(goal.trophy.mode) ? goal : null;
+    const newGame = openGames.find((m) => !had.includes(m));
     return (
       <Result
         round={round}
         news={news}
+        next={toNext(shown)}
+        newGame={newGame && { mode: newGame, onPlay: play }}
         won={<>{opened.map((o) => (o === 'small' || o === 'neighbours' || o === 'shapes' || o === 'bigger' || o === 'hello' || o === 'states'
           ? <SpecialOpened key={o} id={o} onPlay={() => playSpecial(o)} />
           : <h2 key={o} className="opened">{t.brutalOpened(t.modes[o])}</h2>))}<NewTrophies ids={won} earned={earned} valueIn={(x) => valueOf(x, everything, stats, earned)} onAim={aim} /></>}
         near={near && <NearTrophy goal={near} onAim={aim} />}
-        onAgain={round.special ? () => playSpecial(round.special!) : round.mix && round.small ? () => playSpecial('small') : round.mix ? surpriseMe : play}
+        onAgain={round.special ? () => playSpecial(round.special!) : round.mix && round.small ? () => playSpecial('small') : round.mix && !round.taste ? surpriseMe : play}
         onPractise={(ids) => (round.special ? begin(specialFrom(round.special, shuffle(ids), settings.level)) : round.mix ? begin({ ...fromMix(shuffle(round.mix.filter((q, i, all) => ids.includes(q.id) && all.findIndex((x) => x.id === q.id && x.mode === q.mode) === i)), round.regions), small: round.small ?? false }) : practise(round.mode, ids))}
         onHome={() => setRound(null)}
       />

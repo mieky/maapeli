@@ -11,9 +11,11 @@ import type { MapId } from './geo';
 import { ModeSwitch } from './ModeSwitch';
 import { MapView, type Mark } from './MapView';
 
-interface Props { mode: Mode; onMode: (m: Mode) => void; progress: Progress; onBack: () => void; onPractise: () => void }
+interface Props {
+  /** The games that are open. */
+  open: Mode[]; mode: Mode; onMode: (m: Mode) => void; progress: Progress; onBack: () => void; onPractise: () => void }
 
-export function ProgressView({ mode, onMode, progress, onBack, onPractise }: Props) {
+export function ProgressView({ open, mode, onMode, progress, onBack, onPractise }: Props) {
   const [map, setMap] = useState<Exclude<MapId, 'us'>>('world');
   const [selected, setSelected] = useState<string | null>(null);
   const region = map === 'world' ? undefined : map;
@@ -36,7 +38,7 @@ export function ProgressView({ mode, onMode, progress, onBack, onPractise }: Pro
           <span>{t.myProgress}</span>
           <h1>{t.countriesOf(n('known'), shown.length)}</h1>
         </div>
-        <ModeSwitch value={mode} onPick={(m) => { onMode(m); setSelected(null); }} />
+        <ModeSwitch open={open} value={mode} onPick={(m) => { onMode(m); setSelected(null); }} />
         <nav className="tabs">
           {tabs.map((tab) => (
             <button key={tab.id} className={tab.id === 'world' ? 'all' : undefined} aria-pressed={map === tab.id} onClick={() => { setMap(tab.id); setSelected(null); }}>{tab.name}</button>

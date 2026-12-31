@@ -55,6 +55,7 @@ export interface Round {
   goal?: { trophy: string; tier: number };  // the medal this round aims at
   by?: Measure;              // sizes: what is compared
   order?: boolean;           // sizes: all are put in order, the smallest first
+  taste?: boolean;           // the very first round, with a photo and not a claim
   reverse: boolean;          // flags and capitals: from the name to the flag, or from the capital to the country
 }
 
@@ -216,7 +217,7 @@ function prepare(round: Round, rng: Rng): Round {
   if (round.special === 'bigger' && id !== undefined) return bySize(round, id, rng);
   if (round.special === 'hello' && id !== undefined) return bySpeech(round, id, rng);
   if (round.mode === 'find' || id === undefined) return round;
-  const r = round.mode === 'landmarks' ? { ...round, landmark: leastSeen(thingsAbout(id), round.seen ?? [], rng) } : round;
+  const r = round.mode === 'landmarks' ? { ...round, landmark: leastSeen(thingsAbout(id).filter((x) => !round.taste || !isClaim(x)), round.seen ?? [], rng) } : round;
   const flags = r.mode === 'flags';
   if (r.level === 'brutal') return { ...r, reverse: r.mode === 'capitals' && rng() < 0.5 };
   const similar = flags ? lookalikes(id) : [];

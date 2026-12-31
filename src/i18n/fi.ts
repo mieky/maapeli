@@ -22,6 +22,7 @@ const regionNames: Record<RegionId, string> = {
 };
 
 const directions: Record<Direction, string> = { north: 'pohjoisempana', south: 'etelämpänä', east: 'idempänä', west: 'lännempänä' };
+const inGame: Record<Mode, string> = { find: 'Kartassa', flags: 'Lipuissa', capitals: 'Pääkaupungeissa', landmarks: 'Tietovisassa' };
 const modeNames: Record<Mode, string> = { find: 'Kartta', flags: 'Liput', capitals: 'Pääkaupungit', landmarks: 'Tietovisa' };
 const number = (n: number, decimals = 0) => n.toLocaleString('fi-FI', { maximumFractionDigits: decimals });
 const easyTexts: Record<Mode, string> = {
@@ -118,8 +119,18 @@ export const fi = {
   done: 'Valmis',
   surprise: 'Sekoita!',
   newOnHome: 'Uutta alkusivulla',
-  firstTime: 'Aloitetaan tutuista maista.',
+  firstTime: 'Lähdetään maailmalle!',
+  nextGame: 'Seuraava peli',
+  newGame: 'Uusi peli aukesi!',
+  tryGame: (name: string) => `Kokeile: ${name}`,
+  toNextGame: (left: number, mode: Mode): string => (left > 0 ? `Vielä ${left} oikein ${inGame[mode]}, niin jotain uutta aukeaa.` : 'Pelaa kierros loppuun, niin jotain uutta aukeaa.'),
+  openAll: 'Avaa kaikki pelit',
+  confirmOpenAll: 'Avataanko kaikki pelit heti?',
   newParts: {
+    find: ['Kartta:', 'löydä maat kartalta.'],
+    flags: ['Liput:', 'tunnista maiden liput.'],
+    landmarks: ['Tietovisa:', 'tunnista maa kuvasta tai väitteestä.'],
+    capitals: ['Pääkaupungit:', 'yhdistä maat ja pääkaupungit.'],
     choices: ['Muuta', 'peliä mieleiseksi: maanosat, taso ja pituus.'],
     progress: ['Osaamiseni', 'näyttää kartalla, mitkä maat jo osaat.'],
     trophies: ['Palkinnot', 'kerää mitalisi talteen.'],

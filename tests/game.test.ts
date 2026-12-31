@@ -1,4 +1,4 @@
-import { bringIn, FAMILIAR, parseShown, partsEarned, type Part } from '../src/engine/welcome';
+import { allOpen, bringIn, countRight, FAMILIAR, newest, openAll, parseShown, taste, TO_OPEN, toNext, type Part, type Shown } from '../src/engine/welcome';
 import { landmarksIn } from '../src/data/landmarks';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addPlayer, putAside, belongings, change, playing, players, removePlayer, switchTo } from '../src/engine/players';
@@ -1183,28 +1183,51 @@ describe('what is said of a round', () => {
 describe('a new player', () => {
   const none = { find: {}, flags: {}, capitals: {}, landmarks: {} };
   const one = { FI: { streak: 1, misses: 0, seen: 1 } };
-  const zero = { rounds: 0, perfect: 0, bestStreak: 0, comebacks: 0, longest: 0 };
-  it('sees more of the home page little by little', () => {
-    expect(partsEarned(none, zero, {})).toEqual([]);
-    expect(partsEarned({ ...none, find: one }, zero, {})).toEqual(['choices', 'progress']);
-    expect(partsEarned({ ...none, find: one }, zero, { perfect: 1 })).toEqual(['choices', 'progress', 'trophies']);
-    expect(partsEarned({ ...none, find: one, flags: one }, zero, {})).toEqual(['choices', 'progress', 'mix']);
-    expect(partsEarned({ ...none, flags: one }, { ...zero, rounds: 5 }, { rounds: 1 })).toEqual(['choices', 'progress', 'trophies', 'mix']);
-    expect(partsEarned(none, zero, {}, { ...defaults, regions: ['africa'] })).toEqual(['choices']);
-    expect(partsEarned(none, zero, {}, { ...defaults, mode: 'flags' })).toEqual([]);
-    expect(partsEarned(none, zero, { 'code.shapes': 1 })).toEqual(['trophies']);
+  const shown = (parts: Part[], right = 0): Shown => ({ parts, right });
+  it('starts with a taste of every game, from things that most know', () => {
+    for (let n = 0; n < 60; n++) {
+      let r = taste(mulberry32(n));
+      const games: string[] = [];
+      expect(new Set(r.questions).size).toBe(5);
+      while (!isFinished(r)) {
+        games.push(r.mode);
+        expect(FAMILIAR.has(target(r))).toBe(true);
+        if (r.mode === 'landmarks') expect(isClaim(r.landmark)).toBe(false);
+        r = next(answer(r, target(r)), mulberry32(n));
+      }
+      expect(games).toEqual(['find', 'flags', 'landmarks', 'capitals', 'find']);
+    }
   });
-  it('gets at most one new thing after a round, even when more was earned', () => {
-    const earned = partsEarned({ ...none, find: one, flags: one }, zero, { perfect: 1 });
-    const steps: Part[][] = [[]];
-    for (let i = 0; i < 6; i++) steps.push(bringIn(steps.at(-1)!, earned));
-    expect(steps.map((x) => x.length)).toEqual([0, 1, 2, 3, 4, 4, 4]);
-    expect(steps[4]).toEqual(['choices', 'progress', 'trophies', 'mix']);
+  it('gets one new thing after a round: a game when it is earned, otherwise something else', () => {
+    let s = shown([]);
+    const order: Part[][] = [];
+    for (let round = 0; round < 12; round++) {
+      const before = s.parts;
+      const game = newest(s);
+      if (game) for (let i = 0; i < 5; i++) s = countRight(s, game);
+      s = bringIn(s, { perfect: 1 });
+      order.push(s.parts.filter((x) => !before.includes(x)));
+    }
+    expect(order).toEqual([['find'], ['choices'], ['flags'], ['progress'], ['landmarks'], ['trophies'], ['capitals'], [], ['mix'], [], [], []]);
+    expect(allOpen(s)).toBe(true);
+    expect(toNext(s)).toBe(null);
   });
-  it('who played before there was a record sees all that was earned', () => {
-    expect(parseShown(null, ['choices', 'progress', 'mix'])).toEqual(['choices', 'progress', 'mix']);
-    expect(parseShown([], ['choices', 'progress'])).toEqual([]);
-    expect(parseShown(['progress', 'xx', 'choices'], [])).toEqual(['choices', 'progress']);
+  it('only right answers in the newest game open the next, however many rounds they take', () => {
+    let s = shown(['find', 'flags', 'choices', 'progress']);
+    for (let i = 0; i < 20; i++) s = countRight(s, 'find');
+    expect(toNext(s)).toEqual({ mode: 'flags', left: TO_OPEN });
+    expect(bringIn(s, {})).toEqual(s);
+    for (let i = 0; i < TO_OPEN; i++) s = bringIn(countRight(s, 'flags'), {});
+    expect(s).toEqual(shown(['find', 'flags', 'choices', 'progress', 'landmarks']));
+  });
+  it('nobody who has played before the steps, or chose otherwise, loses anything', () => {
+    const all: Part[] = ['find', 'flags', 'landmarks', 'capitals', 'choices', 'mix'];
+    expect(parseShown(null, none, {})).toEqual(shown([]));
+    expect(parseShown(null, { ...none, find: one }, {}).parts).toEqual([...all, 'progress']);
+    expect(parseShown(['choices'], { ...none, find: one }, { perfect: 1 }).parts).toEqual([...all, 'progress', 'trophies']);  // the first form of the record
+    expect(parseShown(null, none, {}, { ...defaults, regions: ['africa'] }).parts).toEqual(all);
+    expect(parseShown({ parts: ['find', 'xx'], right: 3 }, { ...none, find: one }, {})).toEqual(shown(['find'], 3));
+    expect(openAll(shown(['find'], 3)).parts).toEqual(all);
   });
   it('is asked first about familiar countries, wherever and in whatever game', () => {
     for (const mode of ['find', 'flags', 'capitals', 'landmarks'] as const) for (const region of regions) for (let n = 0; n < 10; n++) {

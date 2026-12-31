@@ -1,12 +1,12 @@
 import { Who } from './Players';
 import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { country, GREENLAND, regions, type RegionId } from '../data';
-import { askable } from '../data/modes';
+import { askable, modes, type Mode } from '../data/modes';
 import { brutalGoal, masteryOf, statusOf, type Progress } from '../engine/progress';
 import { LENGTHS } from '../engine/settings';
 import { t } from '../i18n';
 import { ENDLESS, type Level, type Settings } from '../engine/round';
-import type { Part } from '../engine/welcome';
+import { TO_OPEN, type Part } from '../engine/welcome';
 import { MEDALS } from '../engine/trophies';
 import { layout } from './geo';
 import { ModeSwitch } from './ModeSwitch';
@@ -74,6 +74,9 @@ interface Props {
   /** What there is to see besides the games, and which of it is new. */
   parts: Part[];
   news: Part[];
+  /** How far the next game is; null when there is none to wait for. */
+  next: { mode: Mode; left: number } | null;
+  onOpenAll: (() => void) | undefined;
   settings: Settings;
   onChange: (s: Settings) => void;
   /** How many different countries a round can have now. */
@@ -99,7 +102,7 @@ interface Props {
   onLang: () => void;
 }
 
-export function Home({ parts, news, settings: s, onChange, available, onStart, onSurprise, progress, played, known, showBrutal, hardKnown, difficult, onDifficult, onProgress, medals, onTrophies, onCredits, sound, onSound, onLang }: Props) {
+export function Home({ parts, news, next, onOpenAll, settings: s, onChange, available, onStart, onSurprise, progress, played, known, showBrutal, hardKnown, difficult, onDifficult, onProgress, medals, onTrophies, onCredits, sound, onSound, onLang }: Props) {
   const all = s.regions.length === regions.length;
   const toggle = (id: RegionId) => {
     const has = s.regions.includes(id);
@@ -108,6 +111,7 @@ export function Home({ parts, news, settings: s, onChange, available, onStart, o
     if (picked.length) onChange({ ...s, regions: regions.filter((r) => picked.includes(r)) });
   };
   const n = Math.min(s.length, available);
+  const [askedNext, setAskedNext] = useState(false);
   const [askedLock, setAskedLock] = useState(false);
   const open = hardKnown >= brutalGoal(s.mode);
   const isLocked = (l: Level) => l === 'brutal' && !open;
@@ -203,9 +207,15 @@ export function Home({ parts, news, settings: s, onChange, available, onStart, o
         </div>
       </header>
 
-      <ModeSwitch value={s.mode} onPick={(mode) => onChange({ ...s, mode })} />
+      {has('find') && (
+        <ModeSwitch
+          value={s.mode} onPick={(mode) => { setAskedNext(false); onChange({ ...s, mode }); }} open={modes.filter(has)}
+          next={next && !modes.every(has) ? { got: `${TO_OPEN - next.left}/${TO_OPEN}`, onAsk: () => setAskedNext(true) } : undefined}
+        />
+      )}
+      {askedNext && next && !modes.every(has) && <p className="first-time ask-next" role="status">{t.toNextGame(next.left, next.mode)}</p>}
 
-      {!has('choices') ? <><section className="where">{world}</section><p className="first-time">{t.firstTime}</p></> : narrow ? (
+      {!has('choices') ? <><section className="where">{world}</section>{!has('find') && <p className="first-time">{t.firstTime}</p>}</> : narrow ? (
         <>
           <section className="where">{world}</section>
           <button className={`summary${arriving('choices')}`} aria-haspopup="dialog" onClick={() => setChanging(true)}>
@@ -240,6 +250,8 @@ export function Home({ parts, news, settings: s, onChange, available, onStart, o
           </button>
         )}
       </section> : null}
+
+      {onOpenAll && <button className="open-all" onClick={onOpenAll}>{t.openAll}</button>}
 
       {!wide && start}
     </main>

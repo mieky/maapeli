@@ -3,19 +3,21 @@ import { countryName, t } from '../i18n';
 import { isLanguage, language } from '../data/hello';
 import { languageName } from '../i18n/facts';
 import type { Round } from '../engine/round';
+import type { Mode } from '../data/modes';
+import { ICONS } from './ModeSwitch';
 import type { Part } from '../engine/welcome';
 import { verdict } from '../engine/verdict';
 
-interface Props { round: Round; /** New on the home page. */ news: Part[]; won: ReactNode; near?: ReactNode; onAgain: () => void; onPractise: (ids: string[]) => void; onHome: () => void }
+interface Props { round: Round; /** New on the home page. */ news: Part[]; /** How far the next game is. */ next?: { mode: Mode; left: number } | null; /** A game that just opened. */ newGame?: { mode: Mode; onPlay: () => void } | undefined; won: ReactNode; near?: ReactNode; onAgain: () => void; onPractise: (ids: string[]) => void; onHome: () => void }
 
-export function Result({ round: r, news, won, near, onAgain, onPractise, onHome }: Props) {
+export function Result({ round: r, news, next, newGame, won, near, onAgain, onPractise, onHome }: Props) {
   const first = r.outcomes.filter((o) => o === 'first').length;
   const found = r.outcomes.filter((o) => o !== 'missed').length;
   const total = r.questions.length;
   // An endless round may ask the same country several times
   const retry = [...new Set(r.questions.filter((_, i) => r.outcomes[i] !== 'first'))];
   // One or two make no round of their own. They come back in new rounds, so it is enough to name them
-  const worthRound = retry.length >= 3;
+  const worthRound = retry.length >= 3 && !newGame;
   return (
     <main className="home result">
       <h1>{t.verdicts[verdict(r)]}</h1>
@@ -27,12 +29,12 @@ export function Result({ round: r, news, won, near, onAgain, onPractise, onHome 
           <ul className="names">{retry.map((id) => <li key={id}>{isLanguage(id) ? languageName(language(id).code) : countryName(id)}</li>)}</ul>
         </section>
       )}
-      {news.length > 0 && <p className="news"><em>{t.newOnHome}</em>{news.map((x) => <span key={x}><strong>{t.newParts[x][0]}</strong> {t.newParts[x][1]}</span>)}</p>}
+      {news.length > 0 && <p className="news">{newGame ? <><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[newGame.mode]}</svg><em>{t.newGame}</em></> : <em>{t.newOnHome}</em>}{news.map((x) => <span key={x}><strong>{t.newParts[x][0]}</strong> {t.newParts[x][1]}</span>)}</p>}
       {/* One thing to look forward to at a time */}
-      {news.length === 0 && near}
+      {news.length === 0 && (next && next.left > 0 ? <p className="news">{t.toNextGame(next.left, next.mode)}</p> : near)}
       <div className="stack">
         {worthRound && <button className="primary" onClick={() => onPractise(retry)}>{t.practiseThese}</button>}
-        {!worthRound && <button className="primary" onClick={onAgain}>{t.newRound}</button>}
+        {newGame ? <button className="primary" onClick={newGame.onPlay}>{t.tryGame(t.modes[newGame.mode])}</button> : !worthRound && <button className="primary" onClick={onAgain}>{t.newRound}</button>}
         <div className="pair">
           {worthRound && <button className="secondary" onClick={onAgain}>{t.newRound}</button>}
           <button className="secondary" onClick={onHome}>{t.home}</button>

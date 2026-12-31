@@ -11,12 +11,15 @@ export const ICONS: Record<Mode, ReactNode> = {
   capitals: <path fillRule="evenodd" d="M12 1.500a10.500 10.500 0 1 0 0 21 10.500 10.500 0 0 0 0-21Zm0 3.700 2 4.500 4.900.5-3.700 3.200 1.100 4.800L12 15.700l-4.300 2.500 1.100-4.800-3.700-3.200 4.900-.5Z" />,
 };
 
-/** Which game: the same on the home and progress pages. */
-export function ModeSwitch({ value, onPick }: { value: Mode; onPick: (m: Mode) => void }) {
+/** Which game: the same on the home and progress pages. `next` is the place of a game that is still to open. */
+export function ModeSwitch({ value, onPick, open = modes, next }: { value: Mode; onPick: (m: Mode) => void; open?: Mode[]; next?: { got: string; onAsk: () => void } | undefined }) {
   return (
     <Switch
-      className="modes" label={t.whatToPractise} value={value} onPick={onPick}
-      options={modes.map((id) => ({ id, content: <><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[id]}</svg>{t.modes[id]}</> }))}
+      className="modes" label={t.whatToPractise} value={value as Mode | 'next'} onPick={(id) => (id === 'next' ? next?.onAsk() : onPick(id))}
+      options={[
+        ...modes.filter((id) => open.includes(id)).map((id) => ({ id: id as Mode | 'next', content: <><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[id]}</svg>{t.modes[id]}</> })),
+        ...(next ? [{ id: 'next' as const, locked: true, content: <><b className="mystery" aria-label={t.nextGame}>?</b>{next.got}</> }] : []),
+      ]}
     />
   );
 }
