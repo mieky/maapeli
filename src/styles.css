@@ -624,3 +624,20 @@ html:has(.sheet[open]) { overflow: hidden; }
 .home > header:has(.menu-box) { position: relative; z-index: 3; }
 @keyframes unfold { from { opacity: 0; transform: scale(.85); } }
 @media (prefers-reduced-motion: reduce) { .menu-box { animation: none; } }
+
+/* What there is to know about the chosen country */
+.progress .with-facts .about { flex: 1; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 14px; }
+.facts { grid-column: 1 / -1; display: grid; gap: 6px; }
+.facts ul { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: .92rem; }
+@media (min-width: 1001px) { .progress .with-facts .about { grid-template-columns: auto minmax(220px, auto) 1fr; column-gap: 20px; } .facts { grid-column: 3; } }
+@media (max-width: 800px) { .progress .with-facts .train { display: none; } }  /* back when the country is let go */
+@media (max-width: 560px) {
+  /* The continents on one row that scrolls sideways, to leave room for the map and the facts */
+  #root .progress .tabs { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: -20px; padding-inline: 20px; }
+  .progress .tabs::-webkit-scrollbar { display: none; }
+  .progress .tabs button { flex: none; white-space: nowrap; }
+  .progress .with-facts { padding-top: 10px; font-size: 1rem; line-height: 1.35; }
+  .progress .with-facts .about { gap: 6px 12px; }
+  .facts { gap: 4px; }
+  .facts ul { font-size: .85rem; gap: 0 14px; }
+}

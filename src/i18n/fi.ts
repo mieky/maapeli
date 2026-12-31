@@ -1,3 +1,4 @@
+import { round } from './round';
 import type { RegionId } from '../data';
 import type { Feat } from '../engine/trophies';
 import type { Clue, Direction } from '../ui/geo';
@@ -19,6 +20,7 @@ const regionNames: Record<RegionId, string> = {
 
 const directions: Record<Direction, string> = { north: 'pohjoisempana', south: 'etelämpänä', east: 'idempänä', west: 'lännempänä' };
 const modeNames: Record<Mode, string> = { find: 'Kartta', flags: 'Liput', capitals: 'Pääkaupungit', landmarks: 'Nähtävyydet' };
+const number = (n: number, decimals = 0) => n.toLocaleString('fi-FI', { maximumFractionDigits: decimals });
 const easyTexts: Record<Mode, string> = {
   find: 'Tutuimmat maat ensin, kaksi yritystä ja vihje',
   flags: 'Tutuimmat maat ensin, kolme vaihtoehtoa',
@@ -130,6 +132,14 @@ export const fi = {
   whereIsThis: 'Missä maassa tämä on?',
   about: 'Tietoa',
   options: 'Asetukset',
+  people: (n: number) => (n >= 1e9 ? `${number(n / 1e9, 2)} miljardia asukasta` : n >= 1e6 ? `${number(n / 1e6, n < 1e7 ? 1 : 0)} miljoonaa asukasta` : `${number(n < 1e4 ? round(n, 2) : round(n, 3))} asukasta`),
+  area: (n: number) => `${number(n < 10 ? n : round(n, 3), n < 10 ? 1 : 0)} km²`,
+  languages: (names: string[], more: boolean) => `${names.length > 1 ? 'Kielet' : 'Kieli'}: ${names.join(', ')}${more ? ' ym.' : ''}`,
+  money: (name: string) => `Raha: ${name}`,
+  berber: 'berberi',
+  facts: 'Maiden tiedot',
+  languageSource: 'Kielet ja rahat:',
+  factsText: 'Väkiluku ja pinta-ala, osin täydennettynä:',
   privacy: 'Yksityisyys',
   privacyText: 'Edistyminen tallentuu vain tähän laitteeseen, eikä mitään tietoja lähetetä minnekään.',
   madeBy: 'Vibetys',

@@ -1,3 +1,4 @@
+import { factsOf, triviaOf } from '../i18n/facts';
 import { useMemo, useState } from 'react';
 import { landmarksIn } from '../data/landmarks';
 import { regions } from '../data';
@@ -41,10 +42,19 @@ export function ProgressView({ mode, onMode, progress, onBack, onPractise }: Pro
           ))}
         </nav>
       </header>
-      <MapView map={map} active={active} marks={marks} focus={null} resetKey={0} hoverNames onTap={(ids) => setSelected(ids[0] ?? null)} />
-      <footer>
+      <MapView map={map} active={active} marks={marks} focus={null} resetKey={0} hoverNames onTap={([id]) => setSelected(id && id !== selected ? id : null)} onEmpty={() => setSelected(null)} />
+      <footer className={selected ? 'with-facts' : undefined}>
         {selected
-          ? <div className="about"><Flag id={selected} alt="" /><p><strong>{countryName(selected)}</strong>{mode === 'landmarks' ? `: ${landmarksIn(selected).map((l) => landmarkName(l.id)).join(', ')}` : capitalName(selected) && `, ${capitalName(selected)}`}<br />{t.mastery[masteryOf(progress, selected)] || t.status[statusOf(progress, selected)]}<span className="hint"> {t.nextMastery[masteryOf(progress, selected)]}</span></p></div>
+          ? (
+            <div className="about">
+              <Flag id={selected} alt="" />
+              <p><strong>{countryName(selected)}</strong>{mode === 'landmarks' ? `: ${landmarksIn(selected).map((l) => landmarkName(l.id)).join(', ')}` : capitalName(selected) && `, ${capitalName(selected)}`}<br />{t.mastery[masteryOf(progress, selected)] || t.status[statusOf(progress, selected)]}<span className="hint"> {t.nextMastery[masteryOf(progress, selected)]}</span></p>
+              <div className="facts">
+                <p>{triviaOf(selected)}</p>
+                <ul>{factsOf(selected).map((f) => <li key={f}>{f}</li>)}</ul>
+              </div>
+            </div>
+          )
           : (
             <ul className="legend">
               <li className="known">{t.legend.known(n('known'))}</li>

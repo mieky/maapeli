@@ -1,0 +1,29 @@
+// Basic facts and a piece of trivia about a country. The browser knows the names of languages and currencies.
+import { t } from './index';
+import data from '../data/facts.json';
+import triviaEn from './trivia.en.json';
+import triviaFi from './trivia.fi.json';
+
+interface Facts { people: number; area: number; languages: string[]; money: string }
+const facts = data as Record<string, Facts>;
+const trivia: Record<'fi' | 'en', Record<string, string>> = { fi: triviaFi, en: triviaEn };
+const SHOWN = 3;
+
+const nameOf = (lang: string, type: 'language' | 'currency', code: string): string | undefined => {
+  try { return new Intl.DisplayNames(lang, { type, fallback: 'none' }).of(code); } catch { return undefined; }
+};
+
+/** Short lines, the most interesting first. What the browser has no name for is left out. */
+export function factsOf(id: string): string[] {
+  const f = facts[id];
+  if (!f) return [];
+  const lang = t.otherLang.id === 'en' ? 'fi' : 'en';
+  const languages = f.languages.map((c) => (c === 'ber' ? t.berber : nameOf(lang, 'language', c))).filter((n): n is string => !!n);
+  const money = nameOf(lang, 'currency', f.money)?.replace(/ (BCEAO|BEAC)$/, '').replace('Swazimaan', 'Eswatinin');
+  return [
+    `${t.people(f.people)}, ${t.area(f.area)}`,
+    ...(languages.length ? [t.languages(languages.slice(0, SHOWN), languages.length > SHOWN)] : []),
+    ...(money ? [t.money(money)] : []),
+  ];
+}
+export const triviaOf = (id: string): string => trivia[t.otherLang.id === 'en' ? 'fi' : 'en'][id] ?? '';

@@ -29,6 +29,10 @@ export function Credits({ onBack }: { onBack: () => void }) {
         </ul>
       </section>
       <section>
+        <h2>{t.facts}</h2>
+        <p>{t.factsText} <Link href="https://data.worldbank.org/">World Bank</Link> (<Link href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Link>). {t.languageSource} <Link href="https://cldr.unicode.org/">Unicode CLDR</Link>.</p>
+      </section>
+      <section>
         <h2>{t.photos}</h2>
         <p>{t.photosText}</p>
         <ul>

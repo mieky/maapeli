@@ -1,3 +1,4 @@
+import { round } from './round';
 import type { Feat } from '../engine/trophies';
 import type { Clue } from '../ui/geo';
 import type { Mode } from '../data/modes';
@@ -6,6 +7,7 @@ import countryNames from './countries.en.json';
 import landmarkTexts from './landmarks.en.json';
 import type { Strings } from './fi';
 
+const number = (n: number, decimals = 0) => n.toLocaleString('en-GB', { maximumFractionDigits: decimals });
 const easyTexts: Record<Mode, string> = {
   find: 'Best-known countries first, two tries and a hint',
   flags: 'Best-known countries first, three options',
@@ -115,6 +117,14 @@ export const en: Strings = {
   whereIsThis: 'Which country is this in?',
   about: 'About',
   options: 'Settings',
+  people: (n) => (n >= 1e9 ? `${number(n / 1e9, 2)} billion people` : n >= 1e6 ? `${number(n / 1e6, n < 1e7 ? 1 : 0)} million people` : `${number(n < 1e4 ? round(n, 2) : round(n, 3))} people`),
+  area: (n) => `${number(n < 10 ? n : round(n, 3), n < 10 ? 1 : 0)} km²`,
+  languages: (names, more) => `${names.length > 1 ? 'Languages' : 'Language'}: ${names.join(', ')}${more ? ' and more' : ''}`,
+  money: (name) => `Money: ${name}`,
+  berber: 'Berber',
+  facts: 'Facts about countries',
+  languageSource: 'Languages and money:',
+  factsText: 'Population and area, with some additions:',
   privacy: 'Privacy',
   privacyText: 'Your progress is saved only on this device, and no information is sent anywhere.',
   madeBy: 'Vibed by',

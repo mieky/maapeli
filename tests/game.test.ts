@@ -1,5 +1,6 @@
 import { landmarksIn } from '../src/data/landmarks';
 import { describe, expect, it } from 'vitest';
+import { factsOf, triviaOf } from '../src/i18n/facts';
 import { merge, pack, unpack } from '../src/move';
 import { chime } from '../src/ui/sound';
 import { countries, regions, SMALL } from '../src/data';
@@ -570,5 +571,23 @@ describe('answers on the map', () => {
     const r = play('easy');
     const mix = (['find', 'flags', 'find', 'find'] as const).map((mode, i) => ({ id: r.questions[i]!, mode, level: 'easy' as const }));
     expect(answered({ ...r, mix })).toEqual({ FI: 'first', NO: 'missed' });
+  });
+});
+
+describe('facts about countries', () => {
+  it('every country has them in both languages', () => {
+    for (const lang of ['en', 'fi'] as const) {
+      changeLang(lang);
+      for (const c of countries) {
+        expect(factsOf(c.id), c.id).toHaveLength(3);
+        expect(triviaOf(c.id).length, c.id).toBeGreaterThan(20);
+        expect(triviaOf(c.id).length, c.id).toBeLessThan(105);
+      }
+    }
+  });
+  it('are rounded and short', () => {
+    expect(factsOf('FI').map((f) => f.replace(/\s/g, ' '))).toEqual(['5,6 miljoonaa asukasta, 338 000 km²', 'Kielet: suomi, ruotsi', 'Raha: euro']);
+    expect(factsOf('VA')[0]!.replace(/\s/g, ' ')).toBe('900 asukasta, 0,5 km²');
+    expect(factsOf('ZA')[1]).toMatch(/ ym\.$/);
   });
 });

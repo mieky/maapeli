@@ -31,6 +31,8 @@ interface Props {
   resetKey: number;
   /** Everything under the finger: a small country's marker and the country beneath it. */
   onTap: (ids: string[]) => void;
+  /** A tap on the sea, or on a country that is not in use. */
+  onEmpty?: () => void;
   /** Draw Greenland in colour like the countries around it, and call this when it is tapped. */
   greenland?: boolean;
   onGreenland?: () => void;
@@ -64,7 +66,7 @@ function sameView(t: ZoomTransform, from: Layout, to: Layout): ZoomTransform {
   return zoomIdentity.translate(t.x - (t.k / s) * (a2.x - s * a.x), t.y - (t.k / s) * (a2.y - s * a.y)).scale(t.k / s);
 }
 
-export function MapView({ map, active, marks, blank = false, greenland = false, labels = NO_LABELS, focus, resetKey, onTap, onGreenland, hoverNames = false }: Props) {
+export function MapView({ map, active, marks, blank = false, greenland = false, labels = NO_LABELS, focus, resetKey, onTap, onGreenland, onEmpty, hoverNames = false }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<SVGGElement>(null);
@@ -186,6 +188,7 @@ export function MapView({ map, active, marks, blank = false, greenland = false, 
     const ids = hit(e);
     if (ids.length) onTap(ids);
     else if ((e.target as Element).getAttribute('data-id') === GREENLAND.id) onGreenland?.();
+    else onEmpty?.();
   };
 
   // Drawn on top of the map so that neighbours do not cover the outline.
