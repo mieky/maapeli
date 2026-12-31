@@ -19,7 +19,7 @@ const SCENES: Scene[] = [
   { name: t.masters.flags, ids: ['flags.oceania', 'flags.all'], tier: 3, outcomes: PERFECT, sound: playTrophy },
   { name: t.tiers[4]!, ids: ['platinum'], tier: 4, outcomes: PERFECT, sound: playTrophy },
   { name: t.brutalOpened(t.modes.flags), ids: ['known'], tier: 2, outcomes: MIXED, opened: t.brutalOpened(t.modes.flags), sound: playTrophy },
-  { name: t.smallOpened, ids: ['capitals.africa'], tier: 1, outcomes: MIXED, opened: t.smallOpened, sound: playTrophy },
+  { name: t.specialOpened(t.states), ids: ['find.north-america'], tier: 2, outcomes: MIXED, opened: t.specialOpened(t.states), sound: playTrophy },
   { name: t.perfect, ids: [], tier: 0, outcomes: PERFECT, sound: playFanfare },
   { name: t.great, ids: [], tier: 0, outcomes: MIXED, sound: playRoundEnd },
 ];

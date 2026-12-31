@@ -5,6 +5,7 @@ import type { Mode } from '../data/modes';
 import capitalNames from './capitals.en.json';
 import countryNames from './countries.en.json';
 import landmarkTexts from './landmarks.en.json';
+import stateNames from './states.en.json';
 import type { Strings } from './fi';
 
 const number = (n: number, decimals = 0) => n.toLocaleString('en-GB', { maximumFractionDigits: decimals });
@@ -43,6 +44,11 @@ const capitalised = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 const tierNames = ['', 'Bronze', 'Silver', 'Gold', 'Platinum'];
 
+const whereTo = (what: string, direction: Clue['direction'], size: Clue['size']) => {
+  const parts = [direction && `further ${direction}`, size].filter(Boolean);
+  return `${what} is ${parts.length ? `${parts.join(' and ')}. It is ` : ''}one of the coloured ones.`;
+};
+
 export const en: Strings = {
   otherNames: {
     countries: {
@@ -57,6 +63,7 @@ export const en: Strings = {
     },
   },
   countries: countryNames as Record<string, string>,
+  stateNames: stateNames as Record<string, string>,
   capitals: capitalNames as Record<string, string>,
   landmarks: landmarkTexts as Record<string, string[]>,
   regions: { europe: 'Europe', asia: 'Asia', africa: 'Africa', 'north-america': 'North and Central America', 'south-america': 'South America', oceania: 'Oceania' },
@@ -83,7 +90,6 @@ export const en: Strings = {
   brutalText: brutalTexts,
   brutalLocked: (n, goal) => `Opens when you know ${goal} countries on hard. Now ${n}.`,
   smallOnes: 'Small countries',
-  smallOpened: 'A new challenge is open: small countries!',
   brutalOpened: (mode) => `Brutal level is now open: ${mode.toLowerCase()}!`,
   greenland: 'Greenland is part of Denmark, so it is not asked. Try another place.',
   typeHelp: 'Small typing mistakes are fine.',
@@ -110,7 +116,8 @@ export const en: Strings = {
   questionOf: (i, total) => `Question ${i} of ${total}`,
   askHelp: 'Tap the right country. Zoom the map with two fingers.',
   thatIs: (name) => `That is ${the(name)}.`,
-  clue: ({ direction, size }: Clue) => `The right country is further ${direction}${size ? ` and ${size}` : ''}. It is one of the coloured ones.`,
+  clue: ({ direction, size }) => whereTo('The right country', direction, size),
+  stateClue: ({ direction, size }) => whereTo('The right state', direction, size),
   correct: 'Correct!',
   wrong: 'Not quite.',
   correctSecond: 'Correct, you found it!',
@@ -202,6 +209,16 @@ export const en: Strings = {
     small: `${n} countries known`,
   })[what],
   gotTrophy: ['No medal yet', 'You won bronze!', 'You won silver!', 'You won gold!', 'You won platinum!'],
+  states: 'US states',
+  askState: 'Tap the right state. Zoom the map with two fingers.',
+  statesFound: 'states found',
+  specials: 'Special games',
+  specialOpened: (name) => `Special game open: ${name}!`,
+  tryNow: 'Try it now',
+  special: {
+    small: { hint: 'Small, smaller, smallest', opens: (n, goal) => `Opens with ${goal} medals. Now ${n}.`, known: (n, total) => `You know ${n}/${total} places, flags and capitals` },
+    states: { hint: 'One country, many pieces', opens: (n, goal) => `Opens with silver from the map of North America. Now ${n}/${goal} countries.`, known: (n, total) => `You know ${n}/${total}` },
+  },
   aim: 'Go for it',
   aimAtThis: 'Play for this',
   goalLeft: (tier, left) => `Only ${left} more ${left === 1 ? 'country' : 'countries'} for ${tierNames[tier]!.toLowerCase()}!`,

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { countries, GREENLAND } from '../data';
+import { states } from '../data/states';
 import { countryName, t } from '../i18n';
 import { cleared, answered, mapOf, target, type Round } from '../engine/round';
 import { clue } from './geo';
@@ -24,6 +25,7 @@ export function Game({ round: r, goal, onPick, onNext, onExit }: Props) {
 
   const active = useMemo(() => {
     if (r.phase === 'retry') return new Set(r.hint);
+    if (map === 'us') return new Set(states.map((s) => s.id));
     return new Set(countries.filter((c) => map === 'world' ? r.regions.includes(c.region) : c.region === map).map((c) => c.id));
   }, [map, r.phase, r.hint, r.regions]);
 
@@ -53,11 +55,11 @@ export function Game({ round: r, goal, onPick, onNext, onExit }: Props) {
   const wrongName = lastWrong ? countryName(lastWrong) : '';
   return (
     <main className="game">
-      <RoundHeader round={r} label={t.findOnMap} title={countryName(asked)} goal={goal} onExit={onExit} />
-      <MapView blank={r.level === 'brutal'} greenland={r.phase !== 'retry' && r.regions.includes(GREENLAND.region) && (map === 'world' || map === GREENLAND.region)} onGreenland={() => setGreenlandAt(r.index)} map={map} active={active} marks={marks} labels={labels} focus={outcome === 'missed' ? asked : null} resetKey={r.index} onTap={tap} />
+      <RoundHeader round={r} label={r.special ? t.states : t.findOnMap} title={countryName(asked)} goal={goal} onExit={onExit} />
+      <MapView blank={r.level === 'brutal'} greenland={!r.special && r.phase !== 'retry' && r.regions.includes(GREENLAND.region) && (map === 'world' || map === GREENLAND.region)} onGreenland={() => setGreenlandAt(r.index)} map={map} active={active} marks={marks} labels={labels} focus={outcome === 'missed' ? asked : null} resetKey={r.index} onTap={tap} />
       <footer className={`is-${outcome ?? r.phase}`} aria-live="polite">
-        {r.phase === 'ask' && <p>{greenlandAt === r.index ? t.greenland : t.askHelp}</p>}
-        {r.phase === 'retry' && <p><strong>{t.thatIs(wrongName)}</strong> {lastWrong && t.clue(clue(lastWrong, asked))}</p>}
+        {r.phase === 'ask' && <p>{greenlandAt === r.index ? t.greenland : r.special ? t.askState : t.askHelp}</p>}
+        {r.phase === 'retry' && <p><strong>{t.thatIs(wrongName)}</strong> {lastWrong && (r.special ? t.stateClue : t.clue)(clue(lastWrong, asked))}</p>}
         {outcome === 'first' && !won && <p><strong>{t.correct}</strong></p>}
         {outcome === 'second' && <p><strong>{t.correctSecond}</strong></p>}
         {outcome === 'missed' && <p><strong>{named ? t.thatIs(wrongName) : t.wrong}</strong> {t.shownInGreen(countryName(asked))}</p>}

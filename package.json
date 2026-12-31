@@ -36,6 +36,7 @@
     "flag-icons": "^7.10.0",
     "i18n-iso-countries": "^7.14.0",
     "typescript": "7.1",
+    "us-atlas": "3.0.1",
     "vite": "^6.4.6",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^3.2.7",

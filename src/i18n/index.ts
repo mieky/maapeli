@@ -45,7 +45,8 @@ export function changeLang(to: Lang): void {
 /** Empty when the capital is disputed (see NO_CAPITAL). */
 export const capitalName = (id: string): string => t.capitals[id] ?? '';
 
-export const countryName = (id: string): string => t.countries[id] ?? id;
+/** Of a country, or in the special game of a US state. */
+export const countryName = (id: string): string => t.countries[id] ?? t.stateNames[id] ?? id;
 
 export const landmarkName = (id: string): string => t.landmarks[id]?.[0] ?? id;
 export const landmarkFact = (id: string): string => t.landmarks[id]?.[1] ?? '';

@@ -2,7 +2,8 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type Mouse
 import { select } from 'd3-selection';
 import 'd3-transition';
 import { zoom, zoomIdentity, zoomTransform, type ZoomBehavior, type ZoomTransform } from 'd3-zoom';
-import { country, GREENLAND } from '../data';
+import { GREENLAND } from '../data';
+import { place } from '../data/states';
 import type { Outcome } from '../engine/round';
 import { countryName, t as text } from '../i18n';
 import { layout, type Layout, type MapId } from './geo';
@@ -42,7 +43,7 @@ interface Props {
 
 const Shapes = memo(function Shapes({ data, active, marks, blank, greenland }: { data: Layout; active: Set<string>; marks: Record<string, Mark>; blank: boolean; greenland: boolean }) {
   const cls = (id: string) => (marks[id] ? `m-${marks[id]}` : id === GREENLAND.id ? (!greenland ? 'off' : blank ? 'blank' : `c${GREENLAND.color}`)
-    : active.has(id) ? (blank ? 'blank' : `c${country(id).color}`) : 'off');
+    : active.has(id) ? (blank ? 'blank' : `c${place(id).color}`) : 'off');
   return (
     <>
       {data.paths.map((p, i) => <path key={i} d={p.d} data-id={p.id || undefined} className={cls(p.id)} />)}

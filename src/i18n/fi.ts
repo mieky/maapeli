@@ -5,6 +5,7 @@ import type { Clue, Direction } from '../ui/geo';
 import type { Mode } from '../data/modes';
 import capitalNames from './capitals.fi.json';
 import landmarkTexts from './landmarks.fi.json';
+import stateNames from './states.fi.json';
 import countryNames from './countries.fi.json';
 
 // All text shown in the game, in Finnish. To add a language: copy this file, translate it,
@@ -65,11 +66,16 @@ const otherNames: { countries: Record<string, string[]>; capitals: Record<string
   },
 };
 
+const whereTo = (what: string, direction: Direction | null, size: Clue['size']) => {
+  const parts = [direction && directions[direction], size && (size === 'bigger' ? 'isompi' : 'pienempi')].filter(Boolean);
+  return `${parts.length ? `${what} on ${parts.join(' ja ')}. Se` : what} on yksi värillisistä.`;
+};
 const towards = ['', 'Pronssiin', 'Hopeaan', 'Kultaan', 'Platinaan'];
 
 export const fi = {
   otherNames,
   countries: countryNames as Record<string, string>,
+  stateNames: stateNames as Record<string, string>,
   capitals: capitalNames as Record<string, string>,
   /** Name and one fact for each. */
   landmarks: landmarkTexts as Record<string, string[]>,
@@ -97,7 +103,6 @@ export const fi = {
   brutalText: brutalTexts,
   brutalLocked: (n: number, goal: number) => `Aukeaa, kun osaat vaikealla ${goal} maata. Nyt ${n}.`,
   smallOnes: 'Pienet valtiot',
-  smallOpened: 'Uusi haaste aukesi: pienet valtiot!',
   brutalOpened: (mode: string) => `Armoton taso aukesi: ${mode.toLowerCase()}!`,
   greenland: 'Grönlanti kuuluu Tanskaan, joten sitä ei kysytä. Kokeile toista kohtaa.',
   typeHelp: 'Pienet kirjoitusvirheet eivät haittaa.',
@@ -125,7 +130,8 @@ export const fi = {
   askHelp: 'Napauta oikeaa maata. Karttaa voi lähentää kahdella sormella.',
   thatIs: (name: string) => `Tuossa on ${name}.`,
   clue: ({ direction, size }: Clue) =>
-    `Oikea maa on ${directions[direction]}${size ? ` ja ${size === 'bigger' ? 'isompi' : 'pienempi'}` : ''}. Se on yksi värillisistä.`,
+    whereTo('Oikea maa', direction, size),
+  stateClue: ({ direction, size }: Clue) => whereTo('Oikea osavaltio', direction, size),
   correct: 'Oikein!',
   wrong: 'Ei ihan.',
   correctSecond: 'Oikein, löysit sen!',
@@ -222,6 +228,17 @@ export const fi = {
   toNextTier: (tier: number, left: number) => `${towards[tier]} puuttuu vielä ${left}.`,
   bestSoFar: (tier: number, best: number, goal: number) => `${towards[tier]} tarvitaan ${goal}. Paras tuloksesi on ${best}.`,
   allTiers: 'Tämä on paras mitali. Hienoa!',
+  states: 'Yhdysvaltain osavaltiot',
+  askState: 'Napauta oikeaa osavaltiota. Karttaa voi lähentää kahdella sormella.',
+  statesFound: 'osavaltiota löytyi',
+  specials: 'Erikoispelit',
+  specialOpened: (name: string) => `Erikoispeli aukesi: ${name}!`,
+  tryNow: 'Kokeile heti',
+  /** Until it opens only a hint is given. */
+  special: {
+    small: { hint: 'Pieni, pienempi, pienin', opens: (n: number, goal: number) => `Aukeaa ${goal} mitalilla. Nyt ${n}.`, known: (n: number, total: number) => `Osaat ${n}/${total} maata, lippua ja pääkaupunkia` },
+    states: { hint: 'Yksi maa, monta palaa', opens: (n: number, goal: number) => `Aukeaa Pohjois- ja Väli-Amerikan kartan hopealla. Nyt ${n}/${goal} maata.`, known: (n: number, total: number) => `Osaat ${n}/${total}` },
+  },
   aim: 'Tavoittele',
   aimAtThis: 'Pelaa tätä',
   goalLeft: (tier: number, left: number) => `${towards[tier]} enää ${left === 1 ? '1 maa' : `${left} maata`}!`,

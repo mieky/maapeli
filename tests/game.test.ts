@@ -17,6 +17,8 @@ import { meaning } from '../src/engine/spelling';
 import { mulberry32 } from '../src/engine/shuffle';
 import { parseSeen } from '../src/engine/seen';
 import { award, finishRound, medalCount, MEDALS, nextMedal, raised, trophies, type Stats } from '../src/engine/trophies';
+import { isOpen, knownStates, statesRound, towards } from '../src/engine/specials';
+import { states } from '../src/data/states';
 import { goalOf, goalRound, nearest, NEAR } from '../src/engine/goals';
 import { clue, layout, shapeOf } from '../src/ui/geo';
 
@@ -704,5 +706,59 @@ describe('aiming at a medal', () => {
     expect(nearest(p, stats, { ...all, 'find.europe': 2 }, 'flags')).toBeNull();
     expect(46).toBeGreaterThan(NEAR);
     expect(goalOf(trophy('rounds'), p, stats, {})).toBeNull();
+  });
+});
+
+describe('special games', () => {
+  const stats: Stats = { rounds: 0, perfect: 0, bestStreak: 0, comebacks: 0, longest: 0 };
+  it('has 50 states with names, and all of them fit on the map', () => {
+    expect(states).toHaveLength(50);
+    for (const names of [fi.stateNames, en.stateNames]) expect(Object.keys(names).sort()).toEqual(states.map((s) => s.id).sort());
+    expect(countryName('US-CA')).toBe('Kalifornia');
+    for (const [w, h] of [[390, 480], [1180, 600]] as const) {
+      const { spots } = layout('us', w, h);
+      for (const s of states) {
+        const p = spots.get(s.id)!;
+        expect(p.x > 0 && p.x < w && p.y > 0 && p.y < h, s.id).toBe(true);
+      }
+    }
+  });
+  it.each(['easy', 'hard', 'brutal'] as const)('%s: every state comes up and can be learned', (level) => {
+    const rng = mulberry32(2);
+    let p = {};
+    let now = 0;
+    for (let i = 0; i < 12 && knownStates(p) < 50; i++) {
+      let r = statesRound(p, level, i % 2 ? 5 : ENDLESS, rng);
+      expect(mapOf(r)).toBe('us');
+      expect(new Set(r.questions).size).toBe(r.questions.length);
+      while (!isFinished(r)) {
+        const id = target(r);
+        if (level === 'easy' && now % 5 === 0) {
+          r = answer(r, id === 'US-TX' ? 'US-FL' : 'US-TX', rng);
+          expect(r.phase).toBe('retry');
+          expect(r.hint).toContain(id);
+          expect(new Set(r.hint).size).toBe(4);
+          expect(r.hint.every((x) => x.startsWith('US-'))).toBe(true);
+        }
+        r = answer(r, id, rng);
+        p = record(p, id, r.outcomes[r.index]!, ++now, r.level);
+        r = next(r, rng);
+      }
+    }
+    expect(Object.keys(p).length).toBe(50);
+  });
+  it('states open with silver from the map of North America, and stay open', () => {
+    const p = Object.fromEntries(modes.map((m) => [m, {}])) as Parameters<typeof towards>[1];
+    expect(isOpen('states', { 'find.north-america': 1 })).toBe(false);
+    expect(isOpen('states', { 'find.north-america': 2 })).toBe(true);
+    expect(isOpen('states', { 'flags.north-america': 3 })).toBe(false);
+    expect(towards('states', p, stats, {})).toEqual({ n: 0, goal: 16 });
+    expect(towards('small', p, stats, {})).toEqual({ n: 0, goal: 10 });
+  });
+  it('gives no direction to the states drawn in the corner', () => {
+    expect(clue('US-TX', 'US-AK')).toEqual({ direction: null, size: 'bigger' });
+    expect(clue('US-FL', 'US-CA').direction).toBe('west');
+    expect(fi.stateClue({ direction: null, size: null })).toBe('Oikea osavaltio on yksi värillisistä.');
+    expect(fi.clue({ direction: 'north', size: 'bigger' })).toBe('Oikea maa on pohjoisempana ja isompi. Se on yksi värillisistä.');
   });
 });

@@ -58,10 +58,10 @@ export function difficult(p: Progress): string[] {
 
 const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0;
 
-export function parseProgress(raw: unknown): Progress {
+export function parseProgress(raw: unknown, places: { id: string }[] = countries): Progress {
   if (typeof raw !== 'object' || raw === null) return {};
   const out: Progress = {};
-  for (const c of countries) {
+  for (const c of places) {
     const e = (raw as Record<string, Partial<Entry> | undefined>)[c.id];
     if (e && isCount(e.streak) && isCount(e.misses)) {
       out[c.id] = { streak: e.streak, misses: e.misses, ...(isCount(e.seen) ? { seen: e.seen } : {}), ...(e.hard === true ? { hard: true } : {}) };

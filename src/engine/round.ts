@@ -1,5 +1,6 @@
 import { country, regions, SMALL, type Country, type RegionId } from '../data';
 import { landmark } from '../data/landmarks';
+import { states } from '../data/states';
 import { isClaim, thingsAbout, askable, identical, lookalikes, modes, type Mode } from '../data/modes';
 import { statusOf, type Progress } from './progress';
 import { sample, shuffle, type Rng } from './shuffle';
@@ -43,6 +44,7 @@ export interface Round {
   options: string[];         // flags and capitals: the choices, target included
   landmark: string;          // landmarks: which one of the country's is shown, or the country's own id for a claim about it
   fresh?: boolean;           // new to the player: a landmark not seen before, or a country not right last time
+  special?: 'states';        // the questions are US states
   goal?: { trophy: string; tier: number };  // the medal this round aims at
   reverse: boolean;          // flags and capitals: from the name to the flag, or from the capital to the country
 }
@@ -187,7 +189,7 @@ export function cleared(r: Round): Cleared | null {
   const all = pool({ ...r, level: 'hard' });
   if (all.every((c) => done.get(c.id) === 'first')) return 'all';
   const map = mapOf(r);
-  if (map === 'world' || r.cleared?.includes(map)) return null;
+  if (map === 'world' || map === 'us' || r.cleared?.includes(map)) return null;
   return all.every((c) => c.region !== map || done.get(c.id) === 'first') ? map : null;
 }
 /** How many countries that was. */
@@ -250,7 +252,8 @@ export function answered(r: Round): Record<string, Outcome> {
 }
 
 /** Map to show: one region, or the whole world on the hard level when several are selected. The smallest countries would not be seen on that. */
-export function mapOf(r: Round): RegionId | 'world' {
+export function mapOf(r: Round): RegionId | 'world' | 'us' {
+  if (r.special) return 'us';
   if (r.regions.length === 1) return r.regions[0] as RegionId;
   return r.level !== 'easy' && !r.small ? 'world' : country(target(r)).region;
 }
@@ -264,7 +267,7 @@ export function answer(r: Round, picked: string, rng: Rng = Math.random): Round 
   const wrong = [...r.wrong, picked];
   if (r.level === 'easy' && r.phase === 'ask') {
     if (r.mode !== 'find') return { ...r, phase: 'retry', wrong };
-    const others = pool({ mode: 'find', regions: [country(t).region], level: optionLevel(r, t) }).filter((c) => c.id !== t && c.id !== picked);
+    const others = (r.special ? states : pool({ mode: 'find', regions: [country(t).region], level: optionLevel(r, t) })).filter((c) => c.id !== t && c.id !== picked);
     const hint = shuffle([t, ...sample(others, HINT_SIZE - 1, rng).map((c) => c.id)], rng);
     return { ...r, phase: 'retry', hint, wrong };
   }

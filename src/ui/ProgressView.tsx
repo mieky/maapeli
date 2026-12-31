@@ -13,7 +13,7 @@ import { MapView, type Mark } from './MapView';
 interface Props { mode: Mode; onMode: (m: Mode) => void; progress: Progress; onBack: () => void; onPractise: () => void }
 
 export function ProgressView({ mode, onMode, progress, onBack, onPractise }: Props) {
-  const [map, setMap] = useState<MapId>('world');
+  const [map, setMap] = useState<Exclude<MapId, 'us'>>('world');
   const [selected, setSelected] = useState<string | null>(null);
   const region = map === 'world' ? undefined : map;
   const shown = useMemo(() => askable(mode).filter((c) => !region || c.region === region), [mode, region]);
@@ -25,7 +25,7 @@ export function ProgressView({ mode, onMode, progress, onBack, onPractise }: Pro
   }, [shown, progress, selected]);
   const hard = difficult(progress).length;
   const n = (s: Status) => countCountries(progress, mode, s, region);
-  const tabs: { id: MapId; name: string }[] = [{ id: 'world', name: t.world }, ...regions.map((id) => ({ id, name: t.regions[id] }))];
+  const tabs: { id: typeof map; name: string }[] = [{ id: 'world', name: t.world }, ...regions.map((id) => ({ id, name: t.regions[id] }))];
 
   return (
     <main className="game progress">

@@ -26,6 +26,7 @@ export function Credits({ onBack }: { onBack: () => void }) {
         <ul>
           <li>{t.modes.flags}: <Link href="https://github.com/lipis/flag-icons">flag-icons</Link> (MIT)</li>
           <li>{t.map}: <Link href="https://www.naturalearthdata.com/">Natural Earth</Link> (public domain), <Link href="https://github.com/topojson/world-atlas">world-atlas</Link> (ISC)</li>
+          <li>{t.states}: <Link href="https://www.census.gov/">US Census Bureau</Link> (public domain), <Link href="https://github.com/topojson/us-atlas">us-atlas</Link> (ISC)</li>
         </ul>
       </section>
       <section>

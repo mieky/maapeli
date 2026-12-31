@@ -1,16 +1,21 @@
 // Map projections and shapes. The same data can later be drawn on a globe (geoOrthographic).
-import { geoAzimuthalEqualArea, geoNaturalEarth1, geoPath, geoArea, type GeoProjection } from 'd3-geo';
+import { geoAlbersUsa, geoAzimuthalEqualArea, geoNaturalEarth1, geoPath, geoArea, type GeoProjection } from 'd3-geo';
 import { feature, merge } from 'topojson-client';
 import type { Topology, GeometryCollection, MultiPolygon, Polygon as TopoPolygon } from 'topojson-specification';
-import type { Feature, Geometry, MultiPoint, Polygon } from 'geojson';
+import type { Feature, FeatureCollection, Geometry, MultiPoint, Polygon } from 'geojson';
+import us from '../data/us.json';
 import world from '../data/world.json';
-import { countries, country, type RegionId } from '../data';
+import { isInset, place, states } from '../data/states';
+import { countries, type RegionId } from '../data';
 
-export type MapId = RegionId | 'world';
+export type MapId = RegionId | 'world' | 'us';
 
 const topo = world as unknown as Topology<{ countries: GeometryCollection }>;
 export const shapes: { id: string; geo: Feature<Geometry> }[] =
   feature(topo, topo.objects.countries).features.map((f) => ({ id: String(f.id ?? ''), geo: f }));
+const usTopo = us as unknown as Topology<{ states: GeometryCollection }>;
+const usShapes = feature(usTopo, usTopo.objects.states) as FeatureCollection<Geometry>;
+const stateOf = new Map(usShapes.features.filter((f) => f.id).map((f) => [String(f.id), f]));
 export const shapeOf = new Map(shapes.filter((s) => s.id).map((s) => [s.id, s.geo]));
 
 /** Largest single polygon: overseas parts must not affect a country's size on the map. */
@@ -33,25 +38,25 @@ const mainParts = new Map(countries.map((c) => {
 }));
 
 export type Direction = 'north' | 'south' | 'east' | 'west';
-export interface Clue { direction: Direction; size: 'bigger' | 'smaller' | null }
+export interface Clue { direction: Direction | null; size: 'bigger' | 'smaller' | null }
 
-const areaOf = (id: string) => { const s = shapeOf.get(id); return s ? geoArea(s) : 0; };
+const areaOf = (id: string) => { const s = shapeOf.get(id) ?? stateOf.get(id); return s ? geoArea(s) : 0; };
 
 /** Where the right country is compared to the wrong pick, and whether it is clearly bigger or smaller. */
 export function clue(picked: string, target: string): Clue {
-  const [x0, y0] = country(picked).point;
-  const [x1, y1] = country(target).point;
+  const [x0, y0] = place(picked).point;
+  const [x1, y1] = place(target).point;
   const north = y1 - y0;
   const wrapped = ((x1 - x0 + 540) % 360) - 180;  // the short way across the date line
   const east = wrapped * Math.cos(((y0 + y1) / 2) * Math.PI / 180);
-  const direction = Math.abs(north) > Math.abs(east) ? (north > 0 ? 'north' : 'south') : east > 0 ? 'east' : 'west';
+  const direction = isInset(picked) || isInset(target) ? null : Math.abs(north) > Math.abs(east) ? (north > 0 ? 'north' : 'south') : east > 0 ? 'east' : 'west';
   const a = areaOf(picked);
   const b = areaOf(target);
   return { direction, size: b > a * 1.5 ? 'bigger' : a > b * 1.5 ? 'smaller' : null };
 }
 
 // Centre of the projection and the points that must fit on screen
-const views: Record<MapId, { rotate: [number, number]; points: [number, number][] }> = {
+const views: Record<Exclude<MapId, 'us'>, { rotate: [number, number]; points: [number, number][] }> = {
   europe: { rotate: [-14, -52], points: [[-24, 65], [-10, 36], [15, 34.5], [34, 34.5], [45, 47], [28, 71.5], [47, 60]] },
   asia: { rotate: [-88, -28], points: [[27, 38], [43, 12], [95, -9], [140, -10], [146, 44], [65, 55], [120, 54]] },
   africa: { rotate: [-17, -2], points: [[-25, 16], [10, 37.5], [58, -20], [20, -35], [51, 12]] },
@@ -66,6 +71,8 @@ export interface Spot { id: string; x: number; y: number; size: number; box: [[n
 export interface Layout { paths: Placed[]; spots: Map<string, Spot> }
 
 function projectionFor(map: MapId, width: number, height: number, pad: number): GeoProjection {
+  // Alaska and Hawaii in the corner, as on American maps
+  if (map === 'us') return geoAlbersUsa().fitExtent([[pad, pad], [Math.max(width - pad, pad + 1), Math.max(height - pad, pad + 1)]], usShapes);
   const v = views[map];
   const projection: GeoProjection = map === 'world' ? geoNaturalEarth1() : geoAzimuthalEqualArea().clipAngle(100);
   const fit: MultiPoint = { type: 'MultiPoint', coordinates: v.points };
@@ -109,15 +116,15 @@ export function layout(map: MapId, width: number, height: number, pad = 14): Lay
   const projection = projectionFor(map, width, height, pad);
   const path = geoPath(projection).digits(1);
   const paths: Placed[] = [];
-  for (const s of shapes) {
+  for (const s of map === 'us' ? usShapes.features.map((f) => ({ id: String(f.id ?? ''), geo: f as Feature<Geometry> })) : shapes) {
     const d = path(s.geo);
     if (d) paths.push({ id: s.id, d });
   }
   const spots = new Map<string, Spot>();
-  for (const c of countries) {
+  for (const c of map === 'us' ? states : countries) {
     const p = projection(c.point);
     if (!p) continue;
-    const main = mainParts.get(c.id);
+    const main = map === 'us' ? mainPart(stateOf.get(c.id)!) : mainParts.get(c.id);
     const box = main ? path.bounds(main) : null;
     const ok = box && Number.isFinite(box[0][0]);
     spots.set(c.id, {
