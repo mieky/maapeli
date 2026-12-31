@@ -3,13 +3,14 @@
 // enough against changing them by hand or a link cut short, but no real protection.
 import { isClaim, modes } from './data/modes';
 import { states } from './data/states';
-import { parseProgress, statusOf, type Progress } from './engine/progress';
+import { parseProgress, statusOf, type AllProgress, type Progress } from './engine/progress';
 import { mulberry32 } from './engine/shuffle';
-import { medalCount, type Earned } from './engine/trophies';
-import { fromBase64, merge, PREFIX, stored, through, toBase64, type Stored } from './move';
+import { addPlayer, belongings, change, keepCopy, playing, players, putAside, switchTo, type Player } from './engine/players';
+import { award, medalCount, type Earned, type Stats } from './engine/trophies';
+import { fromBase64, merge, PREFIX, through, toBase64, type Stored } from './move';
 
 export const MARK = '#progress=';
-const VERSION = 1;
+const VERSION = 2;  // 1 did not tell who the player is
 const SECRET = 0x5eaf00d;
 const HEAD = 7;  // version, 1 for compressed, salt, and four bytes of checksum
 
@@ -49,13 +50,14 @@ function checksum(bytes: Uint8Array): number {
 }
 
 /** What has been learned and won. The device's own choices, like its language, stay behind. */
-export async function toCode(s: Stored): Promise<string> {
+export async function toCode(s: Stored, who: Player): Promise<string> {
   const read = (key: string) => json(s[PREFIX + key]);
   const seen = read('landmarks');
   const plain = new TextEncoder().encode(JSON.stringify([
     GAMES.map((g) => entries(parse(g, read(`progress.${g}`)))),
     read('stats') ?? {}, read('trophies') ?? {},
     (Array.isArray(seen) ? seen : []).filter((x) => typeof x === 'string' && !isClaim(x)).join(' '),
+    who.ids, who.name,
   ]));
   const zip = typeof CompressionStream !== 'undefined';
   const body = zip ? await through(plain, new CompressionStream('gzip')) : plain;
@@ -68,24 +70,25 @@ export async function toCode(s: Stored): Promise<string> {
   return toBase64(out);
 }
 
+export interface News { things: Stored; who: Player }
 /** Throws when the code is not whole or has been changed. */
-export async function fromCode(code: string): Promise<Stored> {
+export async function fromCode(code: string): Promise<News> {
   const bytes = fromBase64(code);
-  if (bytes.length <= HEAD || bytes[0] !== VERSION) throw new Error('Unknown code');
+  if (bytes.length <= HEAD || (bytes[0] !== VERSION && bytes[0] !== 1)) throw new Error('Unknown code');
   scramble(bytes.subarray(3), bytes[2]!);
   const body = bytes.slice(HEAD);
   if (new DataView(bytes.buffer).getUint32(3) !== checksum(body)) throw new Error('Broken code');
   const plain = bytes[1] ? await through(body, new DecompressionStream('gzip')) : body;
-  const [games, stats, trophies, seen] = JSON.parse(new TextDecoder().decode(plain)) as [string[], object, object, string];
+  const [games, stats, trophies, seen, ids = [], name = ''] = JSON.parse(new TextDecoder().decode(plain)) as [string[], object, object, string, string[]?, string?];
   const out: Stored = {};
   GAMES.forEach((g, i) => { if (games[i]) out[`${PREFIX}progress.${g}`] = JSON.stringify(readEntries(g, games[i])); });
   out[`${PREFIX}stats`] = JSON.stringify(stats);
   out[`${PREFIX}trophies`] = JSON.stringify(trophies);
   if (seen) out[`${PREFIX}landmarks`] = JSON.stringify(seen.split(' '));
-  return out;
+  return { things: out, who: { ids, name } };
 }
 
-export const linkHere = async (): Promise<string> => location.origin + import.meta.env.BASE_URL + MARK + await toCode(stored());
+export const linkHere = async (): Promise<string> => location.origin + import.meta.env.BASE_URL + MARK + await toCode(belongings(playing()), playing());
 
 /** The code in a link, or in text around one; null when there is none. */
 export const codeIn = (text: string): string | null => /#progress=([\w-]+)/.exec(text)?.[1] ?? null;
@@ -94,10 +97,29 @@ export interface Sum { medals: number; known: number }
 /** What a player has, in short. */
 export function sumOf(s: Stored): Sum {
   const known = modes.reduce((n, m) => { const p = parse(m, json(s[`${PREFIX}progress.${m}`])); return n + Object.keys(p).filter((id) => statusOf(p, id) === 'known').length; }, 0);
-  return { known, medals: medalCount((json(s[`${PREFIX}trophies`]) ?? {}) as Earned) };
+  // Counted as when the game starts: a medal may be due for something learned before it existed
+  const stats = { rounds: 0, perfect: 0, bestStreak: 0, comebacks: 0, longest: 0, ...(json(s[`${PREFIX}stats`]) as Partial<Stats> | null) };
+  const progress = Object.fromEntries(modes.map((m) => [m, parse(m, json(s[`${PREFIX}progress.${m}`]))])) as AllProgress;
+  return { known, medals: medalCount(award((json(s[`${PREFIX}trophies`]) ?? {}) as Earned, progress, stats)) };
 }
 
-/** Joins what came along with what is here: nothing learned on either device is lost. */
-export function takeIn(news: Stored): void {
-  for (const [k, v] of Object.entries(merge(stored(), news))) localStorage.setItem(k, v);
+/** The player here who is the same as in the link, if known. */
+export const sameAs = (who: Player): Player | undefined => players().find((p) => p.ids.some((id) => who.ids.includes(id)));
+
+/** Nobody has played here yet: the one in the link moves in, without a needless empty player beside. */
+export function untouched(): Player | undefined {
+  const [only, ...others] = players();
+  return only && others.length === 0 && only.name === '' && GAMES.every((g) => Object.keys(parse(g, json(belongings(only)[`${PREFIX}progress.${g}`]))).length === 0) ? only : undefined;
+}
+
+/**
+ * Joins what came along with what that player has here, or makes a new player, who then plays on. Nothing
+ * learned on either device is lost, and no other player's things are touched.
+ */
+export function takeIn({ things, who }: News, to?: Player): void {
+  const p = to ?? addPlayer(who.name, who.ids.length > 0 ? who.ids : undefined);
+  keepCopy('joined', belongings(p));
+  putAside(p, merge(belongings(p), things));
+  if (to) change(to, { ids: who.ids, ...(to.name === '' ? { name: who.name } : {}) });
+  switchTo(p);
 }

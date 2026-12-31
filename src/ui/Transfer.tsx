@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n';
-import { stored, type Stored } from '../move';
+import { belongings, playing, players } from '../engine/players';
+import type { Stored } from '../move';
 import { Sheet } from './Sheet';
-import { codeIn, fromCode, linkHere, MARK, sumOf, takeIn } from '../transfer';
+import { codeIn, fromCode, linkHere, MARK, sameAs, sumOf, takeIn, untouched, type News } from '../transfer';
 
 /** Two devices and the way from one to the other. */
 export const DevicesIcon = () => (
@@ -32,7 +33,7 @@ export function TransferSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet label={t.transfer} closeText={t.close} className="transfer" onClose={onClose}>
       <h2>{t.transfer}</h2>
-      <p>{t.transferText}</p>
+      <p>{t.transferText(playing().name)}</p>
       <ol>{t.transferSteps.map((x) => <li key={x}>{x}</li>)}</ol>
       <button className="primary" onClick={copy} disabled={!link}>{state === 'copied' ? t.copied : t.copyLink}</button>
       {state === 'by-hand' && <label>{t.copyByHand}<input ref={field} readOnly value={link} /></label>}
@@ -43,29 +44,42 @@ export function TransferSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Opened with a link from another device: asks before joining, as the link may be someone else's. */
+/** Opened with a link from another device: asks before joining, and whose progress it is unless that is known. */
 export function Arrival({ code }: { code: string }) {
-  const [news, setNews] = useState<Stored | 'broken' | null>(null);
+  const [news, setNews] = useState<News | 'broken' | null>(null);
   useEffect(() => { fromCode(code).then(setNews, () => setNews('broken')); }, [code]);
   if (!news) return null;
   const go = () => location.reload();
   const line = (s: Stored) => { const { medals, known } = sumOf(s); return t.sum(medals, known); };
+  if (news === 'broken') {
+    return (
+      <main className="home result arrival">
+        <h1>{t.gameName}</h1>
+        <p className="problem">{t.brokenLink}</p>
+        <div className="stack"><button className="secondary" onClick={go}>{t.home}</button></div>
+      </main>
+    );
+  }
+  const same = sameAs(news.who);
+  const to = same ?? untouched();
+  const nameOf = (name: string) => name || t.nameless;
   return (
     <main className="home result arrival">
       <h1>{t.gameName}</h1>
-      {news === 'broken' ? <p className="problem">{t.brokenLink}</p> : (
-        <>
-          <h2>{t.arrival}</h2>
-          <dl>
-            <div><dt>{t.inLink}</dt><dd>{line(news)}</dd></div>
-            <div><dt>{t.onDevice}</dt><dd>{line(stored())}</dd></div>
-          </dl>
-          <p>{t.arrivalText}</p>
-        </>
-      )}
+      <h2>{to ? t.arrival : t.arrivalWho}</h2>
+      <dl>
+        <div><dt>{t.inLink}</dt><dd>{news.who.name && `${news.who.name}: `}{line(news.things)}</dd></div>
+        {(same ? [same] : to ? [] : players()).map((p) => <div key={p.ids[0]}><dt>{t.onDevice}</dt><dd>{nameOf(p.name)}: {line(belongings(p))}</dd></div>)}
+      </dl>
+      {(same || !to) && <p>{t.arrivalText}</p>}
       <div className="stack">
-        {news !== 'broken' && <button className="primary" onClick={() => { takeIn(news); go(); }}>{t.bringIn}</button>}
-        <button className="secondary" onClick={go}>{news === 'broken' ? t.home : t.notNow}</button>
+        {to ? <button className="primary" onClick={() => { takeIn(news, to); go(); }}>{t.bringIn}</button> : (
+          <>
+            <button className="primary" onClick={() => { takeIn(news); go(); }}>{t.asNew(news.who.name)}</button>
+            {players().map((p) => <button className="secondary" key={p.ids[0]} onClick={() => { takeIn(news, p); go(); }}>{t.asSame(p.name)}</button>)}
+          </>
+        )}
+        <button className="secondary" onClick={go}>{t.notNow}</button>
       </div>
     </main>
   );

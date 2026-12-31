@@ -1,8 +1,9 @@
 import { landmarksIn } from '../src/data/landmarks';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { addPlayer, belongings, change, playing, players, removePlayer, switchTo } from '../src/engine/players';
 import { factsOf, triviaOf } from '../src/i18n/facts';
 import { merge, pack, unpack } from '../src/move';
-import { codeIn, fromCode, sumOf, toCode } from '../src/transfer';
+import { codeIn, fromCode, sameAs, sumOf, takeIn, toCode, untouched } from '../src/transfer';
 import { chime } from '../src/ui/sound';
 import { countries, regions, SMALL } from '../src/data';
 import fs from 'node:fs';
@@ -773,25 +774,128 @@ describe('moving progress with a link', () => {
     ...Object.fromEntries(modes.map((m) => [`progress.${m}`, learned(countries.map((c) => c.id))])), 'progress.states': learned(states.map((s) => s.id)),
     stats: { rounds: 120, perfect: 7 }, trophies: Object.fromEntries(trophies.map((x) => [x.id, 2])), landmarks: landmarks.map((l) => l.id),
   });
+  const viima = { ids: ['abc123defg'], name: 'Viima' };
   it('brings everything learned and won, states too, and stays short', async () => {
-    const code = await toCode({ ...full, 'maapeli.lang': 'en' });
+    const code = await toCode({ ...full, 'maapeli.lang': 'en' }, viima);
     expect(code).toMatch(/^[\w-]+$/);
     expect(code.length).toBeLessThan(7000);
-    const back = await fromCode(code);
+    const { things: back, who } = await fromCode(code);
+    expect(who).toEqual(viima);
     for (const k of Object.keys(full)) expect(JSON.parse(back[k]!), k).toEqual(JSON.parse(full[k]!));
     expect(back['maapeli.lang']).toBeUndefined();
     expect(sumOf(back)).toEqual(sumOf(full));
     expect(Object.keys(JSON.parse(merge({}, back)['maapeli.progress.states']!))).toHaveLength(50);
     const half = S({ 'progress.find': learned(countries.slice(0, 40).map((c) => c.id)) });
-    expect((await toCode(half)).length).toBeLessThan(600);
-    expect(await fromCode(await toCode({}))).toEqual({ 'maapeli.stats': '{}', 'maapeli.trophies': '{}' });
+    expect((await toCode(half, viima)).length).toBeLessThan(600);
+    expect((await fromCode(await toCode({}, viima))).things).toEqual({ 'maapeli.stats': '{}', 'maapeli.trophies': '{}' });
   });
   it('notices a changed or cut link', async () => {
-    const code = await toCode(full);
+    const code = await toCode(full, viima);
     for (const i of [0, 8, 40, code.length - 3]) await expect(fromCode(code.slice(0, i) + (code[i] === 'A' ? 'B' : 'A') + code.slice(i + 1)), String(i)).rejects.toThrow();
     await expect(fromCode(code.slice(0, -20))).rejects.toThrow();
     await expect(fromCode('')).rejects.toThrow();
     expect(codeIn(`Tässä: https://maapeli.mike.fi/#progress=${code} terveisin`)).toBe(code);
     expect(codeIn('https://maapeli.mike.fi/')).toBeNull();
+  });
+});
+
+describe('players on the same device', () => {
+  const box = new Map<string, string>();
+  // As much of localStorage as is used: spreading it gives what is stored
+  const fake = () => new Proxy({
+    getItem: (k: string) => box.get(k) ?? null, setItem: (k: string, v: string) => { if (failAt-- === 0) throw new Error('no room'); box.set(k, String(v)); }, removeItem: (k: string) => { box.delete(k); },
+  }, { ownKeys: () => [...box.keys()], getOwnPropertyDescriptor: (_, k) => (box.has(String(k)) ? { value: box.get(String(k)), enumerable: true, configurable: true } : undefined) }) as unknown as Storage;
+  let failAt = -1;
+  const entry = (n: number) => ({ streak: n, misses: 1, seen: Date.UTC(2026, 11, 1), hard: true });
+  const VIIMA = {
+    'maapeli.progress.find': JSON.stringify({ FI: entry(4), SE: entry(2) }), 'maapeli.progress.flags': JSON.stringify({ NO: entry(3) }), 'maapeli.progress.states': JSON.stringify({ 'US-TX': entry(2) }),
+    'maapeli.stats': '{"rounds":41,"perfect":3}', 'maapeli.trophies': '{"find.europe":2,"rounds":2}', 'maapeli.landmarks': '["olavinlinna"]', 'maapeli.settings': '{"mode":"flags","regions":["asia"],"level":"hard","length":15}',
+  };
+  const own = () => Object.fromEntries([...box].filter(([k]) => k in VIIMA));
+  beforeEach(() => { box.clear(); failAt = -1; for (const [k, v] of Object.entries(VIIMA)) box.set(k, v); box.set('maapeli.theme', 'dark'); vi.stubGlobal('localStorage', fake()); });
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('whoever has played so far becomes the first player and keeps everything to the letter', () => {
+    expect(players()).toHaveLength(1);
+    expect(own()).toEqual(VIIMA);
+    expect(JSON.parse(box.get('maapeli.copy.first')!)).toEqual(VIIMA);
+    change(playing(), { name: '  Viima ' });
+    expect(playing().name).toBe('Viima');
+    expect(own()).toEqual(VIIMA);
+  });
+  it('others start from nothing, and changing back and forth loses nothing', () => {
+    const viima = playing();
+    const halla = addPlayer('Halla');
+    switchTo(halla);
+    expect(own()).toEqual({});
+    expect(box.get('maapeli.theme')).toBe('dark');
+    box.set('maapeli.progress.find', '{"DK":{"streak":1,"misses":0}}');
+    for (let i = 0; i < 5; i++) {
+      switchTo(viima);
+      expect(own()).toEqual(VIIMA);
+      switchTo(halla);
+      expect(own()).toEqual({ 'maapeli.progress.find': '{"DK":{"streak":1,"misses":0}}' });
+    }
+    // The one with progress cannot be removed, not even when not playing
+    removePlayer(viima);
+    expect(belongings(viima)).toEqual(VIIMA);
+    const oops = addPlayer('Virhe');
+    removePlayer(oops);
+    expect(players().map((p) => p.name)).toEqual(['', 'Halla']);
+  });
+  it('a change interrupted at any point, or without room, loses nothing', () => {
+    const viima = playing();
+    const halla = addPlayer('Halla');
+    const start = new Map(box);
+    for (let at = 0; at < 12; at++) {
+      for (const from of [viima, halla]) {
+        box.clear(); for (const [k, v] of start) box.set(k, v);
+        failAt = -1;
+        if (from === halla) switchTo(halla);
+        failAt = at;
+        try { switchTo(from === viima ? halla : viima); } catch { /* cut here */ }
+        failAt = -1;
+        expect(players(), `${at}`).toHaveLength(2);
+        expect(belongings(viima), `${at} ${from === viima}`).toEqual(VIIMA);
+        expect(belongings(halla)).toEqual({});
+      }
+    }
+  });
+  it('a lost list of players loses no progress', () => {
+    const viima = playing();
+    switchTo(addPlayer('Halla'));
+    box.delete('maapeli.players');
+    expect(players().some((p) => p.ids[0] === viima.ids[0] && JSON.stringify(belongings(p)) === JSON.stringify(VIIMA))).toBe(true);
+  });
+  it('a link goes to the right player, a stranger becomes a new one, and others stay untouched', async () => {
+    const viima = playing();
+    change(viima, { name: 'Viima' });
+    const theirs = (id: string, name: string, find: object) => ({ things: { 'maapeli.progress.find': JSON.stringify(find), 'maapeli.stats': '{"rounds":2}', 'maapeli.trophies': '{}' }, who: { ids: [id], name } });
+    expect(untouched()).toBeUndefined();
+    const news = theirs('halla00001', 'Halla', { DK: entry(1) });
+    expect(sameAs(news.who)).toBeUndefined();
+    takeIn(news);
+    expect(playing().name).toBe('Halla');
+    expect(belongings(viima)).toEqual(VIIMA);
+    // The same link again finds the same player
+    expect(sameAs(news.who)!.name).toBe('Halla');
+    takeIn(theirs('halla00001', 'Halla', { IS: entry(1) }), sameAs(news.who));
+    expect(Object.keys(JSON.parse(box.get('maapeli.progress.find')!))).toEqual(['DK', 'IS']);
+    expect(players()).toHaveLength(2);
+    // Viima started separately on the other device: once told to be the same, known from then on
+    const pad = theirs('viimapad01', 'Vii', { FR: entry(1) });
+    takeIn(pad, players().find((p) => p.name === 'Viima'));
+    expect(playing().name).toBe('Viima');
+    expect(Object.keys(JSON.parse(box.get('maapeli.progress.find')!)).sort()).toEqual(['FI', 'FR', 'SE']);
+    expect(JSON.parse(box.get('maapeli.trophies')!)).toEqual({ 'find.europe': 2, rounds: 2 });
+    expect(sameAs(pad.who)!.ids).toEqual([viima.ids[0], 'viimapad01']);
+    expect((await fromCode(await toCode(belongings(playing()), playing()))).who).toEqual({ ids: [viima.ids[0], 'viimapad01'], name: 'Viima' });
+  });
+  it('on an unused device the one in the link moves in', () => {
+    box.clear();
+    takeIn({ things: { ...VIIMA }, who: { ids: ['viima00001'], name: 'Viima' } }, untouched());
+    expect(players()).toHaveLength(1);
+    expect(playing().name).toBe('Viima');
+    expect(JSON.parse(box.get('maapeli.progress.find')!)).toEqual(JSON.parse(VIIMA['maapeli.progress.find']));
   });
 });

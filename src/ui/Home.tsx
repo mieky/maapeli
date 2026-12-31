@@ -1,3 +1,5 @@
+import { players, playing } from '../engine/players';
+import { Face, PlayersSheet } from './Players';
 import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { country, GREENLAND, regions, type RegionId } from '../data';
 import { askable } from '../data/modes';
@@ -110,6 +112,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
   const wide = useMedia('(min-width: 1000px)');
   const [changing, setChanging] = useState(false);
   const [options, setOptions] = useState(false);
+  const [naming, setNaming] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!options) return;
@@ -174,7 +177,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
       <button className="round-btn lang" onClick={onLang} aria-label={t.otherLang.name}>{t.short}</button>
       <button className="round-btn" onClick={() => look(shown === 'dark' ? 'light' : 'dark')} aria-label={shown === 'dark' ? t.toLight : t.toDark}><ThemeIcon dark={shown === 'dark'} /></button>
       <button className="round-btn sound" onClick={onSound} aria-label={sound ? t.soundOn : t.soundOff} aria-pressed={sound}><SoundIcon on={sound} /></button>
-      <button className="round-btn about-btn" onClick={onCredits} aria-label={t.about}>?</button>
+      <button className="round-btn about-btn" onClick={onCredits} aria-label={t.about}><i>?</i></button>
     </>
   );
   return (
@@ -182,6 +185,8 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
       <header>
         <h1>{t.gameName} <small title={__COMMIT__} aria-label={`${t.version} ${__VERSION__}`}>{__VERSION__}</small></h1>
         <div className="tools">
+          {/* With several players it must be seen whose turn it is */}
+          {players().length > 1 && <button className="round-btn who" aria-haspopup="dialog" aria-label={`${t.whoPlays} ${playing().name || t.nameless}`} onClick={() => setNaming(true)}><Face player={playing()} /></button>}
           {!narrow ? tools : (
             <div className="menu" ref={menu}>
               <button className="round-btn options" aria-expanded={options} onClick={() => setOptions(!options)} aria-label={t.options}><OptionsIcon /></button>
@@ -190,6 +195,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
           )}
         </div>
       </header>
+      {naming && <PlayersSheet onClose={() => setNaming(false)} />}
 
       <ModeSwitch value={s.mode} onPick={(mode) => onChange({ ...s, mode })} />
 
