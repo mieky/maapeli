@@ -444,7 +444,8 @@ h1, h2, .primary { font-family: var(--display); }
 /* A colour for each kind of choice: the game violet, its details blue, continents green, playing yellow */
 #root .switch.modes {
   background: linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 60%) var(--game); color: var(--game-text);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 4px 0 var(--game-edge), 0 9px 16px -5px rgba(0, 0, 0, .3);
+  padding: 5px 5px 2px;  /* with the 3px edge below, the rim looks equally thick all around */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 3px 0 var(--game-edge), 0 9px 16px -5px rgba(0, 0, 0, .3);
 }
 #root .modes .thumb { background-color: var(--game-pick); }
 #root .modes button[aria-pressed=true] { color: #33215c; }
