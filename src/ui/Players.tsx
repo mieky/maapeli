@@ -1,8 +1,10 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { addPlayer, belongings, change, colorOf, hasPlayed, isPlaying, MAX_NAME, players, playing, removePlayer, switchTo, tidy, type Player } from '../engine/players';
 import { join, sumOf } from '../transfer';
 import { t } from '../i18n';
 import { Sheet } from './Sheet';
+import { DevicesIcon, TransferSheet } from './Transfer';
 
 /** Light enough for dark letters in both looks. */
 const PALETTE = ['#f6cf55', '#f4a261', '#ef8a9b', '#c3a5f0', '#7dbcf2', '#63ccb8', '#a3d36c', '#d3bd9a'];
@@ -17,8 +19,31 @@ export function Face({ player: p }: { player: Player }) {
   );
 }
 
+/** The pages have been seen without the player's face, so its first appearance is still to come. */
+let faceless = false;
+
+/**
+ * Whose turn it is, in the same corner of every page; opens the players.
+ * A name is not the first thing to ask, so on the home page this appears once something has been played.
+ */
+export function Who({ played }: { played?: boolean }) {
+  const shown = played !== false || players().length > 1;
+  const [arriving] = useState(faceless && shown);
+  const [open, setOpen] = useState<'players' | 'transfer' | null>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (played !== undefined) faceless = !shown; }, [played, shown]);
+  if (!shown) return null;
+  return (
+    <>
+      <button ref={button} className={`round-btn who${arriving ? ' arriving' : ''}`} aria-haspopup="dialog" aria-label={`${t.whoPlays} ${playing().name || t.nameless}`} onClick={() => setOpen('players')}><Face player={playing()} /></button>
+      {/* Outside the header, whose looks are not for the sheet */}
+      {open && createPortal(open === 'players' ? <PlayersSheet onTransfer={() => setOpen('transfer')} onClose={() => setOpen(null)} /> : <TransferSheet onClose={() => setOpen(null)} />, button.current!.closest('main')!)}
+    </>
+  );
+}
+
 /** The name of the one playing, a change of player, and new players. */
-export function PlayersSheet({ onClose }: { onClose: () => void }) {
+export function PlayersSheet({ onTransfer, onClose }: { onTransfer: () => void; onClose: () => void }) {
   const me = playing();
   const [name, setName] = useState(me.name);
   const [added, setAdded] = useState<string | null>(null);
@@ -64,6 +89,7 @@ export function PlayersSheet({ onClose }: { onClose: () => void }) {
           <button className="primary" disabled={!tidy(added)}>{t.startPlaying}</button>
         </form>
       )}
+      <button className="secondary send" onClick={onTransfer}><DevicesIcon />{t.transfer}</button>
     </Sheet>
   );
 }

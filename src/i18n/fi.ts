@@ -163,7 +163,7 @@ export const fi = {
   copyByHand: 'Kopioi linkki tästä:',
   haveLink: 'Minulla on jo linkki',
   pasteText: 'Liitä tähän linkki, jonka kopioit toisella laitteella.',
-  fromHomeScreen: 'Pelaatko Koti-valikon kuvakkeesta? Avaa peli siitä ja valitse Palkinnot, Jatka toisella laitteella ja Minulla on jo linkki. Muuten edistyminen tulee vain Safariin.',
+  fromHomeScreen: 'Pelaatko Koti-valikon kuvakkeesta? Avaa peli siitä ja valitse Palkinnot, pelaaja oikeasta yläkulmasta, Jatka toisella laitteella ja Minulla on jo linkki. Muuten edistyminen tulee vain Safariin.',
   pasteLink: 'Liitä linkki',
   whoPlays: 'Kuka pelaa?',
   players: 'Pelaajat',

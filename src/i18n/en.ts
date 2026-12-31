@@ -149,7 +149,7 @@ export const en: Strings = {
   copyByHand: 'Copy the link from here:',
   haveLink: 'I already have a link',
   pasteText: 'Paste the link you copied on the other device.',
-  fromHomeScreen: 'Do you play from the icon on the Home Screen? Open the game from it and choose Trophies, Continue on another device and I already have a link. Otherwise the progress only comes to Safari.',
+  fromHomeScreen: 'Do you play from the icon on the Home Screen? Open the game from it and choose Trophies, the player in the top right corner, Continue on another device and I already have a link. Otherwise the progress only comes to Safari.',
   pasteLink: 'Paste the link',
   whoPlays: 'Who is playing?',
   players: 'Players',

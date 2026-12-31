@@ -9,10 +9,8 @@ import { Confetti } from './Confetti';
 import { continentOutline } from './geo';
 import { ICONS } from './ModeSwitch';
 import { Sheet } from './Sheet';
-import { playing } from '../engine/players';
-import { PlayersSheet } from './Players';
+import { Who } from './Players';
 import { Specials } from './Specials';
-import { DevicesIcon, TransferSheet } from './Transfer';
 
 // 24 x 24 symbols
 const FEATS: Record<Feat, ReactNode> = {
@@ -142,8 +140,6 @@ function TrophySheet({ trophy: x, earned, value, onAim, onClose }: { trophy: Tro
 interface Props { progress: AllProgress; stats: Stats; earned: Earned; special: SpecialProgress; onSpecial: (x: SpecialId) => void; onAim: Aim; onBack: () => void }
 
 export function Trophies({ progress, stats, earned, special, onSpecial, onAim, onBack }: Props) {
-  const [sending, setSending] = useState(false);
-  const [naming, setNaming] = useState(false);
   const [open, setOpen] = useState<Trophy | null>(null);
   // Remembered, so that opening a sheet only has the sheet to draw
   const list = useMemo(() => [
@@ -174,19 +170,14 @@ export function Trophies({ progress, stats, earned, special, onSpecial, onAim, o
     <main className="home trophies">
       <header>
         <button className="round-btn" onClick={onBack} aria-label={t.back}>←</button>
-        <h1 className="ask">
-          <button className="plate" aria-haspopup="dialog" onClick={() => setNaming(true)}>
-            <span>{playing().name || t.whoPlays}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-            {t.medals(medalCount(earned), MEDALS)}
-          </button>
-        </h1>
-        <button className="round-btn send" onClick={() => setSending(true)} aria-haspopup="dialog" aria-label={t.transfer} title={t.transfer}><DevicesIcon /></button>
+        <div className="ask">
+          <span>{t.trophies}</span>
+          <h1>{t.medals(medalCount(earned), MEDALS)}</h1>
+        </div>
+        <Who />
       </header>
       <Specials progress={progress} special={special} stats={stats} earned={earned} onPlay={onSpecial} />
       {list}
-      <button className="secondary send-row" aria-haspopup="dialog" onClick={() => setSending(true)}><DevicesIcon />{t.transfer}</button>
-      {naming && <PlayersSheet onClose={() => setNaming(false)} />}
-      {sending && <TransferSheet onClose={() => setSending(false)} />}
       {open && <TrophySheet trophy={open} earned={earned} value={valueOf(open, progress, stats, earned)} onAim={onAim} onClose={() => setOpen(null)} />}
     </main>
   );

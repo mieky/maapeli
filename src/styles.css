@@ -684,11 +684,10 @@ html:has(.sheet[open]) { overflow: hidden; }
 @media (max-width: 350px) { .special { grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 10px; } .special > svg, .special > b { width: 40px; height: 40px; } .special > svg { padding: 8px; } .special .primary { padding-inline: 14px; } }
 
 /* Continuing on another device */
-.home.trophies .send { margin-left: auto; }
-.send svg, .send-row svg { width: 24px; height: 24px; }
-.send-row { display: flex; align-items: center; justify-content: center; gap: 10px; justify-self: center; align-self: center; padding-inline: 22px; }
+.send { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.send svg { width: 24px; height: 24px; }
 .transfer .sheet-body { gap: 12px; }
-.home .transfer h2 { margin: 0; font-size: 1.6rem; line-height: 1.15; }
+.sheet.transfer h2 { margin: 0; font-size: 1.6rem; line-height: 1.15; }
 .transfer ol { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; }
 .transfer .muted { margin-top: 6px; color: var(--muted); font-size: .92rem; }
 .transfer input { width: 100%; min-height: 48px; padding: 8px 14px; border: 2px solid var(--border-strong); border-radius: 14px; background: var(--paper); color: inherit; font: inherit; }
@@ -700,12 +699,9 @@ html:has(.sheet[open]) { overflow: hidden; }
 .arrival dd { margin: 0; font-weight: 700; }
 
 /* Players */
-.plate { display: block; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; }
-.plate span { display: flex; align-items: center; gap: 4px; font-family: var(--body, system-ui, sans-serif); font-size: 1rem; font-weight: 700; line-height: 1.35; letter-spacing: 0; color: var(--detail); }
-.plate svg { width: 16px; height: 16px; }
 .face { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #17324d; font: 800 1.1rem/1 var(--display); }
 .players .sheet-body { gap: 12px; }
-.home .players h2 { margin: 0; font-size: 1.6rem; line-height: 1.15; }
+.sheet.players h2 { margin: 0; font-size: 1.6rem; line-height: 1.15; }
 .sheet.players ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .players li { display: flex; align-items: center; min-height: 60px; border-radius: 16px; background: var(--paper); }
 .players li.now { flex-wrap: wrap; padding: 10px 14px 6px; gap: 4px 12px; box-shadow: inset 0 0 0 2px var(--detail); }
@@ -749,3 +745,45 @@ html:has(.sheet[open]) { overflow: hidden; }
 .players .leaving strong { font-size: 1.1rem; }
 .players .leaving p { margin: 0; font-size: .95rem; }
 #root .players .leaving .danger { color: var(--bad-text); border-color: var(--bad-text); }
+
+/* The player is in the same corner of every page, the face in line with what is below it */
+#root .round-btn.who { background: none; box-shadow: none; margin-right: -6px; }
+#root .tools:has(.who) { margin-right: 0; }
+.game.progress header { grid-template-columns: auto 1fr auto; }
+.progress header .who { grid-area: 1 / 3; }
+.progress .tabs { grid-column: 1 / -1; }
+@media (min-height: 481px) and (min-width: 1000px) {
+  .game.progress header { grid-template-columns: 1fr clamp(340px, 35.7%, 400px); }
+  .progress header .round-btn.who { grid-area: 1 / 2; justify-self: end; }
+  .progress .tabs { grid-area: 2 / 1; }
+}
+@media (max-height: 480px) {
+  .game.progress header { grid-template-columns: auto auto 1fr auto; }
+  .progress header .who { grid-area: 1 / 4; }
+}
+.sheet { --side: 20px; }
+@media (min-width: 1000px) { .home.trophies header { padding-inline: max(20px, 50vw - 730px); } }
+@media (max-width: 560px) { .home.trophies header { padding-top: calc(7px + env(safe-area-inset-top)); } }
+@media (max-width: 360px) {
+  :is(.trophies, .progress) header .ask h1 { font-size: 1.2rem; white-space: nowrap; }
+  .home.trophies header { gap: 8px; }
+}
+#root .trophies header .who { margin-left: auto; }
+
+/* The whole trophy is seen at once on a phone, also between the bars of Safari: buttons side by side, a smaller medal */
+@media (max-height: 760px) {
+  .trophy .sheet-body:has(> .primary) { grid-template-columns: 1.4fr 1fr; }
+  .trophy .sheet-body:has(> .primary) > :not(.primary, .secondary) { grid-column: 1 / -1; }
+  .trophy .sheet-body > .primary { width: 100%; margin-top: 8px; }
+}
+@media (max-height: 600px) {
+  #root .trophy .coin { width: 68px; height: 68px; }
+  .trophy .sheet-body { gap: 6px; padding-top: 12px; }
+  .home .trophy h2 { font-size: 1.35rem; }
+  .goals li { padding: 3px 0; }
+  .trophy .muted { font-size: .85rem; line-height: 1.3; }
+}
+@media (max-height: 760px) {
+  .trophy .sheet-body { padding-block: 14px calc(12px + env(safe-area-inset-bottom)); }
+  #root .trophy .sheet-body:has(> .primary) > :is(.primary, .secondary) { align-self: stretch; height: auto; min-height: 56px; margin: 6px 0 0; }
+}

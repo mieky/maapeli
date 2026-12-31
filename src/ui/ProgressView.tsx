@@ -6,6 +6,7 @@ import { askable, type Mode } from '../data/modes';
 import { capitalName, countryName, landmarkName, t } from '../i18n';
 import { countCountries, difficult, masteryOf, statusOf, type Progress, type Status } from '../engine/progress';
 import { Flag } from './Country';
+import { Who } from './Players';
 import type { MapId } from './geo';
 import { ModeSwitch } from './ModeSwitch';
 import { MapView, type Mark } from './MapView';
@@ -41,6 +42,7 @@ export function ProgressView({ mode, onMode, progress, onBack, onPractise }: Pro
             <button key={tab.id} className={tab.id === 'world' ? 'all' : undefined} aria-pressed={map === tab.id} onClick={() => { setMap(tab.id); setSelected(null); }}>{tab.name}</button>
           ))}
         </nav>
+        <Who />
       </header>
       <MapView map={map} active={active} marks={marks} focus={null} resetKey={0} hoverNames onTap={([id]) => setSelected(id && id !== selected ? id : null)} onEmpty={() => setSelected(null)} />
       <footer className={selected ? 'with-facts' : undefined}>
