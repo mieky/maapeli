@@ -2,7 +2,7 @@ import { countries, country, regions, SMALL, type Country, type RegionId } from 
 import { landmark } from '../data/landmarks';
 import { geoDistance } from 'd3-geo';
 import { neighboursOf, unclear } from '../data/borders';
-import { APART, smallerThan } from '../data/sizes';
+import { APART, measure, peopleOf, smallerThan, type Measure } from '../data/sizes';
 import { language } from '../data/hello';
 import { withShape } from '../data/shapes';
 import { states } from '../data/states';
@@ -53,6 +53,8 @@ export interface Round {
   special?: 'states' | 'neighbours' | 'shapes' | 'bigger' | 'hello';  // a language by its greeting, US states, a neighbour of the country, the country by its outline, or the largest of a few
   neighbour?: string;        // neighbours and greetings: the right one among the options
   goal?: { trophy: string; tier: number };  // the medal this round aims at
+  by?: Measure;              // sizes: what is compared
+  order?: boolean;           // sizes: all are put in order, the smallest first
   reverse: boolean;          // flags and capitals: from the name to the flag, or from the capital to the country
 }
 
@@ -152,10 +154,24 @@ function byShape(r: Round, id: string, rng: Rng): Round {
 }
 
 /** The asked country is the largest. On the easy level the others are well known and clearly smaller, on the hard one closer in size. */
+const TO_ORDER = 4;
+/** The options from the smallest to the largest. */
+export const inOrder = (r: Round): string[] => { const of = measure(r.by ?? 'area'); return [...r.options].sort((a, b) => of(a) - of(b)); };
 function bySize(r: Round, id: string, rng: Rng): Round {
-  const smaller = shuffle(smallerThan(id, r.level === 'easy' ? APART.easy : APART.hard), rng);
+  const easy = r.level === 'easy';
+  // People less often on the easy level: an area can be guessed from the map, how many live there cannot
+  const by: Measure = rng() < (easy ? 0.3 : 0.5) && smallerThan(id, APART[r.level === 'easy' ? 'easy' : 'hard'], peopleOf).length >= 6 ? 'people' : 'area';
+  if (!easy && rng() < 0.5) {
+    const of = measure(by);
+    const row = [id];
+    for (const c of shuffle(smallerThan(id, APART.order, of), rng)) {
+      if (row.length < TO_ORDER && row.every((x) => Math.max(of(x), of(c.id)) / Math.min(of(x), of(c.id)) >= APART.order[0])) row.push(c.id);
+    }
+    if (row.length === TO_ORDER) return { ...r, by, order: true, options: shuffle(row, rng) };
+  }
+  const smaller = shuffle(smallerThan(id, easy ? APART.easy : APART.hard, measure(by)), rng);
   const candidates = r.level === 'easy' ? [...smaller.filter((c) => c.easy), ...smaller.filter((c) => !c.easy)] : smaller;
-  return { ...r, options: shuffle([id, ...candidates.slice(0, r.level === 'easy' ? 2 : 3).map((c) => c.id)], rng) };
+  return { ...r, by, order: false, options: shuffle([id, ...candidates.slice(0, r.level === 'easy' ? 2 : 3).map((c) => c.id)], rng) };
 }
 
 /** One country where the language is official, among others where it is not. */
@@ -330,6 +346,8 @@ export function mapOf(r: Round): RegionId | 'world' | 'us' {
 export function answer(r: Round, picked: string, rng: Rng = Math.random): Round {
   if (r.phase === 'done') return r;
   const t = target(r);
+  // The whole row is answered at once, as ids with spaces between
+  if (r.order) return finish({ ...r, wrong: picked.split(' ') }, picked === inOrder(r).join(' ') ? 'first' : 'missed', rng);
   if (r.special === 'neighbours' || r.special === 'hello' ? picked === r.neighbour : picked === t || alsoRight(r).includes(picked)) {
     return finish(r, r.phase === 'ask' ? 'first' : 'second', rng);
   }
@@ -362,6 +380,7 @@ export function autoNext(r: Round): number | null {
   // A claim was read already when it was asked
   if (r.mode === 'landmarks' && r.fresh && !isClaim(r.landmark)) return 10000;
   if (r.outcomes[r.index] === 'missed') return 7000;
+  if (r.order) return 5000;
   if (r.mode === 'landmarks') return 4000;
   return r.fresh ? 3500 : 2000;
 }

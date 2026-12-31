@@ -14,7 +14,7 @@ import { landmark, landmarks } from '../src/data/landmarks';
 import { en } from '../src/i18n/en';
 import { fi } from '../src/i18n/fi';
 import { changeLang, pickLang, capitalName, countryName, landmarkFact, landmarkName } from '../src/i18n';
-import { answer, answered, autoNext, cleared, clearedCount, fromMix, plan, surprise, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, startWith, target } from '../src/engine/round';
+import { answer, inOrder, answered, autoNext, cleared, clearedCount, fromMix, plan, surprise, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, startWith, target } from '../src/engine/round';
 import { brutalOpen, brutalShown, difficult, masteryOf, parseProgress, record, statusOf } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
 import { meaning } from '../src/engine/spelling';
@@ -26,7 +26,7 @@ import { askedIn, codeInLink, isOpen, knownIn, openedWith, specialRound, special
 import { states } from '../src/data/states';
 import { withShape } from '../src/data/shapes';
 import { language, languages } from '../src/data/hello';
-import { APART, areaOf as sizeOf } from '../src/data/sizes';
+import { APART, measure } from '../src/data/sizes';
 import { silhouette } from '../src/ui/geo';
 import { neighboursOf, unclear } from '../src/data/borders';
 import { goalOf, goalRound, nearest, NEAR } from '../src/engine/goals';
@@ -1086,16 +1086,35 @@ describe('the largest country', () => {
   it.each(['easy', 'hard'] as const)('%s: the right one is clearly the largest, in figures and as drawn', (level) => {
     const rng = mulberry32(5);
     const [least] = APART[level];
+    const kinds = new Set<string>();
     for (let i = 0; i < 40; i++) {
       let r = specialRound('bigger', {}, level, 15, rng);
       while (!isFinished(r)) {
         const id = target(r);
         expect(new Set(r.options).size).toBe(level === 'easy' ? 3 : 4);
-        for (const x of r.options.filter((o) => o !== id)) expect(sizeOf(id) / sizeOf(x), `${id} ${x}`).toBeGreaterThanOrEqual(least);
-        r = next(answer(r, id, rng), rng);
+        for (const x of r.options.filter((o) => o !== id)) expect(measure(r.by!)(id) / measure(r.by!)(x), `${id} ${x}`).toBeGreaterThanOrEqual(least);
+        kinds.add(`${r.by}${r.order ? ' in order' : ''}`);
+        r = next(answer(r, r.order ? inOrder(r).join(' ') : id, rng), rng);
       }
       expect(r.outcomes.every((o) => o === 'first')).toBe(true);
     }
+    expect([...kinds].sort()).toEqual(level === 'easy' ? ['area', 'people'] : ['area', 'area in order', 'people', 'people in order']);
+  });
+  it('in order: neighbours in the row differ clearly, and any other order is wrong', () => {
+    const rng = mulberry32(9);
+    let n = 0;
+    for (let i = 0; i < 60; i++) for (let r = specialRound('bigger', {}, 'hard', 15, rng); !isFinished(r); ) {
+      if (r.order) {
+        n++;
+        const row = inOrder(r);
+        const of = measure(r.by!);
+        row.slice(1).forEach((x, k) => expect(of(x) / of(row[k]!)).toBeGreaterThanOrEqual(APART.order[0]));
+        const [a, b, ...rest] = row;
+        expect(answer(r, [b, a, ...rest].join(' ')).outcomes.at(-1)).toBe('missed');
+      }
+      r = next(answer(r, target(r), rng), rng);
+    }
+    expect(n).toBeGreaterThan(200);
   });
   it('opens with silver from the capitals of two continents', () => {
     expect(isOpen('bigger', { 'capitals.europe': 2, 'flags.asia': 3 })).toBe(false);
