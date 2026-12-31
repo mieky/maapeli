@@ -4,13 +4,23 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { execSync } from 'node:child_process';
 
-const version = (() => {
-  try { return execSync('git rev-parse --short HEAD').toString().trim(); } catch { return 'dev'; }
+/**
+ * Calendar version from the commits: 26.12.31, and 26.12.31.2 for the second one of that day.
+ * Days are Finnish ones wherever this is built. Needs the whole history (fetch-depth: 0 in CI).
+ */
+const [version, commit] = (() => {
+  try {
+    const git = (args: string) => execSync(`git ${args}`, { env: { ...process.env, TZ: 'Europe/Helsinki' }, maxBuffer: 1 << 26 }).toString().trim();
+    const days = git('log --format=%cd --date=format-local:%Y-%m-%d').split('\n');
+    const [y, m, d] = days[0]!.split('-').map(Number) as [number, number, number];
+    const nth = days.filter((x) => x === days[0]).length;
+    return [`${y % 100}.${m}.${d}${nth > 1 ? `.${nth}` : ''}`, git('rev-parse --short HEAD')];
+  } catch { return ['dev', '']; }
 })();
 
 export default defineConfig({
   base: '/maapeli/',
-  define: { __VERSION__: JSON.stringify(version) },
+  define: { __VERSION__: JSON.stringify(version), __COMMIT__: JSON.stringify(commit) },
   plugins: [
     react(),
     VitePWA({

@@ -120,7 +120,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, kn
           </button>
         )}
       </section>
-      <p className="version"><button onClick={onCredits}>{t.credits}</button> {t.version} {__VERSION__}</p>
+      <p className="version"><button onClick={onCredits}>{t.credits}</button> <span title={__COMMIT__}>{t.version} {__VERSION__}</span></p>
 
       <div className="start">
         <button className="primary" onClick={onStart}>{s.length === ENDLESS ? t.playEndless : t.play(n)}</button>
