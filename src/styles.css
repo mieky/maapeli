@@ -495,3 +495,15 @@ html:has(.sheet[open]) { overflow: hidden; }
   .home:not(.result) { grid-template-rows: auto 1fr auto auto 1fr auto; }
   .home > .modes { align-self: end; }
 }
+
+/* A light touch under the mouse. Not on touch screens, where it would stick after a tap. */
+@media (hover: hover) and (pointer: fine) {
+  button { transition: background-color .15s, border-color .15s, color .15s, filter .15s; }
+  #root :is(.round-btn, .secondary, .summary, .mine button:not(.train), .zoom button, .choices button:not(:disabled)):hover { background-color: color-mix(in srgb, var(--paper), var(--ink) 9%); }
+  #root .tools .round-btn:hover { background-color: color-mix(in srgb, var(--ink) 9%, transparent); }
+  #root .switch button:not([aria-pressed=true]):hover { background-color: color-mix(in srgb, var(--ink) 9%, transparent); }
+  #root :is(.chips, .tabs) button:not([aria-pressed=true], .all):hover { background-color: color-mix(in srgb, var(--ink) 7%, transparent); }
+  #root :is(.chips, .tabs) .all:not([aria-pressed=true]):hover { background-color: color-mix(in srgb, var(--all) 75%, transparent); }
+  #root :is(.primary, .mine .train):not(:disabled):hover { filter: brightness(1.06); }
+  #root .version button:hover { color: var(--ink); }
+}
