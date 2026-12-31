@@ -94,7 +94,13 @@ interface Props {
   onLang: () => void;
 }
 
+/** The home page has been seen without the player's face, so its first appearance is still to come. */
+let faceless = false;
+
 export function Home({ settings: s, onChange, available, onStart, onSurprise, progress, played, known, showBrutal, hardKnown, difficult, onDifficult, onProgress, medals, onTrophies, onCredits, sound, onSound, onLang }: Props) {
+  const faced = played || players().length > 1;
+  const [arriving] = useState(faceless && faced);
+  useEffect(() => { faceless = !faced; }, [faced]);
   const all = s.regions.length === regions.length;
   const toggle = (id: RegionId) => {
     const has = s.regions.includes(id);
@@ -188,7 +194,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
         <h1>{t.gameName} <small title={__COMMIT__} aria-label={`${t.version} ${__VERSION__}`}>{__VERSION__}</small></h1>
         <div className="tools">
           {/* A name is not the first thing to ask: this appears once something has been played */}
-          {(played || players().length > 1) && <button className="round-btn who" aria-haspopup="dialog" aria-label={`${t.whoPlays} ${playing().name || t.nameless}`} onClick={() => setNaming(true)}><Face player={playing()} /></button>}
+          {faced && <button className={`round-btn who${arriving ? ' arriving' : ''}`} aria-haspopup="dialog" aria-label={`${t.whoPlays} ${playing().name || t.nameless}`} onClick={() => setNaming(true)}><Face player={playing()} /></button>}
           {!narrow ? tools : (
             <div className="menu" ref={menu}>
               <button className="round-btn options" aria-expanded={options} onClick={() => setOptions(!options)} aria-label={t.options}><OptionsIcon /></button>
