@@ -641,3 +641,11 @@ html:has(.sheet[open]) { overflow: hidden; }
   .facts { gap: 4px; }
   .facts ul { font-size: .85rem; gap: 0 14px; }
 }
+
+/* Every country right on an endless round */
+.all-right { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+.all-right p { flex: 1 1 260px; }
+.game footer .all-right strong { display: block; color: var(--ok-text); font-size: 1.3rem; line-height: 1.2; }
+.all-right > div:last-child { display: flex; flex: 0 1 auto; gap: 10px; }
+.all-right .secondary { border-width: 2px; }
+@media (max-width: 560px) { .all-right > div:last-child { flex: 1 1 100%; } .game footer .all-right .primary { flex: 1 1 auto; } }

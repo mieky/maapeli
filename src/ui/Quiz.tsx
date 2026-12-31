@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { meaning } from '../engine/spelling';
 import { capitalName, countryName, t } from '../i18n';
-import { target, type Round } from '../engine/round';
+import { cleared, target, type Round } from '../engine/round';
 import { CountryCard, Flag, LandmarkCard, Photo } from './Country';
-import { NextButton, RoundHeader } from './Header';
+import { AllRight, NextButton, RoundHeader } from './Header';
 
 /** Brutal level: no options, the answer is typed. */
 function TypedAnswer({ round: r, onPick }: { round: Round; onPick: (id: string) => void }) {
@@ -34,6 +34,7 @@ export function Quiz({ round: r, onPick, onNext, onExit }: Props) {
   const asked = target(r);
   const flags = r.mode === 'flags';
   const outcome = r.phase === 'done' ? r.outcomes[r.index] : undefined;
+  const won = cleared(r);
   const lastWrong = r.wrong[r.wrong.length - 1];
   const pickFlag = flags && r.reverse;
   const places = r.mode === 'landmarks';
@@ -75,10 +76,10 @@ export function Quiz({ round: r, onPick, onNext, onExit }: Props) {
       <footer className={`is-${outcome ?? r.phase}`} aria-live="polite">
         {r.phase === 'ask' && <p>{r.level === 'brutal' ? t.typeHelp : t.chooseHelp}</p>}
         {r.phase === 'retry' && <p><strong>{wrongText}</strong> {t.oneMoreTry}</p>}
-        {outcome === 'first' && <p><strong>{t.correct}</strong></p>}
+        {outcome === 'first' && !won && <p><strong>{t.correct}</strong></p>}
         {outcome === 'second' && <p><strong>{t.correctSecond}</strong></p>}
         {outcome === 'missed' && <p><strong>{wrongText}</strong> {t.rightAnswer(pickFlag ? countryName(asked) : text(asked))}</p>}
-        {outcome && <NextButton round={r} onNext={onNext} />}
+        {won ? <AllRight round={r} onNext={onNext} onExit={onExit} /> : outcome && <NextButton round={r} onNext={onNext} />}
       </footer>
     </main>
   );

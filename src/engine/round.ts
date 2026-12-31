@@ -34,6 +34,8 @@ export interface Round {
   endless: boolean;
   questions: string[];
   outcomes: Outcome[];       // answered questions, in order
+  lap?: number;              // endless: the first question since every country was last right
+  cleared?: RegionId[];      // endless: continents already right on this lap
   index: number;
   phase: 'ask' | 'retry' | 'done';
   hint: string[];            // on retry: the remaining options, target included
@@ -149,16 +151,46 @@ function prepare(round: Round, rng: Rng): Round {
 /** A mountain on a border belongs to both countries: the other one is never a wrong answer. */
 const alsoRight = (r: Round): string[] => (r.landmark ? landmark(r.landmark).also ?? [] : []);
 
-/** Keeps enough questions queued on an endless round: the longest unasked, with a new country now and then. */
+/** The latest answer for each country, since the whole map was last cleared. */
+function latest(r: Round): Map<string, Outcome> {
+  const from = r.lap ?? 0;
+  return new Map(r.outcomes.slice(from).map((o, i) => [r.questions[from + i] as string, o]));
+}
+
+/**
+ * Keeps enough questions queued on an endless round: first the countries not asked yet, so that the
+ * whole map can be cleared, and then the longest unasked while the last misses wait for their turn.
+ */
 function topUp(r: Round, rng: Rng): Round {
   const questions = [...r.questions];
+  const done = latest(r);
+  const recent = questions.slice(-REPEAT_AFTER);
+  const left = shuffle(pool({ ...r, level: 'hard' }).map((c) => c.id).filter((id) => !done.has(id) && !questions.slice(r.index).includes(id)), rng);
+  // On a new lap the ones just asked come last
+  const fresh = [...left.filter((id) => !recent.includes(id)), ...left.filter((id) => recent.includes(id))];
   while (questions.length - r.index <= REPEAT_AFTER + 1) {
     const asked = [...new Set([...questions].reverse())].reverse();  // by last appearance, oldest first
-    const fresh = shuffle(pool({ ...r, level: 'hard' }).map((c) => c.id).filter((id) => !questions.includes(id)), rng);
-    questions.push(...asked.slice(0, 2), ...fresh.slice(0, 1));
+    questions.push(fresh.shift() ?? asked[0] as string);
   }
   return { ...r, questions };
 }
+
+export type Cleared = RegionId | 'all';
+/**
+ * What the latest answer completed on an endless round: every country on the map, or on all the
+ * chosen ones, right on the first try when last asked. Each continent is told once on a lap.
+ */
+export function cleared(r: Round): Cleared | null {
+  if (!r.endless || r.mix || r.phase !== 'done' || r.outcomes[r.index] !== 'first') return null;
+  const done = latest(r);
+  const all = pool({ ...r, level: 'hard' });
+  if (all.every((c) => done.get(c.id) === 'first')) return 'all';
+  const map = mapOf(r);
+  if (map === 'world' || r.cleared?.includes(map)) return null;
+  return all.every((c) => c.region !== map || done.get(c.id) === 'first') ? map : null;
+}
+/** How many countries that was. */
+export const clearedCount = (r: Round, what: Cleared): number => pool({ ...r, level: 'hard', regions: what === 'all' ? r.regions : [what] }).length;
 
 /** Wrong options for a lesser-known country come from all countries: among famous ones it would stand out. */
 const optionLevel = (r: Round, id: string): Level => (country(id).easy ? r.level : 'hard');
@@ -212,7 +244,8 @@ export function target(r: Round): string {
  */
 export function answered(r: Round): Record<string, Outcome> {
   if (r.mode !== 'find' || r.level !== 'easy') return {};
-  return Object.fromEntries(r.outcomes.flatMap((o, i) => (!r.mix || r.mix[i]?.mode === 'find' ? [[r.questions[i]!, o]] : [])));
+  if (!r.mix) return Object.fromEntries(latest(r));
+  return Object.fromEntries(r.outcomes.flatMap((o, i) => (r.mix?.[i]?.mode === 'find' ? [[r.questions[i]!, o]] : [])));
 }
 
 /** Map to show: one region, or the whole world on the hard level when several are selected. The smallest countries would not be seen on that. */
@@ -239,7 +272,9 @@ export function answer(r: Round, picked: string, rng: Rng = Math.random): Round 
 
 export function next(r: Round, rng: Rng = Math.random): Round {
   const q = r.mix?.[r.index + 1];
-  return prepare({ ...r, ...(q ? { mode: q.mode, level: q.level } : {}), index: r.index + 1, phase: 'ask', hint: [], wrong: [], options: [], landmark: '', reverse: false }, rng);
+  const won = cleared(r);
+  const lap = won === 'all' ? { lap: r.outcomes.length, cleared: [] } : won ? { cleared: [...(r.cleared ?? []), won] } : {};
+  return prepare({ ...r, ...lap, ...(q ? { mode: q.mode, level: q.level } : {}), index: r.index + 1, phase: 'ask', hint: [], wrong: [], options: [], landmark: '', reverse: false }, rng);
 }
 
 export const isFinished = (r: Round) => r.index >= r.questions.length;
@@ -250,7 +285,7 @@ export const isFinished = (r: Round) => r.index >= r.questions.length;
  * phone opens its keyboard only from a tap.
  */
 export function autoNext(r: Round): number | null {
-  if (r.phase !== 'done' || (r.level === 'brutal' && r.mode !== 'find')) return null;
+  if (r.phase !== 'done' || cleared(r) || (r.level === 'brutal' && r.mode !== 'find')) return null;
   if (r.mode === 'landmarks' && r.fresh) return 10000;
   if (r.outcomes[r.index] === 'missed') return 7000;
   if (r.mode === 'landmarks') return 4000;

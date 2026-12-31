@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n';
-import { autoNext, streak, type Round } from '../engine/round';
+import { regions } from '../data';
+import { autoNext, cleared, clearedCount, streak, type Round } from '../engine/round';
+import { Confetti } from './Confetti';
 
 interface Props { round: Round; label: string; title: string; onExit: () => void }
 
@@ -43,5 +45,23 @@ export function NextButton({ round: r, onNext }: { round: Round; onNext: () => v
       {delay !== null && !stopped && <i style={{ animationDuration: `${delay}ms` }} onAnimationEnd={onNext} />}
       <span>{r.endless || r.index + 1 < r.questions.length ? t.next : t.results}</span>
     </button>
+  );
+}
+
+/** Every country right on an endless round: time to celebrate, and then to go on or to stop. */
+export function AllRight({ round: r, onNext, onExit }: { round: Round; onNext: () => void; onExit: () => void }) {
+  const what = cleared(r);
+  if (!what) return null;
+  const where = what === 'all' ? r.regions : [what];
+  const place = r.small ? t.smallOnes : where.length === regions.length ? t.world : where.map((x) => t.regions[x]).join(', ');
+  return (
+    <div className="all-right">
+      <Confetti count={90} />
+      <p><strong>{t.allRight}</strong> {t.clearedAll(place, clearedCount(r, what))}</p>
+      <div>
+        <button className="primary" onClick={onNext}>{t.goOn}</button>
+        <button className="secondary" onClick={onExit}>{t.quit}</button>
+      </div>
+    </div>
   );
 }

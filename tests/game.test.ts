@@ -10,7 +10,7 @@ import { landmark, landmarks } from '../src/data/landmarks';
 import { en } from '../src/i18n/en';
 import { fi } from '../src/i18n/fi';
 import { changeLang, pickLang, capitalName, countryName, landmarkFact, landmarkName } from '../src/i18n';
-import { answer, answered, autoNext, fromMix, plan, surprise, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, target } from '../src/engine/round';
+import { answer, answered, autoNext, cleared, clearedCount, fromMix, plan, surprise, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, target } from '../src/engine/round';
 import { brutalOpen, brutalShown, difficult, masteryOf, parseProgress, record, statusOf } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
 import { meaning } from '../src/engine/spelling';
@@ -589,5 +589,56 @@ describe('facts about countries', () => {
     expect(factsOf('FI').map((f) => f.replace(/\s/g, ' '))).toEqual(['5,6 miljoonaa asukasta, 338 000 km²', 'Kielet: suomi, ruotsi', 'Raha: euro']);
     expect(factsOf('VA')[0]!.replace(/\s/g, ' ')).toBe('900 asukasta, 0,5 km²');
     expect(factsOf('ZA')[1]).toMatch(/ ym\.$/);
+  });
+});
+
+describe('clearing the map on an endless round', () => {
+  const right = (r: ReturnType<typeof startRound>) => answer(r, target(r));
+  it('happens after every country once, when all are right', () => {
+    for (const level of ['easy', 'hard'] as const) {
+      let r = right(startRound({ mode: 'find', level, regions: ['europe'], length: ENDLESS }, {}, mulberry32(2)));
+      let n = 1;
+      while (!cleared(r) && n < 300) { r = right(next(r)); n++; }
+      expect([cleared(r), n, clearedCount(r, 'all'), autoNext(r)]).toEqual(['all', 46, 46, null]);
+      // Going on starts a new lap with a clean map
+      r = next(r);
+      expect(answered(r)).toEqual({});
+      r = right(r); n = 1;
+      while (!cleared(r) && n < 300) { r = right(next(r)); n++; }
+      expect(n).toBeLessThanOrEqual(46 + 6);
+    }
+  });
+  it('waits until the missed ones are right', () => {
+    const rng = mulberry32(8);
+    let r = startRound({ mode: 'find', level: 'easy', regions: ['oceania'], length: ENDLESS }, {}, rng);
+    for (let n = 0; n < 400; n++) {
+      const id = target(r);
+      const wrong = countries.find((c) => c.region === 'oceania' && c.id !== id)!.id;
+      if (n % 7 === 2) r = answer(r, wrong, rng);
+      r = answer(r, id, rng);
+      if (cleared(r)) break;
+      r = next(r, rng);
+      expect(target(r)).not.toBe(id);
+    }
+    expect(cleared(r)).toBe('all');
+    expect(Object.values(answered(r)).every((o) => o === 'first')).toBe(true);
+    expect(Object.keys(answered(r))).toHaveLength(14);
+  });
+  it('tells each continent once, and then all of them', () => {
+    let r = right(startRound({ mode: 'flags', level: 'easy', regions: ['oceania', 'south-america'], length: ENDLESS }, {}, mulberry32(3)));
+    const told: string[] = [];
+    for (let n = 0; n < 60; n++) {
+      const c = cleared(r);
+      if (c) told.push(c);
+      if (c === 'all') break;
+      r = right(next(r));
+    }
+    expect(told).toHaveLength(2);
+    expect(told[1]).toBe('all');
+  });
+  it('is not for rounds of a set length', () => {
+    let r = right(startRound({ mode: 'find', level: 'easy', regions: ['oceania'], length: 5 }, {}, mulberry32(1)));
+    while (r.index < 4) { expect(cleared(r)).toBe(null); r = right(next(r)); }
+    expect(cleared(r)).toBe(null);
   });
 });

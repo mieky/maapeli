@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { countries, GREENLAND } from '../data';
 import { countryName, t } from '../i18n';
-import { answered, mapOf, target, type Round } from '../engine/round';
+import { cleared, answered, mapOf, target, type Round } from '../engine/round';
 import { clue } from './geo';
-import { NextButton, RoundHeader } from './Header';
+import { AllRight, NextButton, RoundHeader } from './Header';
 import { MapView, type Mark } from './MapView';
 
 interface Props {
@@ -18,6 +18,7 @@ export function Game({ round: r, onPick, onNext, onExit }: Props) {
   const [greenlandAt, setGreenlandAt] = useState(-1);  // question where Greenland was tapped
   const map = mapOf(r);
   const outcome = r.phase === 'done' ? r.outcomes[r.index] : undefined;
+  const won = cleared(r);
   const lastWrong = r.wrong[r.wrong.length - 1];
 
   const active = useMemo(() => {
@@ -31,8 +32,9 @@ export function Game({ round: r, onPick, onNext, onExit }: Props) {
     for (const [id, o] of Object.entries(before)) if (active.has(id)) m[id] = `was-${o}`;
     if (lastWrong) m[lastWrong] = 'bad';
     if (outcome) m[asked] = outcome === 'missed' ? 'reveal' : 'ok';
+    if (won) for (const id of active) m[id] = 'ok';  // the whole map green, on every level
     return m;
-  }, [before, active, lastWrong, outcome, asked]);
+  }, [before, active, lastWrong, outcome, asked, won]);
 
   const tap = (ids: string[]) => {
     if (r.phase === 'done') return;
@@ -55,10 +57,10 @@ export function Game({ round: r, onPick, onNext, onExit }: Props) {
       <footer className={`is-${outcome ?? r.phase}`} aria-live="polite">
         {r.phase === 'ask' && <p>{greenlandAt === r.index ? t.greenland : t.askHelp}</p>}
         {r.phase === 'retry' && <p><strong>{t.thatIs(wrongName)}</strong> {lastWrong && t.clue(clue(lastWrong, asked))}</p>}
-        {outcome === 'first' && <p><strong>{t.correct}</strong></p>}
+        {outcome === 'first' && !won && <p><strong>{t.correct}</strong></p>}
         {outcome === 'second' && <p><strong>{t.correctSecond}</strong></p>}
         {outcome === 'missed' && <p><strong>{named ? t.thatIs(wrongName) : t.wrong}</strong> {t.shownInGreen(countryName(asked))}</p>}
-        {outcome && <NextButton round={r} onNext={onNext} />}
+        {won ? <AllRight round={r} onNext={onNext} onExit={onExit} /> : outcome && <NextButton round={r} onNext={onNext} />}
       </footer>
     </main>
   );

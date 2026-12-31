@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { country, regions } from '../data';
 import type { Mode } from '../data/modes';
-import { answer, fromMix, fromQuestions, surprise, ENDLESS, isFinished, next, plan, startRound, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
+import { cleared, answer, fromMix, fromQuestions, surprise, ENDLESS, isFinished, next, plan, startRound, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
 import { loadSettings, saveSettings } from '../engine/settings';
 import { brutalOpen, brutalShown, countCountries, hardCount, difficult, loadAll, record, saveProgress, statusOf, type AllProgress } from '../engine/progress';
 import { loadSeen, saveSeen } from '../engine/seen';
@@ -92,7 +92,8 @@ export function App() {
       const p = record(old, id, outcome, Date.now(), r.level);
       if (!brutalOpen(old, r.mode) && brutalOpen(p, r.mode)) setOpened((o) => [...o, r.mode]);
       const mastered = statusOf(old, id) === 'learning' && statusOf(p, id) === 'known';
-      if (outcome === 'missed') playWrong();
+      if (cleared(r)) playFanfare();
+      else if (outcome === 'missed') playWrong();
       else if (mastered) playMastered();
       else playCorrect(streak(r));
       const all = { ...progress, [r.mode]: p };
