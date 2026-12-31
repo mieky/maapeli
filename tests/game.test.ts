@@ -377,7 +377,7 @@ describe('moving on by itself', () => {
     answer(fromQuestions({ mode, level, regions }, ['FI']), pick);
   it('is quick after a right answer and slower when there is something to look at', () => {
     expect(autoNext(done('flags', 'hard', 'FI'))).toBe(2000);
-    expect(autoNext(done('flags', 'hard', 'SE'))).toBeGreaterThan(3000);
+    expect(autoNext(done('flags', 'hard', 'SE'))).toBe(7000);
     expect(autoNext(done('landmarks', 'hard', 'FI'))).toBeGreaterThan(5000);
   });
   it('waits while the question is open and after typed answers', () => {

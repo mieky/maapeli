@@ -120,6 +120,7 @@ export const fi = {
   credits: 'Tekijät',
   madeBy: 'Vibetys',
   testedBy: 'Pelitestaus',
+  thanksTo: 'Kiitokset',
   sources: 'Liput ja kartta',
   photos: 'Nähtävyyksien kuvat',
   photosText: 'Kuvat ovat Wikimedia Commonsista. Ne on pienennetty peliä varten.',

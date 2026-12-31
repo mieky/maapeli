@@ -105,6 +105,7 @@ export const en: Strings = {
   credits: 'Credits',
   madeBy: 'Vibed by',
   testedBy: 'Playtesting',
+  thanksTo: 'Thanks to',
   sources: 'Flags and map',
   photos: 'Landmark photos',
   photosText: 'The photos are from Wikimedia Commons. They have been made smaller for the game.',

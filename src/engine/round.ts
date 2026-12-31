@@ -211,6 +211,5 @@ export const isFinished = (r: Round) => r.index >= r.questions.length;
  */
 export function autoNext(r: Round): number | null {
   if (r.phase !== 'done' || (r.level === 'brutal' && r.mode !== 'find')) return null;
-  if (r.mode === 'landmarks') return 7000;
-  return r.outcomes[r.index] === 'missed' ? 5000 : 2000;
+  return r.mode === 'landmarks' || r.outcomes[r.index] === 'missed' ? 7000 : 2000;
 }
