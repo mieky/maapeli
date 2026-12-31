@@ -61,6 +61,14 @@ const ThemeIcon = ({ dark }: { dark: boolean }) => (
   </svg>
 );
 
+/** A padlock standing open. */
+const OpenIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="4" y="10.500" width="16" height="11" rx="2.500" fill="currentColor" />
+    <path d="M8 10V6.500a4 4 0 0 1 7.700-1.500" fill="none" stroke="currentColor" strokeWidth="2.500" strokeLinecap="round" />
+  </svg>
+);
+
 const OptionsIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M3 7h9m6 0h3M3 17h3m6 0h9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
@@ -186,6 +194,8 @@ export function Home({ parts, news, next, onOpenAll, settings: s, onChange, avai
   // Each picture shows how things are now; its label tells what a tap does
   const tools = (
     <>
+      {/* Only for as long as there is something to open */}
+      {onOpenAll && <button className="round-btn open-all" onClick={() => { setOptions(false); onOpenAll(); }} aria-label={t.openAll} title={t.openAll}><OpenIcon /></button>}
       <button className="round-btn lang" onClick={onLang} aria-label={t.otherLang.name}>{t.short}</button>
       <button className="round-btn" onClick={() => look(shown === 'dark' ? 'light' : 'dark')} aria-label={shown === 'dark' ? t.toLight : t.toDark}><ThemeIcon dark={shown === 'dark'} /></button>
       <button className="round-btn sound" onClick={onSound} aria-label={sound ? t.soundOn : t.soundOff} aria-pressed={sound}><SoundIcon on={sound} /></button>
@@ -250,8 +260,6 @@ export function Home({ parts, news, next, onOpenAll, settings: s, onChange, avai
           </button>
         )}
       </section> : null}
-
-      {onOpenAll && <button className="open-all" onClick={onOpenAll}>{t.openAll}</button>}
 
       {!wide && start}
     </main>

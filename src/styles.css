@@ -972,15 +972,15 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 /* The next game, still to open */
 .mystery { display: grid; place-items: center; width: 28px; height: 28px; border: 2px dashed currentColor; border-radius: 50%; font-family: var(--display); font-size: 1.05rem; line-height: 1; }
-.open-all { justify-self: center; align-self: center; min-height: 40px; padding: 0 12px; border: 0; background: none; color: var(--detail); font: inherit; font-size: .95rem; font-weight: 600; }
-@media (min-width: 1000px) { .open-all { grid-column: 2; align-self: end; } .first-time.ask-next { margin-top: 0; } }
+#root .tools .round-btn.open-all { padding: 6px; background: #ffc93c content-box; color: #17304a; }
+#root .tools .open-all svg { width: 21px; height: 21px; }
+@media (min-width: 1000px) { .first-time.ask-next { margin-top: 0; } }
 .news svg { justify-self: center; width: 52px; height: 52px; padding: 11px; border-radius: 16px; background: var(--game, #6a3fc8); fill: #fff; animation: arrive .5s .15s cubic-bezier(.2, 1.3, .4, 1) both; }
 .news:has(svg) em { color: inherit; font-size: 1.1rem; font-weight: 700; }
 #root .modes button[aria-disabled=true] { flex-grow: .8; color: #fff; opacity: 1; }
 #root .modes button[aria-disabled=true] .label { opacity: .85; }
 .first-time { text-wrap: balance; }
 @media (max-width: 560px) and (max-height: 700px) {
-  .open-all { min-height: 32px; margin-block: -4px; }
   /* A medal and a new game are enough for one page */
   .result:has(.won li):has(.news svg) .retry { display: none; }
 }
