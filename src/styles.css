@@ -283,8 +283,10 @@ h1, h2, .primary { font-family: var(--display); }
 /* iPad on its side and computers: the map on the left, choices on the right */
 @media (min-width: 1000px) {
   .home:not(.result) { max-width: 1500px; min-height: min(100dvh, 1100px); display: grid; grid-template-columns: 1fr clamp(340px, 35.7%, 400px); grid-template-rows: auto auto auto auto 1fr auto; column-gap: 40px; }
-  .home:not(.result) header, .version { grid-column: 1 / -1; }
-  .version { grid-row: 6; padding-bottom: 8px; }
+  .home:not(.result) header { grid-column: 1 / -1; }
+  /* In line with both edges of the buttons above it */
+  .version { grid-area: 6 / 2; display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; }
+  .version button { padding: 0; }
   /* The map fills the height; the continents below it end on the same line as the group on the right */
   .where { grid-column: 1; grid-row: 2 / 6; display: flex; flex-direction: column; }
   .where .world { flex: 1 1 0; min-height: 220px; }
