@@ -119,6 +119,15 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
   const wide = useMedia('(min-width: 1000px)');
   const [changing, setChanging] = useState(false);
   const [options, setOptions] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!options) return;
+    const outside = (e: Event) => { if (!menu.current?.contains(e.target as Node)) setOptions(false); };
+    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOptions(false); menu.current?.querySelector('button')?.focus(); } };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); };
+  }, [options]);
   const look = (to: 'light' | 'dark') => { changeTheme(to); setShown(theme()); };
   const locked = t.brutalLocked(hardKnown, brutalGoal(s.mode));
   const levelTexts = { easy: t.easyText, hard: t.hardText, brutal: t.brutalText };
@@ -174,16 +183,24 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
     </div>
   );
   const version = <p className="version"><button onClick={onCredits}>{t.about}</button> <span title={__COMMIT__}>{t.version} {__VERSION__}</span></p>;
+  const tools = (
+    <>
+      <button className="round-btn lang" lang={t.otherLang.id} onClick={onLang} aria-label={t.otherLang.name}>{t.otherLang.short}</button>
+      <button className="round-btn" onClick={() => look(shown === 'dark' ? 'light' : 'dark')} aria-label={shown === 'dark' ? t.toLight : t.toDark}><ThemeIcon dark={shown === 'dark'} /></button>
+      <button className="round-btn sound" onClick={onSound} aria-label={sound ? t.soundOn : t.soundOff} aria-pressed={sound}><SoundIcon on={sound} /></button>
+    </>
+  );
   return (
     <main className="home">
       <header>
         <h1>{t.gameName}</h1>
         <div className="tools">
-          {narrow ? <button className="round-btn options" aria-haspopup="dialog" onClick={() => setOptions(true)} aria-label={t.options}><OptionsIcon /></button> : (<>
-            <button className="round-btn lang" lang={t.otherLang.id} onClick={onLang} aria-label={t.otherLang.name}>{t.otherLang.short}</button>
-            <button className="round-btn" onClick={() => look(shown === 'dark' ? 'light' : 'dark')} aria-label={shown === 'dark' ? t.toLight : t.toDark}><ThemeIcon dark={shown === 'dark'} /></button>
-            <button className="round-btn sound" onClick={onSound} aria-label={sound ? t.soundOn : t.soundOff} aria-pressed={sound}><SoundIcon on={sound} /></button>
-          </>)}
+          {!narrow ? tools : (
+            <div className="menu" ref={menu}>
+              <button className="round-btn options" aria-expanded={options} onClick={() => setOptions(!options)} aria-label={t.options}><OptionsIcon /></button>
+              {options && <div className="menu-box"><div>{tools}</div>{version}</div>}
+            </div>
+          )}
         </div>
       </header>
 
@@ -227,17 +244,6 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
       {!narrow && version}
 
       {!wide && start}
-
-      {narrow && options && (
-        <Sheet label={t.options} closeText={t.close} onClose={() => setOptions(false)}>
-          <section className="settings">
-            <div><h2>{t.sounds}</h2><Switch className="sound" label={t.sounds} value={sound ? 'on' : 'off'} onPick={(v) => { if ((v === 'on') !== sound) onSound(); }} options={[{ id: 'on', content: t.on }, { id: 'off', content: t.off }]} /></div>
-            <div><h2>{t.look}</h2><Switch label={t.look} value={shown} onPick={look} options={[{ id: 'light', content: t.light }, { id: 'dark', content: t.dark }]} /></div>
-            <div><h2>{t.language}</h2><Switch label={t.language} value={t.otherLang.id === 'en' ? 'fi' : 'en'} onPick={(v) => { if (v === t.otherLang.id) onLang(); }} options={[{ id: 'fi', content: 'Suomi' }, { id: 'en', content: 'English' }]} /></div>
-          </section>
-          {version}
-        </Sheet>
-      )}
     </main>
   );
 }

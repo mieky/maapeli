@@ -605,3 +605,14 @@ html:has(.sheet[open]) { overflow: hidden; }
 .progress footer .train { min-width: 164px; }
 .progress footer .train small { display: block; font-size: .8rem; font-weight: 600; line-height: 1.2; }
 #root .progress footer .train:disabled { background: color-mix(in srgb, var(--line) 40%, var(--paper)); color: var(--muted); box-shadow: none; transform: none; cursor: default; }
+
+/* The seldom-used buttons on a phone open right below their icon */
+.menu { position: relative; }
+.menu-box { position: absolute; z-index: 5; top: calc(100% + 4px); right: 8px; padding: 6px 10px 2px; border-radius: 18px; background: var(--paper); box-shadow: 0 2px 4px rgba(8, 22, 34, .18), 0 12px 28px -6px rgba(8, 22, 34, .45); transform-origin: calc(100% - 16px) 0; animation: unfold .16s ease-out; }
+.menu-box > div { display: flex; justify-content: space-between; gap: 8px; }
+.menu-box .version { margin: 0; white-space: nowrap; border-top: 1px solid var(--line); }
+#root .tools .options[aria-expanded=true] { background: var(--paper); color: var(--ink); }
+#root .menu-box .round-btn:active { background: var(--sea); }
+.home > header:has(.menu-box) { position: relative; z-index: 3; }
+@keyframes unfold { from { opacity: 0; transform: scale(.85); } }
+@media (prefers-reduced-motion: reduce) { .menu-box { animation: none; } }
