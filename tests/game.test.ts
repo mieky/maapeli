@@ -406,6 +406,9 @@ describe('languages', () => {
     expect(pickLang(null, ['fil-PH'])).toBe('en');
     expect(pickLang('en', ['fi'])).toBe('en');
     expect(pickLang('xx', ['fi'])).toBe('fi');
+    // A shared English link opens in English, unless the player has chosen otherwise
+    expect(pickLang(null, ['fi'], true)).toBe('en');
+    expect(pickLang('fi', ['en'], true)).toBe('fi');
   });
   it('switches on the fly, typed answers included', () => {
     changeLang('en');

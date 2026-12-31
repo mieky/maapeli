@@ -1,8 +1,10 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { execSync } from 'node:child_process';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 /**
  * Calendar version from the commits: 26.12.5 is the fifth one of December 2026.
@@ -17,11 +19,66 @@ const [version, commit] = (() => {
   } catch { return ['dev', '']; }
 })();
 
+const SITE = 'https://mieky.github.io/maapeli/';
+const PAGES = {
+  fi: {
+    url: SITE, image: 'share.jpg', locale: 'fi_FI', name: 'Maapeli', title: 'Maapeli: opi maailman maat',
+    text: 'Löydä maat kartalta, tunnista liput, pääkaupungit ja nähtävyydet, ja kerää palkintoja.',
+    alt: 'Maapelin maailmankartta, jossa osatut maat hohtavat pronssina, hopeana ja kultana',
+  },
+  en: {
+    url: `${SITE}en/`, image: 'share-en.jpg', locale: 'en_GB', name: 'Countries', title: 'Countries: learn the world',
+    text: 'Find countries on the map, learn flags, capitals and landmarks, and win trophies.',
+    alt: 'The world map of the game, with the countries already learned in bronze, silver and gold',
+  },
+};
+/** Title and link preview. Previews need full addresses. */
+const pageInfo = (p: (typeof PAGES)['fi']) => `<title>${p.name}</title>
+    <meta name="description" content="${p.text}" />
+    <link rel="canonical" href="${p.url}" />
+    <link rel="alternate" hreflang="fi" href="${PAGES.fi.url}" />
+    <link rel="alternate" hreflang="en" href="${PAGES.en.url}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="${p.name}" />
+    <meta property="og:title" content="${p.title}" />
+    <meta property="og:description" content="${p.text}" />
+    <meta property="og:url" content="${p.url}" />
+    <meta property="og:locale" content="${p.locale}" />
+    <meta property="og:image" content="${SITE}${p.image}" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="${p.alt}" />
+    <meta name="twitter:card" content="summary_large_image" />`;
+
+/** Services that show link previews do not run the page, so English has an address and a page of its own: the same game with other texts here. */
+const bothLanguages = (): Plugin => {
+  let out = 'dist';
+  const swap = (html: string, from: string, to: string) => {
+    if (!html.includes(from)) throw new Error(`index.html has no ${from.slice(0, 60)}`);
+    return html.replace(from, () => to);
+  };
+  return {
+    name: 'both-languages',
+    configResolved(c) { out = join(c.root, c.build.outDir); },
+    transformIndexHtml: { order: 'pre', handler: (html) => swap(html, '<!--page-info-->', pageInfo(PAGES.fi)) },
+    writeBundle() {
+      let html = readFileSync(join(out, 'index.html'), 'utf8');
+      html = swap(html, pageInfo(PAGES.fi), pageInfo(PAGES.en));
+      html = swap(html, '<html lang="fi"', '<html lang="en"');
+      html = swap(html, 'apple-mobile-web-app-title" content="Maapeli"', 'apple-mobile-web-app-title" content="Countries"');
+      mkdirSync(join(out, 'en'), { recursive: true });
+      writeFileSync(join(out, 'en/index.html'), html);
+    },
+  };
+};
+
 export default defineConfig({
   base: '/maapeli/',
   define: { __VERSION__: JSON.stringify(version), __COMMIT__: JSON.stringify(commit) },
   plugins: [
     react(),
+    bothLanguages(),
     VitePWA({
       // 'prompt': a new worker waits until src/ui/update.ts activates it on the home screen
       registerType: 'prompt',
