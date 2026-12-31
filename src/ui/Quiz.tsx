@@ -1,8 +1,10 @@
+import { isClaim } from '../data/modes';
+import { triviaOf } from '../i18n/facts';
 import { useState, type FormEvent } from 'react';
 import { meaning } from '../engine/spelling';
 import { capitalName, countryName, t } from '../i18n';
 import { cleared, target, type Round } from '../engine/round';
-import { CountryCard, Flag, LandmarkCard, Photo } from './Country';
+import { ClaimCard, CountryCard, Flag, LandmarkCard, Photo } from './Country';
 import { AllRight, NextButton, RoundHeader } from './Header';
 
 /** Brutal level: no options, the answer is typed. */
@@ -41,7 +43,8 @@ export function Quiz({ round: r, onPick, onNext, onExit }: Props) {
   const pickCapital = r.mode === 'capitals' && !r.reverse;
   const text = (id: string) => (pickCapital ? capitalName(id) : countryName(id));
 
-  const [label, title] = places ? [t.landmark, t.whereIsThis] : flags
+  const claim = places && isClaim(r.landmark);
+  const [label, title] = claim ? [t.claim, t.whichCountry] : places ? [t.landmark, t.whereIsThis] : flags
     ? r.reverse ? [t.pickFlag, countryName(asked)] : [t.flag, t.whoseFlag]
     : r.reverse ? [t.whoseCapital, capitalName(asked)] : [t.whatCapital, countryName(asked)];
 
@@ -58,7 +61,8 @@ export function Quiz({ round: r, onPick, onNext, onExit }: Props) {
       <div className="board">
         {/* Fixed height, so the choices stay put when the card replaces the flag */}
         <div className="stage">
-          {places ? (outcome ? <LandmarkCard id={r.landmark} /> : <Photo key={r.landmark} id={r.landmark} />)
+          {claim ? (outcome ? <ClaimCard id={asked} /> : <p className="claim" key={asked}>{triviaOf(asked)}</p>)
+            : places ? (outcome ? <LandmarkCard id={r.landmark} /> : <Photo key={r.landmark} id={r.landmark} />)
             : outcome ? <CountryCard id={asked} /> : r.reverse ? <span className="unknown" aria-hidden="true">?</span> : <Flag id={asked} />}
         </div>
         {r.level === 'brutal' ? <TypedAnswer key={r.index} round={r} onPick={onPick} /> : (

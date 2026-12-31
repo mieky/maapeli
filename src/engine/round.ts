@@ -1,6 +1,6 @@
 import { country, regions, SMALL, type Country, type RegionId } from '../data';
-import { landmark, landmarksIn } from '../data/landmarks';
-import { askable, identical, lookalikes, modes, type Mode } from '../data/modes';
+import { landmark } from '../data/landmarks';
+import { isClaim, thingsAbout, askable, identical, lookalikes, modes, type Mode } from '../data/modes';
 import { statusOf, type Progress } from './progress';
 import { sample, shuffle, type Rng } from './shuffle';
 
@@ -41,7 +41,7 @@ export interface Round {
   hint: string[];            // on retry: the remaining options, target included
   wrong: string[];           // wrong picks for the current question; '' = no known country
   options: string[];         // flags and capitals: the choices, target included
-  landmark: string;          // landmarks: which one of the country's is shown
+  landmark: string;          // landmarks: which one of the country's is shown, or the country's own id for a claim about it
   fresh?: boolean;           // new to the player: a landmark not seen before, or a country not right last time
   reverse: boolean;          // flags and capitals: from the name to the flag, or from the capital to the country
 }
@@ -92,7 +92,7 @@ const LONG_MIX = 150;
 /**
  * "Mix it up": all games mixed, from the chosen continents. Each country comes once, and again in
  * another game only when there are too few of them. A small continent may give fewer questions than wanted.
- * Hardly any of the smallest countries has a landmark, so with them that game is left out.
+ * With the smallest countries the trivia game is left out: hardly any of them has a landmark.
  */
 export function surprise(progress: Record<Mode, Progress>, levelOf: (m: Mode) => Level, wanted: number, where: RegionId[] = regions, rng: Rng = Math.random, small = false): Round {
   const games = small ? modes.filter((m) => m !== 'landmarks') : modes;
@@ -128,7 +128,7 @@ const MAX_LOOKALIKES = 3;
 function prepare(round: Round, rng: Rng): Round {
   const id = round.questions[round.index];
   if (round.mode === 'find' || id === undefined) return round;
-  const r = round.mode === 'landmarks' ? { ...round, landmark: (sample(landmarksIn(id), 1, rng)[0]?.id ?? '') } : round;
+  const r = round.mode === 'landmarks' ? { ...round, landmark: (sample(thingsAbout(id), 1, rng)[0] ?? '') } : round;
   const flags = r.mode === 'flags';
   if (r.level === 'brutal') return { ...r, reverse: r.mode === 'capitals' && rng() < 0.5 };
   const similar = flags ? lookalikes(id) : [];
@@ -149,7 +149,7 @@ function prepare(round: Round, rng: Rng): Round {
 }
 
 /** A mountain on a border belongs to both countries: the other one is never a wrong answer. */
-const alsoRight = (r: Round): string[] => (r.landmark ? landmark(r.landmark).also ?? [] : []);
+const alsoRight = (r: Round): string[] => (r.landmark && !isClaim(r.landmark) ? landmark(r.landmark).also ?? [] : []);
 
 /** The latest answer for each country, since the whole map was last cleared. */
 function latest(r: Round): Map<string, Outcome> {
@@ -286,7 +286,8 @@ export const isFinished = (r: Round) => r.index >= r.questions.length;
  */
 export function autoNext(r: Round): number | null {
   if (r.phase !== 'done' || cleared(r) || (r.level === 'brutal' && r.mode !== 'find')) return null;
-  if (r.mode === 'landmarks' && r.fresh) return 10000;
+  // A claim was read already when it was asked
+  if (r.mode === 'landmarks' && r.fresh && !isClaim(r.landmark)) return 10000;
   if (r.outcomes[r.index] === 'missed') return 7000;
   if (r.mode === 'landmarks') return 4000;
   return r.fresh ? 3500 : 2000;

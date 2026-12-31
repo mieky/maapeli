@@ -1,5 +1,5 @@
 import { countries } from '.';
-import { landmarks } from './landmarks';
+import { landmarksIn } from './landmarks';
 
 export type Mode = 'find' | 'flags' | 'capitals' | 'landmarks';
 export const modes: Mode[] = ['find', 'flags', 'capitals', 'landmarks'];
@@ -7,10 +7,17 @@ export const modes: Mode[] = ['find', 'flags', 'capitals', 'landmarks'];
 /** The capital of these is internationally disputed, so it is not asked. */
 export const NO_CAPITAL = ['IL', 'PS'];
 
-const withLandmark = new Set(landmarks.map((l) => l.country));
+/** What is told about these is true of some neighbours too: shown on the progress page, but not asked. */
+const NO_CLAIM = ['SO', 'SB'];
+/**
+ * The trivia game (`landmarks` in the code and in what is saved, after its first half) asks about photos of
+ * landmarks and about claims. A claim goes by the id of its country, a landmark by its own.
+ */
+export const thingsAbout = (id: string): string[] => [...landmarksIn(id).map((l) => l.id), ...(NO_CLAIM.includes(id) ? [] : [id])];
+export const isClaim = (thing: string): boolean => /^[A-Z]{2}$/.test(thing);
 export const askable = (mode: Mode) =>
   mode === 'capitals' ? countries.filter((c) => !NO_CAPITAL.includes(c.id))
-    : mode === 'landmarks' ? countries.filter((c) => withLandmark.has(c.id))
+    : mode === 'landmarks' ? countries.filter((c) => thingsAbout(c.id).length > 0)
     : countries;
 
 /** Flags that look alike: good wrong options on the hard level, avoided on the easy one. */

@@ -5,7 +5,7 @@ import { merge, pack, unpack } from '../src/move';
 import { chime } from '../src/ui/sound';
 import { countries, regions, SMALL } from '../src/data';
 import fs from 'node:fs';
-import { askable, identical, lookalikes, modes, NO_CAPITAL } from '../src/data/modes';
+import { askable, isClaim, thingsAbout, identical, lookalikes, modes, NO_CAPITAL } from '../src/data/modes';
 import { landmark, landmarks } from '../src/data/landmarks';
 import { en } from '../src/i18n/en';
 import { fi } from '../src/i18n/fi';
@@ -381,9 +381,9 @@ describe('landmarks', () => {
     const rng = mulberry32(8);
     const shown = new Set<string>();
     let r = startRound({ mode: 'landmarks', level, regions, length: ENDLESS }, {}, rng);
-    for (let i = 0; i < 400; i++) {
-      const l = landmark(r.landmark);
-      shown.add(l.id);
+    for (let i = 0; i < 900; i++) {
+      shown.add(r.landmark);
+      const l = isClaim(r.landmark) ? { country: r.landmark, also: [] } : landmark(r.landmark);
       expect(l.country).toBe(target(r));
       expect(r.reverse).toBe(false);
       expect(new Set(r.options).size).toBe(level === 'easy' ? 3 : 6);
@@ -391,7 +391,7 @@ describe('landmarks', () => {
       for (const x of l.also ?? []) expect(r.options).not.toContain(x);
       r = next(answer(r, target(r), rng), rng);
     }
-    expect(shown.size).toBeGreaterThan(landmarks.length * 0.9);
+    expect(shown.size).toBeGreaterThan(askable('landmarks').flatMap((c) => thingsAbout(c.id)).length * 0.85);
   });
   it('a mountain on a border is right with either country', () => {
     const r = fromQuestions({ mode: 'landmarks', level: 'brutal', regions }, ['NP'], mulberry32(1));
@@ -442,8 +442,10 @@ describe('moving on by itself', () => {
     expect(autoNext(done('flags', 'hard', 'SE'))).toBe(7000);
     expect(autoNext(done('landmarks', 'hard', 'FI'))).toBe(4000);
     expect(autoNext(done('landmarks', 'hard', 'SE'))).toBe(7000);
-    expect(autoNext({ ...done('landmarks', 'hard', 'FI'), fresh: true })).toBe(10000);
-    expect(autoNext({ ...done('landmarks', 'hard', 'SE'), fresh: true })).toBe(10000);
+    expect(autoNext({ ...done('landmarks', 'hard', 'FI'), landmark: 'olavinlinna', fresh: true })).toBe(10000);
+    expect(autoNext({ ...done('landmarks', 'hard', 'FI'), landmark: 'FI', fresh: true })).toBe(4000);
+    expect(autoNext({ ...done('landmarks', 'hard', 'SE'), landmark: 'olavinlinna', fresh: true })).toBe(10000);
+    expect(autoNext({ ...done('landmarks', 'hard', 'SE'), landmark: 'FI', fresh: true })).toBe(7000);
     expect(autoNext({ ...done('flags', 'hard', 'FI'), fresh: true })).toBe(3500);
     expect(autoNext({ ...done('flags', 'hard', 'SE'), fresh: true })).toBe(7000);
   });
@@ -640,5 +642,24 @@ describe('clearing the map on an endless round', () => {
     let r = right(startRound({ mode: 'find', level: 'easy', regions: ['oceania'], length: 5 }, {}, mulberry32(1)));
     while (r.index < 4) { expect(cleared(r)).toBe(null); r = right(next(r)); }
     expect(cleared(r)).toBe(null);
+  });
+});
+
+describe('claims', () => {
+  it('never give the country away by its name', () => {
+    for (const lang of ['en', 'fi'] as const) {
+      changeLang(lang);
+      for (const c of countries) {
+        // Finnish inflects, so the beginning of the name is enough
+        const name = countryName(c.id).toLowerCase();
+        const stem = lang === 'fi' && name.length > 5 ? name.slice(0, -1) : name;
+        expect(triviaOf(c.id).toLowerCase(), c.id).not.toContain(stem);
+      }
+    }
+  });
+  it('are asked about nearly every country, some with photos too', () => {
+    expect(askable('landmarks').length).toBeGreaterThan(190);
+    expect(thingsAbout('FI')).toEqual(['olavinlinna', 'FI']);
+    expect(thingsAbout('SO')).toEqual([]);
   });
 });

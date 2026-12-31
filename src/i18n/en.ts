@@ -12,13 +12,13 @@ const easyTexts: Record<Mode, string> = {
   find: 'Best-known countries first, two tries and a hint',
   flags: 'Best-known countries first, three options',
   capitals: 'Best-known countries first, three options',
-  landmarks: 'Best-known countries first, three options',
+  landmarks: 'Photos and claims, best-known countries first',
 };
 const hardTexts: Record<Mode, string> = {
   find: 'All countries, one try',
   flags: 'All countries, flags that look alike',
   capitals: 'All countries, six options',
-  landmarks: 'All landmarks, six options',
+  landmarks: 'All countries, six options',
 };
 const brutalTexts: Record<Mode, string> = {
   find: 'A map without borders, one try',
@@ -60,7 +60,7 @@ export const en: Strings = {
   capitals: capitalNames as Record<string, string>,
   landmarks: landmarkTexts as Record<string, string[]>,
   regions: { europe: 'Europe', asia: 'Asia', africa: 'Africa', 'north-america': 'North and Central America', 'south-america': 'South America', oceania: 'Oceania' },
-  modes: { find: 'Map', flags: 'Flags', capitals: 'Capitals', landmarks: 'Landmarks' },
+  modes: { find: 'Map', flags: 'Flags', capitals: 'Capitals', landmarks: 'Trivia' },
   gameName: 'Countries',
   short: 'EN',
   otherLang: { id: 'fi', name: 'Suomeksi' },
@@ -118,6 +118,8 @@ export const en: Strings = {
   flag: 'Flag',
   capital: 'Capital',
   landmark: 'Landmark',
+  claim: 'Did you know?',
+  whichCountry: 'Which country is it?',
   whereIsThis: 'Which country is this in?',
   about: 'About',
   options: 'Settings',
@@ -169,7 +171,7 @@ export const en: Strings = {
   playing: 'Playing',
   feats,
   tiers: tierNames,
-  masters: { find: 'Map master', flags: 'Flag master', capitals: 'Capital master', landmarks: 'Landmark master', platinum: 'Grand master' },
+  masters: { find: 'Map master', flags: 'Flag master', capitals: 'Capital master', landmarks: 'Trivia master', platinum: 'Grand master' },
   finishing: 'Finishing the game',
   finishGame: 'Finish the game: win gold in it on every continent.',
   finishAll: 'Finish every game: win gold in every other trophy.',
@@ -179,7 +181,7 @@ export const en: Strings = {
   golds: (n, total) => `${n}/${total} gold`,
   nextTier: (tier, n, goal) => `${tierNames[tier]}: ${n}/${goal}`,
   trophyHow: {
-    find: 'Find the countries on the map.', flags: 'Match countries and flags.', capitals: 'Match countries and capitals.', landmarks: 'Tell the country from its landmark.',
+    find: 'Find the countries on the map.', flags: 'Match countries and flags.', capitals: 'Match countries and capitals.', landmarks: 'Tell the country from a photo or a claim.',
     rounds: 'Play rounds to the end. A round needs at least five answers.',
     perfect: 'Get a whole round right on the first try. A round needs at least five answers.',
     bestStreak: 'Answer right many times in a row in one round. A country found on the second try counts too.',

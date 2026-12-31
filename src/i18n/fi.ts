@@ -19,19 +19,19 @@ const regionNames: Record<RegionId, string> = {
 };
 
 const directions: Record<Direction, string> = { north: 'pohjoisempana', south: 'etelämpänä', east: 'idempänä', west: 'lännempänä' };
-const modeNames: Record<Mode, string> = { find: 'Kartta', flags: 'Liput', capitals: 'Pääkaupungit', landmarks: 'Nähtävyydet' };
+const modeNames: Record<Mode, string> = { find: 'Kartta', flags: 'Liput', capitals: 'Pääkaupungit', landmarks: 'Tietovisa' };
 const number = (n: number, decimals = 0) => n.toLocaleString('fi-FI', { maximumFractionDigits: decimals });
 const easyTexts: Record<Mode, string> = {
   find: 'Tutuimmat maat ensin, kaksi yritystä ja vihje',
   flags: 'Tutuimmat maat ensin, kolme vaihtoehtoa',
   capitals: 'Tutuimmat maat ensin, kolme vaihtoehtoa',
-  landmarks: 'Tutuimmat maat ensin, kolme vaihtoehtoa',
+  landmarks: 'Kuvia ja väitteitä, tutuimmat maat ensin',
 };
 const hardTexts: Record<Mode, string> = {
   find: 'Kaikki maat, yksi yritys',
   flags: 'Kaikki maat, samannäköisiä lippuja',
   capitals: 'Kaikki maat, kuusi vaihtoehtoa',
-  landmarks: 'Kaikki nähtävyydet, kuusi vaihtoehtoa',
+  landmarks: 'Kaikki maat, kuusi vaihtoehtoa',
 };
 
 const feats: Record<Feat, { name: string; text: string }> = {
@@ -133,6 +133,8 @@ export const fi = {
   flag: 'Lippu',
   capital: 'Pääkaupunki',
   landmark: 'Nähtävyys',
+  claim: 'Tiesitkö?',
+  whichCountry: 'Mistä maasta on kyse?',
   whereIsThis: 'Missä maassa tämä on?',
   about: 'Tietoa',
   options: 'Asetukset',
@@ -185,7 +187,7 @@ export const fi = {
   feats,
   tiers: ['', 'Pronssi', 'Hopea', 'Kulta', 'Platina'],
   /** For finishing a whole game, and all of Maapeli. */
-  masters: { find: 'Kartan mestari', flags: 'Lippujen mestari', capitals: 'Pääkaupunkien mestari', landmarks: 'Nähtävyyksien mestari', platinum: 'Maapelin mestari' } as Record<Mode | 'platinum', string>,
+  masters: { find: 'Kartan mestari', flags: 'Lippujen mestari', capitals: 'Pääkaupunkien mestari', landmarks: 'Tietovisan mestari', platinum: 'Maapelin mestari' } as Record<Mode | 'platinum', string>,
   finishing: 'Pelin läpäisy',
   finishGame: 'Läpäise peli: ansaitse siitä kultaa jokaisessa maanosassa.',
   finishAll: 'Läpäise koko Maapeli: ansaitse kultaa kaikista muista palkinnoista.',
@@ -196,7 +198,7 @@ export const fi = {
   nextTier: (tier: number, n: number, goal: number) => `${towards[tier]} ${n}/${goal}`,
   /** A trophy looked at up close: what counts, how much of it each medal takes, and what is missing. */
   trophyHow: {
-    find: 'Löydä maat kartalta.', flags: 'Tunnista maat ja liput.', capitals: 'Yhdistä maat ja pääkaupungit.', landmarks: 'Tunnista maat nähtävyyksistä.',
+    find: 'Löydä maat kartalta.', flags: 'Tunnista maat ja liput.', capitals: 'Yhdistä maat ja pääkaupungit.', landmarks: 'Tunnista maat kuvista ja väitteistä.',
     rounds: 'Pelaa kierroksia loppuun asti. Kierroksessa pitää olla vähintään viisi vastausta.',
     perfect: 'Vastaa koko kierros oikein ensimmäisellä yrityksellä. Kierroksessa pitää olla vähintään viisi vastausta.',
     bestStreak: 'Vastaa oikein monta kertaa peräkkäin saman kierroksen aikana. Toisella yrityksellä löytynyt maa käy myös.',

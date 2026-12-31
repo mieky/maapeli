@@ -4,7 +4,7 @@ A browser game for learning the countries of the world, made for kids and touch 
 
 **Play: https://maapeli.mike.fi/**
 
-- Four games: find the country on the map, recognise its flag, know its capital, tell where a landmark is
+- Four games: find the country on the map, recognise its flag, know its capital, and trivia: tell the country from a photo of a landmark or a claim (sources in `scripts/trivia-sources.json`)
 - "Mix it up": all games in one round
 - One continent at a time or the whole world
 - Easy level (starts from the best-known countries and widens gradually, a hint and a second try), hard level (all 197 countries, one try) and brutal level (a map without borders, typed answers; opens by playing on hard)

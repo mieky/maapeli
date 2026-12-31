@@ -48,7 +48,7 @@ export function ProgressView({ mode, onMode, progress, onBack, onPractise }: Pro
           ? (
             <div className="about">
               <Flag id={selected} alt="" />
-              <p><strong>{countryName(selected)}</strong>{mode === 'landmarks' ? `: ${landmarksIn(selected).map((l) => landmarkName(l.id)).join(', ')}` : capitalName(selected) && `, ${capitalName(selected)}`}<br />{t.mastery[masteryOf(progress, selected)] || t.status[statusOf(progress, selected)]}<span className="hint"> {t.nextMastery[masteryOf(progress, selected)]}</span></p>
+              <p><strong>{countryName(selected)}</strong>{mode === 'landmarks' && landmarksIn(selected).length > 0 ? `: ${landmarksIn(selected).map((l) => landmarkName(l.id)).join(', ')}` : capitalName(selected) && `, ${capitalName(selected)}`}<br />{t.mastery[masteryOf(progress, selected)] || t.status[statusOf(progress, selected)]}<span className="hint"> {t.nextMastery[masteryOf(progress, selected)]}</span></p>
               <div className="facts">
                 <p>{triviaOf(selected)}</p>
                 <ul>{factsOf(selected).map((f) => <li key={f}>{f}</li>)}</ul>

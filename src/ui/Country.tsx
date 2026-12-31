@@ -1,3 +1,4 @@
+import { triviaOf } from '../i18n/facts';
 import { useMemo } from 'react';
 import { country } from '../data';
 import { landmark } from '../data/landmarks';
@@ -61,6 +62,20 @@ export function LandmarkCard({ id }: { id: string }) {
         <span>{landmarkFact(id)}</span>
       </div>
       <Locator id={l.country} point={l.point} />
+    </div>
+  );
+}
+
+/** The claim and the country it was about, shown after an answer. */
+export function ClaimCard({ id }: { id: string }) {
+  return (
+    <div className="card place told">
+      <Flag id={id} alt="" />
+      <div>
+        <strong>{countryName(id)}</strong>
+        <span>{triviaOf(id)}</span>
+      </div>
+      <Locator id={id} />
     </div>
   );
 }
