@@ -39,7 +39,7 @@ export function ProgressView({ mode, onMode, progress, onBack, onPractise }: Pro
         </nav>
         <nav className="tabs">
           {tabs.map((tab) => (
-            <button key={tab.id} aria-pressed={map === tab.id} onClick={() => { setMap(tab.id); setSelected(null); }}>{tab.name}</button>
+            <button key={tab.id} className={tab.id === 'world' ? 'all' : undefined} aria-pressed={map === tab.id} onClick={() => { setMap(tab.id); setSelected(null); }}>{tab.name}</button>
           ))}
         </nav>
       </header>
