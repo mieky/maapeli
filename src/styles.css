@@ -805,3 +805,25 @@ html:has(.sheet[open]) { overflow: hidden; }
 }
 @media (max-width: 350px) { .home:not(.trophies, .credits, .result) h1:lang(en) { font-size: 1.5rem; } }
 @media (max-width: 360px) { #root .progress footer .train { min-width: 0; padding-inline: 10px; font-size: .95rem; } .progress footer { gap: 10px; } }
+
+/* Players: what belongs to one is on their card, a new one is the last on the list, and only leaving is a big button */
+.sheet.players .row-link { flex: 1 0 100%; display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: auto; min-height: 48px; margin-top: 6px; padding: 4px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: var(--detail); font-size: 1rem; font-weight: 700; text-align: left; }
+.row-link svg { width: 24px; height: 24px; margin: 0 6px; flex: none; }
+.row-link::after { content: ""; width: 9px; height: 9px; margin: 0 6px 0 auto; border: solid currentColor; border-width: 3px 3px 0 0; transform: rotate(45deg); }
+.players li.new { background: none; box-shadow: inset 0 0 0 2px var(--line); }
+.players li.new .face { background: var(--paper); color: var(--detail); font-size: 1.5rem; }
+.players li.adding { display: grid; gap: 8px; padding: 12px; }
+.players .adding p { margin: 0; font-size: .92rem; }
+.players form input { flex: 1; min-width: 0; }
+.players .for-good { align-items: end; margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--line); }
+.players .for-good label { flex: 1; min-width: 0; display: grid; gap: 6px; font-size: .95rem; }
+#root .players .for-good .danger { flex: none; width: auto; min-height: 44px; height: 44px; margin: 0; padding: 0 16px; }
+#root .players .for-good .danger:disabled { opacity: .4; box-shadow: none; }
+.sheet.players .cancel { justify-self: center; width: auto; min-height: 44px; padding: 0 20px; border: 0; background: none; color: var(--detail); font-size: 1rem; font-weight: 700; }
+
+/* The box would be centred under its button, but that near the edge it only just stays on the screen, with an arrow at the button */
+.home > header:has(.menu-box) .menu { position: static; }
+.home > header .menu-box { right: -8px; transform-origin: calc(100% - var(--at) - 10px) 0; }
+.tools:has(.who) .menu-box { --at: 66px; }
+.menu-box { --at: 14px; }
+.menu-box::before { content: ""; position: absolute; right: calc(var(--at) + 3px); top: -6px; width: 14px; height: 14px; border-radius: 3px 0 0; background: inherit; transform: rotate(45deg); }

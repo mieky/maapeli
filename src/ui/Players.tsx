@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { addPlayer, belongings, change, colorOf, hasPlayed, isPlaying, MAX_NAME, players, playing, removePlayer, switchTo, tidy, type Player } from '../engine/players';
 import type { Stored } from '../move';
@@ -19,14 +19,13 @@ export function Who({ played }: { played?: boolean }) {
   const shown = played !== false || players().length > 1;
   const [arriving] = useState(faceless && shown);
   const [open, setOpen] = useState<'players' | 'transfer' | null>(null);
-  const button = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (played !== undefined) faceless = !shown; }, [played, shown]);
   if (!shown) return null;
   return (
     <>
-      <button ref={button} className={`round-btn who${arriving ? ' arriving' : ''}`} aria-haspopup="dialog" aria-label={`${t.whoPlays} ${playing().name || t.nameless}`} onClick={() => setOpen('players')}><Face player={playing()} /></button>
-      {/* Outside the header, whose looks are not for the sheet */}
-      {open && createPortal(open === 'players' ? <PlayersSheet onTransfer={() => setOpen('transfer')} onClose={() => setOpen(null)} /> : <TransferSheet onClose={() => setOpen(null)} />, button.current!.closest('main')!)}
+      <button className={`round-btn who${arriving ? ' arriving' : ''}`} aria-haspopup="dialog" aria-label={`${t.whoPlays} ${playing().name || t.nameless}`} onClick={() => setOpen('players')}><Face player={playing()} /></button>
+      {/* Outside the page, whose looks are not for the sheet: it is the same on all of them */}
+      {open && createPortal(open === 'players' ? <PlayersSheet onTransfer={() => setOpen('transfer')} onClose={() => setOpen(null)} /> : <TransferSheet onClose={() => setOpen(null)} />, document.getElementById('root')!)}
     </>
   );
 }
@@ -43,6 +42,9 @@ export function PlayersSheet({ onTransfer, onClose }: { onTransfer: () => void; 
   const line = (p: Player) => sumLine(belongings(p));
   const add = (e: FormEvent) => { e.preventDefault(); if (added && tidy(added)) turnTo(addPlayer(added)); };
   const [leaving, setLeaving] = useState<string | null>(null);
+  const [typed, setTyped] = useState('');
+  const wordFor = (p: Player) => p.name || t.remove;
+  const sure = (p: Player) => tidy(typed).toLowerCase() === wordFor(p).toLowerCase();
   const remove = (p: Player) => { removePlayer(p); setLeaving(null); };
   return (
     <Sheet label={t.players} className="players" onClose={onClose}>
@@ -57,29 +59,44 @@ export function PlayersSheet({ onTransfer, onClose }: { onTransfer: () => void; 
           <div className="colors">
             {PALETTE.map((c, i) => <button key={c} style={{ background: c }} aria-label={t.avatarColor(i + 1)} aria-pressed={i === colorOf(me)} onClick={() => { change(me, { color: i }); redraw((n) => n + 1); }} />)}
           </div>
+          <button className="row-link send" onClick={onTransfer}><DevicesIcon /><span>{t.transfer}</span></button>
         </li>
         {players().filter((p) => !isPlaying(p)).map((p) => (leaving === p.ids[0] ? (
           <li key={p.ids[0]} className="leaving" role="group" aria-label={t.confirmRemove(p.name || t.nameless)}>
             <strong>{t.confirmRemove(p.name || t.nameless)}</strong>
-            {hasPlayed(p) && <><p>{line(p)}. {t.joinText}</p><button className="secondary" onClick={() => { join(p); location.reload(); }}>{t.joinTo(name)}<small>{t.inAll(sumLine(together(me, belongings(p), p.ids)))}</small></button></>}
-            <button className="secondary danger" onClick={() => remove(p)}>{hasPlayed(p) ? t.removeAll : t.remove}</button>
-            <button className="secondary" onClick={() => setLeaving(null)}>{t.cancel}</button>
+            {hasPlayed(p) ? (
+              <>
+                <p>{line(p)}. {t.joinText}</p>
+                <button className="secondary" onClick={() => { join(p); location.reload(); }}>{t.joinTo(name)}<small>{t.inAll(sumLine(together(me, belongings(p), p.ids)))}</small></button>
+                {/* The name has to be written: nobody's progress goes by a slip of the finger */}
+                <form className="for-good" onSubmit={(e) => { e.preventDefault(); if (sure(p)) remove(p); }}>
+                  <label>{t.writeToRemove(wordFor(p))}
+                    <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} enterKeyHint="done" />
+                  </label>
+                  <button className="secondary danger" disabled={!sure(p)}>{t.remove}</button>
+                </form>
+              </>
+            ) : <button className="secondary danger" onClick={() => remove(p)}>{t.remove}</button>}
+            <button className="cancel" onClick={() => setLeaving(null)}>{t.cancel}</button>
           </li>
         ) : (
           <li key={p.ids[0]}>
             <button className="switch-to" onClick={() => turnTo(p)}><Face player={p} /><span><strong>{p.name || t.nameless}</strong><small>{line(p)}</small></span></button>
-            <button className="remove" aria-label={t.removePlayer(p.name || t.nameless)} onClick={() => setLeaving(p.ids[0]!)}>✕</button>
+            <button className="remove" aria-label={t.removePlayer(p.name || t.nameless)} onClick={() => { setTyped(''); setLeaving(p.ids[0]!); }}>✕</button>
           </li>
         )))}
+        {added === null ? (
+          <li className="new"><button className="switch-to" onClick={() => setAdded('')}><span className="face" aria-hidden="true">+</span><strong>{t.addPlayer}</strong></button></li>
+        ) : (
+          <li className="new adding">
+            <form onSubmit={add}>
+              <input value={added} maxLength={MAX_NAME} placeholder={t.playerName} aria-label={t.playerName} autoFocus autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go" onChange={(e) => setAdded(e.target.value)} />
+              <button className="primary" disabled={!tidy(added)}>{t.startPlaying}</button>
+            </form>
+            <p className="muted">{t.playersText}</p>
+          </li>
+        )}
       </ul>
-      <p className="muted">{t.playersText}</p>
-      {added === null ? <button className="secondary" onClick={() => setAdded('')}>{t.addPlayer}</button> : (
-        <form onSubmit={add}>
-          <input value={added} maxLength={MAX_NAME} placeholder={t.playerName} aria-label={t.playerName} autoFocus autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go" onChange={(e) => setAdded(e.target.value)} />
-          <button className="primary" disabled={!tidy(added)}>{t.startPlaying}</button>
-        </form>
-      )}
-      <button className="secondary send" onClick={onTransfer}><DevicesIcon />{t.transfer}</button>
     </Sheet>
   );
 }

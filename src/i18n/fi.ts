@@ -179,7 +179,7 @@ export const fi = {
   joinTo: (name: string) => (name ? `Yhdistä: ${name}` : 'Yhdistä nykyiseen'),
   remove: 'Poista',
   cancel: 'Peruuta',
-  removeAll: 'Poista edistymisineen',
+  writeToRemove: (word: string) => `Tai poista kaikki: kirjoita ${word}`,
   arrivalWho: 'Kenen edistyminen tämä on?',
   asNew: (name: string) => (name ? `Uusi pelaaja: ${name}` : 'Uusi pelaaja'),
   arrival: 'Tuodaanko edistyminen tähän laitteeseen?',

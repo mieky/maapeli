@@ -165,7 +165,7 @@ export const en: Strings = {
   joinTo: (name) => (name ? `Join with ${name}` : 'Join with the one playing'),
   remove: 'Remove',
   cancel: 'Cancel',
-  removeAll: 'Remove with all progress',
+  writeToRemove: (word) => `Or remove everything: write ${word}`,
   arrivalWho: 'Whose progress is this?',
   asNew: (name) => (name ? `New player: ${name}` : 'New player'),
   arrival: 'Bring progress to this device?',
