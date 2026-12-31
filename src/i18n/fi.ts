@@ -233,7 +233,8 @@ export const fi = {
   masters: { find: 'Kartan mestari', flags: 'Lippujen mestari', capitals: 'Pääkaupunkien mestari', landmarks: 'Tietovisan mestari', platinum: 'Maapelin mestari' } as Record<Mode | 'platinum', string>,
   finishing: 'Pelin läpäisy',
   finishGame: 'Läpäise peli: ansaitse siitä kultaa jokaisessa maanosassa.',
-  finishAll: 'Läpäise koko Maapeli: ansaitse kultaa kaikista muista palkinnoista.',
+  finishAll: 'Läpäise koko Maapeli: ansaitse kultaa kaikista pelien ja pelaamisen palkinnoista.',
+  secretTrophy: 'Salainen palkinto',
   gameFinished: 'Olet läpäissyt tämän pelin. Hienoa!',
   allFinished: 'Olet läpäissyt koko Maapelin. Uskomatonta!',
   noMedal: 'Ei vielä',
@@ -242,6 +243,7 @@ export const fi = {
   /** A trophy looked at up close: what counts, how much of it each medal takes, and what is missing. */
   trophyHow: {
     find: 'Löydä maat kartalta.', flags: 'Tunnista maat ja liput.', capitals: 'Yhdistä maat ja pääkaupungit.', landmarks: 'Tunnista maat kuvista ja väitteistä.',
+    shapes: 'Tunnista maat pelkästä muodosta.', neighbours: 'Löydä maille naapurit.', states: 'Löydä osavaltiot kartalta.',
     rounds: 'Pelaa kierroksia loppuun asti. Kierroksessa pitää olla vähintään viisi vastausta.',
     perfect: 'Vastaa koko kierros oikein ensimmäisellä yrityksellä. Kierroksessa pitää olla vähintään viisi vastausta.',
     bestStreak: 'Vastaa oikein monta kertaa peräkkäin saman kierroksen aikana. Toisella yrityksellä löytynyt maa käy myös.',
@@ -249,10 +251,11 @@ export const fi = {
     longest: 'Valitse maiden määräksi Monta! ja vastaa niin moneen kysymykseen kuin jaksat.',
     known: 'Opi maita kaikissa peleissä. Sama maa lasketaan jokaisessa pelissä erikseen.',
     small: 'Opi maailman 25 pienintä valtiota kartalla, lippuina ja pääkaupunkeina. Jokainen peli lasketaan erikseen.',
-  } as Record<Mode | Feat, string>,
+  } as Record<Mode | Feat | 'shapes' | 'neighbours' | 'states', string>,
   countryRule: 'Maan osaa, kun vastaa oikein ensimmäisellä yrityksellä. Jos maa on joskus mennyt väärin, tarvitaan kaksi oikein peräkkäin.',
-  trophyGoal: (what: Feat | 'region', n: number): string => ({
+  trophyGoal: (what: Feat | 'region' | 'states', n: number): string => ({
     region: n === 1 ? '1 osattu maa' : `${n} osattua maata`,
+    states: `${n} osattua osavaltiota`,
     rounds: `${n} pelattua kierrosta`,
     perfect: n === 1 ? '1 virheetön kierros' : `${n} virheetöntä kierrosta`,
     bestStreak: `${n} oikein peräkkäin`,

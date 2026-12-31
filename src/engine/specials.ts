@@ -1,8 +1,6 @@
-import { countries, regions } from '../data';
-import { neighboursOf } from '../data/borders';
+import { regions } from '../data';
+import { askedIn, type OwnSpecial } from '../data/specials';
 import type { Mode } from '../data/modes';
-import { withShape } from '../data/shapes';
-import { states } from '../data/states';
 import { parseProgress, statusOf, type AllProgress, type Progress } from './progress';
 import { begin, ENDLESS, fromQuestions, type Level, type Round } from './round';
 import { shuffle, type Rng } from './shuffle';
@@ -10,20 +8,12 @@ import { CODE, medalCount, SMALL_AT, trophies, valueOf, type Earned, type Stats,
 
 /**
  * Special games are rewards for doing well. They are listed on the trophies page, but what they are is
- * told only once they open. They count towards no trophy, so a new one never moves platinum farther away.
+ * told only once they open. They have trophies of their own, which platinum does not need, so a new one never moves it farther away.
  */
+export { askedIn, type OwnSpecial };
 export type SpecialId = 'small' | 'shapes' | 'neighbours' | 'states';
 export const specials: SpecialId[] = ['small', 'shapes', 'neighbours', 'states'];
-/** These have a record of their own; the smallest countries belong to the ordinary games. */
-export type OwnSpecial = Exclude<SpecialId, 'small'>;
 export type SpecialProgress = Record<OwnSpecial, Progress>;
-
-/** What is asked in each: the states, and countries that have a neighbour. */
-export const askedIn: Record<OwnSpecial, { id: string; easy: boolean }[]> = {
-  states,
-  shapes: withShape,
-  neighbours: countries.filter((c) => neighboursOf(c.id).length > 0),
-};
 
 /** The medal that opens the states: silver from the map of North America. */
 const STATES_BY = trophies.find((t) => t.id === 'find.north-america')!;

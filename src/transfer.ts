@@ -3,10 +3,10 @@
 // enough against changing them by hand or a link cut short, but no real protection.
 import { isClaim, modes } from './data/modes';
 import { states } from './data/states';
-import { parseProgress, statusOf, type AllProgress, type Progress } from './engine/progress';
+import { parseProgress, statusOf, type Progress } from './engine/progress';
 import { mulberry32 } from './engine/shuffle';
 import { addPlayer, belongings, change, keepCopy, playing, players, putAside, removePlayer, switchTo, type Player } from './engine/players';
-import { award, medalCount, type Earned, type Stats } from './engine/trophies';
+import { award, medalCount, type Earned, type Everything, type Stats } from './engine/trophies';
 import { fromBase64, merge, PREFIX, through, toBase64, type Stored } from './move';
 
 export const MARK = '#progress=';
@@ -100,7 +100,7 @@ export function sumOf(s: Stored): Sum {
   const known = modes.reduce((n, m) => { const p = parse(m, json(s[`${PREFIX}progress.${m}`])); return n + Object.keys(p).filter((id) => statusOf(p, id) === 'known').length; }, 0);
   // Counted as when the game starts: a medal may be due for something learned before it existed
   const stats = { rounds: 0, perfect: 0, bestStreak: 0, comebacks: 0, longest: 0, ...(json(s[`${PREFIX}stats`]) as Partial<Stats> | null) };
-  const progress = Object.fromEntries(modes.map((m) => [m, parse(m, json(s[`${PREFIX}progress.${m}`]))])) as AllProgress;
+  const progress = Object.fromEntries(GAMES.map((g) => [g, parse(g, json(s[`${PREFIX}progress.${g}`]))])) as unknown as Everything;
   return { known, medals: medalCount(award((json(s[`${PREFIX}trophies`]) ?? {}) as Earned, progress, stats)) };
 }
 

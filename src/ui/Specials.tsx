@@ -1,19 +1,18 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import type { AllProgress } from '../engine/progress';
 import { askedIn, isOpen, knownIn, specials, towards, type SpecialId, type SpecialProgress } from '../engine/specials';
-import { trophies, valueOf, type Earned, type Stats } from '../engine/trophies';
+import { trophies, valueOf, type Earned, type Everything, type Stats } from '../engine/trophies';
 import { t } from '../i18n';
 
-const ICONS: Record<SpecialId, ReactNode> = {
+export const SPECIAL_ICONS: Record<SpecialId, ReactNode> = {
   small: <><circle cx="7" cy="8" r="4.500" /><circle cx="17.500" cy="11" r="3.300" /><circle cx="10" cy="18.500" r="2.700" /></>,
   neighbours: <path d="M12 2 6 7v14h5v-5h2v5h5V7ZM1 11l3-2.500V21H1Zm22 0-3-2.500V21h3Z" />,
   shapes: <path d="M9 2 4 5l1 5-3 4 4 3 1 5 5-2 4 2 1-6 5-3-3-4 1-5-6 1Z" />,
   states: <path d="M2 3h9v7H2Zm11 0h9v11h-9ZM2 12h9v9H2Zm11 4h9v5h-9Z" />,
 };
-const nameOf = (x: SpecialId) => (x === 'states' ? t.states : x === 'neighbours' ? t.neighbours : x === 'shapes' ? t.shapes : t.smallOnes);
+export const nameOf = (x: SpecialId) => (x === 'states' ? t.states : x === 'neighbours' ? t.neighbours : x === 'shapes' ? t.shapes : t.smallOnes);
 const SMALL_FEAT = trophies.find((x) => x.id === 'small')!;
 
-interface Props { progress: AllProgress; special: SpecialProgress; stats: Stats; earned: Earned; onPlay: (x: SpecialId) => void; onCode: (code: string) => SpecialId[] | null; /** What a link just opened. */ byLink: { opened: SpecialId[] | null } | null }
+interface Props { progress: Everything; special: SpecialProgress; stats: Stats; earned: Earned; onPlay: (x: SpecialId) => void; onCode: (code: string) => SpecialId[] | null; /** What a link just opened. */ byLink: { opened: SpecialId[] | null } | null }
 
 /** The special games: those still locked tell how they open, but not what they are. */
 export function Specials({ progress, special, stats, earned, onPlay, onCode, byLink }: Props) {
@@ -35,7 +34,7 @@ export function Specials({ progress, special, stats, earned, onPlay, onCode, byL
         const [known, total] = x !== 'small' ? [knownIn(x, special[x]), askedIn[x].length] : [valueOf(SMALL_FEAT, progress, stats, earned), SMALL_FEAT.goals[2]!];
         return (
           <div className="special" key={x}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[x]}</svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true">{SPECIAL_ICONS[x]}</svg>
             <p><strong>{nameOf(x)}</strong>{text.known(known, total)}</p>
             <button className="primary" onClick={() => onPlay(x)}>{t.play}</button>
           </div>

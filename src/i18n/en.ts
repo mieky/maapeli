@@ -218,7 +218,8 @@ export const en: Strings = {
   masters: { find: 'Map master', flags: 'Flag master', capitals: 'Capital master', landmarks: 'Trivia master', platinum: 'Grand master' },
   finishing: 'Finishing the game',
   finishGame: 'Finish the game: win gold in it on every continent.',
-  finishAll: 'Finish every game: win gold in every other trophy.',
+  finishAll: 'Finish every game: win gold in every trophy for the games and for playing.',
+  secretTrophy: 'Secret trophy',
   gameFinished: 'You have finished this game. Well done!',
   allFinished: 'You have finished every game. Incredible!',
   noMedal: 'Not yet',
@@ -226,6 +227,7 @@ export const en: Strings = {
   nextTier: (tier, n, goal) => `${tierNames[tier]}: ${n}/${goal}`,
   trophyHow: {
     find: 'Find the countries on the map.', flags: 'Match countries and flags.', capitals: 'Match countries and capitals.', landmarks: 'Tell the country from a photo or a claim.',
+    shapes: 'Tell countries by their shape alone.', neighbours: 'Find the neighbours of countries.', states: 'Find the states on the map.',
     rounds: 'Play rounds to the end. A round needs at least five answers.',
     perfect: 'Get a whole round right on the first try. A round needs at least five answers.',
     bestStreak: 'Answer right many times in a row in one round. A country found on the second try counts too.',
@@ -237,6 +239,7 @@ export const en: Strings = {
   countryRule: 'You know a country when you get it right on the first try. If you have ever missed it, it takes two in a row.',
   trophyGoal: (what, n) => ({
     region: n === 1 ? '1 country known' : `${n} countries known`,
+    states: `${n} states known`,
     rounds: `${n} rounds played`,
     perfect: n === 1 ? '1 flawless round' : `${n} flawless rounds`,
     bestStreak: `${n} right in a row`,

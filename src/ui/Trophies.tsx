@@ -1,16 +1,15 @@
 import { memo, useMemo, useState, type ReactNode } from 'react';
 import { modes } from '../data/modes';
-import type { AllProgress } from '../engine/progress';
-import type { SpecialId, SpecialProgress } from '../engine/specials';
+import { isOpen, towards, type SpecialId, type SpecialProgress } from '../engine/specials';
 import type { Goal } from '../engine/goals';
-import { medalCount, MEDALS, nextMedal, partsOf, trophies, valueOf, type Earned, type Feat, type Stats, type Tier, type Trophy } from '../engine/trophies';
+import { medalCount, MEDALS, nextMedal, partsOf, trophies, valueOf, type Earned, type Everything, type Feat, type Stats, type Tier, type Trophy } from '../engine/trophies';
 import { t } from '../i18n';
 import { Confetti } from './Confetti';
 import { continentOutline } from './geo';
 import { ICONS } from './ModeSwitch';
 import { Sheet } from './Sheet';
 import { Who } from './Players';
-import { Specials } from './Specials';
+import { nameOf, SPECIAL_ICONS, Specials } from './Specials';
 
 // 24 x 24 symbols
 const FEATS: Record<Feat, ReactNode> = {
@@ -32,13 +31,14 @@ const ROSETTE = (() => {
   return `M${at(0, 44)}${Array.from({ length: n }, (_, i) => `Q${at(i + 0.5, 54)} ${at(i + 1, 44)}`).join('')}Z`;
 })();
 
-function relief(x: Trophy): ReactNode {
+function relief(x: Trophy, secret: boolean): ReactNode {
+  if (secret) return <text x="50" y="68" textAnchor="middle">?</text>;
   if (x.kind === 'region') return <path transform="translate(18 20)" d={continentOutline(x.region)} />;
-  return <svg x="26" y="26" width="48" height="48" viewBox="0 0 24 24">{x.kind === 'feat' ? FEATS[x.feat] : x.kind === 'mode' ? ICONS[x.mode] : CUP}</svg>;
+  return <svg x="26" y="26" width="48" height="48" viewBox="0 0 24 24">{x.kind === 'feat' ? FEATS[x.feat] : x.kind === 'special' ? SPECIAL_ICONS[x.special] : x.kind === 'mode' ? ICONS[x.mode] : CUP}</svg>;
 }
 
 /** Remembered, so that opening a sheet does not draw a page of coins again. */
-export const Coin = memo(function Coin({ trophy, tier }: { trophy: Trophy; tier: Tier }) {
+export const Coin = memo(function Coin({ trophy, tier, secret = false }: { trophy: Trophy; tier: Tier; secret?: boolean }) {
   const great = trophy.kind === 'mode' || trophy.kind === 'platinum';
   const edge = great ? { d: ROSETTE } : { d: 'M50 2a48 48 0 1 1 0 96a48 48 0 1 1 0-96Z' };
   const r = great ? 37 : 40;
@@ -66,15 +66,18 @@ export const Coin = memo(function Coin({ trophy, tier }: { trophy: Trophy; tier:
       {/* A continent may go on past the coin (Russia): it is cut along the round face, not a square */}
       <clipPath id="coin-face"><circle cx="50" cy="50" r="40" /></clipPath>
       <g className="relief" clipPath="url(#coin-face)">
-        {tier > 0 && <g className="lit" transform="translate(0 1.2)">{relief(trophy)}</g>}
-        {relief(trophy)}
+        {tier > 0 && <g className="lit" transform="translate(0 1.2)">{relief(trophy, secret)}</g>}
+        {relief(trophy, secret)}
       </g>
     </svg>
   );
 });
 
 export const trophyName = (x: Trophy) =>
-  (x.kind === 'region' ? t.regions[x.region] : x.kind === 'feat' ? t.feats[x.feat].name : t.masters[x.kind === 'mode' ? x.mode : 'platinum']);
+  (x.kind === 'region' ? t.regions[x.region] : x.kind === 'feat' ? t.feats[x.feat].name : x.kind === 'special' ? nameOf(x.special) : t.masters[x.kind === 'mode' ? x.mode : 'platinum']);
+
+/** What a special game is about is not told before it opens. */
+const isSecret = (x: Trophy, earned: Earned): x is Trophy & { kind: 'special' } => x.kind === 'special' && !(earned[x.id] ?? 0) && !isOpen(x.special, earned);
 
 interface Row { name: string; tier: Tier; won: boolean; text: string }
 /** What the trophy takes: its medals, or for the great ones the gold medals they are made of. */
@@ -92,8 +95,22 @@ function rowsOf(x: Trophy, tier: Tier, earned: Earned): Row[] {
       return { name, tier: gold === items.length ? 3 : 0, won: gold === items.length, text: t.golds(gold, items.length) };
     });
   }
-  const what = x.kind === 'region' ? 'region' : x.feat;
+  const what = x.kind === 'region' ? 'region' : x.kind === 'special' ? (x.special === 'states' ? 'states' : 'region') : x.feat;
   return x.goals.map((g, i) => ({ name: t.tiers[i + 1]!, tier: (i + 1) as Tier, won: i < tier, text: t.trophyGoal(what, g) }));
+}
+
+/** A trophy of a special game still locked: only the hint, and how the game opens. */
+function SecretSheet({ trophy: x, progress, stats, earned, onClose }: { trophy: Trophy & { kind: 'special' }; progress: Everything; stats: Stats; earned: Earned; onClose: () => void }) {
+  const { n, goal } = towards(x.special, progress, stats, earned);
+  return (
+    <Sheet label={t.secretTrophy} closeText={t.close} className="trophy" onClose={onClose}>
+      <Coin trophy={x} tier={0} secret />
+      <h2>{t.secretTrophy}</h2>
+      <p className="got">{t.special[x.special].hint}</p>
+      <p>{t.special[x.special].opens(n, goal)}</p>
+      {n > 0 && <div className="to-next"><progress value={n} max={goal} aria-hidden="true" /></div>}
+    </Sheet>
+  );
 }
 
 /** Starts a round towards the trophy's next medal. */
@@ -106,7 +123,7 @@ const IN_ONE_GO: Feat[] = ['bestStreak', 'longest'];
 function TrophySheet({ trophy: x, earned, value, onAim, onClose }: { trophy: Trophy; earned: Earned; value: number; onAim?: Aim | undefined; onClose: () => void }) {
   const tier = earned[x.id] ?? 0;
   const next = nextMedal(x, tier);
-  const how = x.kind === 'region' ? t.trophyHow[x.mode] : x.kind === 'feat' ? t.trophyHow[x.feat] : x.kind === 'mode' ? t.finishGame : t.finishAll;
+  const how = x.kind === 'region' ? t.trophyHow[x.mode] : x.kind === 'feat' ? t.trophyHow[x.feat] : x.kind === 'special' ? t.trophyHow[x.special] : x.kind === 'mode' ? t.finishGame : t.finishAll;
   return (
     <Sheet label={trophyName(x)} closeText={t.close} className="trophy" onClose={onClose}>
       <Coin trophy={x} tier={tier} />
@@ -131,13 +148,13 @@ function TrophySheet({ trophy: x, earned, value, onAim, onClose }: { trophy: Tro
           <p>{x.kind === 'feat' && IN_ONE_GO.includes(x.feat) ? t.bestSoFar(next.tier, value, next.goal) : t.toNextTier(next.tier, Math.max(next.goal - value, 1))}</p>
         </div>
       )}
-      {(x.kind === 'region' || x.id === 'known' || x.id === 'small') && <p className="muted">{t.countryRule}</p>}
-      {next && x.kind === 'region' && onAim && <button className="primary" onClick={() => onAim(x)}>{t.aimAtThis}</button>}
+      {(x.kind === 'region' || (x.kind === 'special' && x.special !== 'states') || x.id === 'known' || x.id === 'small') && <p className="muted">{t.countryRule}</p>}
+      {next && (x.kind === 'region' || x.kind === 'special') && onAim && <button className="primary" onClick={() => onAim(x)}>{t.aimAtThis}</button>}
     </Sheet>
   );
 }
 
-interface Props { progress: AllProgress; stats: Stats; earned: Earned; special: SpecialProgress; onSpecial: (x: SpecialId) => void; onCode: (code: string) => SpecialId[] | null; byLink: { opened: SpecialId[] | null } | null; onAim: Aim; onBack: () => void }
+interface Props { progress: Everything; stats: Stats; earned: Earned; special: SpecialProgress; onSpecial: (x: SpecialId) => void; onCode: (code: string) => SpecialId[] | null; byLink: { opened: SpecialId[] | null } | null; onAim: Aim; onBack: () => void }
 
 export function Trophies({ progress, stats, earned, special, onSpecial, onCode, byLink, onAim, onBack }: Props) {
   const [open, setOpen] = useState<Trophy | null>(null);
@@ -145,6 +162,7 @@ export function Trophies({ progress, stats, earned, special, onSpecial, onCode, 
   const list = useMemo(() => [
     ...modes.map((m) => ({ title: t.modes[m], items: trophies.filter((x) => x.kind === 'region' && x.mode === m) })),
     { title: t.playing, items: trophies.filter((x) => x.kind === 'feat') },
+    { title: t.specials, items: trophies.filter((x) => x.kind === 'special') },
     { title: t.finishing, items: trophies.filter((x) => x.kind === 'mode' || x.kind === 'platinum') },
   ].map((s) => (
     <section key={s.title}>
@@ -154,6 +172,7 @@ export function Trophies({ progress, stats, earned, special, onSpecial, onCode, 
           const tier = earned[x.id] ?? 0;
           const medal = nextMedal(x, tier);
           const value = valueOf(x, progress, stats, earned);
+          if (isSecret(x, earned)) return <li key={x.id}><button aria-haspopup="dialog" onClick={() => setOpen(x)}><Coin trophy={x} tier={0} secret /><strong>{t.secretTrophy}</strong></button></li>;
           return (
             <li key={x.id}><button aria-haspopup="dialog" onClick={() => setOpen(x)}>
               <Coin trophy={x} tier={tier} />
@@ -178,7 +197,8 @@ export function Trophies({ progress, stats, earned, special, onSpecial, onCode, 
       </header>
       <Specials progress={progress} special={special} stats={stats} earned={earned} onPlay={onSpecial} onCode={onCode} byLink={byLink} />
       {list}
-      {open && <TrophySheet trophy={open} earned={earned} value={valueOf(open, progress, stats, earned)} onAim={onAim} onClose={() => setOpen(null)} />}
+      {open && isSecret(open, earned) && <SecretSheet trophy={open} progress={progress} stats={stats} earned={earned} onClose={() => setOpen(null)} />}
+      {open && !isSecret(open, earned) && <TrophySheet trophy={open} earned={earned} value={valueOf(open, progress, stats, earned)} onAim={onAim} onClose={() => setOpen(null)} />}
     </main>
   );
 }

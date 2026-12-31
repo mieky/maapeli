@@ -1,6 +1,7 @@
 import { regions, SMALL, type RegionId } from '../data';
 import { askable, modes, type Mode } from '../data/modes';
-import { countCountries, statusOf, type AllProgress } from './progress';
+import { askedIn, ownSpecials, type OwnSpecial } from '../data/specials';
+import { countCountries, statusOf, type AllProgress, type Progress } from './progress';
 import type { Round } from './round';
 
 /** Counted over all rounds; country knowledge comes from the progress record. */
@@ -11,6 +12,7 @@ export type Tier = 0 | 1 | 2 | 3 | 4;  // nothing, bronze, silver, gold, platinu
 export type Trophy = { id: string; goals: number[] } & (
   | { kind: 'region'; mode: Mode; region: RegionId }
   | { kind: 'feat'; feat: Feat }
+  | { kind: 'special'; special: OwnSpecial }
   | { kind: 'mode'; mode: Mode }
   | { kind: 'platinum' }
 );
@@ -40,9 +42,18 @@ const basic: Trophy[] = [
   ...(Object.keys(featGoals) as Feat[]).map((feat): Trophy => ({ id: feat, kind: 'feat', feat, goals: featGoals[feat] })),
 ];
 
+/** A quarter, two thirds, and all. Platinum does not need these. */
+const special = ownSpecials.map((x): Trophy => {
+  const n = askedIn[x].length;
+  return { id: `special.${x}`, kind: 'special', special: x, goals: [Math.ceil(n / 4), Math.ceil((n * 2) / 3), n] };
+});
+/** With the special games, where they are at hand. */
+export type Everything = AllProgress & Partial<Record<OwnSpecial, Progress>>;
+
 /** The later ones build on the earlier ones: a game is finished with gold on every continent, everything with gold in all basic trophies. */
 export const trophies: Trophy[] = [
   ...basic,
+  ...special,
   ...modes.map((mode): Trophy => ({ id: `${mode}.all`, kind: 'mode', mode, goals: [regions.length] })),
   { id: 'platinum', kind: 'platinum', goals: [basic.length] },
 ];
@@ -58,7 +69,8 @@ export function nextMedal(t: Trophy, tier: Tier): { tier: Tier; goal: number } |
 /** Basic trophies that a finished game or platinum is made of. */
 export const partsOf = (t: Trophy): Trophy[] => (t.kind === 'platinum' ? basic : t.kind === 'mode' ? basic.filter((x) => x.kind === 'region' && x.mode === t.mode) : []);
 
-export function valueOf(t: Trophy, progress: AllProgress, stats: Stats, earned: Earned): number {
+export function valueOf(t: Trophy, progress: Everything, stats: Stats, earned: Earned): number {
+  if (t.kind === 'special') { const p = progress[t.special] ?? {}; return askedIn[t.special].filter((x) => statusOf(p, x.id) === 'known').length; }
   if (t.kind === 'mode' || t.kind === 'platinum') return partsOf(t).filter((x) => earned[x.id] === 3).length;
   if (t.kind === 'region') return countCountries(progress[t.mode], t.mode, 'known', t.region);
   if (t.feat === 'known') return modes.reduce((n, m) => n + countCountries(progress[m], m, 'known'), 0);
@@ -69,12 +81,12 @@ export function valueOf(t: Trophy, progress: AllProgress, stats: Stats, earned: 
 /** Highest tier reached per trophy. */
 export type Earned = Record<string, Tier>;
 
-/** Tiers only ever go up: a trophy stays even if a country is later forgotten. */
 /** Special games opened with a code are kept beside the medals, so they stay with the player everywhere. They are no medals. */
 export const CODE = 'code.';
 const openedByCode = (e: Record<string, unknown>): Earned => Object.fromEntries(Object.keys(e).filter((k) => k.startsWith(CODE) && e[k]).map((k) => [k, 1]));
 
-export function award(earned: Earned, progress: AllProgress, stats: Stats): Earned {
+/** Tiers only ever go up: a trophy stays even if a country is later forgotten. */
+export function award(earned: Earned, progress: Everything, stats: Stats): Earned {
   const out: Earned = openedByCode(earned);
   for (const t of trophies) {
     const v = valueOf(t, progress, stats, out);

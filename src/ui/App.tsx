@@ -1,11 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { country, regions } from '../data';
 import type { Mode } from '../data/modes';
 import { cleared, answer, fromMix, fromQuestions, surprise, ENDLESS, isFinished, next, plan, startRound, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
 import { loadSettings, saveSettings } from '../engine/settings';
-import { brutalOpen, brutalShown, countCountries, hardCount, difficult, loadAll, record, saveProgress, statusOf, type AllProgress } from '../engine/progress';
+import { brutalOpen, brutalShown, countCountries, hardCount, difficult, loadAll, record, saveProgress, statusOf } from '../engine/progress';
 import { loadSeen, saveSeen } from '../engine/seen';
-import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, trophies, valueOf, type Stats, type Trophy } from '../engine/trophies';
+import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, trophies, valueOf, type Everything, type Stats, type Trophy } from '../engine/trophies';
 import { goalOf, goalRound, nearest } from '../engine/goals';
 import { codeInLink, isOpen, loadSpecials, openedWith, saveSpecial, specialFrom, specialRound, specials, withOpened, type SpecialId } from '../engine/specials';
 import { shuffle } from '../engine/shuffle';
@@ -27,10 +27,11 @@ export function App() {
   const [settings, setSettings] = useState(loadSettings);
   const [round, setRound] = useState<Round | null>(null);
   const [progress, setProgress] = useState(loadAll);
-  const [special, setSpecial] = useState(loadSpecials);
   const [stats, setStats] = useState(loadStats);
   // Knowledge from before trophies existed counts too
-  const [earned, setEarned] = useState(() => award(loadEarned(), progress, stats));
+  const [special, setSpecial] = useState(loadSpecials);
+  const everything = useMemo((): Everything => ({ ...progress, ...special }), [progress, special]);
+  const [earned, setEarned] = useState(() => award(loadEarned(), everything, stats));
   const [won, setWon] = useState<string[]>([]);  // trophies raised during this round
   const [opened, setOpened] = useState<(Mode | SpecialId)[]>([]);  // opened during this round: the brutal level of a game, or a special game
   const [page, setPage] = useState<'home' | 'progress' | 'trophies' | 'credits'>('home');
@@ -64,7 +65,7 @@ export function App() {
 
   const begin = (r: Round) => { setWon([]); setOpened([]); setPage('home'); setRound(r); };
   /** Saves the new numbers and returns everything won during this round so far. */
-  const updateTrophies = (p: AllProgress, s: Stats): string[] => {
+  const updateTrophies = (p: Everything, s: Stats): string[] => {
     const now = award(earned, p, s);
     const all = [...new Set([...won, ...raised(earned, now)])];
     const fresh = specials.filter((x) => !isOpen(x, earned) && isOpen(x, now));
@@ -105,8 +106,8 @@ export function App() {
     return () => removeEventListener('hashchange', go);
   }, []);
   const finish = (r: Round) => {
-    // Special games count towards no trophy
-    const all = r.special ? [] : updateTrophies(progress, finishRound(stats, r));
+    // Special games have trophies of their own but do not count as rounds played
+    const all = r.special ? won : updateTrophies(everything, finishRound(stats, r));
     (all.length > 0 ? playTrophy : r.outcomes.every((o) => o === 'first') ? playFanfare : playRoundEnd)();
     setRound(r);
   };
@@ -127,6 +128,7 @@ export function App() {
       else playCorrect(streak(r));
       setSpecial({ ...special, [r.special!]: p });
       saveSpecial(r.special!, p);
+      updateTrophies({ ...everything, [r.special!]: p }, stats);
     } else if (r.phase === 'done') {
       const id = target(r);
       const outcome = r.outcomes[r.index] as Outcome;
@@ -144,7 +146,7 @@ export function App() {
       else playCorrect(streak(r));
       const all = { ...progress, [r.mode]: p };
       setProgress(all);
-      updateTrophies(all, { ...stats, bestStreak: Math.max(stats.bestStreak, streak(r)), comebacks: stats.comebacks + (mastered ? 1 : 0) });
+      updateTrophies({ ...everything, ...all }, { ...stats, bestStreak: Math.max(stats.bestStreak, streak(r)), comebacks: stats.comebacks + (mastered ? 1 : 0) });
       saveProgress(r.mode, p);
     }
     setRound(r);
@@ -164,13 +166,14 @@ export function App() {
   const levelOf = (m: Mode) => (settings.level === 'brutal' && !brutalOpen(progress[m], m) ? 'hard' : settings.level);
   /** A round towards a medal. The player's own choices stay as they are. */
   const aim = (x: Trophy) => {
-    const goal = goalOf(x, progress, stats, earned);
+    if (x.kind === 'special') { playSpecial(x.special); return; }
+    const goal = goalOf(x, everything, stats, earned);
     if (goal) begin(goalRound(goal, progress, levelOf(goal.trophy.mode)));
   };
   const goalText = (r: Round): string | undefined => {
     const x = r.goal && trophies.find((y) => y.id === r.goal?.trophy);
     if (!r.goal || !x) return undefined;
-    const left = goalOf(x, progress, stats, earned)?.left ?? 1;
+    const left = goalOf(x, everything, stats, earned)?.left ?? 1;
     return (earned[x.id] ?? 0) >= r.goal.tier ? t.goalReached(r.goal.tier) : t.goalShort(r.goal.tier, left);
   };
   const surpriseMe = () => {
@@ -199,7 +202,7 @@ export function App() {
 
   if (!round && page === 'credits') return <Credits onBack={() => setPage('home')} />;
   if (!round && page === 'trophies') {
-    return <Trophies progress={progress} stats={stats} earned={earned} special={special} onSpecial={playSpecial} onCode={openWithCode} byLink={byLink} onAim={aim} onBack={() => { setByLink(null); setPage('home'); }} />;
+    return <Trophies progress={everything} stats={stats} earned={earned} special={special} onSpecial={playSpecial} onCode={openWithCode} byLink={byLink} onAim={aim} onBack={() => { setByLink(null); setPage('home'); }} />;
   }
   if (!round && page === 'progress') {
     return <ProgressView mode={settings.mode} onMode={(mode) => change({ ...settings, mode })} progress={progress[settings.mode]} onBack={() => setPage('home')} onPractise={practiseHardOnes} />;
@@ -230,13 +233,13 @@ export function App() {
     );
   }
   if (isFinished(round)) {
-    const near = round.special ? null : nearest(progress, stats, earned, round.mode);
+    const near = round.special ? null : nearest(everything, stats, earned, round.mode);
     return (
       <Result
         round={round}
         won={<>{opened.map((o) => (o === 'small' || o === 'neighbours' || o === 'shapes' || o === 'states'
           ? <SpecialOpened key={o} id={o} onPlay={() => playSpecial(o)} />
-          : <h2 key={o} className="opened">{t.brutalOpened(t.modes[o])}</h2>))}<NewTrophies ids={won} earned={earned} valueIn={(x) => valueOf(x, progress, stats, earned)} onAim={aim} /></>}
+          : <h2 key={o} className="opened">{t.brutalOpened(t.modes[o])}</h2>))}<NewTrophies ids={won} earned={earned} valueIn={(x) => valueOf(x, everything, stats, earned)} onAim={aim} /></>}
         near={near && <NearTrophy goal={near} onAim={aim} />}
         onAgain={round.special ? () => playSpecial(round.special!) : round.mix && round.small ? () => playSpecial('small') : round.mix ? surpriseMe : () => begin(startRound(settings, progress[settings.mode]))}
         onPractise={(ids) => (round.special ? begin(specialFrom(round.special, shuffle(ids), settings.level)) : round.mix ? begin({ ...fromMix(shuffle(round.mix.filter((q, i, all) => ids.includes(q.id) && all.findIndex((x) => x.id === q.id && x.mode === q.mode) === i)), round.regions), small: round.small ?? false }) : practise(round.mode, ids))}

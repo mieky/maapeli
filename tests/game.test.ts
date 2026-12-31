@@ -192,6 +192,18 @@ describe('trophies', () => {
     expect(raised(before, gold)).toEqual(['flags.south-america']);
     expect(award(gold, none, zero)['flags.south-america']).toBe(3);
   });
+  it('special games have trophies of their own, which platinum does not need', () => {
+    const know = (n: number) => Object.fromEntries(askedIn.states.slice(0, n).map((x) => [x.id, { streak: 1, misses: 0 }]));
+    const own = trophies.filter((x) => x.kind === 'special');
+    expect(own.map((x) => x.id)).toEqual(['special.shapes', 'special.neighbours', 'special.states']);
+    for (const [i, goal] of own[2]!.goals.entries()) {
+      expect(award({}, { ...none, states: know(goal - 1) }, zero)['special.states']).toBe(i);
+      const after = award({}, { ...none, states: know(goal) }, zero);
+      expect([after['special.states'], after['special.shapes'], medalCount(after)]).toEqual([i + 1, 0, i + 1]);
+    }
+    // Won ones stay even where the special games' record is not at hand
+    expect(award({ 'special.states': 2 }, none, zero)['special.states']).toBe(2);
+  });
   it('gold on every continent finishes a game, and gold in everything gives platinum', () => {
     const all = (m: (typeof modes)[number]) => know(askable(m).map((c) => c.id));
     const one = award({}, { ...none, flags: all('flags') }, zero);
@@ -202,8 +214,8 @@ describe('trophies', () => {
     const done = award(almost, Object.fromEntries(modes.map((m) => [m, all(m)])) as typeof none, { rounds: 100, perfect: 20, bestStreak: 50, comebacks: 50, longest: 100 });
     expect(done.platinum).toBe(4);
     expect(raised(almost, done)).toEqual(['longest', 'platinum']);
-    expect([medalCount({}), medalCount(done), MEDALS]).toEqual([0, 98, 98]);
-    expect(trophies.every((x) => nextMedal(x, done[x.id]!) === null)).toBe(true);
+    expect([medalCount({}), medalCount(done), MEDALS]).toEqual([0, 98, 98 + 9]);  // nine belong to the special games
+    expect(trophies.every((x) => x.kind === 'special' || nextMedal(x, done[x.id]!) === null)).toBe(true);
     expect(award(done, none, zero).platinum).toBe(4);
   });
   it('counts rounds of at least five answers', () => {

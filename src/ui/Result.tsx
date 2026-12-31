@@ -17,16 +17,19 @@ export function Result({ round: r, won, near, onAgain, onPractise, onHome }: Pro
       <p className="score"><strong>{found}/{total}</strong> {r.special === 'states' ? t.statesFound : r.mode === 'find' && !r.mix && !r.special ? t.countriesFound : t.answersRight}{r.level === 'easy' && first < found ? `, ${t.onFirstTry(first)}` : ''}.</p>
       {won}
       {retry.length > 0 && (
-        <>
+        <section className="retry">
           <h2>{t.worthPractising}</h2>
           <ul className="names">{retry.map((id) => <li key={id}>{countryName(id)}</li>)}</ul>
-        </>
+        </section>
       )}
       {near}
       <div className="stack">
         {retry.length > 0 && <button className="primary" onClick={() => onPractise(retry)}>{t.practiseThese}</button>}
-        <button className={retry.length ? 'secondary' : 'primary'} onClick={onAgain}>{t.newRound}</button>
-        <button className="secondary" onClick={onHome}>{t.home}</button>
+        {retry.length === 0 && <button className="primary" onClick={onAgain}>{t.newRound}</button>}
+        <div className="pair">
+          {retry.length > 0 && <button className="secondary" onClick={onAgain}>{t.newRound}</button>}
+          <button className="secondary" onClick={onHome}>{t.home}</button>
+        </div>
       </div>
     </main>
   );
