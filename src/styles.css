@@ -24,6 +24,11 @@
   --unseen: #fffdf6;
   --display: "Bricolage Grotesque Variable", system-ui, sans-serif;
   color-scheme: light dark;
+  /* Light from above: raised surfaces shade towards the bottom, sunken ones have a shadow at the top */
+  --shade: linear-gradient(rgba(255, 255, 255, .16), rgba(23, 50, 77, .07));
+  --drop: 0 1px 2px rgba(23, 50, 77, .16), 0 5px 12px -4px rgba(23, 50, 77, .2);
+  --raised: inset 0 1px 0 rgba(255, 255, 255, .55), var(--drop);
+  --sunken: inset 0 1px 3px rgba(23, 50, 77, .2), 0 1px 0 rgba(255, 255, 255, .5);
 }
 /* The same map at night. Declaring it also stops browsers from recolouring the page themselves. */
 @media (prefers-color-scheme: dark) {
@@ -50,6 +55,10 @@
     --known: #35ad70;
     --learning: #e0b040;
     --unseen: #54788d;
+    --shade: linear-gradient(rgba(255, 255, 255, .075), rgba(0, 0, 0, .1));
+    --drop: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 14px -4px rgba(0, 0, 0, .4);
+    --raised: inset 0 1px 0 rgba(255, 255, 255, .11), var(--drop);
+    --sunken: inset 0 1px 4px rgba(0, 0, 0, .38), 0 1px 0 rgba(255, 255, 255, .05);
   }
 }
 * { box-sizing: border-box; }
@@ -346,3 +355,14 @@ h1, h2, .primary { font-family: var(--display); }
 .next span { position: relative; }
 .next i { position: absolute; inset: 0; background: rgba(255, 255, 255, .42); transform-origin: left; animation: fill linear both; }
 @keyframes fill { from { transform: scaleX(0); } }
+
+/* Depth, the same everywhere. The id only makes this win over each button's own background */
+#root :is(.round-btn, .secondary, .thumb, .chips button, .tabs button, .mine button, .choices button, .zoom button) { background-image: var(--shade); box-shadow: var(--raised); }
+#root :is(.round-btn, .secondary, .chips button, .tabs button, .mine button, .choices button, .zoom button):active:not(:disabled) { box-shadow: var(--sunken); }
+#root :is(.switch, .mine progress, .typed input) { box-shadow: var(--sunken); }
+/* These have a border: the light edge would end up inside it */
+#root :is(.choices button, .secondary) { background-origin: border-box; }
+#root :is(.choices button, .secondary):not(:active) { box-shadow: var(--drop); }
+#root .choices button.dim { box-shadow: none; }
+#root .primary { background-image: linear-gradient(rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 60%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 4px 0 var(--sun-edge), 0 9px 16px -5px rgba(0, 0, 0, .3); }
+#root .primary:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 1px 0 var(--sun-edge); }
