@@ -367,8 +367,8 @@ h1, h2, .primary { font-family: var(--display); }
 @keyframes fill { from { transform: scaleX(0); } }
 
 /* Depth, the same everywhere. The id only makes this win over each button's own background */
-#root :is(.round-btn, .secondary, .thumb, .chips button, .tabs button, .mine button, .choices button, .zoom button) { background-image: var(--shade); box-shadow: var(--raised); }
-#root :is(.round-btn, .secondary, .chips button, .tabs button, .mine button, .choices button, .zoom button):active:not(:disabled) { box-shadow: var(--sunken); }
+#root :is(.round-btn, .secondary, .thumb, .mine button, .choices button, .zoom button) { background-image: var(--shade); box-shadow: var(--raised); }
+#root :is(.round-btn, .secondary, .mine button, .choices button, .zoom button):active:not(:disabled) { box-shadow: var(--sunken); }
 #root :is(.switch, .mine progress, .typed input) { box-shadow: var(--sunken); }
 /* These have a border: the light edge would end up inside it */
 #root :is(.choices button, .secondary) { background-origin: border-box; }
@@ -392,3 +392,19 @@ h1, h2, .primary { font-family: var(--display); }
 /* Won coins: a soft shadow under the coin, and a light lower edge that makes the picture look engraved */
 .coin:not(.tier0) { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .28)); }
 .coin:not(.tier0) .relief { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .4)); }
+
+/*
+ * Three kinds of controls. Settings of the game are raised (above). Continents belong to the map:
+ * flat outlines, filled with the colour of land when chosen. Language and sound are only tools: no surface at all.
+ */
+#root :is(.chips, .tabs) button { border: 2px solid var(--line); background: none; }
+#root :is(.chips, .tabs) .all { background: color-mix(in srgb, var(--all) 45%, transparent); border-color: var(--all); }
+#root :is(.chips, .tabs) button[aria-pressed=true] { background: var(--c4); border-color: color-mix(in srgb, var(--c4), #17324d 30%); color: #10283a; }
+#root .tools { gap: 2px; margin-right: -8px; }
+#root .tools .round-btn { display: grid; place-items: center; background: none; box-shadow: none; color: var(--muted); }
+#root .tools .round-btn:active { background: var(--paper); }
+#root .tools svg { width: 26px; height: 26px; }
+@media (hover: hover) {
+  #root .tools .round-btn:hover { color: var(--ink); }
+  #root :is(.chips, .tabs) button:not([aria-pressed=true]):hover { border-color: var(--muted); }
+}

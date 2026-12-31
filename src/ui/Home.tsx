@@ -26,6 +26,14 @@ const WorldPicker = memo(function WorldPicker({ picked, onToggle }: { picked: Re
   );
 });
 
+/** Drawn in the text colour like the other symbols; an emoji looks different on every device. */
+const SoundIcon = ({ on }: { on: boolean }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 9v6h4l5 4.500V4.500L7 9Z" fill="currentColor" />
+    <path d={on ? 'M15.500 8.500a5 5 0 0 1 0 7M18 5.500a9 9 0 0 1 0 13' : 'm16 9.500 5 5m0-5-5 5'} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+  </svg>
+);
+
 interface Props {
   settings: Settings;
   onChange: (s: Settings) => void;
@@ -67,7 +75,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, kn
         <h1>Maapeli</h1>
         <div className="tools">
           <button className="round-btn lang" lang={t.otherLang.id} onClick={onLang} aria-label={t.otherLang.name}>{t.otherLang.short}</button>
-          <button className="round-btn" onClick={onSound} aria-label={sound ? t.soundOn : t.soundOff} aria-pressed={sound}>{sound ? '🔊' : '🔇'}</button>
+          <button className="round-btn" onClick={onSound} aria-label={sound ? t.soundOn : t.soundOff} aria-pressed={sound}><SoundIcon on={sound} /></button>
         </div>
       </header>
 
