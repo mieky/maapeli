@@ -219,6 +219,7 @@ export const fi = {
   countriesFound: 'maata löytyi',
   onFirstTry: (n: number) => `${n} ensimmäisellä yrityksellä`,
   worthPractising: 'Näitä kannattaa harjoitella',
+  worthRemembering: (n: number): string => (n === 1 ? 'Paina tämä mieleen' : 'Paina nämä mieleen'),
   practiseThese: 'Harjoittele näitä',
   newRound: 'Uusi kierros',
   home: 'Alkuun',

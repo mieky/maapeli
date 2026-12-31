@@ -10,6 +10,8 @@ export function Result({ round: r, won, near, onAgain, onPractise, onHome }: Pro
   const total = r.questions.length;
   // An endless round may ask the same country several times
   const retry = [...new Set(r.questions.filter((_, i) => r.outcomes[i] !== 'first'))];
+  // One or two make no round of their own. They come back in new rounds, so it is enough to name them
+  const worthRound = retry.length >= 3;
   const title = first === total ? t.perfect : found >= total * 0.7 ? t.great : t.goodPractice;
   return (
     <main className="home result">
@@ -18,16 +20,16 @@ export function Result({ round: r, won, near, onAgain, onPractise, onHome }: Pro
       {won}
       {retry.length > 0 && (
         <section className="retry">
-          <h2>{t.worthPractising}</h2>
+          <h2>{worthRound ? t.worthPractising : t.worthRemembering(retry.length)}</h2>
           <ul className="names">{retry.map((id) => <li key={id}>{countryName(id)}</li>)}</ul>
         </section>
       )}
       {near}
       <div className="stack">
-        {retry.length > 0 && <button className="primary" onClick={() => onPractise(retry)}>{t.practiseThese}</button>}
-        {retry.length === 0 && <button className="primary" onClick={onAgain}>{t.newRound}</button>}
+        {worthRound && <button className="primary" onClick={() => onPractise(retry)}>{t.practiseThese}</button>}
+        {!worthRound && <button className="primary" onClick={onAgain}>{t.newRound}</button>}
         <div className="pair">
-          {retry.length > 0 && <button className="secondary" onClick={onAgain}>{t.newRound}</button>}
+          {worthRound && <button className="secondary" onClick={onAgain}>{t.newRound}</button>}
           <button className="secondary" onClick={onHome}>{t.home}</button>
         </div>
       </div>

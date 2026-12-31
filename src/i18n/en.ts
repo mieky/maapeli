@@ -205,6 +205,7 @@ export const en: Strings = {
   countriesFound: 'countries found',
   onFirstTry: (n) => `${n} on the first try`,
   worthPractising: 'Worth practising',
+  worthRemembering: (n) => (n === 1 ? 'One to remember' : 'Two to remember'),
   practiseThese: 'Practise these',
   newRound: 'New round',
   home: 'Home',
