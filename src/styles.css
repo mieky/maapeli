@@ -875,3 +875,14 @@ html:has(.sheet[open]) { overflow: hidden; }
   .home.result .won .coin { width: 84px; height: 84px; }
 }
 @media (max-width: 350px) { .home.result > h1 { font-size: 1.75rem; } }
+
+/* The result page in groups: how it went, what to remember, what is near, what next. Without a new medal there is room between them */
+@media (max-width: 560px) {
+  .home.result { --between: 14px; gap: var(--between); }
+  .home.result:not(:has(.won)) { --between: clamp(18px, 5.2dvh, 44px); }
+  .home.result .score { margin-top: calc(6px - var(--between)); }
+  .home.result:not(:has(.won)) > h1 { font-size: 2.4rem; }
+  .home.result:not(:has(.won)) .retry { gap: 12px; }
+  .home.result:not(:has(.won)) .stack { gap: 14px; }
+}
+@media (max-width: 350px) { .home.result:not(:has(.won)) > h1 { font-size: 1.75rem; } }
