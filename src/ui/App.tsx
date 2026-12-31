@@ -5,7 +5,7 @@ import { cleared, answer, fromMix, fromQuestions, surprise, ENDLESS, isFinished,
 import { loadSettings, saveSettings } from '../engine/settings';
 import { brutalOpen, brutalShown, countCountries, hardCount, difficult, loadAll, record, saveProgress, statusOf, type AllProgress } from '../engine/progress';
 import { loadSeen, saveSeen } from '../engine/seen';
-import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, SMALL_AT, trophies, valueOf, type Stats, type Trophy } from '../engine/trophies';
+import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, trophies, valueOf, type Stats, type Trophy } from '../engine/trophies';
 import { goalOf, goalRound, nearest } from '../engine/goals';
 import { isOpen, loadStates, saveStates, specials, statesFrom, statesRound, type SpecialId } from '../engine/specials';
 import { shuffle } from '../engine/shuffle';
@@ -125,14 +125,10 @@ export function App() {
     setSettings(s);
     saveSettings(s);
   };
-  // The continents stay in the settings: they are back when the small countries are switched off
-  const smallOpen = medalCount(earned) >= SMALL_AT && settings.mode !== 'landmarks';
-  const small = smallOpen && settings.small === true;
-  const chosen: Settings = { ...settings, small, regions: small ? regions : settings.regions };
-  const practise = (mode: Mode, ids: string[], small = false) => {
+  const practise = (mode: Mode, ids: string[]) => {
     if (ids.length === 0) return;
     const where = [...new Set(ids.map((id) => country(id).region))];
-    begin(fromQuestions({ mode, regions: where, small, level: levelOf(mode) }, shuffle(ids)));
+    begin(fromQuestions({ mode, regions: where, level: levelOf(mode) }, shuffle(ids)));
   };
   // Brutal only in the games where it is open
   const levelOf = (m: Mode) => (settings.level === 'brutal' && !brutalOpen(progress[m], m) ? 'hard' : settings.level);
@@ -148,7 +144,7 @@ export function App() {
     return (earned[x.id] ?? 0) >= r.goal.tier ? t.goalReached(r.goal.tier) : t.goalShort(r.goal.tier, left);
   };
   const surpriseMe = () => {
-    begin(surprise(progress, levelOf, settings.length, chosen.regions, Math.random, small));
+    begin(surprise(progress, levelOf, settings.length, settings.regions));
   };
   const playSpecial = (x: SpecialId) => {
     if (x === 'states') begin(statesRound(stateProgress, settings.level, settings.length));
@@ -183,13 +179,11 @@ export function App() {
       <Home
         settings={settings}
         onChange={change}
-        available={plan(chosen, progress[settings.mode]).length}
+        available={plan(settings, progress[settings.mode]).length}
         onSurprise={surpriseMe}
-        onStart={() => begin(startRound(chosen, progress[settings.mode]))}
+        onStart={() => begin(startRound(settings, progress[settings.mode]))}
         progress={progress[settings.mode]}
         known={countCountries(progress[settings.mode], settings.mode, 'known')}
-        small={small}
-        smallOpen={smallOpen}
         showBrutal={brutalShown(progress)}
         hardKnown={hardCount(progress[settings.mode])}
         difficult={hardOnes.length}
@@ -213,8 +207,8 @@ export function App() {
           ? <SpecialOpened key={o} id={o} onPlay={() => playSpecial(o)} />
           : <h2 key={o} className="opened">{t.brutalOpened(t.modes[o])}</h2>))}<NewTrophies ids={won} earned={earned} valueIn={(x) => valueOf(x, progress, stats, earned)} onAim={aim} /></>}
         near={near && <NearTrophy goal={near} onAim={aim} />}
-        onAgain={round.special ? () => playSpecial('states') : round.mix && round.small ? () => playSpecial('small') : round.mix ? surpriseMe : () => begin(startRound(chosen, progress[settings.mode]))}
-        onPractise={(ids) => (round.special ? begin(statesFrom(shuffle(ids), settings.level)) : round.mix ? begin({ ...fromMix(shuffle(round.mix.filter((q, i, all) => ids.includes(q.id) && all.findIndex((x) => x.id === q.id && x.mode === q.mode) === i)), round.regions), small: round.small ?? false }) : practise(round.mode, ids, round.small))}
+        onAgain={round.special ? () => playSpecial('states') : round.mix && round.small ? () => playSpecial('small') : round.mix ? surpriseMe : () => begin(startRound(settings, progress[settings.mode]))}
+        onPractise={(ids) => (round.special ? begin(statesFrom(shuffle(ids), settings.level)) : round.mix ? begin({ ...fromMix(shuffle(round.mix.filter((q, i, all) => ids.includes(q.id) && all.findIndex((x) => x.id === q.id && x.mode === q.mode) === i)), round.regions), small: round.small ?? false }) : practise(round.mode, ids))}
         onHome={() => setRound(null)}
       />
     );

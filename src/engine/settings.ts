@@ -17,7 +17,6 @@ export function parseSettings(raw: unknown): Settings {
     regions: picked.length ? picked : defaults.regions,
     level: LEVELS.includes(o.level as Level) ? (o.level as Level) : defaults.level,
     length: LENGTHS.includes(o.length as number) ? (o.length as number) : OLD_LENGTHS.includes(o.length as number) ? 15 : defaults.length,
-    ...(o.small === true ? { small: true } : {}),
   };
 }
 export function loadSettings(): Settings {

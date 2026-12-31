@@ -522,8 +522,9 @@ describe('small countries', () => {
     expect(r.questions.every((id) => SMALL.has(id))).toBe(true);
     expect(r.mix!.some((q) => q.mode === 'landmarks')).toBe(false);
   });
-  it('the choice is remembered, and brutal shows up after ten countries on hard', () => {
-    expect(parseSettings({ small: true }).small).toBe(true);
+  it('are no longer chosen in the settings, and brutal shows up after ten countries on hard', () => {
+    // Once chosen on the home page, now a special game: an old choice must not stay on unseen
+    expect(parseSettings({ small: true })).toEqual(defaults);
     const hard = (n: number) => Object.fromEntries(countries.slice(0, n).map((c) => [c.id, { streak: 1, misses: 0, hard: true }]));
     expect(brutalShown({ find: {}, flags: hard(9), capitals: {}, landmarks: {} })).toBe(false);
     expect(brutalShown({ find: {}, flags: hard(10), capitals: {}, landmarks: {} })).toBe(true);

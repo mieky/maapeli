@@ -53,7 +53,7 @@ export function AllRight({ round: r, onNext, onExit }: { round: Round; onNext: (
   const what = cleared(r);
   if (!what) return null;
   const where = what === 'all' ? r.regions : [what];
-  const place = r.small ? t.smallOnes : where.length === regions.length ? t.world : where.map((x) => t.regions[x]).join(', ');
+  const place = where.length === regions.length ? t.world : where.map((x) => t.regions[x]).join(', ');
   return (
     <div className="all-right">
       <Confetti count={90} />

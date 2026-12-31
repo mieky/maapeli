@@ -8,7 +8,7 @@ import { sample, shuffle, type Rng } from './shuffle';
 /** easy guides, hard asks to recognise, brutal to remember: a map without borders, and typed answers. */
 export type Level = 'easy' | 'hard' | 'brutal';
 export const LEVELS: Level[] = ['easy', 'hard', 'brutal'];
-export interface Settings { mode: Mode; regions: RegionId[]; level: Level; length: number; small?: boolean }
+export interface Settings { mode: Mode; regions: RegionId[]; level: Level; length: number; small?: boolean }  // small: only the smallest countries, in the special game
 
 export const HINT_SIZE = 4;
 /** Round length meaning "until the player stops". */
