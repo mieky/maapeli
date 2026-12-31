@@ -259,6 +259,7 @@ export const en: Strings = {
   specialOpened: (name) => `Special game open: ${name}!`,
   tryNow: 'Try it now',
   haveCode: 'I have a code',
+  codeText: 'A code opens a special game at once.',
   code: 'Code',
   openCode: 'Open',
   codeWrong: 'This code opens nothing. Check the letters.',

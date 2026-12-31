@@ -176,10 +176,21 @@ const TAPS: [string, number][] = [
 /** In semitones. */
 export const tapStep = (button: Element): number => TAPS.find(([part]) => button.closest(part))?.[1] ?? 0;
 
-/** A short tick for buttons. */
+/** A soft pop for buttons: the pitch drops at once, so it is heard as a touch and not as a note. */
 export function playTap(button?: Element): void {
-  const shift = 2 ** ((button ? tapStep(button) : 0) / 12);
-  play((ac, t) => tone(ac, 660 * shift, t, 0.06, 0.06, 'triangle'));
+  const from = 430 * 2 ** ((button ? tapStep(button) : 0) / 24);  // half the steps: a hint is enough
+  play((ac, t) => {
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.frequency.setValueAtTime(from, t);
+    osc.frequency.exponentialRampToValueAtTime(from * 0.42, t + 0.045);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.13, t + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.065);
+    osc.connect(gain).connect(output ?? ac.destination);
+    osc.start(t);
+    osc.stop(t + 0.08);
+  });
 }
 
 /** "Try again": two notes that end upward, friendlier than a wrong answer. */
