@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { execSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 /**
  * Calendar version from the commits: 26.12.5 is the fifth one of December 2026.
@@ -19,7 +19,9 @@ const [version, commit] = (() => {
   } catch { return ['dev', '']; }
 })();
 
-const SITE = 'https://mieky.github.io/maapeli/';
+/** The only place to change when the game moves: see also src/move.ts. */
+const SITE = process.env.SITE ?? 'https://mieky.github.io/maapeli/';
+const BASE = new URL(SITE).pathname;
 const PAGES = {
   fi: {
     url: SITE, image: 'share.jpg', locale: 'fi_FI', name: 'Maapeli', title: 'Maapeli: opi maailman maat',
@@ -60,7 +62,7 @@ const bothLanguages = (): Plugin => {
   };
   return {
     name: 'both-languages',
-    configResolved(c) { out = join(c.root, c.build.outDir); },
+    configResolved(c) { out = resolve(c.root, c.build.outDir); },
     transformIndexHtml: { order: 'pre', handler: (html) => swap(html, '<!--page-info-->', pageInfo(PAGES.fi)) },
     writeBundle() {
       let html = readFileSync(join(out, 'index.html'), 'utf8');
@@ -69,12 +71,14 @@ const bothLanguages = (): Plugin => {
       html = swap(html, 'apple-mobile-web-app-title" content="Maapeli"', 'apple-mobile-web-app-title" content="Countries"');
       mkdirSync(join(out, 'en'), { recursive: true });
       writeFileSync(join(out, 'en/index.html'), html);
+      // Tells the game at the old address that this one is ready
+      if (BASE === '/') writeFileSync(join(out, 'ready.json'), '{"game":"maapeli"}');
     },
   };
 };
 
 export default defineConfig({
-  base: '/maapeli/',
+  base: BASE,
   define: { __VERSION__: JSON.stringify(version), __COMMIT__: JSON.stringify(commit) },
   plugins: [
     react(),
@@ -93,8 +97,8 @@ export default defineConfig({
         short_name: 'Maapeli',
         lang: 'fi',
         display: 'standalone',
-        start_url: '/maapeli/',
-        scope: '/maapeli/',
+        start_url: BASE,
+        scope: BASE,
         background_color: '#c5e4ee',
         theme_color: '#17324d',
         icons: [

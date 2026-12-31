@@ -211,7 +211,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
           </button>
         )}
       </section>
-      <p className="version"><button onClick={onCredits}>{t.credits}</button> <span title={__COMMIT__}>{t.version} {__VERSION__}</span></p>
+      <p className="version"><button onClick={onCredits}>{t.about}</button> <span title={__COMMIT__}>{t.version} {__VERSION__}</span></p>
 
       {!wide && start}
     </main>

@@ -1,5 +1,6 @@
 import { landmarksIn } from '../src/data/landmarks';
 import { describe, expect, it } from 'vitest';
+import { merge, pack, unpack } from '../src/move';
 import { chime } from '../src/ui/sound';
 import { countries, regions, SMALL } from '../src/data';
 import fs from 'node:fs';
@@ -520,5 +521,33 @@ describe('small countries', () => {
     const hard = (n: number) => Object.fromEntries(countries.slice(0, n).map((c) => [c.id, { streak: 1, misses: 0, hard: true }]));
     expect(brutalShown({ find: {}, flags: hard(9), capitals: {}, landmarks: {} })).toBe(false);
     expect(brutalShown({ find: {}, flags: hard(10), capitals: {}, landmarks: {} })).toBe(true);
+  });
+});
+
+describe('moving to another address', () => {
+  const S = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [`maapeli.${k}`, typeof v === 'string' ? v : JSON.stringify(v)]));
+  const get = (s: Record<string, string>, k: string) => JSON.parse(s[`maapeli.${k}`]!);
+  const old = S({ 'progress.find': { FI: { streak: 3, misses: 0, seen: 10, hard: true }, SE: { streak: 1, misses: 0, seen: 50 } }, stats: { rounds: 9, perfect: 1 }, trophies: { rounds: 1, 'find.europe': 2 }, landmarks: ['a', 'b'], lang: 'en', theme: 'dark' });
+  it('an empty address gets everything', () => {
+    expect(merge({}, old)).toEqual(old);
+  });
+  it('nothing learned is lost, the later answer counts and choices made here stay', () => {
+    const here = S({ 'progress.find': { FI: { streak: 0, misses: 1, seen: 20 }, SE: { streak: 0, misses: 1, seen: 40 }, NO: { streak: 1, misses: 0, seen: 1 } }, stats: { rounds: 3, perfect: 4 }, trophies: { rounds: 2 }, landmarks: ['b', 'c'], lang: 'fi' });
+    const m = merge(here, old);
+    expect(get(m, 'progress.find')).toEqual({ FI: { streak: 0, misses: 1, seen: 20, hard: true }, SE: { streak: 1, misses: 0, seen: 50 }, NO: { streak: 1, misses: 0, seen: 1 } });
+    expect(get(m, 'stats')).toEqual({ rounds: 9, perfect: 4 });
+    expect(get(m, 'trophies')).toEqual({ rounds: 2, 'find.europe': 2 });
+    expect(get(m, 'landmarks')).toEqual(['b', 'c', 'a']);
+    expect([m['maapeli.lang'], m['maapeli.theme']]).toEqual([undefined, 'dark']);
+    expect(merge({ ...here, ...m }, old)['maapeli.progress.find']).toBe(m['maapeli.progress.find']);
+  });
+  it('fits in a link and survives broken ones', async () => {
+    const full = S(Object.fromEntries(modes.map((m) => [`progress.${m}`, Object.fromEntries(countries.map((c, i) => [c.id, { streak: i % 9, misses: i % 4, seen: 1798700000000 + i * 7919313, hard: true }]))])));
+    const link = await pack(full);
+    expect(link.length).toBeLessThan(20000);
+    expect(link).toMatch(/^[\w-]+$/);
+    expect(await unpack(link)).toEqual(full);
+    await expect(unpack('zxx')).rejects.toThrow();
+    expect(merge({}, { 'maapeli.progress.find': 'rubbish', 'other.key': 'x' })).toEqual({ 'maapeli.progress.find': '{}' });
   });
 });

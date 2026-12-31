@@ -8,7 +8,7 @@ export function Credits({ onBack }: { onBack: () => void }) {
     <main className="home credits">
       <header>
         <button className="round-btn" onClick={onBack} aria-label={t.back}>←</button>
-        <div className="ask"><h1>{t.credits}</h1></div>
+        <div className="ask"><h1>{t.about}</h1></div>
       </header>
       <section>
         <dl>
@@ -16,6 +16,10 @@ export function Credits({ onBack }: { onBack: () => void }) {
           <dt>{t.testedBy}</dt><dd>Viima, Halla, Jessica</dd>
           <dt>{t.thanksTo}</dt><dd>Toni B</dd>
         </dl>
+      </section>
+      <section>
+        <h2>{t.privacy}</h2>
+        <p>{t.privacyText}</p>
       </section>
       <section>
         <h2>{t.sources}</h2>

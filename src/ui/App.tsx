@@ -16,6 +16,7 @@ import { ProgressView } from './ProgressView';
 import { Result } from './Result';
 import { playCorrect, playFanfare, playHint, playMastered, playRoundEnd, playTap, playTrophy, playWrong, setSoundEnabled, soundEnabled } from './sound';
 import { NewTrophies, Trophies } from './Trophies';
+import { moveAway } from '../move';
 import { applyUpdate, useUpdateReady } from './update';
 
 
@@ -39,6 +40,13 @@ export function App() {
   // Apply a downloaded app update only on the home screen, never mid-round
   const updateReady = useUpdateReady();
   useEffect(() => { if (updateReady && !round) applyUpdate(); }, [updateReady, round]);
+  // The same goes for moving to the game's new address
+  useEffect(() => {
+    if (round) return;
+    let here = true;
+    void moveAway(() => here);
+    return () => { here = false; };
+  }, [round]);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {

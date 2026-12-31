@@ -111,7 +111,7 @@ function TrophySheet({ trophy: x, earned, value, onClose }: { trophy: Trophy; ea
       </ol>
       {!next ? <p>{x.kind === 'mode' ? t.gameFinished : x.kind === 'platinum' ? t.allFinished : t.allTiers}</p> : (
         <div className="to-next">
-          <progress value={Math.min(value, next.goal)} max={next.goal} aria-hidden="true" />
+          {value > 0 && <progress value={Math.min(value, next.goal)} max={next.goal} aria-hidden="true" />}
           <p>{x.kind === 'feat' && IN_ONE_GO.includes(x.feat) ? t.bestSoFar(next.tier, value, next.goal) : t.toNextTier(next.tier, Math.max(next.goal - value, 1))}</p>
         </div>
       )}

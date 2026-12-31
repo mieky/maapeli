@@ -1,0 +1,94 @@
+// Moving to another address. Browsers store progress separately for each address, so the game
+// at the old one hands it over in the link when the new one is ready. Nothing is deleted.
+import { modes } from './data/modes';
+import { parseProgress, type Progress } from './engine/progress';
+
+const OLD_HOST = 'mieky.github.io';
+const NEW_HOME = 'https://maapeli.mike.fi/';
+const MARK = '#move=';
+const PREFIX = 'maapeli.';
+
+export type Stored = Record<string, string>;
+type Bag = Record<string, unknown>;
+
+const json = (s: string | undefined): unknown => { try { return JSON.parse(s ?? 'null'); } catch { return null; } };
+const bag = (s: string | undefined): Bag => { const v = json(s); return typeof v === 'object' && v !== null ? v as Bag : {}; };
+
+/** What to store here when `from` arrives: nothing learned at either address is lost, and choices made here stay. */
+export function merge(here: Stored, from: Stored): Stored {
+  const out: Stored = {};
+  const both = (key: string, join: (a: string | undefined, b: string) => unknown) => {
+    const b = from[PREFIX + key];
+    if (typeof b === 'string') out[PREFIX + key] = JSON.stringify(join(here[PREFIX + key], b));
+  };
+  for (const m of modes) {
+    both(`progress.${m}`, (a, b) => {
+      const [mine, theirs] = [parseProgress(json(a)), parseProgress(json(b))];
+      const all: Progress = { ...mine };
+      for (const [id, e] of Object.entries(theirs)) {
+        const old = mine[id];
+        // The later answer tells what the player knows now
+        const latest = old && (old.seen ?? 0) >= (e.seen ?? 0) ? old : e;
+        all[id] = old?.hard || e.hard ? { ...latest, hard: true } : latest;
+      }
+      return all;
+    });
+  }
+  for (const key of ['stats', 'trophies']) {
+    both(key, (a, b) => {
+      const all = bag(a);
+      for (const [k, v] of Object.entries(bag(b))) if (typeof v === 'number') all[k] = Math.max(v, typeof all[k] === 'number' ? all[k] : 0);
+      return all;
+    });
+  }
+  both('landmarks', (a, b) => [...new Set([json(a), json(b)].flatMap((x) => (Array.isArray(x) ? x : [])))]);
+  for (const key of ['settings', 'lang', 'theme', 'sound'].map((k) => PREFIX + k)) {
+    if (here[key] === undefined && typeof from[key] === 'string') out[key] = from[key];
+  }
+  return out;
+}
+
+const through = async (bytes: Uint8Array<ArrayBuffer>, by: GenericTransformStream) =>
+  new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(by as ReadableWritablePair<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>)).arrayBuffer());
+
+/** Packed for a link. The first letter tells whether the browser could compress it. */
+export async function pack(s: Stored): Promise<string> {
+  const plain = new TextEncoder().encode(JSON.stringify(s));
+  const zip = typeof CompressionStream !== 'undefined';
+  const bytes = zip ? await through(plain, new CompressionStream('gzip')) : plain;
+  let text = '';
+  for (const b of bytes) text += String.fromCharCode(b);
+  return (zip ? 'z' : 'p') + btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+export async function unpack(packed: string): Promise<Stored> {
+  const bytes = Uint8Array.from(atob(packed.slice(1).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+  const plain = packed[0] === 'z' ? await through(bytes, new DecompressionStream('gzip')) : bytes;
+  return bag(new TextDecoder().decode(plain)) as Stored;
+}
+
+const stored = (): Stored => Object.fromEntries(Object.entries({ ...localStorage }).filter(([k]) => k.startsWith(PREFIX))) as Stored;
+
+/** At the old address: goes to the new one with everything stored, once the game is there. `still` is asked just before leaving. */
+export async function moveAway(still: () => boolean): Promise<void> {
+  if (location.hostname !== OLD_HOST) return;
+  try {
+    // Exists only where the game is built for the root of its own address
+    const r = await fetch(`${NEW_HOME}ready.json`, { cache: 'no-store' });
+    if (!r.ok || (await r.json() as Bag).game !== 'maapeli') return;
+    const packed = await pack(stored());
+    if (still()) location.replace(NEW_HOME + MARK + packed);
+  } catch { /* not there yet, or no connection: play on here */ }
+}
+
+/** At the new address: takes in what came along. True when the page is about to load again. */
+export async function arrive(): Promise<boolean> {
+  if (location.hostname === OLD_HOST || !location.hash.startsWith(MARK)) return false;
+  const packed = location.hash.slice(MARK.length);
+  history.replaceState(null, '', location.pathname + location.search);
+  try {
+    const news = merge(stored(), await unpack(packed));
+    for (const [k, v] of Object.entries(news)) localStorage.setItem(k, v);
+  } catch { return false; }
+  location.reload();
+  return true;
+}
