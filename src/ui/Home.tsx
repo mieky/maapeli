@@ -178,7 +178,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
   );
   const start = (
     <div className="start">
-      <button className="primary" onClick={onStart}>{s.length === ENDLESS ? t.playEndless : t.play(n)}</button>
+      <button className="primary" onClick={onStart}>{t.play}<small>{s.length === ENDLESS ? t.endlessCount : t.count(n)}</small></button>
       <button className="secondary" onClick={onSurprise}>{t.surprise}<small>{s.length === ENDLESS ? t.endlessCount : t.count(s.length)}</small></button>
     </div>
   );
