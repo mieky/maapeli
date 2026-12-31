@@ -276,13 +276,16 @@ h1, h2, .primary { font-family: var(--display); }
 
 /* iPad on its side and computers: the map on the left, choices on the right */
 @media (min-width: 1000px) {
-  .home:not(.result) { max-width: 1160px; display: grid; grid-template-columns: 1.7fr 1fr; grid-template-rows: auto auto auto auto auto 1fr auto; column-gap: 40px; }
+  .home:not(.result) { max-width: 1500px; min-height: min(100dvh, 1100px); display: grid; grid-template-columns: 1fr clamp(340px, 35.7%, 400px); grid-template-rows: auto auto auto auto 1fr auto; column-gap: 40px; }
   .home:not(.result) header, .version { grid-column: 1 / -1; }
-  .version { grid-row: 7; padding-bottom: 12px; }
-  .where { grid-column: 1; grid-row: 2 / 6; align-content: center; }
+  .version { grid-row: 6; padding-bottom: 8px; }
+  /* The map fills the height; the continents below it end on the same line as the group on the right */
+  .where { grid-column: 1; grid-row: 2 / 6; display: flex; flex-direction: column; }
+  .where .world { flex: 1 1 0; min-height: 220px; }
   .modes, .settings, .mine, .start { grid-column: 2; }
   .settings { grid-template-columns: 1fr; }
-  .settings, .mine { align-self: start; align-content: start; }
+  .settings { align-self: start; }
+  .mine { align-self: end; }
   .start { position: static; margin: 4px 0 16px; padding: 0; background: none; }
 }
 
@@ -320,7 +323,7 @@ h1, h2, .primary { font-family: var(--display); }
   .confetti { display: none; }
 }
 @media (min-width: 1000px) {
-  .home.trophies { display: flex; max-width: 900px; }
+  .home:is(.trophies, .credits) { display: flex; max-width: 900px; }
   .trophies ul { grid-template-columns: repeat(6, 1fr); }
 }
 
@@ -396,7 +399,7 @@ h1, h2, .primary { font-family: var(--display); }
   .game.progress header { padding-top: calc(8px + env(safe-area-inset-top)); row-gap: 12px; }
 }
 @media (min-height: 481px) and (min-width: 1000px) {
-  .game.progress header { padding-inline: max(20px, 50% - 560px); grid-template-columns: 1.7fr 1fr; column-gap: 40px; }
+  .game.progress header { padding-inline: max(20px, 50% - 730px); grid-template-columns: 1fr clamp(340px, 35.7%, 400px); column-gap: 40px; }
   .progress header .round-btn { grid-area: 1 / 1; }
   .progress header .ask { grid-area: 1 / 1; margin-left: 62px; }
   .progress .modes { grid-area: 2 / 2; align-self: start; }
