@@ -3,6 +3,7 @@ import { modes } from '../data/modes';
 import type { AllProgress } from '../engine/progress';
 import { medalCount, trophies, valueOf, type Earned, type Feat, type Stats, type Tier, type Trophy } from '../engine/trophies';
 import { t } from '../i18n';
+import { Confetti } from './Confetti';
 import { continentOutline } from './geo';
 
 // 24 x 24 symbols
@@ -86,10 +87,11 @@ export function NewTrophies({ ids, earned }: { ids: string[]; earned: Earned }) 
   if (ids.length === 0) return null;
   return (
     <section className="won">
+      <Confetti />
       <h2>{ids.length === 1 ? t.newTrophy : t.newTrophies}</h2>
       <ul>
-        {trophies.filter((x) => ids.includes(x.id)).map((x) => (
-          <li key={x.id}>
+        {trophies.filter((x) => ids.includes(x.id)).map((x, i) => (
+          <li key={x.id} style={{ animationDelay: `${0.25 + i * 0.18}s` }}>
             <Coin trophy={x} tier={earned[x.id] ?? 0} />
             <strong>{trophyName(x)}</strong>
             <small>{t.tiers[earned[x.id] ?? 0]}{x.kind === 'region' && `, ${t.modes[x.mode].toLowerCase()}`}</small>

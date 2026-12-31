@@ -300,11 +300,21 @@ h1, h2, .primary { font-family: var(--display); }
 .tier1 { --rim: #a9623a; --face: #d58e5f; --relief: #7d4322; }
 .tier2 { --rim: #8c9aa6; --face: #d3dce3; --relief: #66747f; }
 .tier3 { --rim: #d99a12; --face: #ffd45e; --relief: #a56f00; }
-.won .coin { width: 104px; height: 104px; animation: land .5s cubic-bezier(.2, 1.4, .4, 1); }
+.won .coin { width: 104px; height: 104px; }
 .won ul { display: flex; flex-wrap: wrap; justify-content: center; }
-.won li { width: 130px; }
-@keyframes land { from { transform: scale(.3) rotate(-40deg); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .won .coin { animation: none; } }
+.won li { width: 130px; animation: arrive .9s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes arrive { from { transform: translateY(14px) scale(.8); opacity: 0; } }
+.confetti { position: fixed; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+.confetti i { position: absolute; top: -20px; animation: shower linear both; }
+@keyframes shower {
+  0% { transform: none; opacity: 1; }
+  75% { opacity: 1; }
+  100% { transform: translate3d(var(--drift), calc(100vh + 40px), 0) rotate3d(1, .6, .4, var(--turn)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .won li { animation: none; }
+  .confetti { display: none; }
+}
 @media (min-width: 1000px) {
   .home.trophies { display: flex; max-width: 900px; }
   .trophies ul { grid-template-columns: repeat(6, 1fr); }
