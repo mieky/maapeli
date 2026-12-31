@@ -19,7 +19,7 @@ export const HINT_SIZE = 4;
 /** Round length meaning "until the player stops". */
 export const ENDLESS = 0;
 /** On an endless round a missed country is asked again after this many others. */
-const REPEAT_AFTER = 4;
+const REPEAT_AFTER = 6;
 
 /** Countries that can be asked with these settings. */
 export function pool(s: Pick<Settings, 'mode' | 'regions' | 'level' | 'small'>): Country[] {
@@ -47,6 +47,7 @@ export interface Round {
   hint: string[];            // on retry: the remaining options, target included
   wrong: string[];           // wrong picks for the current question; '' = no known country
   options: string[];         // flags and capitals: the choices, target included
+  shown?: string[];          // the choices of earlier questions, the latest last
   landmark: string;          // landmarks: which one of the country's is shown, or the country's own id for a claim about it
   seen?: string[];           // landmarks and claims already asked about, the latest last
   fresh?: boolean;           // new to the player: a landmark not seen before, or a country not right last time
@@ -222,7 +223,12 @@ function prepare(round: Round, rng: Rng): Round {
   if (r.level === 'brutal') return { ...r, reverse: r.mode === 'capitals' && rng() < 0.5 };
   const similar = flags ? lookalikes(id) : [];
   const banned = new Set([id, ...alsoRight(r), ...(flags ? identical(id) : []), ...(r.level === 'easy' ? similar : [])]);
-  const from = (regionIds: RegionId[]) => shuffle(pool({ mode: r.mode === 'landmarks' ? 'find' : r.mode, level: optionLevel(r, id), regions: regionIds }).map((c) => c.id), rng);
+  // The same few would otherwise keep turning up on a small continent: the ones not shown for the longest
+  // come first, and the ones about to be asked last
+  const soon = r.questions.slice(r.index + 1, r.index + 1 + REPEAT_AFTER);
+  const turn = (x: string) => (soon.includes(x) ? Infinity : r.shown?.lastIndexOf(x) ?? -1);
+  const from = (regionIds: RegionId[]) => shuffle(pool({ mode: r.mode === 'landmarks' ? 'find' : r.mode, level: optionLevel(r, id), regions: regionIds }).map((c) => c.id), rng)
+    .map((x) => ({ x, at: turn(x) })).sort((a, b) => (a.at === b.at ? 0 : a.at - b.at)).map(({ x }) => x);
   // Wrong options: look-alike flags (hard), then the same region, then anywhere if that is not enough
   const candidates = [...(r.level === 'hard' ? sample(similar, MAX_LOOKALIKES, rng) : []), ...from([country(id).region]), ...from(regions)];
   const wrong: string[] = [];
@@ -253,8 +259,9 @@ function latest(r: Round): Map<string, Outcome> {
 function topUp(r: Round, rng: Rng): Round {
   const questions = [...r.questions];
   const done = latest(r);
-  const recent = questions.slice(-REPEAT_AFTER);
-  const left = shuffle(pool({ ...r, level: 'hard' }).map((c) => c.id).filter((id) => !done.has(id) && !questions.slice(r.index).includes(id)), rng);
+  const all = pool({ ...r, level: 'hard' }).map((c) => c.id);
+  const recent = questions.slice(-Math.max(REPEAT_AFTER, Math.floor(all.length / 2)));
+  const left = shuffle(all.filter((id) => !done.has(id) && !questions.slice(r.index).includes(id)), rng);
   // On a new lap the ones just asked come last
   const fresh = [...left.filter((id) => !recent.includes(id)), ...left.filter((id) => recent.includes(id))];
   while (questions.length - r.index <= REPEAT_AFTER + 1) {
@@ -366,7 +373,7 @@ export function next(r: Round, rng: Rng = Math.random): Round {
   const q = r.mix?.[r.index + 1];
   const won = cleared(r);
   const lap = won === 'all' ? { lap: r.outcomes.length, cleared: [] } : won ? { cleared: [...(r.cleared ?? []), won] } : {};
-  return prepare({ ...r, ...lap, ...(q ? { mode: q.mode, level: q.level } : {}), index: r.index + 1, phase: 'ask', hint: [], wrong: [], options: [], landmark: '', reverse: false }, rng);
+  return prepare({ ...r, ...lap, ...(q ? { mode: q.mode, level: q.level } : {}), index: r.index + 1, phase: 'ask', hint: [], wrong: [], shown: [...(r.shown ?? []), ...r.options], options: [], landmark: '', reverse: false }, rng);
 }
 
 export const isFinished = (r: Round) => r.index >= r.questions.length;

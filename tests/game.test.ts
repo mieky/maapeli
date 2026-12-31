@@ -113,10 +113,30 @@ describe('round', () => {
       r = next(answer(r, miss ? (id === 'AU' ? 'NZ' : 'AU') : id, rng));
       expect(target(r)).not.toBe(id);
     }
-    for (const i of missedAt) if (i < 190) expect(r.questions.slice(i + 1, i + 6)).toContain(r.questions[i]);
+    for (const i of missedAt) if (i < 190) expect(r.questions.slice(i + 1, i + 8)).toContain(r.questions[i]);
     const s = stop(r);
     expect(isFinished(s)).toBe(true);
     expect(s.questions).toHaveLength(200);
+  });
+  it('a small continent does not show the same flags over and over', () => {
+    let again = 0;
+    for (let seed = 1; seed <= 100; seed++) {
+      let r = startRound({ mode: 'flags', regions: ['south-america'], level: 'easy', length: 5 }, {}, mulberry32(seed));
+      const asked = r.questions;
+      let before: string[] = [];
+      for (let i = 0; i < 5; i++) {
+        expect(r.options).toHaveLength(3);
+        // From the last question, or the answer to a coming one
+        again += r.options.filter((x) => before.includes(x) || asked.slice(i + 1).includes(x)).length;
+        before = r.options;
+        r = next(answer(r, target(r)), mulberry32(seed + i));
+      }
+      let e = startRound({ mode: 'flags', regions: ['south-america'], level: 'hard', length: ENDLESS }, {}, mulberry32(seed));
+      const all: string[] = [];
+      for (let i = 0; i < 40; i++) { expect(all.slice(-6)).not.toContain(target(e)); all.push(target(e)); e = next(answer(e, target(e)), mulberry32(seed + i)); }
+    }
+    // Hardly ever: look-alikes are left out on the easy level, and then there may be too few others
+    expect(again / 1500).toBeLessThan(0.02);
   });
   it('endless works with the smallest pool', () => {
     let r = startRound({ mode: 'find', regions: ['oceania'], level: 'easy', length: ENDLESS }, {}, mulberry32(4));
@@ -378,7 +398,7 @@ describe('surprise round', () => {
       const id = target(r);
       const wrong = i % 7 === 0;
       r = answer(r, wrong ? '' : id, rng);
-      if (wrong) expect(r.questions.slice(r.index + 1, r.index + 6)).toContain(id);
+      if (wrong) expect(r.questions.slice(r.index + 1, r.index + 8)).toContain(id);
       expect(r.questions[r.index + 1]).not.toBe(id);
       r = next(r, rng);
     }
@@ -646,7 +666,7 @@ describe('clearing the map on an endless round', () => {
     for (let n = 0; n < 400; n++) {
       const id = target(r);
       const wrong = countries.find((c) => c.region === 'oceania' && c.id !== id)!.id;
-      if (n % 7 === 2) r = answer(r, wrong, rng);
+      if (n % 9 === 2) r = answer(r, wrong, rng);
       r = answer(r, id, rng);
       if (cleared(r)) break;
       r = next(r, rng);
