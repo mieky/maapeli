@@ -68,10 +68,7 @@ function CodeRow({ locked, onCode }: { locked: boolean; onCode: Props['onCode'] 
           <input value={code} onChange={(e) => { setCode(e.target.value); setTold(null); }} aria-label={t.code} placeholder={t.code} autoFocus maxLength={80} autoComplete="off" autoCorrect="off" autoCapitalize="characters" spellCheck={false} enterKeyHint="go" />
           <button className="primary" disabled={code.trim() === ''}>{t.openCode}</button>
         </form>
-      ) : locked && <button className="special code-open" onClick={() => { setTold(null); setCode(''); }}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7a5 5 0 1 0 4.600 7H15v3h3v-3h4v-4h-9.400A5 5 0 0 0 8 7Zm0 3.500a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3Z" /></svg>
-        <span><strong>{t.haveCode}</strong>{t.codeText}</span>
-      </button>}
+      ) : locked && <button className="link" onClick={() => { setTold(null); setCode(''); }}>{t.haveCode}</button>}
     </div>
   );
 }

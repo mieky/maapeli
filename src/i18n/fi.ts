@@ -279,7 +279,6 @@ export const fi = {
   tryNow: 'Kokeile heti',
   /** Until it opens only a hint is given. */
   haveCode: 'Minulla on koodi',
-  codeText: 'Koodilla erikoispeli aukeaa heti.',
   code: 'Koodi',
   openCode: 'Avaa',
   codeWrong: 'Tällä koodilla ei aukea mitään. Tarkista kirjaimet.',
