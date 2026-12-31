@@ -20,7 +20,7 @@ const [version, commit] = (() => {
 })();
 
 /** The only place to change when the game moves: see also src/move.ts. */
-const SITE = process.env.SITE ?? 'https://mieky.github.io/maapeli/';
+const SITE = process.env.SITE ?? 'https://maapeli.mike.fi/';
 const BASE = new URL(SITE).pathname;
 const PAGES = {
   fi: {

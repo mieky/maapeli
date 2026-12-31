@@ -2,7 +2,7 @@
 
 A browser game for learning the countries of the world, made for kids and touch screens. In Finnish and English; the browser's language decides which comes first.
 
-**Play: https://mieky.github.io/maapeli/**
+**Play: https://maapeli.mike.fi/**
 
 - Four games: find the country on the map, recognise its flag, know its capital, tell where a landmark is
 - "Mix it up": all games in one round
