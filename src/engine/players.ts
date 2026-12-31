@@ -8,7 +8,9 @@ interface Book { now: string; all: Player[] }
 
 const BOOK = `${PREFIX}players`;
 const aside = (id: string) => `${PREFIX}player.${id}`;
-const OWN = /^maapeli\.(progress\.\w+|stats|trophies|landmarks|settings)$/;
+const OWN = /^maapeli\.(progress\.\w+|stats|trophies|landmarks|settings|shown)$/;
+/** Made anew from what the player has, when that changes other than by playing. */
+const SHOWN = `${PREFIX}shown`;
 export const MAX_NAME = 20;
 /** How many colours there are to choose from. */
 export const COLORS = 8;
@@ -114,6 +116,11 @@ export function removePlayer(p: Player, into?: Player): void {
   localStorage.removeItem(aside(id));
 }
 export function putAside(p: Player, news: Stored): void {
-  if (isPlaying(p)) for (const [k, v] of Object.entries(news)) localStorage.setItem(k, v);
-  else localStorage.setItem(aside(p.ids[0]!), JSON.stringify({ ...belongings(p), ...news }));
+  if (isPlaying(p)) {
+    for (const [k, v] of Object.entries(news)) localStorage.setItem(k, v);
+    localStorage.removeItem(SHOWN);
+    return;
+  }
+  const { [SHOWN]: _, ...all } = { ...belongings(p), ...news };
+  localStorage.setItem(aside(p.ids[0]!), JSON.stringify(all));
 }

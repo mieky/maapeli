@@ -8,7 +8,7 @@ import { loadSeen, nowSeen, saveSeen } from '../engine/seen';
 import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, trophies, valueOf, type Everything, type Stats, type Trophy } from '../engine/trophies';
 import { goalOf, goalRound, nearest } from '../engine/goals';
 import { codeInLink, isOpen, loadSpecials, openedWith, saveSpecial, specialFrom, specialRound, specials, withOpened, type SpecialId } from '../engine/specials';
-import { FAMILIAR, isNewcomer, partsShown } from '../engine/welcome';
+import { bringIn, FAMILIAR, loadShown, partsEarned, saveShown, type Part } from '../engine/welcome';
 import { shuffle } from '../engine/shuffle';
 import { changeLang, t } from '../i18n';
 import { Credits } from './Credits';
@@ -37,7 +37,9 @@ export function App() {
   const [opened, setOpened] = useState<(Mode | SpecialId)[]>([]);  // opened during this round: the brutal level of a game, or a special game
   const [page, setPage] = useState<'home' | 'progress' | 'trophies' | 'credits'>('home');
   // The home page grows as the player gets going. What was not there before the round is told about after it
-  const parts = partsShown(progress, stats, earned, settings);
+  const [shown, setShown] = useState(() => loadShown(partsEarned(progress, stats, earned, settings)));
+  // A special game opened by a code or a medal is on the trophies page
+  const parts: Part[] = !shown.includes('trophies') && specials.some((x) => isOpen(x, earned)) ? [...shown, 'trophies'] : shown;
   const [had, setHad] = useState(parts);
   const news = parts.filter((x) => !had.includes(x));
   const openPage = (to: typeof page) => { setHad(parts); setPage(to); };
@@ -80,7 +82,7 @@ export function App() {
     return () => { document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('click', onClick, true); };
   }, []);
 
-  const begin = (r: Round) => { setWon([]); setOpened([]); setHad(parts); setPage('home'); setRound(startWith(r, seen)); };
+  const begin = (r: Round) => { setWon([]); setOpened([]); setHad(parts); saveShown(shown); setPage('home'); setRound(startWith(r, seen)); };
   /** Saves the new numbers and returns everything won during this round so far. */
   const updateTrophies = (p: Everything, s: Stats): string[] => {
     const now = award(earned, p, s);
@@ -124,7 +126,11 @@ export function App() {
   }, []);
   const finish = (r: Round) => {
     // Special games have trophies of their own but do not count as rounds played
-    const all = r.special ? won : updateTrophies(everything, finishRound(stats, r));
+    const after = r.special ? stats : finishRound(stats, r);
+    const all = r.special ? won : updateTrophies(everything, after);
+    const more = bringIn(parts, partsEarned(progress, after, award(earned, everything, after), settings));
+    setShown(more);
+    saveShown(more);
     (all.length > 0 ? playTrophy : r.outcomes.every((o) => o === 'first') ? playFanfare : playRoundEnd)();
     setRound(r);
   };
@@ -194,7 +200,7 @@ export function App() {
     return (earned[x.id] ?? 0) >= r.goal.tier ? t.goalReached(r.goal.tier) : t.goalShort(r.goal.tier, left);
   };
   /** The very first round starts from countries that most know: a beginning should feel like one can do this. */
-  const play = () => begin(startRound(settings, progress[settings.mode], Math.random, settings.level === 'easy' && isNewcomer(progress) ? FAMILIAR : undefined));
+  const play = () => begin(startRound(settings, progress[settings.mode], Math.random, !parts.includes('choices') ? FAMILIAR : undefined));
   const surpriseMe = () => {
     begin(surprise(progress, levelOf, settings.length, settings.regions));
   };
@@ -237,7 +243,7 @@ export function App() {
         onSurprise={surpriseMe}
         onStart={play}
         progress={progress[settings.mode]}
-        played={Object.values(progress).some((p) => Object.keys(p).length > 0)}
+        played={parts.includes('progress')}
         known={countCountries(progress[settings.mode], settings.mode, 'known')}
         showBrutal={brutalShown(progress)}
         hardKnown={hardCount(progress[settings.mode])}
@@ -254,7 +260,7 @@ export function App() {
     );
   }
   if (isFinished(round)) {
-    const near = round.special ? null : nearest(everything, stats, earned, round.mode);
+    const near = round.special || !parts.includes('trophies') ? null : nearest(everything, stats, earned, round.mode);
     return (
       <Result
         round={round}

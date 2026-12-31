@@ -82,7 +82,7 @@ interface Props {
   onSurprise: () => void;
   /** In the chosen game. */
   progress: Progress;
-  /** Whether anything has been answered yet, in any game. */
+  /** Whether the player has got going: only then is it worth asking who plays. */
   played: boolean;
   known: number;
   showBrutal: boolean;

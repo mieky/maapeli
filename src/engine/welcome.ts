@@ -9,11 +9,8 @@ import { medalCount, type Earned, type Stats } from './trophies';
 export type Part = 'choices' | 'progress' | 'trophies' | 'mix';
 const ROUNDS = 5;
 
-/**
- * What the player has got far enough to see. Worked out from what is saved anyway, so nobody who has
- * played before, or moves to another device, starts from an empty page.
- */
-export function partsShown(progress: AllProgress, stats: Stats, earned: Earned, s: Settings = defaults): Part[] {
+/** What the player has got far enough to see, in the order it is brought in. */
+export function partsEarned(progress: AllProgress, stats: Stats, earned: Earned, s: Settings = defaults): Part[] {
   const tried = modes.filter((m) => Object.keys(progress[m]).length > 0).length;
   const out: Part[] = [];
   // The first round needs no choices; if some were made earlier, they must be seen
@@ -26,7 +23,26 @@ export function partsShown(progress: AllProgress, stats: Stats, earned: Earned, 
   return out;
 }
 
-export const isNewcomer = (progress: AllProgress): boolean => modes.every((m) => Object.keys(progress[m]).length === 0);
+const KEY = 'maapeli.shown';
+const PARTS: Part[] = ['choices', 'progress', 'trophies', 'mix'];
+/**
+ * What has been brought in so far. Without a record everything earned is shown: nobody who played before
+ * there was one, or has just moved their progress here, starts from an empty page.
+ */
+export function parseShown(raw: unknown, earnedParts: Part[]): Part[] {
+  return Array.isArray(raw) ? PARTS.filter((x) => raw.includes(x)) : earnedParts;
+}
+export function loadShown(earnedParts: Part[]): Part[] {
+  try { return parseShown(JSON.parse(localStorage.getItem(KEY) ?? 'null'), earnedParts); } catch { return earnedParts; }
+}
+export function saveShown(shown: Part[]): void {
+  try { localStorage.setItem(KEY, JSON.stringify(shown)); } catch { /* no storage */ }
+}
+/** After a round at most one new thing, so that there is never much to take in at once. */
+export function bringIn(shown: Part[], earnedParts: Part[]): Part[] {
+  const next = earnedParts.find((x) => !shown.includes(x));
+  return next ? [...shown, next] : shown;
+}
 
 /** Known to most children in Finland, and large enough or of such a shape as to be found on the map. */
 export const FAMILIAR = new Set('FI SE NO IS GB FR ES IT DE GR CN IN JP TR TH SA EG ZA KE MG MA US CA MX CU PA JM BR AR CL PE CO AU NZ PG FJ'.split(' '));
