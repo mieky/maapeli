@@ -56,10 +56,10 @@ const SoundIcon = ({ on }: { on: boolean }) => (
   </svg>
 );
 
-/** Shows what a tap gives: the moon by day, the sun by night. */
+/** The sun by day, the moon by night. */
 const ThemeIcon = ({ dark }: { dark: boolean }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
-    {dark
+    {!dark
       ? <><circle cx="12" cy="12" r="4.500" fill="currentColor" /><path d="M12 2.5v2M12 19.500v2M2.5 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></>
       : <path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z" fill="currentColor" />}
   </svg>
@@ -182,10 +182,11 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
       <button className="secondary" onClick={onSurprise}>{t.surprise}<small>{s.length === ENDLESS ? t.endlessCount : t.count(s.length)}</small></button>
     </div>
   );
-  const version = <p className="version"><button onClick={onCredits}>{t.about}</button> <span title={__COMMIT__}>{t.version} {__VERSION__}</span></p>;
+  const version = <p className="version"><button onClick={onCredits}>{t.about}</button></p>;
+  // Each picture shows how things are now; its label tells what a tap does
   const tools = (
     <>
-      <button className="round-btn lang" lang={t.otherLang.id} onClick={onLang} aria-label={t.otherLang.name}>{t.otherLang.short}</button>
+      <button className="round-btn lang" onClick={onLang} aria-label={t.otherLang.name}>{t.short}</button>
       <button className="round-btn" onClick={() => look(shown === 'dark' ? 'light' : 'dark')} aria-label={shown === 'dark' ? t.toLight : t.toDark}><ThemeIcon dark={shown === 'dark'} /></button>
       <button className="round-btn sound" onClick={onSound} aria-label={sound ? t.soundOn : t.soundOff} aria-pressed={sound}><SoundIcon on={sound} /></button>
     </>
@@ -193,7 +194,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
   return (
     <main className="home">
       <header>
-        <h1>{t.gameName}</h1>
+        <h1>{t.gameName} <small title={__COMMIT__} aria-label={`${t.version} ${__VERSION__}`}>{__VERSION__}</small></h1>
         <div className="tools">
           {!narrow ? tools : (
             <div className="menu" ref={menu}>
