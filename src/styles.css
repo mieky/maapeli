@@ -583,3 +583,18 @@ html:has(.sheet[open]) { overflow: hidden; }
 .tiny svg { width: 18px; height: 18px; fill: currentColor; }
 .world circle { stroke: var(--ink); stroke-width: 1; pointer-events: none; }
 .sheet:has(.tiny) .world { max-height: 11dvh; }  /* one more row of buttons */
+
+/* Phones with the browser's bars showing: everything a little lower, so that the whole page is in sight */
+@media (max-width: 560px) and (max-height: 720px) {
+  .home:not(.result, .trophies, .credits) { gap: 10px; }
+  .home > .modes button { min-height: 60px; padding-block: 5px; }
+  .home > .summary { padding-block: 7px; }
+  .home > .mine { gap: 10px; }
+  .home > .mine button:not(.train) { padding-block: 7px 9px; gap: 2px 8px; }
+  .home > .mine .train { min-height: 44px; padding-block: 4px; }
+  .home > .version { margin-block: -6px; }
+  .home > .start { padding-block: 8px calc(10px + env(safe-area-inset-bottom)); }
+  .home > .start :is(.primary, .secondary) { min-height: 52px; padding-block: 4px; }
+  .home > .start .primary { padding-inline: 8px; font-size: clamp(1.05rem, 5vw, 1.2rem); }
+  .home > .start .secondary { padding-inline: 12px; }
+}
