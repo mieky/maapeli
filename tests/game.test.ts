@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addPlayer, belongings, change, playing, players, removePlayer, switchTo } from '../src/engine/players';
 import { factsOf, triviaOf } from '../src/i18n/facts';
 import { merge, pack, unpack } from '../src/move';
-import { codeIn, fromCode, sameAs, sumOf, takeIn, toCode, untouched } from '../src/transfer';
+import { join, codeIn, fromCode, sameAs, sumOf, takeIn, toCode, untouched } from '../src/transfer';
 import { chime } from '../src/ui/sound';
 import { countries, regions, SMALL } from '../src/data';
 import fs from 'node:fs';
@@ -837,12 +837,53 @@ describe('players on the same device', () => {
       switchTo(halla);
       expect(own()).toEqual({ 'maapeli.progress.find': '{"DK":{"streak":1,"misses":0}}' });
     }
-    // The one with progress cannot be removed, not even when not playing
-    removePlayer(viima);
-    expect(belongings(viima)).toEqual(VIIMA);
+    // The one playing cannot be removed
+    removePlayer(halla);
+    expect(players()).toHaveLength(2);
     const oops = addPlayer('Virhe');
     removePlayer(oops);
     expect(players().map((p) => p.name)).toEqual(['', 'Halla']);
+  });
+  it('removing one leaves the others as they were, and a copy just in case', () => {
+    const viima = playing();
+    const halla = addPlayer('Halla');
+    switchTo(halla);
+    removePlayer(viima);
+    expect(players().map((p) => p.name)).toEqual(['Halla']);
+    expect(own()).toEqual({});
+    expect(JSON.parse(box.get('maapeli.copy.removed')!)).toEqual(VIIMA);
+    expect([...box.keys()].filter((k) => k.startsWith('maapeli.player.'))).toEqual([]);
+  });
+  it('joining keeps what both have learned, and links find the joined one', () => {
+    const viima = playing();
+    change(viima, { name: 'Viima' });
+    const twin = addPlayer('Viima 2', ['twin000001']);
+    switchTo(twin);
+    box.set('maapeli.progress.find', JSON.stringify({ DK: entry(5), SE: { ...entry(7), seen: Date.UTC(2026, 11, 20) } }));
+    box.set('maapeli.trophies', '{"find.europe":1,"flags.asia":3}');
+    switchTo(viima);
+    const start = new Map(box);
+    const check = () => {
+      expect(players().map((p) => p.name)).toEqual(['Viima']);
+      expect(playing().ids).toEqual([viima.ids[0], 'twin000001']);
+      const find = JSON.parse(box.get('maapeli.progress.find')!);
+      expect(Object.keys(find).sort()).toEqual(['DK', 'FI', 'SE']);
+      expect(find.SE.streak).toBe(7);
+      expect(JSON.parse(box.get('maapeli.trophies')!)).toEqual({ 'find.europe': 2, 'flags.asia': 3, rounds: 2 });
+      for (const k of ['maapeli.progress.flags', 'maapeli.progress.states', 'maapeli.landmarks', 'maapeli.settings']) expect(JSON.parse(box.get(k)!), k).toEqual(JSON.parse(VIIMA[k as keyof typeof VIIMA]));
+    };
+    join(twin);
+    check();
+    // Interrupted at any write: nobody is lost, and trying again finishes it
+    for (let i = 0; i < 12; i++) {
+      box.clear();
+      for (const [k, v] of start) box.set(k, v);
+      failAt = i;
+      try { join(twin); } catch { /* as if the page had closed */ }
+      failAt = -1;
+      if (players().length === 2) { expect(belongings(twin)['maapeli.progress.find']).toContain('DK'); join(twin); }
+      check();
+    }
   });
   it('a change interrupted at any point, or without room, loses nothing', () => {
     const viima = playing();

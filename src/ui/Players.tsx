@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { addPlayer, belongings, canRemove, change, colorOf, isPlaying, MAX_NAME, players, playing, removePlayer, switchTo, tidy, type Player } from '../engine/players';
-import { sumOf } from '../transfer';
+import { addPlayer, belongings, change, colorOf, hasPlayed, isPlaying, MAX_NAME, players, playing, removePlayer, switchTo, tidy, type Player } from '../engine/players';
+import { join, sumOf } from '../transfer';
 import { t } from '../i18n';
 import { Sheet } from './Sheet';
 
@@ -27,11 +27,8 @@ export function PlayersSheet({ onClose }: { onClose: () => void }) {
   const turnTo = (p: Player) => { switchTo(p); location.reload(); };
   const line = (p: Player) => { const { medals, known } = sumOf(belongings(p)); return t.sum(medals, known); };
   const add = (e: FormEvent) => { e.preventDefault(); if (added && tidy(added)) turnTo(addPlayer(added)); };
-  const remove = (p: Player) => {
-    if (!window.confirm(t.confirmRemove(p.name || t.nameless))) return;
-    removePlayer(p);
-    redraw((n) => n + 1);
-  };
+  const [leaving, setLeaving] = useState<string | null>(null);
+  const remove = (p: Player) => { removePlayer(p); setLeaving(null); };
   return (
     <Sheet label={t.players} className="players" onClose={onClose}>
       <h2>{t.players}</h2>
@@ -46,12 +43,19 @@ export function PlayersSheet({ onClose }: { onClose: () => void }) {
             {PALETTE.map((c, i) => <button key={c} style={{ background: c }} aria-label={t.avatarColor(i + 1)} aria-pressed={i === colorOf(me)} onClick={() => { change(me, { color: i }); redraw((n) => n + 1); }} />)}
           </div>
         </li>
-        {players().filter((p) => !isPlaying(p)).map((p) => (
+        {players().filter((p) => !isPlaying(p)).map((p) => (leaving === p.ids[0] ? (
+          <li key={p.ids[0]} className="leaving" role="group" aria-label={t.confirmRemove(p.name || t.nameless)}>
+            <strong>{t.confirmRemove(p.name || t.nameless)}</strong>
+            {hasPlayed(p) && <><p>{line(p)}. {t.joinText(name)}</p><button className="secondary" onClick={() => { join(p); location.reload(); }}>{t.joinTo(name)}</button></>}
+            <button className="secondary danger" onClick={() => remove(p)}>{hasPlayed(p) ? t.removeAll : t.remove}</button>
+            <button className="secondary" onClick={() => setLeaving(null)}>{t.cancel}</button>
+          </li>
+        ) : (
           <li key={p.ids[0]}>
             <button className="switch-to" onClick={() => turnTo(p)}><Face player={p} /><span><strong>{p.name || t.nameless}</strong><small>{line(p)}</small></span></button>
-            {canRemove(p) && <button className="remove" aria-label={t.removePlayer(p.name || t.nameless)} onClick={() => remove(p)}>✕</button>}
+            <button className="remove" aria-label={t.removePlayer(p.name || t.nameless)} onClick={() => setLeaving(p.ids[0]!)}>✕</button>
           </li>
-        ))}
+        )))}
       </ul>
       <p className="muted">{t.playersText}</p>
       {added === null ? <button className="secondary" onClick={() => setAdded('')}>{t.addPlayer}</button> : (

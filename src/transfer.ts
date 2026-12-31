@@ -5,7 +5,7 @@ import { isClaim, modes } from './data/modes';
 import { states } from './data/states';
 import { parseProgress, statusOf, type AllProgress, type Progress } from './engine/progress';
 import { mulberry32 } from './engine/shuffle';
-import { addPlayer, belongings, change, keepCopy, playing, players, putAside, switchTo, type Player } from './engine/players';
+import { addPlayer, belongings, change, keepCopy, playing, players, putAside, removePlayer, switchTo, type Player } from './engine/players';
 import { award, medalCount, type Earned, type Stats } from './engine/trophies';
 import { fromBase64, merge, PREFIX, through, toBase64, type Stored } from './move';
 
@@ -123,4 +123,13 @@ export function takeIn({ things, who }: News, to?: Player): void {
   putAside(p, merge(belongings(p), things));
   if (to) change(to, { ids: who.ids, ...(to.name === '' ? { name: who.name, ...(who.color !== undefined ? { color: who.color } : {}) } : {}) });
   switchTo(p);
+}
+
+/** Two players on this device become one, the one playing. The other goes only once everything is safely joined. */
+export function join(p: Player): void {
+  const me = playing();
+  if (p.ids[0] === me.ids[0]) return;
+  keepCopy('joined', belongings(me));
+  putAside(me, merge(belongings(me), belongings(p)));
+  removePlayer(p, me);
 }

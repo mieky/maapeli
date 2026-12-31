@@ -46,7 +46,7 @@ function load(): Book {
   return book;
 }
 /** Not used by the game: for bringing things back by hand if something ever goes wrong. */
-export function keepCopy(why: 'first' | 'joined', things: Stored): void {
+export function keepCopy(why: 'first' | 'joined' | 'removed', things: Stored): void {
   if (Object.keys(things).length === 0) return;
   try { localStorage.setItem(`${PREFIX}copy.${why}`, JSON.stringify(things)); } catch { /* no room: goes on without */ }
 }
@@ -102,14 +102,16 @@ export function change(p: Player, to: Partial<Player>): void {
   const book = load();
   save({ ...book, all: book.all.map((x) => (x.ids[0] === p.ids[0] ? { ...x, ...(to.color !== undefined ? { color: to.color } : {}), name: tidy(to.name ?? x.name), ids: [...new Set([...x.ids, ...(to.ids ?? [])])] } : x)) });
 }
-const hasPlayed = (p: Player) => Object.entries(belongings(p)).some(([k, v]) => k.startsWith(`${PREFIX}progress.`) && v !== '{}');
-/** Only one made by mistake: a player who has learned something can never be removed. */
-export const canRemove = (p: Player) => !isPlaying(p) && !hasPlayed(p);
-export function removePlayer(p: Player): void {
+export const hasPlayed = (p: Player) => Object.entries(belongings(p)).some(([k, v]) => k.startsWith(`${PREFIX}progress.`) && v !== '{}');
+/** Never the one playing. With `into`, that player is from now on known by the removed one's ids too. */
+export function removePlayer(p: Player, into?: Player): void {
   const book = load();
-  if (!canRemove(p)) return;
-  save({ ...book, all: book.all.filter((x) => x.ids[0] !== p.ids[0]) });
-  localStorage.removeItem(aside(p.ids[0]!));
+  const id = p.ids[0]!;
+  if (id === book.now || into?.ids[0] === id) return;
+  keepCopy('removed', bundle(id));
+  const all = book.all.filter((x) => x.ids[0] !== id);
+  save({ ...book, all: all.map((x) => (x.ids[0] === into?.ids[0] ? { ...x, ids: [...new Set([...x.ids, ...p.ids])], name: x.name || p.name } : x)) });
+  localStorage.removeItem(aside(id));
 }
 export function putAside(p: Player, news: Stored): void {
   if (isPlaying(p)) for (const [k, v] of Object.entries(news)) localStorage.setItem(k, v);
