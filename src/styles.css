@@ -787,3 +787,7 @@ html:has(.sheet[open]) { overflow: hidden; }
   .trophy .sheet-body { padding-block: 14px calc(12px + env(safe-area-inset-bottom)); }
   #root .trophy .sheet-body:has(> .primary) > :is(.primary, .secondary) { align-self: stretch; height: auto; min-height: 56px; margin: 6px 0 0; }
 }
+:is(.arrival .stack, .leaving) button small { display: block; font-family: var(--body, system-ui, sans-serif); font-size: .88rem; font-weight: 500; }
+.arrival h1 + h2 { margin-bottom: 0; }
+.arrival .stack { margin-top: 0; gap: 10px; }
+.arrival p { text-wrap: balance; }

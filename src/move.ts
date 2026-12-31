@@ -2,7 +2,7 @@
 // at the old one hands it over in the link when the new one is ready. Nothing is deleted.
 import { modes } from './data/modes';
 import { states } from './data/states';
-import { parseProgress, type Progress } from './engine/progress';
+import { parseProgress, statusOf, type Progress } from './engine/progress';
 
 const OLD_HOST = 'mieky.github.io';
 const NEW_HOME = 'https://maapeli.mike.fi/';
@@ -16,7 +16,13 @@ const json = (s: string | undefined): unknown => { try { return JSON.parse(s ?? 
 const bag = (s: string | undefined): Bag => { const v = json(s); return typeof v === 'object' && v !== null ? v as Bag : {}; };
 
 /** What to store here when `from` arrives: nothing learned at either address is lost, and choices made here stay. */
-export function merge(here: Stored, from: Stored): Stored {
+/** Counted over rounds, so two separate histories add up. The rest are records, and the best one stays. */
+const COUNTED = ['rounds', 'perfect', 'comebacks'];
+/**
+ * `apart`: the two have been played separately until now, so what either knows is known and rounds add up.
+ * Otherwise they share a history, which must not be counted twice, and the later answer tells what is known.
+ */
+export function merge(here: Stored, from: Stored, apart = false): Stored {
   const out: Stored = {};
   const both = (key: string, join: (a: string | undefined, b: string) => unknown) => {
     const b = from[PREFIX + key];
@@ -30,7 +36,8 @@ export function merge(here: Stored, from: Stored): Stored {
       for (const [id, e] of Object.entries(theirs)) {
         const old = mine[id];
         // The later answer tells what the player knows now
-        const latest = old && (old.seen ?? 0) >= (e.seen ?? 0) ? old : e;
+        const knows = (x: typeof e, y: typeof e) => apart && statusOf({ [id]: x }, id) === 'known' && statusOf({ [id]: y }, id) !== 'known';
+        const latest = old && (knows(old, e) || (!knows(e, old) && (old.seen ?? 0) >= (e.seen ?? 0))) ? old : e;
         all[id] = old?.hard || e.hard ? { ...latest, hard: true } : latest;
       }
       return all;
@@ -39,7 +46,11 @@ export function merge(here: Stored, from: Stored): Stored {
   for (const key of ['stats', 'trophies']) {
     both(key, (a, b) => {
       const all = bag(a);
-      for (const [k, v] of Object.entries(bag(b))) if (typeof v === 'number') all[k] = Math.max(v, typeof all[k] === 'number' ? all[k] : 0);
+      for (const [k, v] of Object.entries(bag(b))) {
+        if (typeof v !== 'number') continue;
+        const mine = typeof all[k] === 'number' ? all[k] : 0;
+        all[k] = apart && key === 'stats' && COUNTED.includes(k) ? mine + v : Math.max(v, mine);
+      }
       return all;
     });
   }

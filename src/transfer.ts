@@ -107,6 +107,10 @@ export function sumOf(s: Stored): Sum {
 /** The player here who is the same as in the link, if known. */
 export const sameAs = (who: Player): Player | undefined => players().find((p) => p.ids.some((id) => who.ids.includes(id)));
 
+/** What the player would have with these joined to their own. Without ids it is not known whether the two are related. */
+export const together = (p: Player, things: Stored, ids: string[]): Stored =>
+  ({ ...belongings(p), ...merge(belongings(p), things, ids.length > 0 && !p.ids.some((id) => ids.includes(id))) });
+
 /** Nobody has played here yet: the one in the link moves in, without a needless empty player beside. */
 export function untouched(): Player | undefined {
   const [only, ...others] = players();
@@ -120,7 +124,7 @@ export function untouched(): Player | undefined {
 export function takeIn({ things, who }: News, to?: Player): void {
   const p = to ?? addPlayer(who.name, who.ids.length > 0 ? who.ids : undefined, who.color);
   keepCopy('joined', belongings(p));
-  putAside(p, merge(belongings(p), things));
+  putAside(p, together(p, things, who.ids));
   if (to) change(to, { ids: who.ids, ...(to.name === '' ? { name: who.name, ...(who.color !== undefined ? { color: who.color } : {}) } : {}) });
   switchTo(p);
 }
@@ -130,6 +134,6 @@ export function join(p: Player): void {
   const me = playing();
   if (p.ids[0] === me.ids[0]) return;
   keepCopy('joined', belongings(me));
-  putAside(me, merge(belongings(me), belongings(p)));
+  putAside(me, together(me, belongings(p), p.ids));
   removePlayer(p, me);
 }

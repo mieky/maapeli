@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n';
-import { belongings, playing, players } from '../engine/players';
+import { belongings, playing, players, type Player } from '../engine/players';
 import type { Stored } from '../move';
 import { Sheet } from './Sheet';
-import { codeIn, fromCode, linkHere, MARK, sameAs, sumOf, takeIn, untouched, type News } from '../transfer';
+import { codeIn, fromCode, linkHere, MARK, sameAs, sumOf, takeIn, together, untouched, type News } from '../transfer';
 
 /** Two devices and the way from one to the other. */
 export const DevicesIcon = () => (
@@ -68,25 +68,31 @@ export function Arrival({ code }: { code: string }) {
   const same = sameAs(news.who);
   const to = same ?? untouched();
   const nameOf = (name: string) => name || t.nameless;
+  // Most likely the same player, if the name is
+  const here = players();
+  const twin = here.find((p) => p.name !== '' && p.name.toLowerCase() === news.who.name.toLowerCase());
+  const fresh = <button key="new" className={twin ? 'secondary' : 'primary'} onClick={() => { takeIn(news); go(); }}>{t.asNew(news.who.name)}</button>;
+  const joined = (p: Player, first: boolean) => (
+    <button className={first ? 'primary' : 'secondary'} key={p.ids[0]} onClick={() => { takeIn(news, p); go(); }}>
+      {t.joinTo(p.name)}<small>{t.inAll(line(together(p, news.things, news.who.ids)))}</small>
+    </button>
+  );
   return (
     <main className="home result arrival">
       <h1>{t.gameName}</h1>
       <h2>{to ? t.arrival : t.arrivalWho}</h2>
       <dl>
         <div><dt>{t.inLink}</dt><dd>{news.who.name && `${news.who.name}: `}{line(news.things)}</dd></div>
-        {(same ? [same] : to ? [] : players()).map((p) => <div key={p.ids[0]}><dt>{t.onDevice}</dt><dd>{nameOf(p.name)}: {line(belongings(p))}</dd></div>)}
+        {(same || !to) && <div><dt>{t.onDevice}</dt>{(same ? [same] : here).map((p) => <dd key={p.ids[0]}>{nameOf(p.name)}: {line(belongings(p))}</dd>)}</div>}
       </dl>
       {(same || !to) && <p>{t.arrivalText}</p>}
-      {inIosBrowser && <p className="muted">{t.fromHomeScreen}</p>}
       <div className="stack">
-        {to ? <button className="primary" onClick={() => { takeIn(news, to); go(); }}>{t.bringIn}</button> : (
-          <>
-            <button className="primary" onClick={() => { takeIn(news); go(); }}>{t.asNew(news.who.name)}</button>
-            {players().map((p) => <button className="secondary" key={p.ids[0]} onClick={() => { takeIn(news, p); go(); }}>{t.asSame(p.name)}</button>)}
-          </>
-        )}
+        {!same && to && <button className="primary" onClick={() => { takeIn(news, to); go(); }}>{t.bringIn}</button>}
+        {same && joined(same, true)}
+        {!to && <>{twin && joined(twin, true)}{fresh}{here.filter((p) => p !== twin).map((p) => joined(p, false))}</>}
         <button className="secondary" onClick={go}>{t.notNow}</button>
       </div>
+      {inIosBrowser && <p className="muted">{t.fromHomeScreen}</p>}
     </main>
   );
 }

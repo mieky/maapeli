@@ -14,7 +14,7 @@ export function Credits({ onBack }: { onBack: () => void }) {
         <dl>
           <dt>{t.madeBy}</dt><dd>Mike &amp; Claude Opus 5.6</dd>
           <dt>{t.testedBy}</dt><dd>Viima, Halla, Jessica</dd>
-          <dt>{t.thanksTo}</dt><dd>Toni B</dd>
+          <dt>{t.thanksTo}</dt><dd>Toni, Petri &amp; Koodiklinikka</dd>
         </dl>
       </section>
       <section>

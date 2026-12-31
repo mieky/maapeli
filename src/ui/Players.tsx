@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { addPlayer, belongings, change, colorOf, hasPlayed, isPlaying, MAX_NAME, players, playing, removePlayer, switchTo, tidy, type Player } from '../engine/players';
-import { join, sumOf } from '../transfer';
+import type { Stored } from '../move';
+import { join, sumOf, together } from '../transfer';
 import { t } from '../i18n';
 import { Sheet } from './Sheet';
 import { DevicesIcon, TransferSheet } from './Transfer';
@@ -50,7 +51,8 @@ export function PlayersSheet({ onTransfer, onClose }: { onTransfer: () => void; 
   const [, redraw] = useState(0);
   // Everything on the page belongs to the player, so it starts again
   const turnTo = (p: Player) => { switchTo(p); location.reload(); };
-  const line = (p: Player) => { const { medals, known } = sumOf(belongings(p)); return t.sum(medals, known); };
+  const sumLine = (s: Stored) => { const { medals, known } = sumOf(s); return t.sum(medals, known); };
+  const line = (p: Player) => sumLine(belongings(p));
   const add = (e: FormEvent) => { e.preventDefault(); if (added && tidy(added)) turnTo(addPlayer(added)); };
   const [leaving, setLeaving] = useState<string | null>(null);
   const remove = (p: Player) => { removePlayer(p); setLeaving(null); };
@@ -71,7 +73,7 @@ export function PlayersSheet({ onTransfer, onClose }: { onTransfer: () => void; 
         {players().filter((p) => !isPlaying(p)).map((p) => (leaving === p.ids[0] ? (
           <li key={p.ids[0]} className="leaving" role="group" aria-label={t.confirmRemove(p.name || t.nameless)}>
             <strong>{t.confirmRemove(p.name || t.nameless)}</strong>
-            {hasPlayed(p) && <><p>{line(p)}. {t.joinText(name)}</p><button className="secondary" onClick={() => { join(p); location.reload(); }}>{t.joinTo(name)}</button></>}
+            {hasPlayed(p) && <><p>{line(p)}. {t.joinText}</p><button className="secondary" onClick={() => { join(p); location.reload(); }}>{t.joinTo(name)}<small>{t.inAll(sumLine(together(me, belongings(p), p.ids)))}</small></button></>}
             <button className="secondary danger" onClick={() => remove(p)}>{hasPlayed(p) ? t.removeAll : t.remove}</button>
             <button className="secondary" onClick={() => setLeaving(null)}>{t.cancel}</button>
           </li>

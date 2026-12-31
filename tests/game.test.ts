@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addPlayer, belongings, change, playing, players, removePlayer, switchTo } from '../src/engine/players';
 import { factsOf, triviaOf } from '../src/i18n/facts';
 import { merge, pack, unpack } from '../src/move';
-import { join, codeIn, fromCode, sameAs, sumOf, takeIn, toCode, untouched } from '../src/transfer';
+import { join, together, codeIn, fromCode, sameAs, sumOf, takeIn, toCode, untouched } from '../src/transfer';
 import { chime } from '../src/ui/sound';
 import { countries, regions, SMALL } from '../src/data';
 import fs from 'node:fs';
@@ -884,6 +884,19 @@ describe('players on the same device', () => {
       if (players().length === 2) { expect(belongings(twin)['maapeli.progress.find']).toContain('DK'); join(twin); }
       check();
     }
+  });
+  it('joining separate histories adds them up, but the same one only once', () => {
+    const viima = playing();
+    const things = { 'maapeli.stats': '{"rounds":9,"perfect":1,"bestStreak":30}', 'maapeli.progress.find': JSON.stringify({ FI: { streak: 0, misses: 3, seen: Date.UTC(2026, 11, 30) }, IS: entry(3) }) };
+    const all = together(viima, things, ['padpad0001']);
+    expect(JSON.parse(all['maapeli.stats']!)).toEqual({ rounds: 50, perfect: 4, bestStreak: 30 });
+    // Known by one is known, though the other missed it later
+    expect(JSON.parse(all['maapeli.progress.find']!).FI.streak).toBe(4);
+    expect(sumOf(all).known).toBe(sumOf(VIIMA).known + 1);
+    const news = { things, who: { ids: ['padpad0001'], name: 'Viima' } };
+    takeIn(news, viima);
+    for (let i = 0; i < 3; i++) takeIn(news, playing());
+    expect(JSON.parse(box.get('maapeli.stats')!).rounds).toBe(50);
   });
   it('a change interrupted at any point, or without room, loses nothing', () => {
     const viima = playing();
