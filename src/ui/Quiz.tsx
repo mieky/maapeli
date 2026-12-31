@@ -6,6 +6,7 @@ import { meaning } from '../engine/spelling';
 import { capitalName, countryName, t } from '../i18n';
 import { cleared, target, type Round } from '../engine/round';
 import { Around, ClaimCard, NeighbourCard, ShapeCard, Silhouette, CountryCard, Flag, LandmarkCard, Photo } from './Country';
+import { Sizes } from './Sizes';
 import { AllRight, NextButton, RoundHeader } from './Header';
 
 /** Brutal level: no options, the answer is typed. */
@@ -47,13 +48,14 @@ export function Quiz({ round: r, goal, onPick, onNext, onExit }: Props) {
   const claim = places && isClaim(r.landmark);
   const doors = r.special === 'neighbours';
   const shape = r.special === 'shapes';
+  const sizes = r.special === 'bigger';
   const right = doors ? r.neighbour ?? asked : asked;
-  const [label, title] = doors ? [t.whichNeighbour, countryName(asked)] : shape ? [r.level === 'easy' ? t.regions[country(asked).region] : t.shape, t.whichCountry] : claim ? [t.claim, t.whichCountry] : places ? [t.landmark, t.whereIsThis] : flags
+  const [label, title] = sizes ? [t.bySize, t.whichIsBiggest] : doors ? [t.whichNeighbour, countryName(asked)] : shape ? [r.level === 'easy' ? t.regions[country(asked).region] : t.shape, t.whichCountry] : claim ? [t.claim, t.whichCountry] : places ? [t.landmark, t.whereIsThis] : flags
     ? r.reverse ? [t.pickFlag, countryName(asked)] : [t.flag, t.whoseFlag]
     : r.reverse ? [t.whoseCapital, capitalName(asked)] : [t.whatCapital, countryName(asked)];
 
   // As on the map, only the easy level tells what the wrong pick was
-  const wrongText = lastWrong === undefined ? '' : r.level !== 'easy' ? t.wrong
+  const wrongText = lastWrong === undefined ? '' : sizes ? t.notBiggest(countryName(lastWrong)) : r.level !== 'easy' ? t.wrong
     : pickFlag ? t.thatFlagIs(countryName(lastWrong))
     : pickCapital ? t.thatCapitalIs(capitalName(lastWrong), countryName(lastWrong))
     : t.notThat(countryName(lastWrong));
@@ -63,6 +65,7 @@ export function Quiz({ round: r, goal, onPick, onNext, onExit }: Props) {
     <main className={`game quiz ${places || doors || shape ? 'places' : ''}`}>
       <RoundHeader round={r} label={label} title={title} goal={goal} onExit={onExit} />
       <div className="board">
+        {sizes ? <Sizes key={r.index} options={r.options} done={!!outcome} cls={cls} disabled={(id) => !!outcome || r.wrong.includes(id)} onPick={onPick} /> : <>
         {/* Fixed height, so the choices stay put when the card replaces the flag */}
         <div className="stage">
           {shape ? (outcome ? <ShapeCard id={asked} /> : <Silhouette key={asked} id={asked} />)
@@ -82,9 +85,10 @@ export function Quiz({ round: r, goal, onPick, onNext, onExit }: Props) {
           ))}
         </div>
         )}
+        </>}
       </div>
       <footer className={`is-${outcome ?? r.phase}`} aria-live="polite">
-        {r.phase === 'ask' && <p>{r.level === 'brutal' ? t.typeHelp : t.chooseHelp}</p>}
+        {r.phase === 'ask' && <p>{r.level === 'brutal' ? t.typeHelp : sizes ? t.sizesHelp : t.chooseHelp}</p>}
         {r.phase === 'retry' && <p><strong>{wrongText}</strong> {t.oneMoreTry}</p>}
         {outcome === 'first' && !won && <p><strong>{t.correct}</strong></p>}
         {outcome === 'second' && <p><strong>{t.correctSecond}</strong></p>}

@@ -247,7 +247,7 @@ export const fi = {
   /** A trophy looked at up close: what counts, how much of it each medal takes, and what is missing. */
   trophyHow: {
     find: 'Löydä maat kartalta.', flags: 'Tunnista maat ja liput.', capitals: 'Yhdistä maat ja pääkaupungit.', landmarks: 'Tunnista maat kuvista ja väitteistä.',
-    shapes: 'Tunnista maat pelkästä muodosta.', neighbours: 'Löydä maille naapurit.', states: 'Löydä osavaltiot kartalta.',
+    shapes: 'Tunnista maat pelkästä muodosta.', neighbours: 'Löydä maille naapurit.', bigger: 'Tunnista maista pinta-alaltaan suurin.', states: 'Löydä osavaltiot kartalta.',
     rounds: 'Pelaa kierroksia loppuun asti. Kierroksessa pitää olla vähintään viisi vastausta.',
     perfect: 'Vastaa koko kierros oikein ensimmäisellä yrityksellä. Kierroksessa pitää olla vähintään viisi vastausta.',
     bestStreak: 'Vastaa oikein monta kertaa peräkkäin saman kierroksen aikana. Toisella yrityksellä löytynyt maa käy myös.',
@@ -255,7 +255,7 @@ export const fi = {
     longest: 'Valitse maiden määräksi Monta! ja vastaa niin moneen kysymykseen kuin jaksat.',
     known: 'Opi maita kaikissa peleissä. Sama maa lasketaan jokaisessa pelissä erikseen.',
     small: 'Opi maailman 25 pienintä valtiota kartalla, lippuina ja pääkaupunkeina. Jokainen peli lasketaan erikseen.',
-  } as Record<Mode | Feat | 'shapes' | 'neighbours' | 'states', string>,
+  } as Record<Mode | Feat | 'shapes' | 'neighbours' | 'bigger' | 'states', string>,
   countryRule: 'Maan osaa, kun vastaa oikein ensimmäisellä yrityksellä. Jos maa on joskus mennyt väärin, tarvitaan kaksi oikein peräkkäin.',
   trophyGoal: (what: Feat | 'region' | 'states', n: number): string => ({
     region: n === 1 ? '1 osattu maa' : `${n} osattua maata`,
@@ -275,6 +275,11 @@ export const fi = {
   states: 'Yhdysvaltain osavaltiot',
   askState: 'Napauta oikeaa osavaltiota. Karttaa voi lähentää kahdella sormella.',
   shapes: 'Tunnista muodosta',
+  bigger: 'Suurin maa',
+  bySize: 'Pinta-ala',
+  whichIsBiggest: 'Mikä on suurin?',
+  sizesHelp: 'Kuvissa kaikki ovat yhtä suuria. Mikä on oikeasti suurin?',
+  notBiggest: (name: string) => `${name} ei ole suurin.`,
   shape: 'Maan muoto',
   neighbours: 'Naapurit',
   whichNeighbour: 'Mikä näistä on naapuri?',
@@ -294,6 +299,7 @@ export const fi = {
   special: {
     small: { hint: 'Pieni, pienempi, pienin', opens: (n: number, goal: number) => `Aukeaa ${goal} mitalilla. Nyt ${n}.`, known: (n: number, total: number) => `Osaat ${n}/${total} maata, lippua ja pääkaupunkia` },
     shapes: { hint: 'Saapas, nauha ja muita varjoja', opens: (n: number, goal: number) => `Aukeaa lippujen hopealla kahdesta maanosasta. Nyt ${n}/${goal}.`, known: (n: number, total: number) => `Osaat ${n}/${total}` },
+    bigger: { hint: 'Hiiri vai elefantti?', opens: (n: number, goal: number) => `Aukeaa pääkaupunkien hopealla kahdesta maanosasta. Nyt ${n}/${goal}.`, known: (n: number, total: number) => `Osaat ${n}/${total}` },
     neighbours: { hint: 'Kuka asuu aidan takana?', opens: (n: number, goal: number) => `Aukeaa kartan hopealla kahdesta maanosasta. Nyt ${n}/${goal}.`, known: (n: number, total: number) => `Osaat ${n}/${total}` },
     states: { hint: 'Yksi maa, monta palaa', opens: (n: number, goal: number) => `Aukeaa Pohjois- ja Väli-Amerikan kartan hopealla. Nyt ${n}/${goal} maata.`, known: (n: number, total: number) => `Osaat ${n}/${total}` },
   },

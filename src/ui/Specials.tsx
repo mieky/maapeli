@@ -7,9 +7,10 @@ export const SPECIAL_ICONS: Record<SpecialId, ReactNode> = {
   small: <><circle cx="7" cy="8" r="4.500" /><circle cx="17.500" cy="11" r="3.300" /><circle cx="10" cy="18.500" r="2.700" /></>,
   neighbours: <path d="M12 2 6 7v14h5v-5h2v5h5V7ZM1 11l3-2.500V21H1Zm22 0-3-2.500V21h3Z" />,
   shapes: <path d="M9 2 4 5l1 5-3 4 4 3 1 5 5-2 4 2 1-6 5-3-3-4 1-5-6 1Z" />,
+  bigger: <path d="M2 21V3h11v5h5v5h4v8Zm3-3h3v-7h5V6H5Zm6 0h2v-4h-2Zm5 0h3v-2h-3Z" />,
   states: <path d="M2 3h9v7H2Zm11 0h9v11h-9ZM2 12h9v9H2Zm11 4h9v5h-9Z" />,
 };
-export const nameOf = (x: SpecialId) => (x === 'states' ? t.states : x === 'neighbours' ? t.neighbours : x === 'shapes' ? t.shapes : t.smallOnes);
+export const nameOf = (x: SpecialId) => (x === 'states' ? t.states : x === 'neighbours' ? t.neighbours : x === 'shapes' ? t.shapes : x === 'bigger' ? t.bigger : t.smallOnes);
 const SMALL_FEAT = trophies.find((x) => x.id === 'small')!;
 
 interface Props { progress: Everything; special: SpecialProgress; stats: Stats; earned: Earned; onPlay: (x: SpecialId) => void; onCode: (code: string) => SpecialId[] | null; /** What a link just opened. */ byLink: { opened: SpecialId[] | null } | null }

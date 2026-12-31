@@ -40,6 +40,7 @@ const mainParts = new Map(countries.map((c) => {
 /** Drawn in this space. */
 export const SHAPE_W = 240, SHAPE_H = 180;
 const silhouettes = new Map<string, string>();
+const scales = new Map<string, number>();
 /** The outline alone, as it is on a globe seen from above. Overseas parts are left out, the islands of an island country are not. */
 export function silhouette(id: string): string {
   const ready = silhouettes.get(id);
@@ -55,12 +56,16 @@ export function silhouette(id: string): string {
   // Specks far from the rest would only make everything smaller: the picture is fitted to the larger parts
   const large = of(near.filter((p) => geoArea(p) > geoArea(main) * 0.02));
   const [x, y] = geoCentroid(large);
-  const path = geoPath(geoAzimuthalEqualArea().rotate([-x, -y]).fitExtent([[8, 8], [SHAPE_W - 8, SHAPE_H - 8]], large)).digits(1);
+  const projection = geoAzimuthalEqualArea().rotate([-x, -y]).fitExtent([[8, 8], [SHAPE_W - 8, SHAPE_H - 8]], large);
+  scales.set(id, projection.scale());
+  const path = geoPath(projection).digits(1);
   const [[x0, y0], [x1, y1]] = path.bounds(large);
   const d = path(of(near.filter((p) => { const [px, py] = path.centroid(p); return px >= x0 && px <= x1 && py >= y0 && py <= y1; }))) ?? '';
   silhouettes.set(id, d);
   return d;
 }
+/** How large the outline is drawn compared to the earth: divide by this to compare countries. */
+export function magnified(id: string): number { silhouette(id); return scales.get(id)!; }
 
 export type Direction = 'north' | 'south' | 'east' | 'west';
 export interface Clue { direction: Direction | null; size: 'bigger' | 'smaller' | null }

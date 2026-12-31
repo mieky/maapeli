@@ -15,7 +15,7 @@ const SECRET = 0x5eaf00d;
 const HEAD = 7;  // version, 1 for compressed, salt, and four bytes of checksum
 
 // New games go last: the place in the list tells which one it is
-const GAMES = [...modes, 'states', 'neighbours', 'shapes'] as const;
+const GAMES = [...modes, 'states', 'neighbours', 'shapes', 'bigger'] as const;
 const parse = (game: string, raw: unknown): Progress => parseProgress(raw, game === 'states' ? states : undefined);
 const json = (s: string | undefined): unknown => { try { return JSON.parse(s ?? 'null'); } catch { return null; } };
 

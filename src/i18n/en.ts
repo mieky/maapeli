@@ -230,7 +230,7 @@ export const en: Strings = {
   nextTier: (tier, n, goal) => `${tierNames[tier]}: ${n}/${goal}`,
   trophyHow: {
     find: 'Find the countries on the map.', flags: 'Match countries and flags.', capitals: 'Match countries and capitals.', landmarks: 'Tell the country from a photo or a claim.',
-    shapes: 'Tell countries by their shape alone.', neighbours: 'Find the neighbours of countries.', states: 'Find the states on the map.',
+    shapes: 'Tell countries by their shape alone.', neighbours: 'Find the neighbours of countries.', bigger: 'Tell which country has the largest area.', states: 'Find the states on the map.',
     rounds: 'Play rounds to the end. A round needs at least five answers.',
     perfect: 'Get a whole round right on the first try. A round needs at least five answers.',
     bestStreak: 'Answer right many times in a row in one round. A country found on the second try counts too.',
@@ -255,6 +255,11 @@ export const en: Strings = {
   states: 'US states',
   askState: 'Tap the right state. Zoom the map with two fingers.',
   shapes: 'Name the shape',
+  bigger: 'The largest country',
+  bySize: 'Area',
+  whichIsBiggest: 'Which is largest?',
+  sizesHelp: 'All are drawn the same size. Which is really the largest?',
+  notBiggest: (name) => `${capitalised(the(name))} is not the largest.`,
   shape: 'Shape of a country',
   neighbours: 'Neighbours',
   whichNeighbour: 'Which of these is a neighbour?',
@@ -273,6 +278,7 @@ export const en: Strings = {
   special: {
     small: { hint: 'Small, smaller, smallest', opens: (n, goal) => `Opens with ${goal} medals. Now ${n}.`, known: (n, total) => `You know ${n}/${total} places, flags and capitals` },
     shapes: { hint: 'A boot, a ribbon and other shadows', opens: (n, goal) => `Opens with silver from the flags of two continents. Now ${n}/${goal}.`, known: (n, total) => `You know ${n}/${total}` },
+    bigger: { hint: 'A mouse or an elephant?', opens: (n, goal) => `Opens with silver from the capitals of two continents. Now ${n}/${goal}.`, known: (n, total) => `You know ${n}/${total}` },
     neighbours: { hint: 'Who lives behind the fence?', opens: (n, goal) => `Opens with silver from the map of two continents. Now ${n}/${goal}.`, known: (n, total) => `You know ${n}/${total}` },
     states: { hint: 'One country, many pieces', opens: (n, goal) => `Opens with silver from the map of North America. Now ${n}/${goal} countries.`, known: (n, total) => `You know ${n}/${total}` },
   },

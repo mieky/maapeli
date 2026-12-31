@@ -248,7 +248,7 @@ export function App() {
     return (
       <Result
         round={round}
-        won={<>{opened.map((o) => (o === 'small' || o === 'neighbours' || o === 'shapes' || o === 'states'
+        won={<>{opened.map((o) => (o === 'small' || o === 'neighbours' || o === 'shapes' || o === 'bigger' || o === 'states'
           ? <SpecialOpened key={o} id={o} onPlay={() => playSpecial(o)} />
           : <h2 key={o} className="opened">{t.brutalOpened(t.modes[o])}</h2>))}<NewTrophies ids={won} earned={earned} valueIn={(x) => valueOf(x, everything, stats, earned)} onAim={aim} /></>}
         near={near && <NearTrophy goal={near} onAim={aim} />}
@@ -258,6 +258,6 @@ export function App() {
       />
     );
   }
-  const Play = round.mode === 'find' && round.special !== 'neighbours' && round.special !== 'shapes' ? Game : Quiz;
+  const Play = round.mode === 'find' && (!round.special || round.special === 'states') ? Game : Quiz;
   return <Play round={round} goal={goalText(round)} onPick={pick} onNext={advance} onExit={exit} />;
 }

@@ -886,3 +886,25 @@ html:has(.sheet[open]) { overflow: hidden; }
   .home.result:not(:has(.won)) .stack { gap: 14px; }
 }
 @media (max-width: 350px) { .home.result:not(:has(.won)) > h1 { font-size: 1.75rem; } }
+
+/* The largest country: outlines on the buttons. Rows on a narrow screen, side by side on a wide one */
+.sizes { --rows: 3; }
+.sizes.of-4 { --rows: 4; }
+#root .sizes button { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 12px; padding: 6px 14px; text-align: left; }
+.sizes svg { width: 100%; height: clamp(52px, calc((100dvh - 330px) / var(--rows)), 130px); overflow: visible; }
+.sizes path { fill: var(--detail); transform-origin: center; transform-box: view-box; transition: transform .7s cubic-bezier(.3, .8, .3, 1); }
+.sizes strong { display: block; line-height: 1.2; }
+#root .sizes small { margin-top: 2px; font-size: .9rem; font-weight: 500; }
+.sizes .right path, .sizes .wrong path { fill: #fff; }
+#root .sizes button.dim { opacity: 1; }
+@media (min-width: 561px) {
+  .sizes { grid-template-columns: repeat(var(--rows), minmax(0, 1fr)); }
+  #root .sizes button { grid-template-columns: minmax(0, 1fr); padding: 14px 10px; text-align: center; }
+  .sizes svg { height: clamp(80px, calc(100dvh - 420px), 220px); }
+}
+@media (prefers-reduced-motion: reduce) { .sizes path { transition: none; } }
+@media (min-width: 561px) {
+  #root .board:has(> .sizes) { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; }
+  #root .board > .sizes { max-width: 1080px; }
+  .sizes svg { height: clamp(80px, calc(100dvh - 300px), 200px); }
+}

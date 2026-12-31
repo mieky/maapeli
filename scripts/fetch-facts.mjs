@@ -16,7 +16,7 @@ const [people, area, territories, money] = await Promise.all([bank('SP.POP.TOTL'
 // Not in the World Bank's figures, or there with sea areas or an error
 const EXTRA = {
   TW: { people: 23_400_000, area: 36_197 }, VA: { people: 900, area: 0.49 }, XK: { area: 10_887 }, MC: { area: 2.02 },
-  CA: { area: 9_984_670 }, NO: { area: 385_207 }, SE: { area: 447_430 }, HR: { area: 56_594 }, FR: { area: 632_700 }, AE: { area: 83_600 },
+  CA: { area: 9_984_670 }, NO: { area: 385_207 }, SE: { area: 447_430 }, HR: { area: 56_594 }, FR: { area: 632_700 }, AE: { area: 83_600 }, DO: { area: 48_671 },
 };
 // Official languages where CLDR is out of date or lists more or fewer than the country does
 const LANGUAGES = Object.fromEntries(`NO no|TW zh|KM swb ar fr|CH de fr it rm|LI de|ME cnr|UA uk|BY be ru|KZ kk ru|AF ps fa-AF|IL he|IQ ar ku|ML bm|BF mos dyu ff
