@@ -32,7 +32,7 @@ export function App() {
   const [page, setPage] = useState<'home' | 'progress' | 'trophies' | 'credits'>('home');
   // Every page opens from its top, not from where the previous one was scrolled to
   const view = !round ? page : isFinished(round) ? 'result' : 'game';
-  useLayoutEffect(() => window.scrollTo(0, 0), [view]);
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, [view]);  // braces: in Chromium scrollTo returns a promise, which React would call as a clean-up
   const [, redraw] = useState(0);
   const [sound, setSound] = useState(soundEnabled);
 
