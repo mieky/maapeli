@@ -503,7 +503,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* With height to spare it is shared above and below the choices, which puts them level with the map */
 @media (min-width: 1000px) and (min-height: 820px) {
   .home:not(.result) { grid-template-rows: auto 1fr auto auto 1fr auto; }
-  .home > .modes { align-self: end; }
+  .home > .modes { align-self: end; margin-bottom: clamp(0px, (100dvh - 820px) * .3, 40px); }  /* apart from its details */
 }
 
 /* A light touch under the mouse. Not on touch screens, where it would stick after a tap. */
