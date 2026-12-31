@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useState } from 'react';
 import { country, GREENLAND, regions, type RegionId } from '../data';
 import { askable } from '../data/modes';
-import { brutalGoal } from '../engine/progress';
+import { brutalGoal, statusOf, type Progress } from '../engine/progress';
 import { LENGTHS } from '../engine/settings';
 import { t } from '../i18n';
 import { ENDLESS, type Level, type Settings } from '../engine/round';
@@ -16,8 +16,11 @@ import { useMedia } from './useMedia';
 const W = 760;
 const H = 330;
 
-/** The world as the region picker: chosen continents are in colour. The buttons below do the same. */
-const WorldPicker = memo(function WorldPicker({ picked, onToggle }: { picked: RegionId[]; onToggle: (id: RegionId) => void }) {
+/**
+ * The world as the region picker: chosen continents are in colour. The buttons below do the same.
+ * It also fills in as the player learns: the colour of a country deepens in two steps.
+ */
+const WorldPicker = memo(function WorldPicker({ picked, progress, onToggle }: { picked: RegionId[]; progress: Progress; onToggle: (id: RegionId) => void }) {
   const paths = useMemo(() => layout('world', W, H, 6).paths, []);
   return (
     <svg className="world" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
@@ -30,7 +33,7 @@ const WorldPicker = memo(function WorldPicker({ picked, onToggle }: { picked: Re
       <ellipse className="deep" cx={W / 2} cy={H / 2} rx={W * 0.6} ry={H * 0.72} fill="url(#deep-sea)" />
       {paths.map((p, i) => {
         const c = p.id === GREENLAND.id ? GREENLAND : p.id ? country(p.id) : null;
-        return <path key={i} d={p.d} className={c && picked.includes(c.region) ? `c${c.color}` : 'rest'} onClick={c ? () => onToggle(c.region) : undefined} />;
+        return <path key={i} d={p.d} className={`${c && picked.includes(c.region) ? `c${c.color}` : 'rest'} is-${statusOf(progress, p.id)}`} onClick={c ? () => onToggle(c.region) : undefined} />;
       })}
     </svg>
   );
@@ -60,6 +63,8 @@ interface Props {
   available: number;
   onStart: () => void;
   onSurprise: () => void;
+  /** In the chosen game. */
+  progress: Progress;
   known: number;
   /** Different countries found on the hard level in this mode. */
   hardKnown: number;
@@ -74,7 +79,7 @@ interface Props {
   onLang: () => void;
 }
 
-export function Home({ settings: s, onChange, available, onStart, onSurprise, known, hardKnown, difficult, onDifficult, onProgress, medals, onTrophies, onCredits, sound, onSound, onLang }: Props) {
+export function Home({ settings: s, onChange, available, onStart, onSurprise, progress, known, hardKnown, difficult, onDifficult, onProgress, medals, onTrophies, onCredits, sound, onSound, onLang }: Props) {
   const all = s.regions.length === regions.length;
   const toggle = (id: RegionId) => {
     const has = s.regions.includes(id);
@@ -97,7 +102,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, kn
   const levelTexts = { easy: t.easyText, hard: t.hardText, brutal: t.brutalText };
   const total = askable(s.mode).length;
   const levels: { id: Level; name: string }[] = [{ id: 'easy', name: t.easy }, { id: 'hard', name: t.hard }, { id: 'brutal', name: t.brutal }];
-  const world = <WorldPicker picked={s.regions} onToggle={toggle} />;
+  const world = <WorldPicker picked={s.regions} progress={progress} onToggle={toggle} />;
   const chips = (
     <div className="chips" role="group" aria-label={t.where}>
       <button className="all" aria-pressed={all} onClick={() => onChange({ ...s, regions: all ? ['europe'] : regions })}>{t.world}</button>

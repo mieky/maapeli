@@ -24,6 +24,7 @@
   --border: #ffffff;         /* country borders */
   --border-strong: #7f9fae;
   --c0: #f6d77e; --c1: #eeb083; --c2: #c9b6e4; --c3: #f3b3c4; --c4: #cfdc92;
+  --k0: #edb92c; --k1: #e2813f; --k2: #9a7ad2; --k3: #e5708f; --k4: #9dba3a;  /* the same for countries the player knows */
   --known: #2f9e63;
   --learning: #f2bf3d;
   --unseen: #fffdf6;
@@ -62,6 +63,7 @@
   --border: #0f2433;
   --border-strong: #0f2433;
   --c0: #c9aa57; --c1: #c08660; --c2: #9583bd; --c3: #c07f92; --c4: #97a85c;
+  --k0: #fbd350; --k1: #f9a466; --k2: #c3a5ff; --k3: #fb9ab5; --k4: #c6e058;
   --known: #35ad70;
   --learning: #e0b040;
   --unseen: #54788d;
@@ -529,3 +531,11 @@ html:has(.sheet[open]) { overflow: hidden; }
   .map { background: linear-gradient(var(--sea), var(--deep) 36px); }
 }
 .home > .modes { position: relative; z-index: 1; }  /* above the soft edge of the deep sea */
+
+/* The home map fills in as the player learns */
+.world .c0.is-learning { fill: color-mix(in srgb, var(--c0), var(--k0)); } .world .c0.is-known { fill: var(--k0); }
+.world .c1.is-learning { fill: color-mix(in srgb, var(--c1), var(--k1)); } .world .c1.is-known { fill: var(--k1); }
+.world .c2.is-learning { fill: color-mix(in srgb, var(--c2), var(--k2)); } .world .c2.is-known { fill: var(--k2); }
+.world .c3.is-learning { fill: color-mix(in srgb, var(--c3), var(--k3)); } .world .c3.is-known { fill: var(--k3); }
+.world .c4.is-learning { fill: color-mix(in srgb, var(--c4), var(--k4)); } .world .c4.is-known { fill: var(--k4); }
+.world .rest.is-known { fill: color-mix(in srgb, var(--rest), var(--line) 55%); }

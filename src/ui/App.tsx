@@ -141,6 +141,7 @@ export function App() {
         available={plan(settings, progress[settings.mode]).length}
         onSurprise={surpriseMe}
         onStart={() => begin(startRound(settings, progress[settings.mode]))}
+        progress={progress[settings.mode]}
         known={countCountries(progress[settings.mode], settings.mode, 'known')}
         hardKnown={hardCount(progress[settings.mode])}
         difficult={hardOnes.length}
