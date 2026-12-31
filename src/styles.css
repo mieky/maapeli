@@ -598,3 +598,4 @@ html:has(.sheet[open]) { overflow: hidden; }
   .home > .start .primary { padding-inline: 8px; font-size: clamp(1.05rem, 5vw, 1.2rem); }
   .home > .start .secondary { padding-inline: 12px; }
 }
+@media (max-width: 350px) { .home:not(.trophies, .credits, .result) h1 { font-size: 1.8rem; } }

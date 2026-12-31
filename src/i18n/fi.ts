@@ -73,6 +73,7 @@ export const fi = {
   landmarks: landmarkTexts as Record<string, string[]>,
   regions: regionNames,
   modes: modeNames,
+  gameName: 'Maapeli',
   otherLang: { id: 'en' as 'fi' | 'en', short: 'EN', name: 'In English' },
   whatToPractise: 'Mitä harjoitellaan?',
   world: 'Koko maailma',

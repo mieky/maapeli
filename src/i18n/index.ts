@@ -21,7 +21,11 @@ export let t: Strings;
 
 function use(lang: Lang): void {
   t = lang === 'fi' ? fi : en;
-  if (typeof document !== 'undefined') document.documentElement.lang = lang;
+  if (typeof document === 'undefined') return;  // tests
+  document.documentElement.lang = lang;
+  document.title = t.gameName;
+  // The name offered when the game is added to the home screen
+  document.querySelector('meta[name=apple-mobile-web-app-title]')?.setAttribute('content', t.gameName);
 }
 use(currentLang());
 

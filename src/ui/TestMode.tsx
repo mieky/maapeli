@@ -47,7 +47,7 @@ export function TestMode() {
       <h1>testmode</h1>
       <div className="stack">
         {SCENES.map((s) => <button key={s.name} className="secondary" onClick={() => show(s)}>{s.name}</button>)}
-        <button className="primary" onClick={() => location.assign(import.meta.env.BASE_URL)}>Maapeli</button>
+        <button className="primary" onClick={() => location.assign(import.meta.env.BASE_URL)}>{t.gameName}</button>
       </div>
     </main>
   );

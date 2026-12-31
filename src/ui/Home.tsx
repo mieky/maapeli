@@ -162,7 +162,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
   return (
     <main className="home">
       <header>
-        <h1>Maapeli</h1>
+        <h1>{t.gameName}</h1>
         <div className="tools">
           <button className="round-btn lang" lang={t.otherLang.id} onClick={onLang} aria-label={t.otherLang.name}>{t.otherLang.short}</button>
           <button className="round-btn" onClick={() => { changeTheme(shown === 'dark' ? 'light' : 'dark'); setShown(theme()); }} aria-label={shown === 'dark' ? t.toLight : t.toDark}><ThemeIcon dark={shown === 'dark'} /></button>
