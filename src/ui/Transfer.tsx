@@ -34,7 +34,7 @@ export function TransferSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet label={t.transfer} closeText={t.close} className="transfer" onClose={onClose}>
       <h2>{t.transfer}</h2>
-      <p>{t.transferText(playing().name)}</p>
+      <p>{players().length > 1 ? t.transferOnly(playing().name || t.nameless) : t.transferText}</p>
       <ol>{t.transferSteps.map((x) => <li key={x}>{x}</li>)}</ol>
       <button className="primary" onClick={copy} disabled={!link}>{state === 'copied' ? t.copied : t.copyLink}</button>
       {state === 'by-hand' && <label>{t.copyByHand}<input ref={field} readOnly value={link} /></label>}
