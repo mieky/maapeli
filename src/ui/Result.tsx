@@ -14,7 +14,7 @@ export function Result({ round: r, won, near, onAgain, onPractise, onHome }: Pro
   return (
     <main className="home result">
       <h1>{title}</h1>
-      <p className="score"><strong>{found}/{total}</strong> {r.special ? t.statesFound : r.mode === 'find' && !r.mix ? t.countriesFound : t.answersRight}{r.level === 'easy' && first < found ? `, ${t.onFirstTry(first)}` : ''}.</p>
+      <p className="score"><strong>{found}/{total}</strong> {r.special === 'states' ? t.statesFound : r.mode === 'find' && !r.mix && !r.special ? t.countriesFound : t.answersRight}{r.level === 'easy' && first < found ? `, ${t.onFirstTry(first)}` : ''}.</p>
       {won}
       {retry.length > 0 && (
         <>

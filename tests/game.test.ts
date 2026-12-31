@@ -19,8 +19,9 @@ import { meaning } from '../src/engine/spelling';
 import { mulberry32 } from '../src/engine/shuffle';
 import { parseSeen } from '../src/engine/seen';
 import { award, finishRound, medalCount, MEDALS, nextMedal, raised, trophies, type Stats } from '../src/engine/trophies';
-import { isOpen, knownStates, statesRound, towards } from '../src/engine/specials';
+import { askedIn, isOpen, knownIn, specialRound, towards } from '../src/engine/specials';
 import { states } from '../src/data/states';
+import { neighboursOf, unclear } from '../src/data/borders';
 import { goalOf, goalRound, nearest, NEAR } from '../src/engine/goals';
 import { clue, layout, shapeOf } from '../src/ui/geo';
 
@@ -730,8 +731,8 @@ describe('special games', () => {
     const rng = mulberry32(2);
     let p = {};
     let now = 0;
-    for (let i = 0; i < 12 && knownStates(p) < 50; i++) {
-      let r = statesRound(p, level, i % 2 ? 5 : ENDLESS, rng);
+    for (let i = 0; i < 12 && knownIn('states', p) < 50; i++) {
+      let r = specialRound('states', p, level, i % 2 ? 5 : ENDLESS, rng);
       expect(mapOf(r)).toBe('us');
       expect(new Set(r.questions).size).toBe(r.questions.length);
       while (!isFinished(r)) {
@@ -889,7 +890,7 @@ describe('players on the same device', () => {
     expect(Object.keys(JSON.parse(box.get('maapeli.progress.find')!)).sort()).toEqual(['FI', 'FR', 'SE']);
     expect(JSON.parse(box.get('maapeli.trophies')!)).toEqual({ 'find.europe': 2, rounds: 2 });
     expect(sameAs(pad.who)!.ids).toEqual([viima.ids[0], 'viimapad01']);
-    expect((await fromCode(await toCode(belongings(playing()), playing()))).who).toEqual({ ids: [viima.ids[0], 'viimapad01'], name: 'Viima' });
+    expect((await fromCode(await toCode(belongings(playing()), playing()))).who).toEqual({ ids: [viima.ids[0], 'viimapad01'], name: 'Viima', color: viima.color });
   });
   it('on an unused device the one in the link moves in', () => {
     box.clear();
@@ -897,5 +898,37 @@ describe('players on the same device', () => {
     expect(players()).toHaveLength(1);
     expect(playing().name).toBe('Viima');
     expect(JSON.parse(box.get('maapeli.progress.find')!)).toEqual(JSON.parse(VIIMA['maapeli.progress.find']));
+  });
+});
+
+describe('neighbours', () => {
+  it('are mutual, and the familiar ones are right', () => {
+    for (const c of countries) for (const n of neighboursOf(c.id)) expect(neighboursOf(n), `${c.id} ${n}`).toContain(c.id);
+    expect(neighboursOf('FI')).toEqual(['NO', 'RU', 'SE']);
+    expect(neighboursOf('FR')).toEqual(['AD', 'BE', 'CH', 'DE', 'ES', 'IT', 'LU', 'MC']);
+    expect(neighboursOf('PT')).toEqual(['ES']);
+    expect(neighboursOf('IS')).toEqual([]);
+    expect(unclear('GB', 'FR') && unclear('FR', 'GB')).toBe(true);
+  });
+  it.each(['easy', 'hard'] as const)('%s: exactly one option is a neighbour, and none is unclear', (level) => {
+    const rng = mulberry32(9);
+    for (let i = 0; i < 60; i++) {
+      let r = specialRound('neighbours', {}, level, 15, rng);
+      while (!isFinished(r)) {
+        const id = target(r);
+        expect(new Set(r.options).size).toBe(level === 'easy' ? 3 : 6);
+        expect(r.options.filter((x) => neighboursOf(id).includes(x))).toEqual([r.neighbour]);
+        expect(r.options.some((x) => x === id || unclear(id, x))).toBe(false);
+        if (level === 'easy') { r = answer(r, r.options.find((x) => x !== r.neighbour)!, rng); expect(r.phase).toBe('retry'); }
+        r = answer(r, r.neighbour!, rng);
+        expect(r.outcomes[r.index]).toBe(level === 'easy' ? 'second' : 'first');
+        r = next(r, rng);
+      }
+    }
+    expect(askedIn.neighbours.length).toBeGreaterThan(145);
+  });
+  it('open with silver from the map of two continents', () => {
+    expect(isOpen('neighbours', { 'find.europe': 2, 'flags.asia': 3, 'find.asia': 1 })).toBe(false);
+    expect(isOpen('neighbours', { 'find.europe': 2, 'find.south-america': 3 })).toBe(true);
   });
 });

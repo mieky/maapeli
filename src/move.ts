@@ -22,7 +22,7 @@ export function merge(here: Stored, from: Stored): Stored {
     const b = from[PREFIX + key];
     if (typeof b === 'string') out[PREFIX + key] = JSON.stringify(join(here[PREFIX + key], b));
   };
-  for (const m of [...modes, 'states']) {
+  for (const m of [...modes, 'states', 'neighbours']) {
     const places = m === 'states' ? states : undefined;
     both(`progress.${m}`, (a, b) => {
       const [mine, theirs] = [parseProgress(json(a), places), parseProgress(json(b), places)];

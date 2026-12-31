@@ -1,3 +1,4 @@
+import { neighboursOf } from '../data/borders';
 import { triviaOf } from '../i18n/facts';
 import { useMemo } from 'react';
 import { country } from '../data';
@@ -76,6 +77,38 @@ export function ClaimCard({ id }: { id: string }) {
         <span>{triviaOf(id)}</span>
       </div>
       <Locator id={id} />
+    </div>
+  );
+}
+
+const AROUND = 400;
+/** The country and what is around it, without names. The neighbours are told apart once they have been asked about. */
+export function Around({ id, neighbours = [] }: { id: string; neighbours?: string[] }) {
+  const { paths, spots } = useMemo(() => layout(id === 'RU' ? 'asia' : country(id).region, AROUND, AROUND, 10), [id]);  // most of Russia is in Asia
+  const s = spots.get(id)!;
+  const [[x0, y0], [x1, y1]] = s.box;
+  // Room on every side for the neighbours; a tiny country does not fill the picture
+  const own = Math.max(x1 - x0, (y1 - y0) * 4 / 3);
+  const w = Math.max(46, own * 1.25, Math.min(own * 2, AROUND * 0.7));
+  const h = w * 3 / 4;
+  return (
+    <svg className="around" viewBox={`${(x0 + x1 - w) / 2} ${(y0 + y1 - h) / 2} ${w} ${h}`} role="img" aria-label={t.map}>
+      {paths.map((p, i) => <path key={i} d={p.d} className={p.id === id ? 'here' : neighbours.includes(p.id) ? 'near' : undefined} />)}
+      {s.size < w / 25 && <circle cx={s.x} cy={s.y} r={w / 28} />}
+    </svg>
+  );
+}
+
+/** All the neighbours, on the map and by name, shown after an answer. */
+export function NeighbourCard({ id }: { id: string }) {
+  const ids = neighboursOf(id);
+  return (
+    <div className="card place doors">
+      <Around id={id} neighbours={ids} />
+      <div>
+        <strong>{countryName(id)}</strong>
+        <span>{t.neighbourList(ids.map(countryName).sort((a, b) => a.localeCompare(b)))}</span>
+      </div>
     </div>
   );
 }

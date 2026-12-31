@@ -14,7 +14,8 @@ const VERSION = 2;  // 1 did not tell who the player is
 const SECRET = 0x5eaf00d;
 const HEAD = 7;  // version, 1 for compressed, salt, and four bytes of checksum
 
-const GAMES = [...modes, 'states'] as const;
+// New games go last: the place in the list tells which one it is
+const GAMES = [...modes, 'states', 'neighbours'] as const;
 const parse = (game: string, raw: unknown): Progress => parseProgress(raw, game === 'states' ? states : undefined);
 const json = (s: string | undefined): unknown => { try { return JSON.parse(s ?? 'null'); } catch { return null; } };
 
@@ -57,7 +58,7 @@ export async function toCode(s: Stored, who: Player): Promise<string> {
     GAMES.map((g) => entries(parse(g, read(`progress.${g}`)))),
     read('stats') ?? {}, read('trophies') ?? {},
     (Array.isArray(seen) ? seen : []).filter((x) => typeof x === 'string' && !isClaim(x)).join(' '),
-    who.ids, who.name,
+    who.ids, who.name, who.color,
   ]));
   const zip = typeof CompressionStream !== 'undefined';
   const body = zip ? await through(plain, new CompressionStream('gzip')) : plain;
@@ -79,13 +80,13 @@ export async function fromCode(code: string): Promise<News> {
   const body = bytes.slice(HEAD);
   if (new DataView(bytes.buffer).getUint32(3) !== checksum(body)) throw new Error('Broken code');
   const plain = bytes[1] ? await through(body, new DecompressionStream('gzip')) : body;
-  const [games, stats, trophies, seen, ids = [], name = ''] = JSON.parse(new TextDecoder().decode(plain)) as [string[], object, object, string, string[]?, string?];
+  const [games, stats, trophies, seen, ids = [], name = '', color] = JSON.parse(new TextDecoder().decode(plain)) as [string[], object, object, string, string[]?, string?, number?];
   const out: Stored = {};
   GAMES.forEach((g, i) => { if (games[i]) out[`${PREFIX}progress.${g}`] = JSON.stringify(readEntries(g, games[i])); });
   out[`${PREFIX}stats`] = JSON.stringify(stats);
   out[`${PREFIX}trophies`] = JSON.stringify(trophies);
   if (seen) out[`${PREFIX}landmarks`] = JSON.stringify(seen.split(' '));
-  return { things: out, who: { ids, name } };
+  return { things: out, who: { ids, name, ...(Number.isInteger(color) ? { color: color! } : {}) } };
 }
 
 export const linkHere = async (): Promise<string> => location.origin + import.meta.env.BASE_URL + MARK + await toCode(belongings(playing()), playing());
@@ -117,9 +118,9 @@ export function untouched(): Player | undefined {
  * learned on either device is lost, and no other player's things are touched.
  */
 export function takeIn({ things, who }: News, to?: Player): void {
-  const p = to ?? addPlayer(who.name, who.ids.length > 0 ? who.ids : undefined);
+  const p = to ?? addPlayer(who.name, who.ids.length > 0 ? who.ids : undefined, who.color);
   keepCopy('joined', belongings(p));
   putAside(p, merge(belongings(p), things));
-  if (to) change(to, { ids: who.ids, ...(to.name === '' ? { name: who.name } : {}) });
+  if (to) change(to, { ids: who.ids, ...(to.name === '' ? { name: who.name, ...(who.color !== undefined ? { color: who.color } : {}) } : {}) });
   switchTo(p);
 }

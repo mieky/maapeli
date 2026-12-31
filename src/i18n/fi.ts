@@ -259,6 +259,10 @@ export const fi = {
   allTiers: 'Tämä on paras mitali. Hienoa!',
   states: 'Yhdysvaltain osavaltiot',
   askState: 'Napauta oikeaa osavaltiota. Karttaa voi lähentää kahdella sormella.',
+  neighbours: 'Naapurit',
+  whichNeighbour: 'Mikä näistä on naapuri?',
+  neighbourList: (names: string[]) => `${names.length === 1 ? 'Ainoa naapuri' : 'Naapurit'}: ${names.join(', ')}`,
+  avatarColor: (n: number) => `Väri ${n}`,
   statesFound: 'osavaltiota löytyi',
   specials: 'Erikoispelit',
   specialOpened: (name: string) => `Erikoispeli aukesi: ${name}!`,
@@ -266,6 +270,7 @@ export const fi = {
   /** Until it opens only a hint is given. */
   special: {
     small: { hint: 'Pieni, pienempi, pienin', opens: (n: number, goal: number) => `Aukeaa ${goal} mitalilla. Nyt ${n}.`, known: (n: number, total: number) => `Osaat ${n}/${total} maata, lippua ja pääkaupunkia` },
+    neighbours: { hint: 'Kuka asuu aidan takana?', opens: (n: number, goal: number) => `Aukeaa kartan hopealla kahdesta maanosasta. Nyt ${n}/${goal}.`, known: (n: number, total: number) => `Osaat ${n}/${total}` },
     states: { hint: 'Yksi maa, monta palaa', opens: (n: number, goal: number) => `Aukeaa Pohjois- ja Väli-Amerikan kartan hopealla. Nyt ${n}/${goal} maata.`, known: (n: number, total: number) => `Osaat ${n}/${total}` },
   },
   aim: 'Tavoittele',

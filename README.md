@@ -10,7 +10,7 @@ A browser game for learning the countries of the world, made for kids and touch 
 - Easy level (starts from the best-known countries and widens gradually, a hint and a second try), hard level (all 197 countries, one try) and brutal level (a map without borders, typed answers; opens by playing on hard)
 - Moves on by itself after an answer; touching the screen stops the clock
 - Trophies from bronze to gold for each continent and for playing, one for finishing each game, and platinum for everything
-- Special games that open by doing well: the smallest countries, and the US states
+- Special games that open by doing well: the smallest countries, neighbours, and the US states
 - Progress map, and practice rounds for the countries you don't know yet
 - Several players on one device, each with their own progress
 - Works offline when added to the home screen; progress stays on the device, and a link carries it to another

@@ -7,7 +7,7 @@ import { brutalOpen, brutalShown, countCountries, hardCount, difficult, loadAll,
 import { loadSeen, saveSeen } from '../engine/seen';
 import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, trophies, valueOf, type Stats, type Trophy } from '../engine/trophies';
 import { goalOf, goalRound, nearest } from '../engine/goals';
-import { isOpen, loadStates, saveStates, specials, statesFrom, statesRound, type SpecialId } from '../engine/specials';
+import { isOpen, loadSpecials, saveSpecial, specialFrom, specialRound, specials, type SpecialId } from '../engine/specials';
 import { shuffle } from '../engine/shuffle';
 import { changeLang, t } from '../i18n';
 import { Credits } from './Credits';
@@ -27,7 +27,7 @@ export function App() {
   const [settings, setSettings] = useState(loadSettings);
   const [round, setRound] = useState<Round | null>(null);
   const [progress, setProgress] = useState(loadAll);
-  const [stateProgress, setStateProgress] = useState(loadStates);
+  const [special, setSpecial] = useState(loadSpecials);
   const [stats, setStats] = useState(loadStats);
   // Knowledge from before trophies existed counts too
   const [earned, setEarned] = useState(() => award(loadEarned(), progress, stats));
@@ -90,13 +90,14 @@ export function App() {
     if (r.phase === 'done' && r.special) {
       const id = target(r);
       const outcome = r.outcomes[r.index] as Outcome;
-      r = { ...r, fresh: !stateProgress[id]?.streak };
-      const p = record(stateProgress, id, outcome, Date.now(), r.level);
+      const old = special[r.special!];
+      r = { ...r, fresh: !old[id]?.streak };
+      const p = record(old, id, outcome, Date.now(), r.level);
       if (outcome === 'missed') playWrong();
-      else if (statusOf(stateProgress, id) === 'learning' && statusOf(p, id) === 'known') playMastered();
+      else if (statusOf(old, id) === 'learning' && statusOf(p, id) === 'known') playMastered();
       else playCorrect(streak(r));
-      setStateProgress(p);
-      saveStates(p);
+      setSpecial({ ...special, [r.special!]: p });
+      saveSpecial(r.special!, p);
     } else if (r.phase === 'done') {
       const id = target(r);
       const outcome = r.outcomes[r.index] as Outcome;
@@ -147,7 +148,7 @@ export function App() {
     begin(surprise(progress, levelOf, settings.length, settings.regions));
   };
   const playSpecial = (x: SpecialId) => {
-    if (x === 'states') begin(statesRound(stateProgress, settings.level, settings.length));
+    if (x !== 'small') begin(specialRound(x, special[x], settings.level, settings.length));
     else begin(surprise(progress, levelOf, settings.length, regions, Math.random, true));
   };
   const hardOnes = difficult(progress[settings.mode]);
@@ -169,7 +170,7 @@ export function App() {
 
   if (!round && page === 'credits') return <Credits onBack={() => setPage('home')} />;
   if (!round && page === 'trophies') {
-    return <Trophies progress={progress} stats={stats} earned={earned} states={stateProgress} onSpecial={playSpecial} onAim={aim} onBack={() => setPage('home')} />;
+    return <Trophies progress={progress} stats={stats} earned={earned} special={special} onSpecial={playSpecial} onAim={aim} onBack={() => setPage('home')} />;
   }
   if (!round && page === 'progress') {
     return <ProgressView mode={settings.mode} onMode={(mode) => change({ ...settings, mode })} progress={progress[settings.mode]} onBack={() => setPage('home')} onPractise={practiseHardOnes} />;
@@ -203,16 +204,16 @@ export function App() {
     return (
       <Result
         round={round}
-        won={<>{opened.map((o) => (o === 'small' || o === 'states'
+        won={<>{opened.map((o) => (o === 'small' || o === 'neighbours' || o === 'states'
           ? <SpecialOpened key={o} id={o} onPlay={() => playSpecial(o)} />
           : <h2 key={o} className="opened">{t.brutalOpened(t.modes[o])}</h2>))}<NewTrophies ids={won} earned={earned} valueIn={(x) => valueOf(x, progress, stats, earned)} onAim={aim} /></>}
         near={near && <NearTrophy goal={near} onAim={aim} />}
-        onAgain={round.special ? () => playSpecial('states') : round.mix && round.small ? () => playSpecial('small') : round.mix ? surpriseMe : () => begin(startRound(settings, progress[settings.mode]))}
-        onPractise={(ids) => (round.special ? begin(statesFrom(shuffle(ids), settings.level)) : round.mix ? begin({ ...fromMix(shuffle(round.mix.filter((q, i, all) => ids.includes(q.id) && all.findIndex((x) => x.id === q.id && x.mode === q.mode) === i)), round.regions), small: round.small ?? false }) : practise(round.mode, ids))}
+        onAgain={round.special ? () => playSpecial(round.special!) : round.mix && round.small ? () => playSpecial('small') : round.mix ? surpriseMe : () => begin(startRound(settings, progress[settings.mode]))}
+        onPractise={(ids) => (round.special ? begin(specialFrom(round.special, shuffle(ids), settings.level)) : round.mix ? begin({ ...fromMix(shuffle(round.mix.filter((q, i, all) => ids.includes(q.id) && all.findIndex((x) => x.id === q.id && x.mode === q.mode) === i)), round.regions), small: round.small ?? false }) : practise(round.mode, ids))}
         onHome={() => setRound(null)}
       />
     );
   }
-  const Play = round.mode === 'find' ? Game : Quiz;
+  const Play = round.mode === 'find' && round.special !== 'neighbours' ? Game : Quiz;
   return <Play round={round} goal={goalText(round)} onPick={pick} onNext={advance} onExit={exit} />;
 }

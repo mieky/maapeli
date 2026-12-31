@@ -1,7 +1,7 @@
 import { memo, useMemo, useState, type ReactNode } from 'react';
 import { modes } from '../data/modes';
-import type { AllProgress, Progress } from '../engine/progress';
-import type { SpecialId } from '../engine/specials';
+import type { AllProgress } from '../engine/progress';
+import type { SpecialId, SpecialProgress } from '../engine/specials';
 import type { Goal } from '../engine/goals';
 import { medalCount, MEDALS, nextMedal, partsOf, trophies, valueOf, type Earned, type Feat, type Stats, type Tier, type Trophy } from '../engine/trophies';
 import { t } from '../i18n';
@@ -139,9 +139,9 @@ function TrophySheet({ trophy: x, earned, value, onAim, onClose }: { trophy: Tro
   );
 }
 
-interface Props { progress: AllProgress; stats: Stats; earned: Earned; states: Progress; onSpecial: (x: SpecialId) => void; onAim: Aim; onBack: () => void }
+interface Props { progress: AllProgress; stats: Stats; earned: Earned; special: SpecialProgress; onSpecial: (x: SpecialId) => void; onAim: Aim; onBack: () => void }
 
-export function Trophies({ progress, stats, earned, states, onSpecial, onAim, onBack }: Props) {
+export function Trophies({ progress, stats, earned, special, onSpecial, onAim, onBack }: Props) {
   const [sending, setSending] = useState(false);
   const [naming, setNaming] = useState(false);
   const [open, setOpen] = useState<Trophy | null>(null);
@@ -182,7 +182,7 @@ export function Trophies({ progress, stats, earned, states, onSpecial, onAim, on
         </h1>
         <button className="round-btn send" onClick={() => setSending(true)} aria-haspopup="dialog" aria-label={t.transfer} title={t.transfer}><DevicesIcon /></button>
       </header>
-      <Specials progress={progress} states={states} stats={stats} earned={earned} onPlay={onSpecial} />
+      <Specials progress={progress} special={special} stats={stats} earned={earned} onPlay={onSpecial} />
       {list}
       <button className="secondary send-row" aria-haspopup="dialog" onClick={() => setSending(true)}><DevicesIcon />{t.transfer}</button>
       {naming && <PlayersSheet onClose={() => setNaming(false)} />}

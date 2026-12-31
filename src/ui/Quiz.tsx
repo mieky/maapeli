@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { meaning } from '../engine/spelling';
 import { capitalName, countryName, t } from '../i18n';
 import { cleared, target, type Round } from '../engine/round';
-import { ClaimCard, CountryCard, Flag, LandmarkCard, Photo } from './Country';
+import { Around, ClaimCard, NeighbourCard, CountryCard, Flag, LandmarkCard, Photo } from './Country';
 import { AllRight, NextButton, RoundHeader } from './Header';
 
 /** Brutal level: no options, the answer is typed. */
@@ -44,7 +44,9 @@ export function Quiz({ round: r, goal, onPick, onNext, onExit }: Props) {
   const text = (id: string) => (pickCapital ? capitalName(id) : countryName(id));
 
   const claim = places && isClaim(r.landmark);
-  const [label, title] = claim ? [t.claim, t.whichCountry] : places ? [t.landmark, t.whereIsThis] : flags
+  const doors = r.special === 'neighbours';
+  const right = doors ? r.neighbour ?? asked : asked;
+  const [label, title] = doors ? [t.whichNeighbour, countryName(asked)] : claim ? [t.claim, t.whichCountry] : places ? [t.landmark, t.whereIsThis] : flags
     ? r.reverse ? [t.pickFlag, countryName(asked)] : [t.flag, t.whoseFlag]
     : r.reverse ? [t.whoseCapital, capitalName(asked)] : [t.whatCapital, countryName(asked)];
 
@@ -54,14 +56,15 @@ export function Quiz({ round: r, goal, onPick, onNext, onExit }: Props) {
     : pickCapital ? t.thatCapitalIs(capitalName(lastWrong), countryName(lastWrong))
     : t.notThat(countryName(lastWrong));
 
-  const cls = (id: string) => (r.phase === 'done' && id === asked ? 'right' : r.wrong.includes(id) ? 'wrong' : r.phase === 'done' ? 'dim' : '');
+  const cls = (id: string) => (r.phase === 'done' && id === right ? 'right' : r.wrong.includes(id) ? 'wrong' : r.phase === 'done' ? 'dim' : '');
   return (
-    <main className={`game quiz ${places ? 'places' : ''}`}>
+    <main className={`game quiz ${places || doors ? 'places' : ''}`}>
       <RoundHeader round={r} label={label} title={title} goal={goal} onExit={onExit} />
       <div className="board">
         {/* Fixed height, so the choices stay put when the card replaces the flag */}
         <div className="stage">
-          {claim ? (outcome ? <ClaimCard id={asked} /> : <p className="claim" key={asked}>{triviaOf(asked)}</p>)
+          {doors ? (outcome ? <NeighbourCard id={asked} /> : r.level === 'easy' ? <Around key={asked} id={asked} /> : <Flag id={asked} />)
+            : claim ? (outcome ? <ClaimCard id={asked} /> : <p className="claim" key={asked}>{triviaOf(asked)}</p>)
             : places ? (outcome ? <LandmarkCard id={r.landmark} /> : <Photo key={r.landmark} id={r.landmark} />)
             : outcome ? <CountryCard id={asked} /> : r.reverse ? <span className="unknown" aria-hidden="true">?</span> : <Flag id={asked} />}
         </div>
@@ -82,7 +85,7 @@ export function Quiz({ round: r, goal, onPick, onNext, onExit }: Props) {
         {r.phase === 'retry' && <p><strong>{wrongText}</strong> {t.oneMoreTry}</p>}
         {outcome === 'first' && !won && <p><strong>{t.correct}</strong></p>}
         {outcome === 'second' && <p><strong>{t.correctSecond}</strong></p>}
-        {outcome === 'missed' && <p><strong>{wrongText}</strong> {t.rightAnswer(pickFlag ? countryName(asked) : text(asked))}</p>}
+        {outcome === 'missed' && <p><strong>{wrongText}</strong> {t.rightAnswer(pickFlag ? countryName(asked) : text(right))}</p>}
         {won ? <AllRight round={r} onNext={onNext} onExit={onExit} /> : outcome && <NextButton round={r} onNext={onNext} />}
       </footer>
     </main>

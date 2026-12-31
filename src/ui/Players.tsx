@@ -1,13 +1,15 @@
 import { useState, type FormEvent } from 'react';
-import { addPlayer, belongings, canRemove, change, isPlaying, MAX_NAME, players, playing, removePlayer, switchTo, tidy, type Player } from '../engine/players';
+import { addPlayer, belongings, canRemove, change, colorOf, isPlaying, MAX_NAME, players, playing, removePlayer, switchTo, tidy, type Player } from '../engine/players';
 import { sumOf } from '../transfer';
 import { t } from '../i18n';
 import { Sheet } from './Sheet';
 
+/** Light enough for dark letters in both looks. */
+const PALETTE = ['#f6cf55', '#f4a261', '#ef8a9b', '#c3a5f0', '#7dbcf2', '#63ccb8', '#a3d36c', '#d3bd9a'];
+
 /** The first letter on a colour of the player's own. */
 export function Face({ player: p }: { player: Player }) {
-  const colour = Math.max(0, players().findIndex((x) => x.ids[0] === p.ids[0])) % 5;
-  return <span className="face" style={{ background: `var(--c${colour})` }} aria-hidden="true">{[...p.name][0]?.toUpperCase() ?? '?'}</span>;
+  return <span className="face" style={{ background: PALETTE[colorOf(p)] }} aria-hidden="true">{[...p.name][0]?.toUpperCase() ?? '?'}</span>;
 }
 
 /** The name of the one playing, a change of player, and new players. */
@@ -35,6 +37,9 @@ export function PlayersSheet({ onClose }: { onClose: () => void }) {
             <input value={name} maxLength={MAX_NAME} placeholder={t.playerName} aria-label={t.playerName} autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="done"
               onChange={(e) => { setName(e.target.value); change(me, { name: e.target.value }); }} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
           </label>
+          <div className="colors">
+            {PALETTE.map((c, i) => <button key={c} style={{ background: c }} aria-label={t.avatarColor(i + 1)} aria-pressed={i === colorOf(me)} onClick={() => { change(me, { color: i }); redraw((n) => n + 1); }} />)}
+          </div>
         </li>
         {players().filter((p) => !isPlaying(p)).map((p) => (
           <li key={p.ids[0]}>

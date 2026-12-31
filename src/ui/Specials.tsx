@@ -1,21 +1,21 @@
 import type { ReactNode } from 'react';
-import { states as allStates } from '../data/states';
-import type { AllProgress, Progress } from '../engine/progress';
-import { isOpen, knownStates, specials, towards, type SpecialId } from '../engine/specials';
+import type { AllProgress } from '../engine/progress';
+import { askedIn, isOpen, knownIn, specials, towards, type SpecialId, type SpecialProgress } from '../engine/specials';
 import { trophies, valueOf, type Earned, type Stats } from '../engine/trophies';
 import { t } from '../i18n';
 
 const ICONS: Record<SpecialId, ReactNode> = {
   small: <><circle cx="7" cy="8" r="4.500" /><circle cx="17.500" cy="11" r="3.300" /><circle cx="10" cy="18.500" r="2.700" /></>,
+  neighbours: <path d="M12 2 6 7v14h5v-5h2v5h5V7ZM1 11l3-2.500V21H1Zm22 0-3-2.500V21h3Z" />,
   states: <path d="M2 3h9v7H2Zm11 0h9v11h-9ZM2 12h9v9H2Zm11 4h9v5h-9Z" />,
 };
-const nameOf = (x: SpecialId) => (x === 'states' ? t.states : t.smallOnes);
+const nameOf = (x: SpecialId) => (x === 'states' ? t.states : x === 'neighbours' ? t.neighbours : t.smallOnes);
 const SMALL_FEAT = trophies.find((x) => x.id === 'small')!;
 
-interface Props { progress: AllProgress; states: Progress; stats: Stats; earned: Earned; onPlay: (x: SpecialId) => void }
+interface Props { progress: AllProgress; special: SpecialProgress; stats: Stats; earned: Earned; onPlay: (x: SpecialId) => void }
 
 /** The special games: those still locked tell how they open, but not what they are. */
-export function Specials({ progress, states, stats, earned, onPlay }: Props) {
+export function Specials({ progress, special, stats, earned, onPlay }: Props) {
   return (
     <section className="specials">
       <h2>{t.specials}</h2>
@@ -30,7 +30,7 @@ export function Specials({ progress, states, stats, earned, onPlay }: Props) {
             </div>
           );
         }
-        const [known, total] = x === 'states' ? [knownStates(states), allStates.length] : [valueOf(SMALL_FEAT, progress, stats, earned), SMALL_FEAT.goals[2]!];
+        const [known, total] = x !== 'small' ? [knownIn(x, special[x]), askedIn[x].length] : [valueOf(SMALL_FEAT, progress, stats, earned), SMALL_FEAT.goals[2]!];
         return (
           <div className="special" key={x}>
             <svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[x]}</svg>

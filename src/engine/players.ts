@@ -3,13 +3,20 @@
 import { PREFIX, type Stored } from '../move';
 
 /** `ids[0]` is the player's own; the others came from devices where the same player had started separately. */
-export interface Player { ids: string[]; name: string }
+export interface Player { ids: string[]; name: string; color?: number }
 interface Book { now: string; all: Player[] }
 
 const BOOK = `${PREFIX}players`;
 const aside = (id: string) => `${PREFIX}player.${id}`;
 const OWN = /^maapeli\.(progress\.\w+|stats|trophies|landmarks|settings)$/;
 export const MAX_NAME = 20;
+/** How many colours there are to choose from. */
+export const COLORS = 8;
+/** By chance, but one that nobody else here has. */
+function freeColor(all: Player[]): number {
+  const free = Array.from({ length: COLORS }, (_, i) => i).filter((i) => !all.some((p, k) => (p.color ?? k % COLORS) === i));
+  return free[Math.floor(Math.random() * free.length)] ?? Math.floor(Math.random() * COLORS);
+}
 export const tidy = (name: string) => name.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME);
 
 /** By chance and not from the name: two players may share a name, and a name may change. */
@@ -30,7 +37,7 @@ function load(): Book {
     }
   } catch { /* begins anew below */ }
   // Whoever has played here so far becomes the first player
-  const first: Player = { ids: [newId()], name: '' };
+  const first: Player = { ids: [newId()], name: '', color: freeColor([]) };
   // Should the list ever be lost, those kept aside are still found
   const others = Object.keys({ ...localStorage }).filter((k) => k.startsWith(aside(''))).map((k): Player => ({ ids: [k.slice(aside('').length)], name: '' }));
   const book = { now: first.ids[0]!, all: [first, ...others] };
@@ -62,6 +69,8 @@ function bringBack(id: string): void {
 
 export const players = (): Player[] => load().all;
 export const playing = (): Player => { const b = load(); return b.all.find((p) => p.ids[0] === b.now)!; };
+/** Those from before there was a choice have one by their place. */
+export const colorOf = (p: Player): number => (p.color ?? Math.max(0, load().all.findIndex((x) => x.ids[0] === p.ids[0]))) % COLORS;
 export const isPlaying = (p: Player) => p.ids[0] === load().now;
 
 /** Everything a player has on this device. */
@@ -83,15 +92,15 @@ export function switchTo(p: Player): void {
   bringBack(id);
 }
 
-export function addPlayer(name: string, ids: string[] = [newId()]): Player {
-  const p: Player = { ids, name: tidy(name) };
+export function addPlayer(name: string, ids: string[] = [newId()], color?: number): Player {
   const book = load();
+  const p: Player = { ids, name: tidy(name), color: color ?? freeColor(book.all) };
   save({ ...book, all: [...book.all, p] });
   return p;
 }
 export function change(p: Player, to: Partial<Player>): void {
   const book = load();
-  save({ ...book, all: book.all.map((x) => (x.ids[0] === p.ids[0] ? { name: tidy(to.name ?? x.name), ids: [...new Set([...x.ids, ...(to.ids ?? [])])] } : x)) });
+  save({ ...book, all: book.all.map((x) => (x.ids[0] === p.ids[0] ? { ...x, ...(to.color !== undefined ? { color: to.color } : {}), name: tidy(to.name ?? x.name), ids: [...new Set([...x.ids, ...(to.ids ?? [])])] } : x)) });
 }
 const hasPlayed = (p: Player) => Object.entries(belongings(p)).some(([k, v]) => k.startsWith(`${PREFIX}progress.`) && v !== '{}');
 /** Only one made by mistake: a player who has learned something can never be removed. */
