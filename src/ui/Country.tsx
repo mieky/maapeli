@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { country } from '../data';
 import { landmark } from '../data/landmarks';
 import { capitalName, countryName, landmarkFact, landmarkName, t } from '../i18n';
-import { layout, project } from './geo';
+import { layout, project, SHAPE_H, SHAPE_W, silhouette } from './geo';
 
 /** alt must not give the answer away, so it is generic unless a name is passed. */
 export function Flag({ id, alt = t.flag }: { id: string; alt?: string }) {
@@ -108,6 +108,25 @@ export function NeighbourCard({ id }: { id: string }) {
       <div>
         <strong>{countryName(id)}</strong>
         <span>{t.neighbourList(ids.map(countryName).sort((a, b) => a.localeCompare(b)))}</span>
+      </div>
+    </div>
+  );
+}
+
+/** Nothing but the outline: the question. */
+export const Silhouette = ({ id }: { id: string }) => (
+  <svg className="silhouette" viewBox={`0 0 ${SHAPE_W} ${SHAPE_H}`} role="img" aria-label={t.shape}><path d={silhouette(id)} /></svg>
+);
+
+/** The same outline in its place on the map, shown after an answer. */
+export function ShapeCard({ id }: { id: string }) {
+  return (
+    <div className="card place doors">
+      <Around id={id} />
+      <div>
+        <strong>{countryName(id)}</strong>
+        <span>{t.regions[country(id).region]}</span>
+        <Flag id={id} />
       </div>
     </div>
   );

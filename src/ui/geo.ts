@@ -1,5 +1,5 @@
 // Map projections and shapes. The same data can later be drawn on a globe (geoOrthographic).
-import { geoAlbersUsa, geoAzimuthalEqualArea, geoNaturalEarth1, geoPath, geoArea, type GeoProjection } from 'd3-geo';
+import { geoCentroid, geoDistance, geoAlbersUsa, geoAzimuthalEqualArea, geoNaturalEarth1, geoPath, geoArea, type GeoProjection } from 'd3-geo';
 import { feature, merge } from 'topojson-client';
 import type { Topology, GeometryCollection, MultiPolygon, Polygon as TopoPolygon } from 'topojson-specification';
 import type { Feature, FeatureCollection, Geometry, MultiPoint, Polygon } from 'geojson';
@@ -36,6 +36,31 @@ const mainParts = new Map(countries.map((c) => {
   const s = shapeOf.get(c.id);
   return [c.id, s ? mainPart(s) : null] as const;
 }));
+
+/** Drawn in this space. */
+export const SHAPE_W = 240, SHAPE_H = 180;
+const silhouettes = new Map<string, string>();
+/** The outline alone, as it is on a globe seen from above. Overseas parts are left out, the islands of an island country are not. */
+export function silhouette(id: string): string {
+  const ready = silhouettes.get(id);
+  if (ready !== undefined) return ready;
+  const geo = shapeOf.get(id)!.geometry;
+  const main = mainParts.get(id)!;
+  const parts = geo.type === 'MultiPolygon' ? geo.coordinates.map((coordinates): Polygon => ({ type: 'Polygon', coordinates })) : [main];
+  const mid = geoCentroid(main);
+  const reach = Math.max(...main.coordinates[0]!.map((p) => geoDistance(mid, p as [number, number])));
+  const scattered = geoArea(main) < 0.7 * geoArea(geo);
+  const near = parts.filter((p) => geoDistance(mid, geoCentroid(p)) < (scattered ? 0.55 : reach * 1.3));
+  const of = (ps: Polygon[]): Geometry => ({ type: 'MultiPolygon', coordinates: ps.map((p) => p.coordinates) });
+  // Specks far from the rest would only make everything smaller: the picture is fitted to the larger parts
+  const large = of(near.filter((p) => geoArea(p) > geoArea(main) * 0.02));
+  const [x, y] = geoCentroid(large);
+  const path = geoPath(geoAzimuthalEqualArea().rotate([-x, -y]).fitExtent([[8, 8], [SHAPE_W - 8, SHAPE_H - 8]], large)).digits(1);
+  const [[x0, y0], [x1, y1]] = path.bounds(large);
+  const d = path(of(near.filter((p) => { const [px, py] = path.centroid(p); return px >= x0 && px <= x1 && py >= y0 && py <= y1; }))) ?? '';
+  silhouettes.set(id, d);
+  return d;
+}
 
 export type Direction = 'north' | 'south' | 'east' | 'west';
 export interface Clue { direction: Direction | null; size: 'bigger' | 'smaller' | null }

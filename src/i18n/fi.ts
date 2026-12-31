@@ -267,6 +267,8 @@ export const fi = {
   allTiers: 'Tämä on paras mitali. Hienoa!',
   states: 'Yhdysvaltain osavaltiot',
   askState: 'Napauta oikeaa osavaltiota. Karttaa voi lähentää kahdella sormella.',
+  shapes: 'Tunnista muodosta',
+  shape: 'Maan muoto',
   neighbours: 'Naapurit',
   whichNeighbour: 'Mikä näistä on naapuri?',
   neighbourList: (names: string[]) => `${names.length === 1 ? 'Ainoa naapuri' : 'Naapurit'}: ${names.join(', ')}`,
@@ -284,6 +286,7 @@ export const fi = {
   codeOpened: (names: string[]) => `Koodi toimi! Aukesi: ${names.join(', ')}.`,
   special: {
     small: { hint: 'Pieni, pienempi, pienin', opens: (n: number, goal: number) => `Aukeaa ${goal} mitalilla. Nyt ${n}.`, known: (n: number, total: number) => `Osaat ${n}/${total} maata, lippua ja pääkaupunkia` },
+    shapes: { hint: 'Saapas, nauha ja muita varjoja', opens: (n: number, goal: number) => `Aukeaa lippujen hopealla kahdesta maanosasta. Nyt ${n}/${goal}.`, known: (n: number, total: number) => `Osaat ${n}/${total}` },
     neighbours: { hint: 'Kuka asuu aidan takana?', opens: (n: number, goal: number) => `Aukeaa kartan hopealla kahdesta maanosasta. Nyt ${n}/${goal}.`, known: (n: number, total: number) => `Osaat ${n}/${total}` },
     states: { hint: 'Yksi maa, monta palaa', opens: (n: number, goal: number) => `Aukeaa Pohjois- ja Väli-Amerikan kartan hopealla. Nyt ${n}/${goal} maata.`, known: (n: number, total: number) => `Osaat ${n}/${total}` },
   },

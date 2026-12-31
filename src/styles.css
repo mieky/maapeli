@@ -840,3 +840,11 @@ html:has(.sheet[open]) { overflow: hidden; }
 .told.problem { color: var(--bad-text); }
 .told.done { color: var(--ok-text, var(--detail)); }
 @media (min-width: 800px) { :is(.code-row, .specials > .told) { grid-column: 1 / -1; } }
+
+/* Shapes */
+.silhouette { height: 100%; max-width: 100%; }
+.silhouette path { fill: var(--detail); }
+#root .stage .doors .flag { display: block; width: 52px; height: auto; margin: 8px 0 0; }
+#root .stage .doors > div:has(.flag) { display: grid; justify-items: start; justify-content: start; }
+#root .stage .doors .flag { justify-self: start; }
+@media (max-width: 360px) { .quiz .ask h1 { font-size: 1.25rem; } }

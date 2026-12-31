@@ -21,6 +21,8 @@ import { parseSeen } from '../src/engine/seen';
 import { award, finishRound, medalCount, MEDALS, nextMedal, raised, trophies, type Stats } from '../src/engine/trophies';
 import { askedIn, codeInLink, isOpen, knownIn, openedWith, specialRound, specials, towards, withOpened } from '../src/engine/specials';
 import { states } from '../src/data/states';
+import { withShape } from '../src/data/shapes';
+import { silhouette } from '../src/ui/geo';
 import { neighboursOf, unclear } from '../src/data/borders';
 import { goalOf, goalRound, nearest, NEAR } from '../src/engine/goals';
 import { clue, layout, shapeOf } from '../src/ui/geo';
@@ -1001,5 +1003,30 @@ describe('neighbours', () => {
   it('open with silver from the map of two continents', () => {
     expect(isOpen('neighbours', { 'find.europe': 2, 'flags.asia': 3, 'find.asia': 1 })).toBe(false);
     expect(isOpen('neighbours', { 'find.europe': 2, 'find.south-america': 3 })).toBe(true);
+  });
+});
+
+describe('shapes', () => {
+  it.each(['easy', 'hard'] as const)('%s: options are different countries with an outline, the right one among them', (level) => {
+    const rng = mulberry32(4);
+    const ok = new Set(withShape.map((c) => c.id));
+    for (let i = 0; i < 40; i++) {
+      let r = specialRound('shapes', {}, level, 15, rng);
+      while (!isFinished(r)) {
+        const id = target(r);
+        expect(new Set(r.options).size).toBe(level === 'easy' ? 3 : 6);
+        expect(r.options).toContain(id);
+        expect(r.options.every((x) => ok.has(x))).toBe(true);
+        r = next(answer(r, id, rng), rng);
+      }
+      expect(r.outcomes.every((o) => o === 'first')).toBe(true);
+    }
+  });
+  it('every asked country has an outline to draw', () => {
+    for (const c of withShape) expect(silhouette(c.id).length, c.id).toBeGreaterThan(100);
+  });
+  it('open with silver from the flags of two continents', () => {
+    expect(isOpen('shapes', { 'find.europe': 3, 'find.asia': 3, 'flags.asia': 2 })).toBe(false);
+    expect(isOpen('shapes', { 'flags.europe': 2, 'flags.asia': 2 })).toBe(true);
   });
 });

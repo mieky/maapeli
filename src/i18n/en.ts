@@ -248,6 +248,8 @@ export const en: Strings = {
   gotTrophy: ['No medal yet', 'You won bronze!', 'You won silver!', 'You won gold!', 'You won platinum!'],
   states: 'US states',
   askState: 'Tap the right state. Zoom the map with two fingers.',
+  shapes: 'Name the shape',
+  shape: 'Shape of a country',
   neighbours: 'Neighbours',
   whichNeighbour: 'Which of these is a neighbour?',
   neighbourList: (names) => `${names.length === 1 ? 'The only neighbour' : 'Neighbours'}: ${names.join(', ')}`,
@@ -264,6 +266,7 @@ export const en: Strings = {
   codeOpened: (names) => `The code works! Now open: ${names.join(', ')}.`,
   special: {
     small: { hint: 'Small, smaller, smallest', opens: (n, goal) => `Opens with ${goal} medals. Now ${n}.`, known: (n, total) => `You know ${n}/${total} places, flags and capitals` },
+    shapes: { hint: 'A boot, a ribbon and other shadows', opens: (n, goal) => `Opens with silver from the flags of two continents. Now ${n}/${goal}.`, known: (n, total) => `You know ${n}/${total}` },
     neighbours: { hint: 'Who lives behind the fence?', opens: (n, goal) => `Opens with silver from the map of two continents. Now ${n}/${goal}.`, known: (n, total) => `You know ${n}/${total}` },
     states: { hint: 'One country, many pieces', opens: (n, goal) => `Opens with silver from the map of North America. Now ${n}/${goal} countries.`, known: (n, total) => `You know ${n}/${total}` },
   },

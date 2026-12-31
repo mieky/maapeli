@@ -1,5 +1,7 @@
 import { countries, regions } from '../data';
 import { neighboursOf } from '../data/borders';
+import type { Mode } from '../data/modes';
+import { withShape } from '../data/shapes';
 import { states } from '../data/states';
 import { parseProgress, statusOf, type AllProgress, type Progress } from './progress';
 import { begin, ENDLESS, fromQuestions, type Level, type Round } from './round';
@@ -10,8 +12,8 @@ import { CODE, medalCount, SMALL_AT, trophies, valueOf, type Earned, type Stats,
  * Special games are rewards for doing well. They are listed on the trophies page, but what they are is
  * told only once they open. They count towards no trophy, so a new one never moves platinum farther away.
  */
-export type SpecialId = 'small' | 'neighbours' | 'states';
-export const specials: SpecialId[] = ['small', 'neighbours', 'states'];
+export type SpecialId = 'small' | 'shapes' | 'neighbours' | 'states';
+export const specials: SpecialId[] = ['small', 'shapes', 'neighbours', 'states'];
 /** These have a record of their own; the smallest countries belong to the ordinary games. */
 export type OwnSpecial = Exclude<SpecialId, 'small'>;
 export type SpecialProgress = Record<OwnSpecial, Progress>;
@@ -19,28 +21,30 @@ export type SpecialProgress = Record<OwnSpecial, Progress>;
 /** What is asked in each: the states, and countries that have a neighbour. */
 export const askedIn: Record<OwnSpecial, { id: string; easy: boolean }[]> = {
   states,
+  shapes: withShape,
   neighbours: countries.filter((c) => neighboursOf(c.id).length > 0),
 };
 
 /** The medal that opens the states: silver from the map of North America. */
 const STATES_BY = trophies.find((t) => t.id === 'find.north-america')!;
 const SILVER: Tier = 2;
-/** Neighbours open with silver from the map of this many continents. */
-const NEIGHBOURS_AT = 2;
-const silverMaps = (earned: Earned) => trophies.filter((t) => t.kind === 'region' && t.mode === 'find' && (earned[t.id] ?? 0) >= SILVER).length;
+/** Neighbours open with silver from the map of this many continents, shapes with silver from the flags. */
+const CONTINENTS = 2;
+const silvers = (mode: Mode, earned: Earned) => trophies.filter((t) => t.kind === 'region' && t.mode === mode && (earned[t.id] ?? 0) >= SILVER).length;
 
 /** How far the player is from opening it. */
 export function towards(s: SpecialId, progress: AllProgress, stats: Stats, earned: Earned): { n: number; goal: number } {
-  const [n, goal] = s === 'small' ? [medalCount(earned), SMALL_AT] : s === 'neighbours' ? [silverMaps(earned), NEIGHBOURS_AT]
+  const [n, goal] = s === 'small' ? [medalCount(earned), SMALL_AT] : s === 'neighbours' ? [silvers('find', earned), CONTINENTS] : s === 'shapes' ? [silvers('flags', earned), CONTINENTS]
     : [valueOf(STATES_BY, progress, stats, earned), STATES_BY.goals[SILVER - 1]!];
   return { n: Math.min(n, goal), goal };
 }
 /** Medals are never lost, so what has opened stays open. */
 export const isOpen = (s: SpecialId, earned: Earned): boolean => Boolean(earned[CODE + s]) || (
-  s === 'small' ? medalCount(earned) >= SMALL_AT : s === 'neighbours' ? silverMaps(earned) >= NEIGHBOURS_AT : (earned[STATES_BY.id] ?? 0) >= SILVER);
+  s === 'small' ? medalCount(earned) >= SMALL_AT : s === 'neighbours' ? silvers('find', earned) >= CONTINENTS : s === 'shapes' ? silvers('flags', earned) >= CONTINENTS : (earned[STATES_BY.id] ?? 0) >= SILVER);
 
 /** The codes themselves are not here, so that looking at the source does not give them away. */
 const BY_CODE: Record<number, SpecialId[]> = {
+  1313987585: ['shapes'],
   1337626422: ['small'],
   2046979368: ['neighbours'],
   1618867883: ['states'],
@@ -83,7 +87,7 @@ export function specialFrom(s: OwnSpecial, ids: string[], level: Level, rng: Rng
 const key = (s: OwnSpecial) => `maapeli.progress.${s}`;
 export function loadSpecials(): SpecialProgress {
   const load = (s: OwnSpecial): Progress => { try { return parseProgress(JSON.parse(localStorage.getItem(key(s)) ?? 'null'), askedIn[s]); } catch { return {}; } };
-  return { states: load('states'), neighbours: load('neighbours') };
+  return { states: load('states'), neighbours: load('neighbours'), shapes: load('shapes') };
 }
 export function saveSpecial(s: OwnSpecial, p: Progress): void {
   try { localStorage.setItem(key(s), JSON.stringify(p)); } catch { /* no storage */ }

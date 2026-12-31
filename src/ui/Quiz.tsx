@@ -1,10 +1,11 @@
+import { country } from '../data';
 import { isClaim } from '../data/modes';
 import { triviaOf } from '../i18n/facts';
 import { useState, type FormEvent } from 'react';
 import { meaning } from '../engine/spelling';
 import { capitalName, countryName, t } from '../i18n';
 import { cleared, target, type Round } from '../engine/round';
-import { Around, ClaimCard, NeighbourCard, CountryCard, Flag, LandmarkCard, Photo } from './Country';
+import { Around, ClaimCard, NeighbourCard, ShapeCard, Silhouette, CountryCard, Flag, LandmarkCard, Photo } from './Country';
 import { AllRight, NextButton, RoundHeader } from './Header';
 
 /** Brutal level: no options, the answer is typed. */
@@ -45,8 +46,9 @@ export function Quiz({ round: r, goal, onPick, onNext, onExit }: Props) {
 
   const claim = places && isClaim(r.landmark);
   const doors = r.special === 'neighbours';
+  const shape = r.special === 'shapes';
   const right = doors ? r.neighbour ?? asked : asked;
-  const [label, title] = doors ? [t.whichNeighbour, countryName(asked)] : claim ? [t.claim, t.whichCountry] : places ? [t.landmark, t.whereIsThis] : flags
+  const [label, title] = doors ? [t.whichNeighbour, countryName(asked)] : shape ? [r.level === 'easy' ? t.regions[country(asked).region] : t.shape, t.whichCountry] : claim ? [t.claim, t.whichCountry] : places ? [t.landmark, t.whereIsThis] : flags
     ? r.reverse ? [t.pickFlag, countryName(asked)] : [t.flag, t.whoseFlag]
     : r.reverse ? [t.whoseCapital, capitalName(asked)] : [t.whatCapital, countryName(asked)];
 
@@ -58,12 +60,13 @@ export function Quiz({ round: r, goal, onPick, onNext, onExit }: Props) {
 
   const cls = (id: string) => (r.phase === 'done' && id === right ? 'right' : r.wrong.includes(id) ? 'wrong' : r.phase === 'done' ? 'dim' : '');
   return (
-    <main className={`game quiz ${places || doors ? 'places' : ''}`}>
+    <main className={`game quiz ${places || doors || shape ? 'places' : ''}`}>
       <RoundHeader round={r} label={label} title={title} goal={goal} onExit={onExit} />
       <div className="board">
         {/* Fixed height, so the choices stay put when the card replaces the flag */}
         <div className="stage">
-          {doors ? (outcome ? <NeighbourCard id={asked} /> : r.level === 'easy' ? <Around key={asked} id={asked} /> : <Flag id={asked} />)
+          {shape ? (outcome ? <ShapeCard id={asked} /> : <Silhouette key={asked} id={asked} />)
+            : doors ? (outcome ? <NeighbourCard id={asked} /> : r.level === 'easy' ? <Around key={asked} id={asked} /> : <Flag id={asked} />)
             : claim ? (outcome ? <ClaimCard id={asked} /> : <p className="claim" key={asked}>{triviaOf(asked)}</p>)
             : places ? (outcome ? <LandmarkCard id={r.landmark} /> : <Photo key={r.landmark} id={r.landmark} />)
             : outcome ? <CountryCard id={asked} /> : r.reverse ? <span className="unknown" aria-hidden="true">?</span> : <Flag id={asked} />}

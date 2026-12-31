@@ -2,6 +2,7 @@ import { countries, country, regions, SMALL, type Country, type RegionId } from 
 import { landmark } from '../data/landmarks';
 import { geoDistance } from 'd3-geo';
 import { neighboursOf, unclear } from '../data/borders';
+import { withShape } from '../data/shapes';
 import { states } from '../data/states';
 import { isClaim, thingsAbout, askable, identical, lookalikes, modes, type Mode } from '../data/modes';
 import { statusOf, type Progress } from './progress';
@@ -46,7 +47,7 @@ export interface Round {
   options: string[];         // flags and capitals: the choices, target included
   landmark: string;          // landmarks: which one of the country's is shown, or the country's own id for a claim about it
   fresh?: boolean;           // new to the player: a landmark not seen before, or a country not right last time
-  special?: 'states' | 'neighbours';  // the questions are US states, or ask for a neighbour of the country
+  special?: 'states' | 'neighbours' | 'shapes';  // US states, a neighbour of the country, or the country by its outline
   neighbour?: string;        // neighbours: the right one among the options
   goal?: { trophy: string; tier: number };  // the medal this round aims at
   reverse: boolean;          // flags and capitals: from the name to the flag, or from the capital to the country
@@ -133,6 +134,15 @@ export function fromMix(mix: Mixed[], where: RegionId[] = regions, rng: Rng = Ma
 const OPTIONS: Record<Level, number> = { easy: 3, hard: 6, brutal: 0 };
 const MAX_LOOKALIKES = 3;
 
+/** Others of the same continent, on the easy level well-known outlines first. */
+function byShape(r: Round, id: string, rng: Rng): Round {
+  const others = shuffle(withShape, rng).filter((c) => c.id !== id);
+  const here = others.filter((c) => c.region === country(id).region);
+  const candidates = r.level === 'easy' ? [...here.filter((c) => c.easy), ...others.filter((c) => c.easy)] : [...here, ...others];
+  const wrong = [...new Set(candidates.map((c) => c.id))].slice(0, OPTIONS[r.level] - 1);
+  return { ...r, options: shuffle([id, ...wrong], rng) };
+}
+
 /** One neighbour among countries that are close but not next to it, or on the easy level anywhere on the continent. */
 function nextDoor(r: Round, id: string, rng: Rng): Round {
   const all = neighboursOf(id);
@@ -151,6 +161,7 @@ function nextDoor(r: Round, id: string, rng: Rng): Round {
 function prepare(round: Round, rng: Rng): Round {
   const id = round.questions[round.index];
   if (round.special === 'neighbours' && id !== undefined) return nextDoor(round, id, rng);
+  if (round.special === 'shapes' && id !== undefined) return byShape(round, id, rng);
   if (round.mode === 'find' || id === undefined) return round;
   const r = round.mode === 'landmarks' ? { ...round, landmark: (sample(thingsAbout(id), 1, rng)[0] ?? '') } : round;
   const flags = r.mode === 'flags';
@@ -287,7 +298,7 @@ export function answer(r: Round, picked: string, rng: Rng = Math.random): Round 
   }
   const wrong = [...r.wrong, picked];
   if (r.level === 'easy' && r.phase === 'ask') {
-    if (r.mode !== 'find' || r.special === 'neighbours') return { ...r, phase: 'retry', wrong };
+    if (r.mode !== 'find' || r.special === 'neighbours' || r.special === 'shapes') return { ...r, phase: 'retry', wrong };
     const others = (r.special === 'states' ? states : pool({ mode: 'find', regions: [country(t).region], level: optionLevel(r, t) })).filter((c) => c.id !== t && c.id !== picked);
     const hint = shuffle([t, ...sample(others, HINT_SIZE - 1, rng).map((c) => c.id)], rng);
     return { ...r, phase: 'retry', hint, wrong };
