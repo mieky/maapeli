@@ -1,12 +1,13 @@
 // Moving to another address. Browsers store progress separately for each address, so the game
 // at the old one hands it over in the link when the new one is ready. Nothing is deleted.
 import { modes } from './data/modes';
+import { states } from './data/states';
 import { parseProgress, type Progress } from './engine/progress';
 
 const OLD_HOST = 'mieky.github.io';
 const NEW_HOME = 'https://maapeli.mike.fi/';
 const MARK = '#move=';
-const PREFIX = 'maapeli.';
+export const PREFIX = 'maapeli.';
 
 export type Stored = Record<string, string>;
 type Bag = Record<string, unknown>;
@@ -21,9 +22,10 @@ export function merge(here: Stored, from: Stored): Stored {
     const b = from[PREFIX + key];
     if (typeof b === 'string') out[PREFIX + key] = JSON.stringify(join(here[PREFIX + key], b));
   };
-  for (const m of modes) {
+  for (const m of [...modes, 'states']) {
+    const places = m === 'states' ? states : undefined;
     both(`progress.${m}`, (a, b) => {
-      const [mine, theirs] = [parseProgress(json(a)), parseProgress(json(b))];
+      const [mine, theirs] = [parseProgress(json(a), places), parseProgress(json(b), places)];
       const all: Progress = { ...mine };
       for (const [id, e] of Object.entries(theirs)) {
         const old = mine[id];
@@ -48,25 +50,31 @@ export function merge(here: Stored, from: Stored): Stored {
   return out;
 }
 
-const through = async (bytes: Uint8Array<ArrayBuffer>, by: GenericTransformStream) =>
+export const through = async (bytes: Uint8Array<ArrayBuffer>, by: GenericTransformStream) =>
   new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(by as ReadableWritablePair<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>)).arrayBuffer());
+
+/** The kind that needs no escaping in a link. */
+export function toBase64(bytes: Uint8Array): string {
+  let text = '';
+  for (const b of bytes) text += String.fromCharCode(b);
+  return btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+export const fromBase64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
 /** Packed for a link. The first letter tells whether the browser could compress it. */
 export async function pack(s: Stored): Promise<string> {
   const plain = new TextEncoder().encode(JSON.stringify(s));
   const zip = typeof CompressionStream !== 'undefined';
   const bytes = zip ? await through(plain, new CompressionStream('gzip')) : plain;
-  let text = '';
-  for (const b of bytes) text += String.fromCharCode(b);
-  return (zip ? 'z' : 'p') + btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return (zip ? 'z' : 'p') + toBase64(bytes);
 }
 export async function unpack(packed: string): Promise<Stored> {
-  const bytes = Uint8Array.from(atob(packed.slice(1).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+  const bytes = fromBase64(packed.slice(1));
   const plain = packed[0] === 'z' ? await through(bytes, new DecompressionStream('gzip')) : bytes;
   return bag(new TextDecoder().decode(plain)) as Stored;
 }
 
-const stored = (): Stored => Object.fromEntries(Object.entries({ ...localStorage }).filter(([k]) => k.startsWith(PREFIX))) as Stored;
+export const stored = (): Stored => Object.fromEntries(Object.entries({ ...localStorage }).filter(([k]) => k.startsWith(PREFIX))) as Stored;
 
 /** At the old address: goes to the new one with everything stored, once the game is there. `still` is asked just before leaving. */
 export async function moveAway(still: () => boolean): Promise<void> {

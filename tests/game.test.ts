@@ -2,6 +2,7 @@ import { landmarksIn } from '../src/data/landmarks';
 import { describe, expect, it } from 'vitest';
 import { factsOf, triviaOf } from '../src/i18n/facts';
 import { merge, pack, unpack } from '../src/move';
+import { codeIn, fromCode, sumOf, toCode } from '../src/transfer';
 import { chime } from '../src/ui/sound';
 import { countries, regions, SMALL } from '../src/data';
 import fs from 'node:fs';
@@ -761,5 +762,36 @@ describe('special games', () => {
     expect(clue('US-FL', 'US-CA').direction).toBe('west');
     expect(fi.stateClue({ direction: null, size: null })).toBe('Oikea osavaltio on yksi värillisistä.');
     expect(fi.clue({ direction: 'north', size: 'bigger' })).toBe('Oikea maa on pohjoisempana ja isompi. Se on yksi värillisistä.');
+  });
+});
+
+describe('moving progress with a link', () => {
+  const at = Date.UTC(2026, 11, 31, 10);
+  const learned = (ids: string[]) => Object.fromEntries(ids.map((id, i) => [id, { streak: i % 9, misses: i % 4, seen: at + i * 600_000, ...(i % 3 ? { hard: true } : {}) }]));
+  const S = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [`maapeli.${k}`, JSON.stringify(v)]));
+  const full = S({
+    ...Object.fromEntries(modes.map((m) => [`progress.${m}`, learned(countries.map((c) => c.id))])), 'progress.states': learned(states.map((s) => s.id)),
+    stats: { rounds: 120, perfect: 7 }, trophies: Object.fromEntries(trophies.map((x) => [x.id, 2])), landmarks: landmarks.map((l) => l.id),
+  });
+  it('brings everything learned and won, states too, and stays short', async () => {
+    const code = await toCode({ ...full, 'maapeli.lang': 'en' });
+    expect(code).toMatch(/^[\w-]+$/);
+    expect(code.length).toBeLessThan(7000);
+    const back = await fromCode(code);
+    for (const k of Object.keys(full)) expect(JSON.parse(back[k]!), k).toEqual(JSON.parse(full[k]!));
+    expect(back['maapeli.lang']).toBeUndefined();
+    expect(sumOf(back)).toEqual(sumOf(full));
+    expect(Object.keys(JSON.parse(merge({}, back)['maapeli.progress.states']!))).toHaveLength(50);
+    const half = S({ 'progress.find': learned(countries.slice(0, 40).map((c) => c.id)) });
+    expect((await toCode(half)).length).toBeLessThan(600);
+    expect(await fromCode(await toCode({}))).toEqual({ 'maapeli.stats': '{}', 'maapeli.trophies': '{}' });
+  });
+  it('notices a changed or cut link', async () => {
+    const code = await toCode(full);
+    for (const i of [0, 8, 40, code.length - 3]) await expect(fromCode(code.slice(0, i) + (code[i] === 'A' ? 'B' : 'A') + code.slice(i + 1)), String(i)).rejects.toThrow();
+    await expect(fromCode(code.slice(0, -20))).rejects.toThrow();
+    await expect(fromCode('')).rejects.toThrow();
+    expect(codeIn(`Tässä: https://maapeli.mike.fi/#progress=${code} terveisin`)).toBe(code);
+    expect(codeIn('https://maapeli.mike.fi/')).toBeNull();
   });
 });

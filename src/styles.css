@@ -686,3 +686,19 @@ html:has(.sheet[open]) { overflow: hidden; }
 .special-open { display: grid; justify-items: center; gap: 12px; }
 @media (min-width: 800px) { .specials { grid-template-columns: 1fr 1fr; } .specials > h2 { grid-column: 1 / -1; } }
 @media (max-width: 350px) { .special { grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 10px; } .special > svg, .special > b { width: 40px; height: 40px; } .special > svg { padding: 8px; } .special .primary { padding-inline: 14px; } }
+
+/* Continuing on another device */
+.home.trophies .send { margin-left: auto; }
+.send svg, .send-row svg { width: 24px; height: 24px; }
+.send-row { display: flex; align-items: center; justify-content: center; gap: 10px; justify-self: center; align-self: center; padding-inline: 22px; }
+.transfer .sheet-body { gap: 12px; }
+.home .transfer h2 { margin: 0; font-size: 1.6rem; line-height: 1.15; }
+.transfer ol { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; }
+.transfer .muted { margin-top: 6px; color: var(--muted); font-size: .92rem; }
+.transfer input { width: 100%; min-height: 48px; padding: 8px 14px; border: 2px solid var(--border-strong); border-radius: 14px; background: var(--paper); color: inherit; font: inherit; }
+.transfer .problem, .arrival .problem { color: var(--bad-text); font-weight: 700; }
+@media (min-width: 561px) { .sheet.transfer { width: 460px; margin: auto; border-radius: 24px; } }
+.arrival dl { display: grid; gap: 10px; width: 100%; max-width: 420px; margin: 8px auto; }
+.arrival dl > div { padding: 12px 16px; border-radius: 16px; background: var(--paper); }
+.arrival dt { color: var(--muted); font-size: .95rem; }
+.arrival dd { margin: 0; font-weight: 700; }

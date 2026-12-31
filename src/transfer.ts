@@ -1,0 +1,103 @@
+// Copying progress to another device with a link. Everything is in the part after #, which browsers
+// never send to a server. The contents are packed small, lightly scrambled and sealed with a checksum:
+// enough against changing them by hand or a link cut short, but no real protection.
+import { isClaim, modes } from './data/modes';
+import { states } from './data/states';
+import { parseProgress, statusOf, type Progress } from './engine/progress';
+import { mulberry32 } from './engine/shuffle';
+import { medalCount, type Earned } from './engine/trophies';
+import { fromBase64, merge, PREFIX, stored, through, toBase64, type Stored } from './move';
+
+export const MARK = '#progress=';
+const VERSION = 1;
+const SECRET = 0x5eaf00d;
+const HEAD = 7;  // version, 1 for compressed, salt, and four bytes of checksum
+
+const GAMES = [...modes, 'states'] as const;
+const parse = (game: string, raw: unknown): Progress => parseProgress(raw, game === 'states' ? states : undefined);
+const json = (s: string | undefined): unknown => { try { return JSON.parse(s ?? 'null'); } catch { return null; } };
+
+// One country: id, right in a row, misses (from A on when known on the hard level), and when last asked in ten minutes
+const EPOCH = Date.UTC(2026, 0, 1);
+const TEN_MIN = 600_000;
+const MOST = 35;
+const digit = (n: number) => Math.min(n, MOST).toString(36);
+const entries = (p: Progress): string => Object.entries(p).map(([id, e]) =>
+  `${id.replace('US-', '')}${digit(e.streak)}${e.hard ? digit(e.misses).toUpperCase() + '!' : digit(e.misses)}${Math.max(0, Math.floor(((e.seen ?? 0) - EPOCH) / TEN_MIN)).toString(36)}`).join(' ');
+function readEntries(game: string, text: string): Progress {
+  const out: Progress = {};
+  for (const item of text.split(' ')) {
+    const m = /^([A-Z]{2})([\da-z])([\da-zA-Z])(!?)([\da-z]+)$/.exec(item);
+    if (!m) continue;
+    const seen = parseInt(m[5]!, 36);
+    out[(game === 'states' ? 'US-' : '') + m[1]!] = {
+      streak: parseInt(m[2]!, 36), misses: parseInt(m[3]!, 36),
+      ...(m[4] ? { hard: true } : {}), ...(seen > 0 ? { seen: EPOCH + seen * TEN_MIN } : {}),
+    };
+  }
+  return parse(game, out);
+}
+
+function scramble(bytes: Uint8Array, salt: number): void {
+  const next = mulberry32(SECRET ^ (salt * 7919));
+  for (let i = 0; i < bytes.length; i++) bytes[i] = bytes[i]! ^ Math.floor(next() * 256);
+}
+function checksum(bytes: Uint8Array): number {
+  let h = SECRET;
+  for (const b of bytes) h = Math.imul(h ^ b, 16777619) >>> 0;
+  return h;
+}
+
+/** What has been learned and won. The device's own choices, like its language, stay behind. */
+export async function toCode(s: Stored): Promise<string> {
+  const read = (key: string) => json(s[PREFIX + key]);
+  const seen = read('landmarks');
+  const plain = new TextEncoder().encode(JSON.stringify([
+    GAMES.map((g) => entries(parse(g, read(`progress.${g}`)))),
+    read('stats') ?? {}, read('trophies') ?? {},
+    (Array.isArray(seen) ? seen : []).filter((x) => typeof x === 'string' && !isClaim(x)).join(' '),
+  ]));
+  const zip = typeof CompressionStream !== 'undefined';
+  const body = zip ? await through(plain, new CompressionStream('gzip')) : plain;
+  const salt = body.length % 251;
+  const out = new Uint8Array(HEAD + body.length);
+  out.set([VERSION, zip ? 1 : 0, salt]);
+  new DataView(out.buffer).setUint32(3, checksum(body));
+  out.set(body, HEAD);
+  scramble(out.subarray(3), salt);
+  return toBase64(out);
+}
+
+/** Throws when the code is not whole or has been changed. */
+export async function fromCode(code: string): Promise<Stored> {
+  const bytes = fromBase64(code);
+  if (bytes.length <= HEAD || bytes[0] !== VERSION) throw new Error('Unknown code');
+  scramble(bytes.subarray(3), bytes[2]!);
+  const body = bytes.slice(HEAD);
+  if (new DataView(bytes.buffer).getUint32(3) !== checksum(body)) throw new Error('Broken code');
+  const plain = bytes[1] ? await through(body, new DecompressionStream('gzip')) : body;
+  const [games, stats, trophies, seen] = JSON.parse(new TextDecoder().decode(plain)) as [string[], object, object, string];
+  const out: Stored = {};
+  GAMES.forEach((g, i) => { if (games[i]) out[`${PREFIX}progress.${g}`] = JSON.stringify(readEntries(g, games[i])); });
+  out[`${PREFIX}stats`] = JSON.stringify(stats);
+  out[`${PREFIX}trophies`] = JSON.stringify(trophies);
+  if (seen) out[`${PREFIX}landmarks`] = JSON.stringify(seen.split(' '));
+  return out;
+}
+
+export const linkHere = async (): Promise<string> => location.origin + import.meta.env.BASE_URL + MARK + await toCode(stored());
+
+/** The code in a link, or in text around one; null when there is none. */
+export const codeIn = (text: string): string | null => /#progress=([\w-]+)/.exec(text)?.[1] ?? null;
+
+export interface Sum { medals: number; known: number }
+/** What a player has, in short. */
+export function sumOf(s: Stored): Sum {
+  const known = modes.reduce((n, m) => { const p = parse(m, json(s[`${PREFIX}progress.${m}`])); return n + Object.keys(p).filter((id) => statusOf(p, id) === 'known').length; }, 0);
+  return { known, medals: medalCount((json(s[`${PREFIX}trophies`]) ?? {}) as Earned) };
+}
+
+/** Joins what came along with what is here: nothing learned on either device is lost. */
+export function takeIn(news: Stored): void {
+  for (const [k, v] of Object.entries(merge(stored(), news))) localStorage.setItem(k, v);
+}

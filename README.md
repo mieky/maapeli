@@ -12,7 +12,7 @@ A browser game for learning the countries of the world, made for kids and touch 
 - Trophies from bronze to gold for each continent and for playing, one for finishing each game, and platinum for everything
 - Special games that open by doing well: the smallest countries, and the US states
 - Progress map, and practice rounds for the countries you don't know yet
-- Works offline when added to the home screen; progress stays on the device
+- Works offline when added to the home screen; progress stays on the device, and a link carries it to another
 
 ## Development
 
