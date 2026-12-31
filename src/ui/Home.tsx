@@ -21,6 +21,13 @@ const WorldPicker = memo(function WorldPicker({ picked, onToggle }: { picked: Re
   const paths = useMemo(() => layout('world', W, H, 6).paths, []);
   return (
     <svg className="world" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+      <defs>
+        <radialGradient id="deep-sea">
+          {/* Fades out evenly, without an edge that the eye would catch */}
+          {[[0, 1], [0.45, 0.9], [0.65, 0.62], [0.8, 0.3], [0.92, 0.07], [1, 0]].map(([at, a]) => <stop key={at} offset={at} stopColor="var(--deep)" stopOpacity={a} />)}
+        </radialGradient>
+      </defs>
+      <ellipse className="deep" cx={W / 2} cy={H / 2} rx={W * 0.6} ry={H * 0.72} fill="url(#deep-sea)" />
       {paths.map((p, i) => {
         const c = p.id === GREENLAND.id ? GREENLAND : p.id ? country(p.id) : null;
         return <path key={i} d={p.d} className={c && picked.includes(c.region) ? `c${c.color}` : 'rest'} onClick={c ? () => onToggle(c.region) : undefined} />;

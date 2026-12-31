@@ -4,6 +4,7 @@ import type { Mode } from '../data/modes';
 import { answer, fromMix, fromQuestions, surprise, ENDLESS, isFinished, next, plan, startRound, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
 import { loadSettings, saveSettings } from '../engine/settings';
 import { brutalOpen, countCountries, hardCount, difficult, loadAll, record, saveProgress, statusOf, type AllProgress } from '../engine/progress';
+import { loadSeen, saveSeen } from '../engine/seen';
 import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, type Stats } from '../engine/trophies';
 import { shuffle } from '../engine/shuffle';
 import { changeLang, t } from '../i18n';
@@ -33,6 +34,7 @@ export function App() {
   // Every page opens from its top, not from where the previous one was scrolled to
   const view = !round ? page : isFinished(round) ? 'result' : 'game';
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [view]);  // braces: in Chromium scrollTo returns a promise, which React would call as a clean-up
+  const [seen, setSeen] = useState(() => loadSeen(progress.landmarks));
   const [, redraw] = useState(0);
   const [sound, setSound] = useState(soundEnabled);
 
@@ -67,12 +69,15 @@ export function App() {
 
   const pick = (id: string) => {
     if (!round) return;
-    const r = answer(round, id);
+    let r = answer(round, id);
     // Sounds must start directly from the tap handler on iOS
     if (r.phase === 'retry') playHint();
     if (r.phase === 'done') {
       const id = target(r);
       const outcome = r.outcomes[r.index] as Outcome;
+      const fresh = r.landmark !== '' && !seen.includes(r.landmark);
+      r = { ...r, fresh };
+      if (fresh) { const now = [...seen, r.landmark]; setSeen(now); saveSeen(now); }
       // Saved after every answer, so quitting mid-round loses nothing
       const old = progress[r.mode];
       const p = record(old, id, outcome, Date.now(), r.level);

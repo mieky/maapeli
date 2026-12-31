@@ -1,3 +1,4 @@
+import { landmarksIn } from '../src/data/landmarks';
 import { describe, expect, it } from 'vitest';
 import { chime } from '../src/ui/sound';
 import { countries, regions } from '../src/data';
@@ -12,6 +13,7 @@ import { brutalOpen, difficult, parseProgress, record, statusOf } from '../src/e
 import { parseSettings, defaults } from '../src/engine/settings';
 import { meaning } from '../src/engine/spelling';
 import { mulberry32 } from '../src/engine/shuffle';
+import { parseSeen } from '../src/engine/seen';
 import { award, finishRound, raised, trophies, type Stats } from '../src/engine/trophies';
 import { clue, layout, shapeOf } from '../src/ui/geo';
 
@@ -381,12 +383,25 @@ describe('moving on by itself', () => {
     expect(autoNext(done('flags', 'hard', 'SE'))).toBe(7000);
     expect(autoNext(done('landmarks', 'hard', 'FI'))).toBe(4000);
     expect(autoNext(done('landmarks', 'hard', 'SE'))).toBe(7000);
+    expect(autoNext({ ...done('landmarks', 'hard', 'FI'), fresh: true })).toBe(7000);
   });
   it('waits while the question is open and after typed answers', () => {
     expect(autoNext(fromQuestions({ mode: 'flags', level: 'hard', regions }, ['FI']))).toBeNull();
     expect(autoNext(done('flags', 'easy', 'SE'))).toBeNull();
     expect(autoNext(done('capitals', 'brutal', 'FI'))).toBeNull();
     expect(autoNext(done('find', 'brutal', 'FI'))).toBe(2000);
+  });
+});
+
+describe('seen landmarks', () => {
+  const entry = { streak: 1, misses: 0 };
+  it('is taken from progress at first, but only where it is certain', () => {
+    const one = countries.find((c) => landmarksIn(c.id).length === 1)!.id;
+    const many = countries.find((c) => landmarksIn(c.id).length > 1)!.id;
+    expect(parseSeen(null, { [one]: entry, [many]: entry })).toEqual([landmarksIn(one)[0]!.id]);
+  });
+  it('is read back as saved, without rubbish', () => {
+    expect(parseSeen(['a', 'a', 3, null], {})).toEqual(['a']);
   });
 });
 

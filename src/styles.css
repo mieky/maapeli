@@ -507,3 +507,14 @@ html:has(.sheet[open]) { overflow: hidden; }
   #root :is(.primary, .mine .train):not(:disabled):hover { filter: brightness(1.06); }
   #root .version button:hover { color: var(--ink); }
 }
+
+/* By day the sea is deeper behind a map, so that pale countries stand out. At night the contrast is there already. */
+.world { overflow: visible; }
+.world .deep { stroke: none; pointer-events: none; }
+:root[data-theme=dark] .world .deep { display: none; }
+:root:not([data-theme=dark]) {
+  --deep: #a6d0e0;
+  .world path { stroke: #f4fafb; stroke-width: .5; }
+  .map { background: linear-gradient(var(--sea), var(--deep) 36px); }
+}
+.home > .modes { position: relative; z-index: 1; }  /* above the soft edge of the deep sea */
