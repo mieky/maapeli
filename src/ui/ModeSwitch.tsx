@@ -4,7 +4,7 @@ import { t } from '../i18n';
 import { Switch } from './Switch';
 
 // Drawn like the symbols of a printed map: a place, a flag, a capital
-const ICONS: Record<Mode, ReactNode> = {
+export const ICONS: Record<Mode, ReactNode> = {
   landmarks: <path d="M12 2 2 7.500V10h20V7.500ZM4 11.500h3.200V18H4Zm6.400 0h3.200V18h-3.200Zm6.400 0H20V18h-3.200ZM2 19.500h20V22H2Z" />,
   find: <path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.6A2.6 2.6 0 1 1 12 6.400a2.6 2.6 0 0 1 0 5.200Z" />,
   flags: <path d="M5 2h2v1h12l-3 5 3 5H7v9H5Z" />,

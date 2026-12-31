@@ -313,9 +313,10 @@ h1, h2, .primary { font-family: var(--display); }
 .tier1 { --rim: #a9623a; --face: #d58e5f; --relief: #7d4322; }
 .tier2 { --rim: #8c9aa6; --face: #d3dce3; --relief: #66747f; }
 .tier3 { --rim: #d99a12; --face: #ffd45e; --relief: #a56f00; }
+.tier4 { --rim: #7f8fe0; --face: #e4ecff; --relief: #4a4fb5; }
 .won .coin { width: 104px; height: 104px; }
-.won ul { display: flex; flex-wrap: wrap; justify-content: center; }
-.won li { width: 130px; animation: arrive .9s cubic-bezier(.2, .7, .2, 1) both; }
+.won > ul { display: flex; flex-wrap: wrap; justify-content: center; }
+.won > ul > li { width: 130px; animation: arrive .9s cubic-bezier(.2, .7, .2, 1) both; }
 @keyframes arrive { from { transform: translateY(14px) scale(.8); opacity: 0; } }
 .confetti { position: fixed; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
 .confetti i { position: absolute; top: -20px; animation: shower linear both; }
@@ -325,7 +326,7 @@ h1, h2, .primary { font-family: var(--display); }
   100% { transform: translate3d(var(--drift), calc(100vh + 40px), 0) rotate3d(1, .6, .4, var(--turn)); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .won li { animation: none; }
+  .won > ul > li { animation: none; }
   .confetti { display: none; }
 }
 @media (min-width: 1000px) {
@@ -573,5 +574,5 @@ html:has(.sheet[open]) { overflow: hidden; }
 .trophy .secondary { width: 100%; max-width: 360px; margin-top: 14px; }
 :root[data-theme=dark] .sheet.trophy { background: #16303f; }
 @media (min-width: 561px) { .sheet.trophy { width: 440px; margin: auto; border-radius: 24px; } .trophy .sheet-body { padding-block: 28px; } }
-@media (max-height: 760px) { .trophy .coin { width: 120px; height: 120px; } .trophy .sheet-body { gap: 10px; } .goals li { padding: 6px 0; } .trophy .secondary { margin-top: 8px; } }
+@media (max-height: 760px) { .trophy .coin { width: 120px; height: 120px; } .trophy .sheet-body { gap: 10px; } .goals li { padding: 6px 0; } .trophy .secondary { margin-top: 8px; } .trophy:has(.goals li:nth-child(5)) .coin { width: 96px; height: 96px; } .goals:has(li:nth-child(5)) li { padding: 3px 0; } }
 @media (hover: hover) and (pointer: fine) { :is(.trophies, .won) li > button:hover { background-color: color-mix(in srgb, var(--ink) 7%, transparent); } }

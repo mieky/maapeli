@@ -14,7 +14,7 @@ import { parseSettings, defaults } from '../src/engine/settings';
 import { meaning } from '../src/engine/spelling';
 import { mulberry32 } from '../src/engine/shuffle';
 import { parseSeen } from '../src/engine/seen';
-import { award, finishRound, raised, trophies, type Stats } from '../src/engine/trophies';
+import { award, finishRound, medalCount, MEDALS, nextMedal, raised, trophies, type Stats } from '../src/engine/trophies';
 import { clue, layout, shapeOf } from '../src/ui/geo';
 
 describe('data', () => {
@@ -169,7 +169,7 @@ describe('trophies', () => {
   const know = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, { streak: 1, misses: 0 }]));
   it('goals rise and bronze is within reach of the easy level', () => {
     for (const x of trophies) {
-      expect(x.goals[0] < x.goals[1] && x.goals[1] < x.goals[2], x.id).toBe(true);
+      expect(x.goals.every((g, i) => i === 0 || g > x.goals[i - 1]!), x.id).toBe(true);
       if (x.kind === 'region') expect(x.goals[0], x.id).toBeLessThanOrEqual(pool({ mode: x.mode, level: 'easy', regions: [x.region] }).length);
     }
   });
@@ -181,6 +181,20 @@ describe('trophies', () => {
     expect(gold['find.south-america']).toBe(0);
     expect(raised(before, gold)).toEqual(['flags.south-america']);
     expect(award(gold, none, zero)['flags.south-america']).toBe(3);
+  });
+  it('gold on every continent finishes a game, and gold in everything gives platinum', () => {
+    const all = (m: (typeof modes)[number]) => know(askable(m).map((c) => c.id));
+    const one = award({}, { ...none, flags: all('flags') }, zero);
+    expect([one['flags.all'], one['find.all'], one.platinum]).toEqual([3, 0, 0]);
+    const almost = award({}, Object.fromEntries(modes.map((m) => [m, all(m)])) as typeof none, { rounds: 100, perfect: 20, bestStreak: 50, comebacks: 50, longest: 99 });
+    expect([almost['landmarks.all'], almost.platinum]).toEqual([3, 0]);
+    expect(nextMedal(trophies.find((x) => x.id === 'platinum')!, 0)).toEqual({ tier: 4, goal: 30 });
+    const done = award(almost, Object.fromEntries(modes.map((m) => [m, all(m)])) as typeof none, { rounds: 100, perfect: 20, bestStreak: 50, comebacks: 50, longest: 100 });
+    expect(done.platinum).toBe(4);
+    expect(raised(almost, done)).toEqual(['longest', 'platinum']);
+    expect([medalCount({}), medalCount(done), MEDALS]).toEqual([0, 95, 95]);
+    expect(trophies.every((x) => nextMedal(x, done[x.id]!) === null)).toBe(true);
+    expect(award(done, none, zero).platinum).toBe(4);
   });
   it('counts rounds of at least five answers', () => {
     const play = (n: number) => {

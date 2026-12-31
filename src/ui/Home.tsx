@@ -5,7 +5,7 @@ import { brutalGoal, masteryOf, statusOf, type Progress } from '../engine/progre
 import { LENGTHS } from '../engine/settings';
 import { t } from '../i18n';
 import { ENDLESS, type Level, type Settings } from '../engine/round';
-import { trophies } from '../engine/trophies';
+import { MEDALS } from '../engine/trophies';
 import { layout } from './geo';
 import { ModeSwitch } from './ModeSwitch';
 import { Sheet } from './Sheet';
@@ -181,8 +181,8 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
         </button>
         <button onClick={onTrophies}>
           <strong>{t.trophies}</strong>
-          <span>{t.medals(medals, trophies.length * 3)}</span>
-          <progress value={medals} max={trophies.length * 3} aria-hidden="true" />
+          <span>{t.medals(medals, MEDALS)}</span>
+          <progress value={medals} max={MEDALS} aria-hidden="true" />
         </button>
         {difficult > 0 && (
           <button className="train" onClick={onDifficult}>

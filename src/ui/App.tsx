@@ -158,7 +158,7 @@ export function App() {
     return (
       <Result
         round={round}
-        won={<>{opened && <h2 className="opened">{t.brutalOpened(t.modes[opened])}</h2>}<NewTrophies ids={won} earned={earned} valueIn={(x) => valueOf(x, progress, stats)} /></>}
+        won={<>{opened && <h2 className="opened">{t.brutalOpened(t.modes[opened])}</h2>}<NewTrophies ids={won} earned={earned} valueIn={(x) => valueOf(x, progress, stats, earned)} /></>}
         onAgain={round.mix ? surpriseMe : () => begin(startRound(settings, progress[settings.mode]))}
         onPractise={(ids) => (round.mix ? begin(fromMix(shuffle(round.mix.filter((q, i, all) => ids.includes(q.id) && all.findIndex((x) => x.id === q.id && x.mode === q.mode) === i)), round.regions)) : practise(round.mode, ids))}
         onHome={() => setRound(null)}

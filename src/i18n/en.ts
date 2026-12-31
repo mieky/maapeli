@@ -38,6 +38,8 @@ const the = (name: string) =>
   /^(United|Republic|Central|Dominican|Marshall|Solomon) |^(Netherlands|Philippines|Maldives|Bahamas|Comoros|Seychelles|Gambia|DR Congo)$/.test(name) ? `the ${name}` : name;
 const capitalised = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
+const tierNames = ['', 'Bronze', 'Silver', 'Gold', 'Platinum'];
+
 export const en: Strings = {
   otherNames: {
     countries: {
@@ -146,8 +148,16 @@ export const en: Strings = {
   medals: (n, total) => `${n}/${total} medals`,
   playing: 'Playing',
   feats,
-  tiers: ['', 'Bronze', 'Silver', 'Gold'],
-  nextTier: (tier, n, goal) => `${['Bronze', 'Silver', 'Gold'][tier]}: ${n}/${goal}`,
+  tiers: tierNames,
+  masters: { find: 'Map master', flags: 'Flag master', capitals: 'Capital master', landmarks: 'Landmark master', platinum: 'Maapeli master' },
+  finishing: 'Finishing the game',
+  finishGame: 'Finish the game: win gold in it on every continent.',
+  finishAll: 'Finish all of Maapeli: win gold in every other trophy.',
+  gameFinished: 'You have finished this game. Well done!',
+  allFinished: 'You have finished all of Maapeli. Incredible!',
+  noMedal: 'Not yet',
+  golds: (n, total) => `${n}/${total} gold`,
+  nextTier: (tier, n, goal) => `${tierNames[tier]}: ${n}/${goal}`,
   trophyHow: {
     find: 'Find the countries on the map.', flags: 'Match countries and flags.', capitals: 'Match countries and capitals.', landmarks: 'Tell the country from its landmark.',
     rounds: 'Play rounds to the end. A round needs at least five answers.',
@@ -167,9 +177,9 @@ export const en: Strings = {
     longest: `${n} answers in one game`,
     known: `${n} countries known`,
   })[what],
-  gotTrophy: ['No medal yet', 'You won bronze!', 'You won silver!', 'You won gold!'],
-  toNextTier: (tier, left) => `${left} more for ${['bronze', 'silver', 'gold'][tier]}.`,
-  bestSoFar: (tier, best, goal) => `${['Bronze', 'Silver', 'Gold'][tier]} takes ${goal}. Your best is ${best}.`,
+  gotTrophy: ['No medal yet', 'You won bronze!', 'You won silver!', 'You won gold!', 'You won platinum!'],
+  toNextTier: (tier, left) => `${left} more for ${tierNames[tier]!.toLowerCase()}.`,
+  bestSoFar: (tier, best, goal) => `${tierNames[tier]} takes ${goal}. Your best is ${best}.`,
   allTiers: 'This is the best medal. Well done!',
   close: 'Close',
   newTrophy: 'New trophy!',

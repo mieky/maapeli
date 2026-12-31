@@ -16,6 +16,8 @@ const SCENES: Scene[] = [
   { name: t.tiers[2]!, ids: ['flags.africa'], tier: 2, outcomes: MIXED, sound: playTrophy },
   { name: t.tiers[3]!, ids: ['perfect'], tier: 3, outcomes: PERFECT, sound: playTrophy },
   { name: t.newTrophies, ids: ['find.asia', 'landmarks.oceania', 'rounds', 'bestStreak'], tier: 1, outcomes: MIXED, sound: playTrophy },
+  { name: t.masters.flags, ids: ['flags.oceania', 'flags.all'], tier: 3, outcomes: PERFECT, sound: playTrophy },
+  { name: t.tiers[4]!, ids: ['platinum'], tier: 4, outcomes: PERFECT, sound: playTrophy },
   { name: t.brutalOpened(t.modes.flags), ids: ['known'], tier: 2, outcomes: MIXED, brutal: true, sound: playTrophy },
   { name: t.perfect, ids: [], tier: 0, outcomes: PERFECT, sound: playFanfare },
   { name: t.great, ids: [], tier: 0, outcomes: MIXED, sound: playRoundEnd },
@@ -34,7 +36,7 @@ export function TestMode() {
     return (
       <Result
         key={run} round={played(scene.outcomes)}
-        won={<>{scene.brutal && <h2>{t.brutalOpened(t.modes.flags)}</h2>}<NewTrophies ids={scene.ids} earned={Object.fromEntries(trophies.map((x) => [x.id, scene.tier]))} valueIn={(x) => x.goals[scene.tier - 1] ?? 0} /></>}
+        won={<>{scene.brutal && <h2>{t.brutalOpened(t.modes.flags)}</h2>}<NewTrophies ids={scene.ids} earned={Object.fromEntries(trophies.map((x) => [x.id, x.kind === 'platinum' ? scene.tier : Math.min(scene.tier, 3) as Tier]))} valueIn={(x) => x.goals[Math.min(scene.tier, x.goals.length) - 1] ?? 0} /></>}
         onAgain={() => show(scene)} onPractise={() => show(scene)} onHome={() => setScene(null)}
       />
     );

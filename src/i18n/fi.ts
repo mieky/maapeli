@@ -62,6 +62,8 @@ const otherNames: { countries: Record<string, string[]>; capitals: Record<string
   },
 };
 
+const towards = ['', 'Pronssiin', 'Hopeaan', 'Kultaan', 'Platinaan'];
+
 export const fi = {
   otherNames,
   countries: countryNames as Record<string, string>,
@@ -161,8 +163,17 @@ export const fi = {
   medals: (n: number, total: number) => `${n}/${total} mitalia`,
   playing: 'Pelaaminen',
   feats,
-  tiers: ['', 'Pronssi', 'Hopea', 'Kulta'],
-  nextTier: (tier: number, n: number, goal: number) => `${['Pronssiin', 'Hopeaan', 'Kultaan'][tier]} ${n}/${goal}`,
+  tiers: ['', 'Pronssi', 'Hopea', 'Kulta', 'Platina'],
+  /** For finishing a whole game, and all of Maapeli. */
+  masters: { find: 'Kartan mestari', flags: 'Lippujen mestari', capitals: 'Pääkaupunkien mestari', landmarks: 'Nähtävyyksien mestari', platinum: 'Maapelin mestari' } as Record<Mode | 'platinum', string>,
+  finishing: 'Pelin läpäisy',
+  finishGame: 'Läpäise peli: ansaitse siitä kultaa jokaisessa maanosassa.',
+  finishAll: 'Läpäise koko Maapeli: ansaitse kultaa kaikista muista trofeista.',
+  gameFinished: 'Olet läpäissyt tämän pelin. Hienoa!',
+  allFinished: 'Olet läpäissyt koko Maapelin. Uskomatonta!',
+  noMedal: 'Ei vielä',
+  golds: (n: number, total: number) => `${n}/${total} kultaa`,
+  nextTier: (tier: number, n: number, goal: number) => `${towards[tier]} ${n}/${goal}`,
   /** A trophy looked at up close: what counts, how much of it each medal takes, and what is missing. */
   trophyHow: {
     find: 'Löydä maat kartalta.', flags: 'Tunnista maat ja liput.', capitals: 'Yhdistä maat ja pääkaupungit.', landmarks: 'Tunnista maat nähtävyyksistä.',
@@ -183,9 +194,9 @@ export const fi = {
     longest: `${n} vastausta samassa pelissä`,
     known: `${n} osattua maata`,
   })[what],
-  gotTrophy: ['Ei vielä mitalia', 'Sait pronssin!', 'Sait hopean!', 'Sait kullan!'],
-  toNextTier: (tier: number, left: number) => `${['Pronssiin', 'Hopeaan', 'Kultaan'][tier]} puuttuu vielä ${left}.`,
-  bestSoFar: (tier: number, best: number, goal: number) => `${['Pronssiin', 'Hopeaan', 'Kultaan'][tier]} tarvitaan ${goal}. Paras tuloksesi on ${best}.`,
+  gotTrophy: ['Ei vielä mitalia', 'Sait pronssin!', 'Sait hopean!', 'Sait kullan!', 'Sait platinan!'],
+  toNextTier: (tier: number, left: number) => `${towards[tier]} puuttuu vielä ${left}.`,
+  bestSoFar: (tier: number, best: number, goal: number) => `${towards[tier]} tarvitaan ${goal}. Paras tuloksesi on ${best}.`,
   allTiers: 'Tämä on paras mitali. Hienoa!',
   close: 'Sulje',
   newTrophy: 'Uusi trofee!',

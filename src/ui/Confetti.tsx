@@ -1,11 +1,10 @@
 import { useState, type CSSProperties } from 'react';
 
-const PIECES = 48;
 const between = (min: number, max: number) => min + Math.random() * (max - min);
 
 /** One short shower in the colours of the map. Falls once, over everything, and never takes a tap. */
-export function Confetti() {
-  const [pieces] = useState(() => Array.from({ length: PIECES }, (_, i) => ({
+export function Confetti({ count = 48 }: { count?: number }) {
+  const [pieces] = useState(() => Array.from({ length: count }, (_, i) => ({
     left: `${between(0, 100)}%`,
     width: `${between(6, 10)}px`,
     height: `${between(9, 15)}px`,

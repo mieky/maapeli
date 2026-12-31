@@ -6,10 +6,13 @@ import type { Round } from './round';
 /** Counted over all rounds; country knowledge comes from the progress record. */
 export interface Stats { rounds: number; perfect: number; bestStreak: number; comebacks: number; longest: number }
 export type Feat = 'rounds' | 'perfect' | 'bestStreak' | 'comebacks' | 'longest' | 'known';
-export type Tier = 0 | 1 | 2 | 3;  // nothing, bronze, silver, gold
-export type Trophy = { id: string; goals: [number, number, number] } & (
+export type Tier = 0 | 1 | 2 | 3 | 4;  // nothing, bronze, silver, gold, platinum
+/** One goal per medal. Most have three; a finished game gives only gold and the whole of Maapeli only platinum. */
+export type Trophy = { id: string; goals: number[] } & (
   | { kind: 'region'; mode: Mode; region: RegionId }
   | { kind: 'feat'; feat: Feat }
+  | { kind: 'mode'; mode: Mode }
+  | { kind: 'platinum' }
 );
 
 const allKnowable = modes.reduce((n, m) => n + askable(m).length, 0);
@@ -29,12 +32,31 @@ function regionGoals(mode: Mode, region: RegionId): [number, number, number] {
   return [bronze, Math.ceil((all.length * 2) / 3), all.length];
 }
 
-export const trophies: Trophy[] = [
+const basic: Trophy[] = [
   ...modes.flatMap((mode) => regions.map((region): Trophy => ({ id: `${mode}.${region}`, kind: 'region', mode, region, goals: regionGoals(mode, region) }))),
   ...(Object.keys(featGoals) as Feat[]).map((feat): Trophy => ({ id: feat, kind: 'feat', feat, goals: featGoals[feat] })),
 ];
 
-export function valueOf(t: Trophy, progress: AllProgress, stats: Stats): number {
+/** The later ones build on the earlier ones: a game is finished with gold on every continent, everything with gold in all basic trophies. */
+export const trophies: Trophy[] = [
+  ...basic,
+  ...modes.map((mode): Trophy => ({ id: `${mode}.all`, kind: 'mode', mode, goals: [regions.length] })),
+  { id: 'platinum', kind: 'platinum', goals: [basic.length] },
+];
+export const MEDALS = trophies.reduce((n, t) => n + t.goals.length, 0);
+
+/** The medal for reaching the first n goals. */
+const tierAt = (t: Trophy, n: number): Tier => (n === 0 ? 0 : t.kind === 'platinum' ? 4 : t.kind === 'mode' ? 3 : n) as Tier;
+/** The next medal and its goal; null once the best one is won. */
+export function nextMedal(t: Trophy, tier: Tier): { tier: Tier; goal: number } | null {
+  const i = t.goals.findIndex((_, k) => tierAt(t, k + 1) > tier);
+  return i < 0 ? null : { tier: tierAt(t, i + 1), goal: t.goals[i] as number };
+}
+/** Basic trophies that a finished game or platinum is made of. */
+export const partsOf = (t: Trophy): Trophy[] => (t.kind === 'platinum' ? basic : t.kind === 'mode' ? basic.filter((x) => x.kind === 'region' && x.mode === t.mode) : []);
+
+export function valueOf(t: Trophy, progress: AllProgress, stats: Stats, earned: Earned): number {
+  if (t.kind === 'mode' || t.kind === 'platinum') return partsOf(t).filter((x) => earned[x.id] === 3).length;
   if (t.kind === 'region') return countCountries(progress[t.mode], t.mode, 'known', t.region);
   if (t.feat === 'known') return modes.reduce((n, m) => n + countCountries(progress[m], m, 'known'), 0);
   return stats[t.feat];
@@ -47,14 +69,14 @@ export type Earned = Record<string, Tier>;
 export function award(earned: Earned, progress: AllProgress, stats: Stats): Earned {
   const out: Earned = {};
   for (const t of trophies) {
-    const v = valueOf(t, progress, stats);
-    out[t.id] = Math.max(earned[t.id] ?? 0, t.goals.filter((g) => v >= g).length) as Tier;
+    const v = valueOf(t, progress, stats, out);
+    out[t.id] = Math.max(earned[t.id] ?? 0, tierAt(t, t.goals.filter((g) => v >= g).length)) as Tier;
   }
   return out;
 }
 
 export const raised = (before: Earned, after: Earned) => trophies.filter((t) => (after[t.id] ?? 0) > (before[t.id] ?? 0)).map((t) => t.id);
-export const medalCount = (e: Earned) => trophies.reduce((n, t) => n + (e[t.id] ?? 0), 0);
+export const medalCount = (e: Earned) => trophies.reduce((n, t) => n + t.goals.filter((_, i) => tierAt(t, i + 1) <= (e[t.id] ?? 0)).length, 0);
 
 /** Shorter rounds do not count, or practising one country over and over would. */
 const MIN_ROUND = 5;
@@ -85,7 +107,7 @@ export function loadStats(): Stats {
 }
 export function loadEarned(): Earned {
   const o = read(EARNED_KEY);
-  return Object.fromEntries(trophies.map((t) => [t.id, Math.min(count(o[t.id]), 3) as Tier]));
+  return Object.fromEntries(trophies.map((t) => [t.id, Math.min(count(o[t.id]), 4) as Tier]));
 }
 export function saveTrophies(stats: Stats, earned: Earned): void {
   try {

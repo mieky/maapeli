@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import { modes } from '../data/modes';
 import type { AllProgress } from '../engine/progress';
-import { medalCount, trophies, valueOf, type Earned, type Feat, type Stats, type Tier, type Trophy } from '../engine/trophies';
+import { medalCount, MEDALS, nextMedal, partsOf, trophies, valueOf, type Earned, type Feat, type Stats, type Tier, type Trophy } from '../engine/trophies';
 import { t } from '../i18n';
 import { Confetti } from './Confetti';
 import { continentOutline } from './geo';
+import { ICONS } from './ModeSwitch';
 import { Sheet } from './Sheet';
 
 // 24 x 24 symbols
@@ -17,39 +18,78 @@ const FEATS: Record<Feat, ReactNode> = {
   known: <path d="M12 1.500a10.500 10.500 0 1 0 0 21 10.500 10.500 0 0 0 0-21Zm1.200 18.200v-6.500h2.900c-.200 3-1.300 5.500-2.900 6.500Zm-2.400 0c-1.600-1-2.700-3.500-2.900-6.500h2.900Zm0-8.900H7.900c.200-3 1.300-5.500 2.900-6.500Zm2.400 0V4.300c1.600 1 2.700 3.500 2.900 6.500Z" />,
 };
 
+const CUP = <path d="M6 2h12v2h4v3a5 5 0 0 1-4.600 5A6 6 0 0 1 13.300 15v3H17v4H7v-4h3.700v-3A6 6 0 0 1 6.600 12 5 5 0 0 1 2 7V4h4Zm0 4H4v1a3 3 0 0 0 2 2.800Zm12 0v3.800A3 3 0 0 0 20 7V6Z" />;
+
+/** The edge of the great trophies: a rosette with rounded petals. */
+const ROSETTE = (() => {
+  const n = 16;
+  const at = (i: number, r: number) => { const a = (i / n) * 2 * Math.PI; return `${(50 + r * Math.sin(a)).toFixed(2)} ${(50 - r * Math.cos(a)).toFixed(2)}`; };
+  return `M${at(0, 44)}${Array.from({ length: n }, (_, i) => `Q${at(i + 0.5, 54)} ${at(i + 1, 44)}`).join('')}Z`;
+})();
+
+function relief(x: Trophy): ReactNode {
+  if (x.kind === 'region') return <path transform="translate(18 20)" d={continentOutline(x.region)} />;
+  return <svg x="26" y="26" width="48" height="48" viewBox="0 0 24 24">{x.kind === 'feat' ? FEATS[x.feat] : x.kind === 'mode' ? ICONS[x.mode] : CUP}</svg>;
+}
+
 export function Coin({ trophy, tier }: { trophy: Trophy; tier: Tier }) {
+  const great = trophy.kind === 'mode' || trophy.kind === 'platinum';
+  const edge = great ? { d: ROSETTE } : { d: 'M50 2a48 48 0 1 1 0 96a48 48 0 1 1 0-96Z' };
+  const r = great ? 37 : 40;
   return (
     <svg className={`coin tier${tier}`} viewBox="0 0 100 100" aria-hidden="true">
-      <circle className="rim" cx="50" cy="50" r="48" />
-      <circle className="face" cx="50" cy="50" r="40" />
+      <path className="rim" {...edge} />
+      <circle className="face" cx="50" cy="50" r={r} />
       {/* Light from above, as on the buttons: the rim is raised and the face sunken. Only on won coins */}
       {tier > 0 && (
         <>
           <linearGradient id="coin-up" x2="0" y2="1"><stop stopColor="#fff" stopOpacity=".38" /><stop offset=".5" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopOpacity="0" /><stop offset="1" stopOpacity=".22" /></linearGradient>
           <linearGradient id="coin-down" x2="0" y2="1"><stop stopOpacity=".16" /><stop offset=".45" stopOpacity="0" /><stop offset=".45" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#fff" stopOpacity=".3" /></linearGradient>
-          <circle cx="50" cy="50" r="48" fill="url(#coin-up)" />
-          <circle className="face" cx="50" cy="50" r="40" />
-          <circle cx="50" cy="50" r="40" fill="url(#coin-down)" />
+          <path {...edge} fill="url(#coin-up)" />
+          <circle className="face" cx="50" cy="50" r={r} />
+          <circle cx="50" cy="50" r={r} fill="url(#coin-down)" />
         </>
       )}
       {/* A continent may go on past the coin (Russia): it is cut along the round face, not a square */}
       <clipPath id="coin-face"><circle cx="50" cy="50" r="40" /></clipPath>
       <g className="relief" clipPath="url(#coin-face)">
-        {trophy.kind === 'region' ? <path transform="translate(18 20)" d={continentOutline(trophy.region)} /> : <svg x="26" y="26" width="48" height="48" viewBox="0 0 24 24">{FEATS[trophy.feat]}</svg>}
+        {relief(trophy)}
       </g>
     </svg>
   );
 }
 
-export const trophyName = (x: Trophy) => (x.kind === 'region' ? t.regions[x.region] : t.feats[x.feat].name);
+export const trophyName = (x: Trophy) =>
+  (x.kind === 'region' ? t.regions[x.region] : x.kind === 'feat' ? t.feats[x.feat].name : t.masters[x.kind === 'mode' ? x.mode : 'platinum']);
+
+interface Row { name: string; tier: Tier; won: boolean; text: string }
+/** What the trophy takes: its medals, or for the great ones the gold medals they are made of. */
+function rowsOf(x: Trophy, tier: Tier, earned: Earned): Row[] {
+  if (x.kind === 'mode') {
+    return partsOf(x).map((p) => {
+      const has = earned[p.id] ?? 0;
+      return { name: trophyName(p), tier: has, won: has === 3, text: t.tiers[has] || t.noMedal };
+    });
+  }
+  if (x.kind === 'platinum') {
+    const groups = [...modes.map((m) => ({ name: t.modes[m], items: partsOf(x).filter((p) => p.kind === 'region' && p.mode === m) })), { name: t.playing, items: partsOf(x).filter((p) => p.kind === 'feat') }];
+    return groups.map(({ name, items }) => {
+      const gold = items.filter((p) => earned[p.id] === 3).length;
+      return { name, tier: gold === items.length ? 3 : 0, won: gold === items.length, text: t.golds(gold, items.length) };
+    });
+  }
+  const what = x.kind === 'region' ? 'region' : x.feat;
+  return x.goals.map((g, i) => ({ name: t.tiers[i + 1]!, tier: (i + 1) as Tier, won: i < tier, text: t.trophyGoal(what, g) }));
+}
 
 /** These are won in one go, so what is missing cannot be collected bit by bit. */
 const IN_ONE_GO: Feat[] = ['bestStreak', 'longest'];
 
 /** One trophy up close: how it is won, what each medal takes and how far the next one is. */
-function TrophySheet({ trophy: x, tier, value, onClose }: { trophy: Trophy; tier: Tier; value: number; onClose: () => void }) {
-  const what = x.kind === 'region' ? 'region' : x.feat;
-  const goal = tier === 3 ? undefined : x.goals[tier];
+function TrophySheet({ trophy: x, earned, value, onClose }: { trophy: Trophy; earned: Earned; value: number; onClose: () => void }) {
+  const tier = earned[x.id] ?? 0;
+  const next = nextMedal(x, tier);
+  const how = x.kind === 'region' ? t.trophyHow[x.mode] : x.kind === 'feat' ? t.trophyHow[x.feat] : x.kind === 'mode' ? t.finishGame : t.finishAll;
   return (
     <Sheet label={trophyName(x)} closeText={t.close} className="trophy" onClose={onClose}>
       <Coin trophy={x} tier={tier} />
@@ -58,23 +98,23 @@ function TrophySheet({ trophy: x, tier, value, onClose }: { trophy: Trophy; tier
         {x.kind === 'region' && <p className="muted">{t.modes[x.mode]}</p>}
       </div>
       <p className="got">{t.gotTrophy[tier]}</p>
-      <p>{t.trophyHow[x.kind === 'region' ? x.mode : x.feat]}</p>
+      <p>{how}</p>
       <ol className="goals">
-        {x.goals.map((g, i) => (
-          <li key={g} className={`tier${i + 1} ${i < tier ? 'won-tier' : ''}`}>
-            <i aria-hidden="true">{i < tier && '✓'}</i>
-            <strong>{t.tiers[i + 1]}</strong>
-            <span>{t.trophyGoal(what, g)}</span>
+        {rowsOf(x, tier, earned).map((r) => (
+          <li key={r.name} className={`tier${r.tier} ${r.won ? 'won-tier' : ''}`}>
+            <i aria-hidden="true">{r.won && '✓'}</i>
+            <strong>{r.name}</strong>
+            <span>{r.text}</span>
           </li>
         ))}
       </ol>
-      {goal === undefined ? <p>{t.allTiers}</p> : (
+      {!next ? <p>{x.kind === 'mode' ? t.gameFinished : x.kind === 'platinum' ? t.allFinished : t.allTiers}</p> : (
         <div className="to-next">
-          <progress value={Math.min(value, goal)} max={goal} aria-hidden="true" />
-          <p>{x.kind === 'feat' && IN_ONE_GO.includes(x.feat) ? t.bestSoFar(tier, value, goal) : t.toNextTier(tier, Math.max(goal - value, 1))}</p>
+          <progress value={Math.min(value, next.goal)} max={next.goal} aria-hidden="true" />
+          <p>{x.kind === 'feat' && IN_ONE_GO.includes(x.feat) ? t.bestSoFar(next.tier, value, next.goal) : t.toNextTier(next.tier, Math.max(next.goal - value, 1))}</p>
         </div>
       )}
-      {(what === 'region' || what === 'known') && <p className="muted">{t.countryRule}</p>}
+      {(x.kind === 'region' || x.id === 'known') && <p className="muted">{t.countryRule}</p>}
     </Sheet>
   );
 }
@@ -86,6 +126,7 @@ export function Trophies({ progress, stats, earned, onBack }: Props) {
   const sections = [
     ...modes.map((m) => ({ title: t.modes[m], items: trophies.filter((x) => x.kind === 'region' && x.mode === m) })),
     { title: t.playing, items: trophies.filter((x) => x.kind === 'feat') },
+    { title: t.finishing, items: trophies.filter((x) => x.kind === 'mode' || x.kind === 'platinum') },
   ];
   return (
     <main className="home trophies">
@@ -93,7 +134,7 @@ export function Trophies({ progress, stats, earned, onBack }: Props) {
         <button className="round-btn" onClick={onBack} aria-label={t.back}>←</button>
         <div className="ask">
           <span>{t.trophies}</span>
-          <h1>{t.medals(medalCount(earned), trophies.length * 3)}</h1>
+          <h1>{t.medals(medalCount(earned), MEDALS)}</h1>
         </div>
       </header>
       {sections.map((s) => (
@@ -102,21 +143,21 @@ export function Trophies({ progress, stats, earned, onBack }: Props) {
           <ul>
             {s.items.map((x) => {
               const tier = earned[x.id] ?? 0;
-              const goal: number | undefined = tier === 3 ? undefined : x.goals[tier];
-              const value = valueOf(x, progress, stats);
+              const medal = nextMedal(x, tier);
+              const value = valueOf(x, progress, stats, earned);
               return (
                 <li key={x.id}><button aria-haspopup="dialog" onClick={() => setOpen(x)}>
                   <Coin trophy={x} tier={tier} />
                   <strong>{trophyName(x)}</strong>
                   {x.kind === 'feat' && <span>{t.feats[x.feat].text}</span>}
-                  <small>{goal === undefined ? t.tiers[3] : t.nextTier(tier, Math.min(value, goal), goal)}</small>
+                  <small>{medal ? t.nextTier(medal.tier, Math.min(value, medal.goal), medal.goal) : t.tiers[tier]}</small>
                 </button></li>
               );
             })}
           </ul>
         </section>
       ))}
-      {open && <TrophySheet trophy={open} tier={earned[open.id] ?? 0} value={valueOf(open, progress, stats)} onClose={() => setOpen(null)} />}
+      {open && <TrophySheet trophy={open} earned={earned} value={valueOf(open, progress, stats, earned)} onClose={() => setOpen(null)} />}
     </main>
   );
 }
@@ -127,7 +168,7 @@ export function NewTrophies({ ids, earned, valueIn }: { ids: string[]; earned: E
   if (ids.length === 0) return null;
   return (
     <section className="won">
-      <Confetti />
+      <Confetti count={ids.includes('platinum') ? 140 : undefined} />
       <h2>{ids.length === 1 ? t.newTrophy : t.newTrophies}</h2>
       <ul>
         {trophies.filter((x) => ids.includes(x.id)).map((x, i) => (
@@ -138,7 +179,7 @@ export function NewTrophies({ ids, earned, valueIn }: { ids: string[]; earned: E
           </button></li>
         ))}
       </ul>
-      {open && <TrophySheet trophy={open} tier={earned[open.id] ?? 0} value={valueIn(open)} onClose={() => setOpen(null)} />}
+      {open && <TrophySheet trophy={open} earned={earned} value={valueIn(open)} onClose={() => setOpen(null)} />}
     </section>
   );
 }
