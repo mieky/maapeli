@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n';
 import { belongings, playing, players, type Player } from '../engine/players';
 import type { Stored } from '../move';
+import { Face } from './Face';
 import { Sheet } from './Sheet';
 import { codeIn, fromCode, linkHere, MARK, sameAs, sumOf, takeIn, together, untouched, type News } from '../transfer';
 
@@ -14,6 +15,8 @@ export const DevicesIcon = () => (
 
 /** A link for another device with instructions, and a place for one that came from there. */
 export function TransferSheet({ onClose }: { onClose: () => void }) {
+  const me = playing();
+  const { medals, known } = sumOf(belongings(me));
   const [link, setLink] = useState('');
   const [state, setState] = useState<'' | 'copied' | 'by-hand'>('');
   const [broken, setBroken] = useState(false);
@@ -34,7 +37,8 @@ export function TransferSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet label={t.transfer} closeText={t.close} className="transfer" onClose={onClose}>
       <h2>{t.transfer}</h2>
-      <p>{players().length > 1 ? t.transferOnly(playing().name || t.nameless) : t.transferText}</p>
+      <div className="who-moves"><Face player={me} /><span><strong>{me.name || t.nameless}</strong><small>{t.sum(medals, known)}</small></span></div>
+      <p>{t.transferText}{players().length > 1 && ` ${t.transferOthers}`}</p>
       <ol>{t.transferSteps.map((x) => <li key={x}>{x}</li>)}</ol>
       <button className="primary" onClick={copy} disabled={!link}>{state === 'copied' ? t.copied : t.copyLink}</button>
       {state === 'by-hand' && <label>{t.copyByHand}<input ref={field} readOnly value={link} /></label>}

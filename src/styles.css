@@ -791,3 +791,17 @@ html:has(.sheet[open]) { overflow: hidden; }
 .arrival h1 + h2 { margin-bottom: 0; }
 .arrival .stack { margin-top: 0; gap: 10px; }
 .arrival p { text-wrap: balance; }
+.who-moves { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 16px; background: var(--paper); }
+.who-moves > span { min-width: 0; }
+.who-moves :is(strong, small) { display: block; overflow: hidden; text-overflow: ellipsis; }
+.who-moves strong { font-size: 1.15rem; }
+.who-moves small { color: var(--muted); font-size: .88rem; }
+
+/* The games stay put between the home page and the progress page */
+@media (min-height: 481px) and (max-width: 560px) { .game.progress header { row-gap: 12px; } }
+@media (min-height: 481px) and (max-width: 560px) and (max-height: 720px) {
+  .game.progress header { row-gap: 10px; }
+  .progress .modes button { min-height: 60px; padding-block: 5px; }
+}
+@media (max-width: 350px) { .home:not(.trophies, .credits, .result) h1:lang(en) { font-size: 1.5rem; } }
+@media (max-width: 360px) { #root .progress footer .train { min-width: 0; padding-inline: 10px; font-size: .95rem; } .progress footer { gap: 10px; } }

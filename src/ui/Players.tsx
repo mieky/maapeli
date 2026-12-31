@@ -4,21 +4,9 @@ import { addPlayer, belongings, change, colorOf, hasPlayed, isPlaying, MAX_NAME,
 import type { Stored } from '../move';
 import { join, sumOf, together } from '../transfer';
 import { t } from '../i18n';
+import { Face, PALETTE } from './Face';
 import { Sheet } from './Sheet';
 import { DevicesIcon, TransferSheet } from './Transfer';
-
-/** Light enough for dark letters in both looks. */
-const PALETTE = ['#f6cf55', '#f4a261', '#ef8a9b', '#c3a5f0', '#7dbcf2', '#63ccb8', '#a3d36c', '#d3bd9a'];
-
-/** The first letter on a colour of the player's own, or a figure until there is a name. */
-export function Face({ player: p }: { player: Player }) {
-  const letter = [...p.name.trim()][0]?.toUpperCase();
-  return (
-    <span className="face" style={{ background: PALETTE[colorOf(p)] }} aria-hidden="true">
-      {letter ?? <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5" /><path d="M3.500 21a8.500 7 0 0 1 17 0Z" /></svg>}
-    </span>
-  );
-}
 
 /** The pages have been seen without the player's face, so its first appearance is still to come. */
 let faceless = false;
