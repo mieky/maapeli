@@ -1,0 +1,51 @@
+import { useState } from 'react';
+import { regions } from '../data';
+import { fromQuestions, type Outcome, type Round } from '../engine/round';
+import { trophies, type Tier } from '../engine/trophies';
+import { t } from '../i18n';
+import { Result } from './Result';
+import { playFanfare, playRoundEnd, playTrophy } from './sound';
+import { NewTrophies } from './Trophies';
+
+interface Scene { name: string; ids: string[]; tier: Tier; outcomes: Outcome[]; brutal?: boolean; sound: () => void }
+
+const MIXED: Outcome[] = ['first', 'first', 'missed', 'first', 'first'];
+const PERFECT: Outcome[] = MIXED.map(() => 'first');
+const SCENES: Scene[] = [
+  { name: t.tiers[1]!, ids: ['find.europe'], tier: 1, outcomes: MIXED, sound: playTrophy },
+  { name: t.tiers[2]!, ids: ['flags.africa'], tier: 2, outcomes: MIXED, sound: playTrophy },
+  { name: t.tiers[3]!, ids: ['perfect'], tier: 3, outcomes: PERFECT, sound: playTrophy },
+  { name: t.newTrophies, ids: ['find.asia', 'landmarks.oceania', 'rounds', 'bestStreak'], tier: 1, outcomes: MIXED, sound: playTrophy },
+  { name: t.brutalOpened(t.modes.flags), ids: ['known'], tier: 2, outcomes: MIXED, brutal: true, sound: playTrophy },
+  { name: t.perfect, ids: [], tier: 0, outcomes: PERFECT, sound: playFanfare },
+  { name: t.great, ids: [], tier: 0, outcomes: MIXED, sound: playRoundEnd },
+];
+
+const played = (outcomes: Outcome[]): Round => ({
+  ...fromQuestions({ mode: 'flags', level: 'hard', regions }, ['FI', 'SE', 'HR', 'JP', 'BR']), outcomes, index: outcomes.length, phase: 'done',
+});
+
+/** Opened with ?testmode: shows the result pages with their sounds. Made-up results; reads and saves nothing. */
+export function TestMode() {
+  const [scene, setScene] = useState<Scene | null>(null);
+  const [run, setRun] = useState(0);
+  const show = (s: Scene) => { s.sound(); setScene(s); setRun((n) => n + 1); window.scrollTo(0, 0); };
+  if (scene) {
+    return (
+      <Result
+        key={run} round={played(scene.outcomes)}
+        won={<>{scene.brutal && <h2>{t.brutalOpened(t.modes.flags)}</h2>}<NewTrophies ids={scene.ids} earned={Object.fromEntries(trophies.map((x) => [x.id, scene.tier]))} /></>}
+        onAgain={() => show(scene)} onPractise={() => show(scene)} onHome={() => setScene(null)}
+      />
+    );
+  }
+  return (
+    <main className="home result">
+      <h1>testmode</h1>
+      <div className="stack">
+        {SCENES.map((s) => <button key={s.name} className="secondary" onClick={() => show(s)}>{s.name}</button>)}
+        <button className="primary" onClick={() => location.assign(import.meta.env.BASE_URL)}>Maapeli</button>
+      </div>
+    </main>
+  );
+}
