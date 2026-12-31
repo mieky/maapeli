@@ -1,7 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import { select } from 'd3-selection';
 import 'd3-transition';
-import { zoom, zoomIdentity, type ZoomBehavior } from 'd3-zoom';
+import { zoom, zoomIdentity, zoomTransform, type ZoomBehavior, type ZoomTransform } from 'd3-zoom';
 import { country, GREENLAND } from '../data';
 import { countryName, t as text } from '../i18n';
 import { layout, type Layout, type MapId } from './geo';
@@ -11,6 +11,7 @@ const LABEL = 20;          // country name on screen, px
 const TOUCH = 24;          // a tap this close to a marker counts, px
 const SMALL = 13;          // countries smaller than this on screen get a marker, px
 const MAX_ZOOM = 40;
+const BACK_MS = 800;       // gliding back to the whole map
 const WORLD_RING_ZOOM = 3; // on the world map markers would cover everything before this
 
 export type Mark = 'ok' | 'bad' | 'reveal' | 'known' | 'learning' | 'unseen' | 'selected';
@@ -51,6 +52,17 @@ const Shapes = memo(function Shapes({ data, active, marks, blank, greenland }: {
 
 const NO_LABELS: string[] = [];
 
+/** The same view on a map drawn again for another size: nothing moves on screen. */
+function sameView(t: ZoomTransform, from: Layout, to: Layout): ZoomTransform {
+  // The two layouts differ only by scale and position, so two far-apart places tell the difference
+  const xs = [...from.spots.values()].sort((a, b) => a.x - b.x);
+  const [a, b] = [xs[0], xs[xs.length - 1]];
+  const [a2, b2] = [a && to.spots.get(a.id), b && to.spots.get(b.id)];
+  if (!a || !b || !a2 || !b2 || a.x === b.x) return zoomIdentity;
+  const s = (b2.x - a2.x) / (b.x - a.x);
+  return zoomIdentity.translate(t.x - (t.k / s) * (a2.x - s * a.x), t.y - (t.k / s) * (a2.y - s * a.y)).scale(t.k / s);
+}
+
 export function MapView({ map, active, marks, blank = false, greenland = false, labels = NO_LABELS, focus, resetKey, onTap, onGreenland, hoverNames = false }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -60,6 +72,8 @@ export function MapView({ map, active, marks, blank = false, greenland = false, 
   const tip = useRef<HTMLDivElement>(null);
   const zoomer = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
   const k = useRef(1);
+  const drawn = useRef<{ map: MapId; data: Layout } | null>(null);
+  const whole = useRef(true);  // the whole map is in view, or on its way there; false once the player or an answer has zoomed
   const [size, setSize] = useState<[number, number]>([0, 0]);
 
   useLayoutEffect(() => {
@@ -91,7 +105,8 @@ export function MapView({ map, active, marks, blank = false, greenland = false, 
     });
   };
 
-  useEffect(() => {
+  // Before the new shapes are painted, or they would flash in the old position
+  useLayoutEffect(() => {
     if (!data) return;
     const z = zoom<SVGSVGElement, unknown>()
       .scaleExtent([1, MAX_ZOOM])
@@ -99,6 +114,7 @@ export function MapView({ map, active, marks, blank = false, greenland = false, 
       .translateExtent([[-w * 0.25, -h * 0.25], [w * 1.25, h * 1.25]])
       .clickDistance(8)
       .on('zoom', (e) => {
+        if (e.sourceEvent) whole.current = false;
         g.current?.setAttribute('transform', e.transform.toString());
         showTip(null);  // the country under the mouse may have changed
         if (e.transform.k !== k.current) { k.current = e.transform.k; rescale(); }
@@ -106,7 +122,13 @@ export function MapView({ map, active, marks, blank = false, greenland = false, 
     zoomer.current = z;
     const sel = select(svg.current!);
     // No double-tap zoom: quick taps are answers
-    sel.call(z).on('dblclick.zoom', null).call(z.transform, zoomIdentity);
+    // The space for the map changes when the browser's bars move or the row below grows: the view must not jump then
+    const before = drawn.current;
+    drawn.current = { map, data };
+    const view = before?.map === map ? sameView(zoomTransform(svg.current!), before.data, data) : zoomIdentity;
+    if (before?.map !== map) whole.current = true;
+    sel.call(z).on('dblclick.zoom', null).call(z.transform, view);
+    if (whole.current && view !== zoomIdentity) sel.transition().duration(BACK_MS).call(z.transform, zoomIdentity);
     rescale();
     return () => { sel.interrupt(); sel.on('.zoom', null); };
   }, [data]);
@@ -115,7 +137,8 @@ export function MapView({ map, active, marks, blank = false, greenland = false, 
 
   useEffect(() => {
     if (!zoomer.current || !data) return;
-    select(svg.current!).transition().duration(350).call(zoomer.current.transform, zoomIdentity);
+    whole.current = true;
+    select(svg.current!).transition().duration(BACK_MS).call(zoomer.current.transform, zoomIdentity);
   }, [resetKey]);
 
   useEffect(() => {
@@ -132,6 +155,7 @@ export function MapView({ map, active, marks, blank = false, greenland = false, 
     const span = Math.max(x1 - x0, y1 - y0, 1);
     const scale = Math.min(12, Math.max(1, (Math.min(w, h) * (other ? 0.65 : 0.3)) / span));
     const [cx, cy] = other ? [(x0 + x1) / 2, (y0 + y1) / 2] : [s.x, s.y];
+    whole.current = false;
     // Large countries are already in view
     const t = scale < 1.3 ? zoomIdentity : zoomIdentity.translate(w / 2, h / 2).scale(scale).translate(-cx, -cy);
     select(svg.current!).transition().duration(700).call(zoomer.current.transform, t);
@@ -197,6 +221,7 @@ export function MapView({ map, active, marks, blank = false, greenland = false, 
   useEffect(() => { highlight(null); showTip(null); }, [data, active]);
 
   const step = (f: number) => {
+    whole.current = false;
     if (zoomer.current) select(svg.current!).transition().duration(250).call(zoomer.current.scaleBy, f);
   };
 
