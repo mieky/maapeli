@@ -77,6 +77,8 @@ interface Props {
   onSurprise: () => void;
   /** In the chosen game. */
   progress: Progress;
+  /** Whether anything has been answered yet, in any game. */
+  played: boolean;
   known: number;
   showBrutal: boolean;
   /** Different countries found on the hard level in this mode. */
@@ -92,7 +94,7 @@ interface Props {
   onLang: () => void;
 }
 
-export function Home({ settings: s, onChange, available, onStart, onSurprise, progress, known, showBrutal, hardKnown, difficult, onDifficult, onProgress, medals, onTrophies, onCredits, sound, onSound, onLang }: Props) {
+export function Home({ settings: s, onChange, available, onStart, onSurprise, progress, played, known, showBrutal, hardKnown, difficult, onDifficult, onProgress, medals, onTrophies, onCredits, sound, onSound, onLang }: Props) {
   const all = s.regions.length === regions.length;
   const toggle = (id: RegionId) => {
     const has = s.regions.includes(id);
@@ -185,8 +187,8 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
       <header>
         <h1>{t.gameName} <small title={__COMMIT__} aria-label={`${t.version} ${__VERSION__}`}>{__VERSION__}</small></h1>
         <div className="tools">
-          {/* With several players it must be seen whose turn it is */}
-          {players().length > 1 && <button className="round-btn who" aria-haspopup="dialog" aria-label={`${t.whoPlays} ${playing().name || t.nameless}`} onClick={() => setNaming(true)}><Face player={playing()} /></button>}
+          {/* A name is not the first thing to ask: this appears once something has been played */}
+          {(played || players().length > 1) && <button className="round-btn who" aria-haspopup="dialog" aria-label={`${t.whoPlays} ${playing().name || t.nameless}`} onClick={() => setNaming(true)}><Face player={playing()} /></button>}
           {!narrow ? tools : (
             <div className="menu" ref={menu}>
               <button className="round-btn options" aria-expanded={options} onClick={() => setOptions(!options)} aria-label={t.options}><OptionsIcon /></button>

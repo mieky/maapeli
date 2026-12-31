@@ -17,6 +17,7 @@ export function TransferSheet({ onClose }: { onClose: () => void }) {
   const [link, setLink] = useState('');
   const [state, setState] = useState<'' | 'copied' | 'by-hand'>('');
   const [broken, setBroken] = useState(false);
+  const [pasting, setPasting] = useState(false);
   const field = useRef<HTMLInputElement>(null);
   // Ready before the tap: Safari lets a page copy only straight from it
   useEffect(() => { void linkHere().then(setLink); }, []);
@@ -37,12 +38,16 @@ export function TransferSheet({ onClose }: { onClose: () => void }) {
       <ol>{t.transferSteps.map((x) => <li key={x}>{x}</li>)}</ol>
       <button className="primary" onClick={copy} disabled={!link}>{state === 'copied' ? t.copied : t.copyLink}</button>
       {state === 'by-hand' && <label>{t.copyByHand}<input ref={field} readOnly value={link} /></label>}
-      <p className="muted">{t.pasteText}</p>
-      <input placeholder={t.pasteLink} aria-label={t.pasteLink} value="" onChange={(e) => paste(e.target.value)} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} />
+      {!pasting ? <button className="secondary" onClick={() => setPasting(true)}>{t.haveLink}</button> : <label>{t.pasteText}
+        <input placeholder={t.pasteLink} autoFocus value="" onChange={(e) => paste(e.target.value)} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} />
+      </label>}
       {broken && <p className="problem" role="alert">{t.brokenLink}</p>}
     </Sheet>
   );
 }
+
+/** On an iPhone and an iPad the game on the Home Screen keeps its things apart from the browser's. Only they have this. */
+const inIosBrowser = (navigator as { standalone?: boolean }).standalone === false;
 
 /** Opened with a link from another device: asks before joining, and whose progress it is unless that is known. */
 export function Arrival({ code }: { code: string }) {
@@ -72,6 +77,7 @@ export function Arrival({ code }: { code: string }) {
         {(same ? [same] : to ? [] : players()).map((p) => <div key={p.ids[0]}><dt>{t.onDevice}</dt><dd>{nameOf(p.name)}: {line(belongings(p))}</dd></div>)}
       </dl>
       {(same || !to) && <p>{t.arrivalText}</p>}
+      {inIosBrowser && <p className="muted">{t.fromHomeScreen}</p>}
       <div className="stack">
         {to ? <button className="primary" onClick={() => { takeIn(news, to); go(); }}>{t.bringIn}</button> : (
           <>

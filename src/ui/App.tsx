@@ -184,6 +184,7 @@ export function App() {
         onSurprise={surpriseMe}
         onStart={() => begin(startRound(settings, progress[settings.mode]))}
         progress={progress[settings.mode]}
+        played={Object.values(progress).some((p) => Object.keys(p).length > 0)}
         known={countCountries(progress[settings.mode], settings.mode, 'known')}
         showBrutal={brutalShown(progress)}
         hardKnown={hardCount(progress[settings.mode])}
