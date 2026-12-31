@@ -32,6 +32,8 @@ interface Props {
   /** Draw Greenland in colour like the countries around it, and call this when it is tapped. */
   greenland?: boolean;
   onGreenland?: () => void;
+  /** Show the name of the country under the mouse. Never in a game: it would give the answer. */
+  hoverNames?: boolean;
 }
 
 const Shapes = memo(function Shapes({ data, active, marks, blank, greenland }: { data: Layout; active: Set<string>; marks: Record<string, Mark>; blank: boolean; greenland: boolean }) {
@@ -49,12 +51,13 @@ const Shapes = memo(function Shapes({ data, active, marks, blank, greenland }: {
 
 const NO_LABELS: string[] = [];
 
-export function MapView({ map, active, marks, blank = false, greenland = false, labels = NO_LABELS, focus, resetKey, onTap, onGreenland }: Props) {
+export function MapView({ map, active, marks, blank = false, greenland = false, labels = NO_LABELS, focus, resetKey, onTap, onGreenland, hoverNames = false }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<SVGGElement>(null);
   const outline = useRef<SVGPathElement>(null);
   const halo = useRef<SVGCircleElement>(null);
+  const tip = useRef<HTMLDivElement>(null);
   const zoomer = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
   const k = useRef(1);
   const [size, setSize] = useState<[number, number]>([0, 0]);
@@ -97,6 +100,7 @@ export function MapView({ map, active, marks, blank = false, greenland = false, 
       .clickDistance(8)
       .on('zoom', (e) => {
         g.current?.setAttribute('transform', e.transform.toString());
+        showTip(null);  // the country under the mouse may have changed
         if (e.transform.k !== k.current) { k.current = e.transform.k; rescale(); }
       });
     zoomer.current = z;
@@ -169,11 +173,27 @@ export function MapView({ map, active, marks, blank = false, greenland = false, 
     c.setAttribute('r', ring ? String((RING + 2) / k.current) : '0');
     if (s) { c.setAttribute('cx', String(s.x)); c.setAttribute('cy', String(s.y)); }
   };
+  /** Above the mouse, or below it at the top edge, and never over the side edges. */
+  const showTip = (id: string | null, e?: PointerEvent) => {
+    const el = tip.current;
+    if (!el) return;
+    el.hidden = !id || !e;
+    if (!id || !e) return;
+    el.textContent = countryName(id);
+    const box = wrap.current!.getBoundingClientRect();
+    const [x, y] = [e.clientX - box.left, e.clientY - box.top];
+    const left = Math.max(6, Math.min(x - el.offsetWidth / 2, box.width - el.offsetWidth - 6));
+    const above = y - el.offsetHeight - 14;
+    el.style.transform = `translate(${Math.round(left)}px, ${Math.round(above < 4 ? y + 24 : above)}px)`;
+  };
   const hover = (e: PointerEvent<SVGSVGElement>) => {
-    if (e.pointerType !== 'touch' && !blank) highlight(e.buttons ? null : hit(e)[0] ?? null);
+    if (e.pointerType === 'touch' || blank) return;
+    const id = e.buttons ? null : hit(e)[0] ?? null;
+    highlight(id);
+    showTip(id, e);
   };
   // The hovered country may no longer be tappable, or its shape may have changed
-  useEffect(() => highlight(null), [data, active]);
+  useEffect(() => { highlight(null); showTip(null); }, [data, active]);
 
   const step = (f: number) => {
     if (zoomer.current) select(svg.current!).transition().duration(250).call(zoomer.current.scaleBy, f);
@@ -186,7 +206,7 @@ export function MapView({ map, active, marks, blank = false, greenland = false, 
 
   return (
     <div className="map" ref={wrap}>
-      <svg ref={svg} width={w} height={h} onClick={tap} onPointerMove={hover} onPointerLeave={() => highlight(null)} role="img" aria-label={text.map}>
+      <svg ref={svg} width={w} height={h} onClick={tap} onPointerMove={hover} onPointerLeave={() => { highlight(null); showTip(null); }} role="img" aria-label={text.map}>
         <g ref={g}>
           {data && <Shapes data={data} active={active} marks={marks} blank={blank} greenland={greenland} />}
           <path ref={outline} className="hover" />
@@ -197,6 +217,7 @@ export function MapView({ map, active, marks, blank = false, greenland = false, 
           ))}
         </g>
       </svg>
+      {hoverNames && <div className="tip" ref={tip} aria-hidden="true" hidden />}
       <div className="zoom">
         <button onClick={() => step(2)} aria-label={text.zoomIn}>+</button>
         <button onClick={() => step(0.5)} aria-label={text.zoomOut}>−</button>

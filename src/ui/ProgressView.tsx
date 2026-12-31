@@ -40,7 +40,7 @@ export function ProgressView({ mode, onMode, progress, onBack, onPractise }: Pro
           ))}
         </nav>
       </header>
-      <MapView map={map} active={active} marks={marks} focus={null} resetKey={0} onTap={(ids) => setSelected(ids[0] ?? null)} />
+      <MapView map={map} active={active} marks={marks} focus={null} resetKey={0} hoverNames onTap={(ids) => setSelected(ids[0] ?? null)} />
       <footer>
         {selected
           ? <div className="about"><Flag id={selected} alt="" /><p><strong>{countryName(selected)}</strong>{mode === 'landmarks' ? `: ${landmarksIn(selected).map((l) => landmarkName(l.id)).join(', ')}` : capitalName(selected) && `, ${capitalName(selected)}`}<br />{t.status[statusOf(progress, selected)]}</p></div>
