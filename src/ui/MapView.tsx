@@ -3,6 +3,7 @@ import { select } from 'd3-selection';
 import 'd3-transition';
 import { zoom, zoomIdentity, zoomTransform, type ZoomBehavior, type ZoomTransform } from 'd3-zoom';
 import { country, GREENLAND } from '../data';
+import type { Outcome } from '../engine/round';
 import { countryName, t as text } from '../i18n';
 import { layout, type Layout, type MapId } from './geo';
 
@@ -14,7 +15,7 @@ const MAX_ZOOM = 40;
 const BACK_MS = 800;       // gliding back to the whole map
 const WORLD_RING_ZOOM = 3; // on the world map markers would cover everything before this
 
-export type Mark = 'ok' | 'bad' | 'reveal' | 'known' | 'learning' | 'unseen' | 'selected';
+export type Mark = `was-${Outcome}` | 'ok' | 'bad' | 'reveal' | 'known' | 'learning' | 'unseen' | 'selected';
 interface Props {
   map: MapId;
   /** Countries that can be tapped; others are drawn grey. */

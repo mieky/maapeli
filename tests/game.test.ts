@@ -9,7 +9,7 @@ import { landmark, landmarks } from '../src/data/landmarks';
 import { en } from '../src/i18n/en';
 import { fi } from '../src/i18n/fi';
 import { changeLang, pickLang, capitalName, countryName, landmarkFact, landmarkName } from '../src/i18n';
-import { answer, autoNext, fromMix, plan, surprise, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, target } from '../src/engine/round';
+import { answer, answered, autoNext, fromMix, plan, surprise, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, target } from '../src/engine/round';
 import { brutalOpen, brutalShown, difficult, masteryOf, parseProgress, record, statusOf } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
 import { meaning } from '../src/engine/spelling';
@@ -549,5 +549,26 @@ describe('moving to another address', () => {
     expect(await unpack(link)).toEqual(full);
     await expect(unpack('zxx')).rejects.toThrow();
     expect(merge({}, { 'maapeli.progress.find': 'rubbish', 'other.key': 'x' })).toEqual({ 'maapeli.progress.find': '{}' });
+  });
+});
+
+describe('answers on the map', () => {
+  const play = (level: 'easy' | 'hard') => {
+    let r = fromQuestions({ mode: 'find', regions: ['europe'], level }, ['FI', 'SE', 'NO', 'DK']);
+    r = next(answer(r, 'FI'));
+    r = answer(r, 'FR');
+    if (r.phase === 'retry') r = answer(r, 'SE');
+    r = answer(next(r), 'FR');
+    if (r.phase === 'retry') r = answer(r, 'FR');
+    return next(r);
+  };
+  it('stay on the easy level only', () => {
+    expect(answered(play('easy'))).toEqual({ FI: 'first', SE: 'second', NO: 'missed' });
+    expect(answered(play('hard'))).toEqual({});
+  });
+  it('a mixed round shows only what was asked on the map', () => {
+    const r = play('easy');
+    const mix = (['find', 'flags', 'find', 'find'] as const).map((mode, i) => ({ id: r.questions[i]!, mode, level: 'easy' as const }));
+    expect(answered({ ...r, mix })).toEqual({ FI: 'first', NO: 'missed' });
   });
 });

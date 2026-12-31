@@ -206,6 +206,15 @@ export function target(r: Round): string {
   return r.questions[r.index] as string;
 }
 
+/**
+ * How the countries already asked on this round went, to be shown on the map. On the easy level only:
+ * on the harder ones the map gives no such help.
+ */
+export function answered(r: Round): Record<string, Outcome> {
+  if (r.mode !== 'find' || r.level !== 'easy') return {};
+  return Object.fromEntries(r.outcomes.flatMap((o, i) => (!r.mix || r.mix[i]?.mode === 'find' ? [[r.questions[i]!, o]] : [])));
+}
+
 /** Map to show: one region, or the whole world on the hard level when several are selected. The smallest countries would not be seen on that. */
 export function mapOf(r: Round): RegionId | 'world' {
   if (r.regions.length === 1) return r.regions[0] as RegionId;

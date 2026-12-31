@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { countries, GREENLAND } from '../data';
 import { countryName, t } from '../i18n';
-import { mapOf, target, type Round } from '../engine/round';
+import { answered, mapOf, target, type Round } from '../engine/round';
 import { clue } from './geo';
 import { NextButton, RoundHeader } from './Header';
 import { MapView, type Mark } from './MapView';
@@ -25,12 +25,14 @@ export function Game({ round: r, onPick, onNext, onExit }: Props) {
     return new Set(countries.filter((c) => map === 'world' ? r.regions.includes(c.region) : c.region === map).map((c) => c.id));
   }, [map, r.phase, r.hint, r.regions]);
 
+  const before = useMemo(() => answered(r), [r]);
   const marks = useMemo(() => {
     const m: Record<string, Mark> = {};
+    for (const [id, o] of Object.entries(before)) if (active.has(id)) m[id] = `was-${o}`;
     if (lastWrong) m[lastWrong] = 'bad';
     if (outcome) m[asked] = outcome === 'missed' ? 'reveal' : 'ok';
     return m;
-  }, [lastWrong, outcome, asked]);
+  }, [before, active, lastWrong, outcome, asked]);
 
   const tap = (ids: string[]) => {
     if (r.phase === 'done') return;
