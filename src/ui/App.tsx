@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { country } from '../data';
 import type { Mode } from '../data/modes';
 import { answer, fromMix, fromQuestions, surprise, ENDLESS, isFinished, next, plan, startRound, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
@@ -30,6 +30,9 @@ export function App() {
   const [won, setWon] = useState<string[]>([]);  // trophies raised during this round
   const [opened, setOpened] = useState<Mode | null>(null);  // brutal level opened during this round
   const [page, setPage] = useState<'home' | 'progress' | 'trophies' | 'credits'>('home');
+  // Every page opens from its top, not from where the previous one was scrolled to
+  const view = !round ? page : isFinished(round) ? 'result' : 'game';
+  useLayoutEffect(() => window.scrollTo(0, 0), [view]);
   const [, redraw] = useState(0);
   const [sound, setSound] = useState(soundEnabled);
 
