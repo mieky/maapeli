@@ -1,3 +1,4 @@
+import { FAMILIAR, isNewcomer, partsShown } from '../src/engine/welcome';
 import { landmarksIn } from '../src/data/landmarks';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addPlayer, belongings, change, playing, players, removePlayer, switchTo } from '../src/engine/players';
@@ -1143,4 +1144,30 @@ describe('what is said of a round', () => {
     ['fmffm', 'good'], ['fmfmm', 'half'], ['fmmsm', 'some'], ['mmmsm', 'start'], ['m', 'goOn'], ['fmm', 'goOn'],
   ])('%s: %s', (marks, expected) => expect(of(marks)).toBe(expected));
   it('trying a harder level is brave', () => expect([of('fmmmm', 'hard'), of('mmmmm', 'hard'), of('ffmmf', 'hard')]).toEqual(['brave', 'brave', 'good']));
+});
+
+describe('a new player', () => {
+  const none = { find: {}, flags: {}, capitals: {}, landmarks: {} };
+  const one = { FI: { streak: 1, misses: 0, seen: 1 } };
+  const zero = { rounds: 0, perfect: 0, bestStreak: 0, comebacks: 0, longest: 0 };
+  it('sees more of the home page little by little', () => {
+    expect(isNewcomer(none)).toBe(true);
+    expect(partsShown(none, zero, {})).toEqual([]);
+    expect(partsShown({ ...none, find: one }, zero, {})).toEqual(['choices', 'progress']);
+    expect(partsShown({ ...none, find: one }, zero, { perfect: 1 })).toEqual(['choices', 'progress', 'trophies']);
+    expect(partsShown({ ...none, find: one, flags: one }, zero, {})).toEqual(['choices', 'progress', 'mix']);
+    expect(partsShown({ ...none, flags: one }, { ...zero, rounds: 5 }, { rounds: 1 })).toEqual(['choices', 'progress', 'trophies', 'mix']);
+    expect(partsShown(none, zero, {}, { ...defaults, regions: ['africa'] })).toEqual(['choices']);
+    expect(partsShown(none, zero, {}, { ...defaults, mode: 'flags' })).toEqual([]);
+    expect(partsShown(none, zero, { 'code.shapes': 1 })).toEqual(['trophies']);
+  });
+  it('is asked first about familiar countries, wherever and in whatever game', () => {
+    for (const mode of ['find', 'flags', 'capitals', 'landmarks'] as const) for (const region of regions) for (let n = 0; n < 10; n++) {
+      const r = startRound({ mode, level: 'easy', regions: [region], length: 5 }, {}, mulberry32(n), FAMILIAR);
+      expect(r.questions).toHaveLength(5);
+      for (const id of r.questions.slice(0, region === 'oceania' ? 4 : 5)) expect(FAMILIAR.has(id), `${mode} ${region} ${id}`).toBe(true);
+    }
+    const long = startRound({ mode: 'find', level: 'easy', regions: ['oceania'], length: ENDLESS }, {}, mulberry32(1), FAMILIAR);
+    expect(long.questions.slice(0, 4).every((id) => FAMILIAR.has(id))).toBe(true);
+  });
 });

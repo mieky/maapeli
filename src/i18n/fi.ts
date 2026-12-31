@@ -1,3 +1,4 @@
+import type { Part } from '../engine/welcome';
 import type { Verdict } from '../engine/verdict';
 import { round } from './round';
 import type { RegionId } from '../data';
@@ -116,6 +117,14 @@ export const fi = {
   change: 'Muuta',
   done: 'Valmis',
   surprise: 'Sekoita!',
+  newOnHome: 'Uutta alkusivulla',
+  firstTime: 'Aloitetaan tutuista maista.',
+  newParts: {
+    choices: ['Muuta', 'peliä mieleiseksi: maanosat, taso ja pituus.'],
+    progress: ['Osaamiseni', 'näyttää kartalla, mitkä maat jo osaat.'],
+    trophies: ['Palkinnot', 'kerää mitalisi talteen.'],
+    mix: ['Sekoita!', 'kysyy kaikista peleistä samalla kierroksella.'],
+  } as Record<Part, [string, string]>,
   play: 'Pelaa',
   endless: 'Monta!',
   endlessCount: 'monta maata',

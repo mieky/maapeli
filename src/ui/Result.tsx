@@ -3,11 +3,12 @@ import { countryName, t } from '../i18n';
 import { isLanguage, language } from '../data/hello';
 import { languageName } from '../i18n/facts';
 import type { Round } from '../engine/round';
+import type { Part } from '../engine/welcome';
 import { verdict } from '../engine/verdict';
 
-interface Props { round: Round; won: ReactNode; near?: ReactNode; onAgain: () => void; onPractise: (ids: string[]) => void; onHome: () => void }
+interface Props { round: Round; /** New on the home page. */ news: Part[]; won: ReactNode; near?: ReactNode; onAgain: () => void; onPractise: (ids: string[]) => void; onHome: () => void }
 
-export function Result({ round: r, won, near, onAgain, onPractise, onHome }: Props) {
+export function Result({ round: r, news, won, near, onAgain, onPractise, onHome }: Props) {
   const first = r.outcomes.filter((o) => o === 'first').length;
   const found = r.outcomes.filter((o) => o !== 'missed').length;
   const total = r.questions.length;
@@ -26,7 +27,9 @@ export function Result({ round: r, won, near, onAgain, onPractise, onHome }: Pro
           <ul className="names">{retry.map((id) => <li key={id}>{isLanguage(id) ? languageName(language(id).code) : countryName(id)}</li>)}</ul>
         </section>
       )}
-      {near}
+      {news.length > 0 && <p className="news"><em>{t.newOnHome}</em>{news.map((x) => <span key={x}><strong>{t.newParts[x][0]}</strong> {t.newParts[x][1]}</span>)}</p>}
+      {/* One thing to look forward to at a time */}
+      {news.length === 0 && near}
       <div className="stack">
         {worthRound && <button className="primary" onClick={() => onPractise(retry)}>{t.practiseThese}</button>}
         {!worthRound && <button className="primary" onClick={onAgain}>{t.newRound}</button>}

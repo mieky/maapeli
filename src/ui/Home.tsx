@@ -6,6 +6,7 @@ import { brutalGoal, masteryOf, statusOf, type Progress } from '../engine/progre
 import { LENGTHS } from '../engine/settings';
 import { t } from '../i18n';
 import { ENDLESS, type Level, type Settings } from '../engine/round';
+import type { Part } from '../engine/welcome';
 import { MEDALS } from '../engine/trophies';
 import { layout } from './geo';
 import { ModeSwitch } from './ModeSwitch';
@@ -67,7 +68,12 @@ const OptionsIcon = () => (
   </svg>
 );
 
+const ignore = () => {};
+
 interface Props {
+  /** What there is to see besides the games, and which of it is new. */
+  parts: Part[];
+  news: Part[];
   settings: Settings;
   onChange: (s: Settings) => void;
   /** How many different countries a round can have now. */
@@ -93,7 +99,7 @@ interface Props {
   onLang: () => void;
 }
 
-export function Home({ settings: s, onChange, available, onStart, onSurprise, progress, played, known, showBrutal, hardKnown, difficult, onDifficult, onProgress, medals, onTrophies, onCredits, sound, onSound, onLang }: Props) {
+export function Home({ parts, news, settings: s, onChange, available, onStart, onSurprise, progress, played, known, showBrutal, hardKnown, difficult, onDifficult, onProgress, medals, onTrophies, onCredits, sound, onSound, onLang }: Props) {
   const all = s.regions.length === regions.length;
   const toggle = (id: RegionId) => {
     const has = s.regions.includes(id);
@@ -132,7 +138,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
   const act = useRef(toggle);
   act.current = toggle;
   const [onToggle] = useState(() => (id: RegionId) => act.current(id));  // always the same, or memo would not help
-  const world = <WorldPicker {...map} onToggle={onToggle} />;
+  const world = <WorldPicker {...map} onToggle={parts.includes('choices') ? onToggle : ignore} />;
   const chips = (
     <div className="chips" role="group" aria-label={t.where}>
       <button className="all" aria-pressed={all} onClick={() => onChange({ ...s, regions: all ? ['europe'] : regions })}>{t.world}</button>
@@ -165,10 +171,12 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
       </div>
     </section>
   );
+  const has = (x: Part) => parts.includes(x);
+  const arriving = (x: Part) => (news.includes(x) ? ' arriving' : '');
   const start = (
     <div className="start">
       <button className="primary" onClick={onStart}>{t.play}<small>{s.length === ENDLESS ? t.endlessCount : t.count(n)}</small></button>
-      <button className="secondary" onClick={onSurprise}>{t.surprise}<small>{s.length === ENDLESS ? t.endlessCount : t.count(s.length)}</small></button>
+      {has('mix') && <button className={`secondary${arriving('mix')}`} onClick={onSurprise}>{t.surprise}<small>{s.length === ENDLESS ? t.endlessCount : t.count(s.length)}</small></button>}
     </div>
   );
   // Each picture shows how things are now; its label tells what a tap does
@@ -197,10 +205,10 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
 
       <ModeSwitch value={s.mode} onPick={(mode) => onChange({ ...s, mode })} />
 
-      {narrow ? (
+      {!has('choices') ? <><section className="where">{world}</section><p className="first-time">{t.firstTime}</p></> : narrow ? (
         <>
           <section className="where">{world}</section>
-          <button className="summary" aria-haspopup="dialog" onClick={() => setChanging(true)}>
+          <button className={`summary${arriving('choices')}`} aria-haspopup="dialog" onClick={() => setChanging(true)}>
             <strong>{all ? t.world : s.regions.map((r) => t.regions[r]).join(', ')}</strong>
             <span>{levels.find((l) => l.id === s.level)!.name}, {s.length === ENDLESS ? t.endlessCount : t.count(n)}</span>
             <em>{t.change}</em>
@@ -213,17 +221,17 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
 
       {wide && start}
 
-      <section className="mine">
-        <button onClick={onProgress}>
+      {has('progress') || has('trophies') ? <section className={`mine${has('progress') && has('trophies') ? '' : ' one'}`}>
+        {has('progress') && <button className={arriving('progress')} onClick={onProgress}>
           <strong>{t.myProgress}</strong>
           <span>{t.countriesOf(known, total)}</span>
           <progress value={known} max={total} aria-hidden="true" />
-        </button>
-        <button onClick={onTrophies}>
+        </button>}
+        {has('trophies') && <button className={arriving('trophies')} onClick={onTrophies}>
           <strong>{t.trophies}</strong>
           <span>{t.medals(medals, MEDALS)}</span>
           <progress value={medals} max={MEDALS} aria-hidden="true" />
-        </button>
+        </button>}
         {/* On a phone it is on the progress page only */}
         {difficult > 0 && !narrow && (
           <button className="train" onClick={onDifficult}>
@@ -231,7 +239,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
             <span>{t.hardWaiting(difficult)}</span>
           </button>
         )}
-      </section>
+      </section> : null}
 
       {!wide && start}
     </main>

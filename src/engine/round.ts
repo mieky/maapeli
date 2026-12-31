@@ -86,10 +86,13 @@ export function plan(s: Pick<Settings, 'mode' | 'regions' | 'level' | 'small'>, 
   return out;
 }
 
-export function startRound(s: Settings, progress: Progress = {}, rng: Rng = Math.random): Round {
-  const planned = plan(s, progress, rng);
+/** The countries in `first` are asked before others, if there are any. */
+export function startRound(s: Settings, progress: Progress = {}, rng: Rng = Math.random, first?: Set<string>): Round {
+  const inTurn = plan(s, progress, rng);
+  const planned = first ? [...inTurn.filter((id) => first.has(id)), ...inTurn.filter((id) => !first.has(id))] : inTurn;
   if (s.length === ENDLESS) return prepare(topUp({ ...fromQuestions(s, planned, rng), endless: true }, rng), rng);
-  return fromQuestions(s, shuffle(planned.slice(0, s.length), rng), rng);
+  const asked = planned.slice(0, s.length);
+  return fromQuestions(s, first ? asked : shuffle(asked, rng), rng);
 }
 
 export function fromQuestions(s: Pick<Settings, 'mode' | 'regions' | 'level' | 'small'>, questions: string[], rng: Rng = Math.random): Round {

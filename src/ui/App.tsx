@@ -8,6 +8,7 @@ import { loadSeen, nowSeen, saveSeen } from '../engine/seen';
 import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, trophies, valueOf, type Everything, type Stats, type Trophy } from '../engine/trophies';
 import { goalOf, goalRound, nearest } from '../engine/goals';
 import { codeInLink, isOpen, loadSpecials, openedWith, saveSpecial, specialFrom, specialRound, specials, withOpened, type SpecialId } from '../engine/specials';
+import { FAMILIAR, isNewcomer, partsShown } from '../engine/welcome';
 import { shuffle } from '../engine/shuffle';
 import { changeLang, t } from '../i18n';
 import { Credits } from './Credits';
@@ -35,6 +36,11 @@ export function App() {
   const [won, setWon] = useState<string[]>([]);  // trophies raised during this round
   const [opened, setOpened] = useState<(Mode | SpecialId)[]>([]);  // opened during this round: the brutal level of a game, or a special game
   const [page, setPage] = useState<'home' | 'progress' | 'trophies' | 'credits'>('home');
+  // The home page grows as the player gets going. What was not there before the round is told about after it
+  const parts = partsShown(progress, stats, earned, settings);
+  const [had, setHad] = useState(parts);
+  const news = parts.filter((x) => !had.includes(x));
+  const openPage = (to: typeof page) => { setHad(parts); setPage(to); };
   // Every page opens from its top, not from where the previous one was scrolled to
   const view = !round ? page : isFinished(round) ? 'result' : 'game';
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [view]);  // braces: in Chromium scrollTo returns a promise, which React would call as a clean-up
@@ -74,7 +80,7 @@ export function App() {
     return () => { document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('click', onClick, true); };
   }, []);
 
-  const begin = (r: Round) => { setWon([]); setOpened([]); setPage('home'); setRound(startWith(r, seen)); };
+  const begin = (r: Round) => { setWon([]); setOpened([]); setHad(parts); setPage('home'); setRound(startWith(r, seen)); };
   /** Saves the new numbers and returns everything won during this round so far. */
   const updateTrophies = (p: Everything, s: Stats): string[] => {
     const now = award(earned, p, s);
@@ -187,6 +193,8 @@ export function App() {
     const left = goalOf(x, everything, stats, earned)?.left ?? 1;
     return (earned[x.id] ?? 0) >= r.goal.tier ? t.goalReached(r.goal.tier) : t.goalShort(r.goal.tier, left);
   };
+  /** The very first round starts from countries that most know: a beginning should feel like one can do this. */
+  const play = () => begin(startRound(settings, progress[settings.mode], Math.random, settings.level === 'easy' && isNewcomer(progress) ? FAMILIAR : undefined));
   const surpriseMe = () => {
     begin(surprise(progress, levelOf, settings.length, settings.regions));
   };
@@ -221,11 +229,13 @@ export function App() {
   if (!round) {
     return (
       <Home
+        parts={parts}
+        news={news}
         settings={settings}
         onChange={change}
         available={plan(settings, progress[settings.mode]).length}
         onSurprise={surpriseMe}
-        onStart={() => begin(startRound(settings, progress[settings.mode]))}
+        onStart={play}
         progress={progress[settings.mode]}
         played={Object.values(progress).some((p) => Object.keys(p).length > 0)}
         known={countCountries(progress[settings.mode], settings.mode, 'known')}
@@ -233,10 +243,10 @@ export function App() {
         hardKnown={hardCount(progress[settings.mode])}
         difficult={hardOnes.length}
         onDifficult={practiseHardOnes}
-        onProgress={() => setPage('progress')}
+        onProgress={() => openPage('progress')}
         medals={medalCount(earned)}
-        onCredits={() => setPage('credits')}
-        onTrophies={() => setPage('trophies')}
+        onCredits={() => openPage('credits')}
+        onTrophies={() => openPage('trophies')}
         onLang={() => { changeLang(t.otherLang.id); redraw((n) => n + 1); }}
         sound={sound}
         onSound={() => { setSoundEnabled(!sound); setSound(!sound); if (!sound) playTap(); }}
@@ -248,11 +258,12 @@ export function App() {
     return (
       <Result
         round={round}
+        news={news}
         won={<>{opened.map((o) => (o === 'small' || o === 'neighbours' || o === 'shapes' || o === 'bigger' || o === 'hello' || o === 'states'
           ? <SpecialOpened key={o} id={o} onPlay={() => playSpecial(o)} />
           : <h2 key={o} className="opened">{t.brutalOpened(t.modes[o])}</h2>))}<NewTrophies ids={won} earned={earned} valueIn={(x) => valueOf(x, everything, stats, earned)} onAim={aim} /></>}
         near={near && <NearTrophy goal={near} onAim={aim} />}
-        onAgain={round.special ? () => playSpecial(round.special!) : round.mix && round.small ? () => playSpecial('small') : round.mix ? surpriseMe : () => begin(startRound(settings, progress[settings.mode]))}
+        onAgain={round.special ? () => playSpecial(round.special!) : round.mix && round.small ? () => playSpecial('small') : round.mix ? surpriseMe : play}
         onPractise={(ids) => (round.special ? begin(specialFrom(round.special, shuffle(ids), settings.level)) : round.mix ? begin({ ...fromMix(shuffle(round.mix.filter((q, i, all) => ids.includes(q.id) && all.findIndex((x) => x.id === q.id && x.mode === q.mode) === i)), round.regions), small: round.small ?? false }) : practise(round.mode, ids))}
         onHome={() => setRound(null)}
       />

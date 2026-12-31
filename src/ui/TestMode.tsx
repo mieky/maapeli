@@ -36,7 +36,7 @@ export function TestMode() {
   if (scene) {
     return (
       <Result
-        key={run} round={played(scene.outcomes)}
+        key={run} news={[]} round={played(scene.outcomes)}
         won={<>{scene.opened && <h2>{scene.opened}</h2>}<NewTrophies ids={scene.ids} earned={Object.fromEntries(trophies.map((x) => [x.id, x.kind === 'platinum' ? scene.tier : Math.min(scene.tier, 3) as Tier]))} valueIn={(x) => x.goals[Math.min(scene.tier, x.goals.length) - 1] ?? 0} /></>}
         onAgain={() => show(scene)} onPractise={() => show(scene)} onHome={() => setScene(null)}
       />
