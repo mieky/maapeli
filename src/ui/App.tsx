@@ -5,7 +5,7 @@ import { answer, fromMix, fromQuestions, surprise, ENDLESS, isFinished, next, pl
 import { loadSettings, saveSettings } from '../engine/settings';
 import { brutalOpen, countCountries, hardCount, difficult, loadAll, record, saveProgress, statusOf, type AllProgress } from '../engine/progress';
 import { loadSeen, saveSeen } from '../engine/seen';
-import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, type Stats } from '../engine/trophies';
+import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, valueOf, type Stats } from '../engine/trophies';
 import { shuffle } from '../engine/shuffle';
 import { changeLang, t } from '../i18n';
 import { Credits } from './Credits';
@@ -158,7 +158,7 @@ export function App() {
     return (
       <Result
         round={round}
-        won={<>{opened && <h2 className="opened">{t.brutalOpened(t.modes[opened])}</h2>}<NewTrophies ids={won} earned={earned} /></>}
+        won={<>{opened && <h2 className="opened">{t.brutalOpened(t.modes[opened])}</h2>}<NewTrophies ids={won} earned={earned} valueIn={(x) => valueOf(x, progress, stats)} /></>}
         onAgain={round.mix ? surpriseMe : () => begin(startRound(settings, progress[settings.mode]))}
         onPractise={(ids) => (round.mix ? begin(fromMix(shuffle(round.mix.filter((q, i, all) => ids.includes(q.id) && all.findIndex((x) => x.id === q.id && x.mode === q.mode) === i)), round.regions)) : practise(round.mode, ids))}
         onHome={() => setRound(null)}

@@ -301,7 +301,7 @@ h1, h2, .primary { font-family: var(--display); }
 .home.trophies h1 { font-size: clamp(1.5rem, 5.5vw, 2.4rem); }
 .home.trophies h2 { font-size: 1.3rem; margin-bottom: 14px; }
 .trophies ul, .won ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 22px 12px; }
-.trophies li, .won li { display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.2; }
+.trophies li > button, .won li > button { width: 100%; height: 100%; padding: 6px 2px; border: 0; border-radius: 16px; background: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; line-height: 1.2; }
 .trophies li strong, .won li strong { margin-top: 8px; font-size: .98rem; }
 .trophies li span { margin-top: 3px; font-size: .85rem; }
 .trophies li small, .won li small { margin-top: 4px; font-size: .85rem; color: var(--muted); }
@@ -550,3 +550,28 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* The same height and edge as the yellow button next to it */
 #root .start button.secondary:not(:active) { box-shadow: 0 4px 0 var(--ink), 0 9px 16px -5px rgba(0, 0, 0, .3); }
 #root .start button.secondary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+
+/* A trophy up close. A sheet on phones, a card in the middle elsewhere */
+.trophy .sheet-body { justify-items: center; text-align: center; gap: 14px; }
+.trophy .coin { width: 168px; height: 168px; }
+.home .trophy h2 { margin: 0; font-size: 1.6rem; line-height: 1.15; }
+.trophy .muted { color: var(--muted); font-size: .92rem; }
+.trophy .got { font-weight: 700; font-size: 1.15rem; }
+.trophy p { max-width: 36ch; text-wrap: balance; }
+.goals { list-style: none; margin: 0; padding: 4px 16px; width: 100%; max-width: 360px; border-radius: 16px; background: var(--paper); text-align: left; }
+.goals li { display: grid; grid-template-columns: 26px auto 1fr; align-items: center; gap: 10px; padding: 9px 0; }
+.goals li + li { border-top: 1px solid var(--line); }
+.home .goals :is(strong, span) { margin: 0; }
+.home .goals span { text-align: right; color: var(--muted); font-size: .95rem; }
+.goals i { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--rim); display: grid; place-items: center; font: 800 .8rem/1 system-ui, sans-serif; color: #2b1c08; }
+.goals .won-tier i { background: var(--face); }
+.to-next { width: 100%; max-width: 360px; display: grid; justify-items: center; gap: 8px; }
+.to-next progress { appearance: none; -webkit-appearance: none; width: 100%; height: 10px; border: 0; border-radius: 5px; overflow: hidden; background: var(--line); }
+.to-next progress::-webkit-progress-bar { background: var(--line); }
+.to-next progress::-webkit-progress-value { background: var(--known); }
+.to-next progress::-moz-progress-bar { background: var(--known); }
+.trophy .secondary { width: 100%; max-width: 360px; }
+:root[data-theme=dark] .sheet.trophy { background: #16303f; }
+@media (min-width: 561px) { .sheet.trophy { width: 440px; margin: auto; border-radius: 24px; } }
+@media (max-height: 760px) { .trophy .coin { width: 120px; height: 120px; } .trophy .sheet-body { gap: 10px; } .goals li { padding: 6px 0; } }
+@media (hover: hover) and (pointer: fine) { :is(.trophies, .won) li > button:hover { background-color: color-mix(in srgb, var(--ink) 7%, transparent); } }

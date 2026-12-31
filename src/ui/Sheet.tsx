@@ -1,8 +1,10 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { t } from '../i18n';
 
+interface Props { label: string; closeText?: string; className?: string; onClose: () => void; children: ReactNode }
+
 /** A panel from the bottom edge. Closed with its button, Esc or a tap outside it. */
-export function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
+export function Sheet({ label, closeText = t.done, className = '', onClose, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const d = ref.current!;
@@ -10,10 +12,10 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
     d.focus();  // otherwise the first button inside gets the focus ring
   }, []);
   return (
-    <dialog className="sheet" aria-label={label} tabIndex={-1} ref={ref} onClose={onClose} onClick={(e) => { if (e.target === ref.current) ref.current.close(); }}>
+    <dialog className={`sheet ${className}`} aria-label={label} tabIndex={-1} ref={ref} onClose={onClose} onClick={(e) => { if (e.target === ref.current) ref.current.close(); }}>
       <div className="sheet-body">
         {children}
-        <button className="secondary" onClick={() => ref.current!.close()}>{t.done}</button>
+        <button className="secondary" onClick={() => ref.current!.close()}>{closeText}</button>
       </div>
     </dialog>
   );
