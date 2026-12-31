@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { chime } from '../src/ui/sound';
 import { countries, regions } from '../src/data';
 import fs from 'node:fs';
 import { askable, identical, lookalikes, modes, NO_CAPITAL } from '../src/data/modes';
@@ -386,5 +387,19 @@ describe('moving on by itself', () => {
     expect(autoNext(done('flags', 'easy', 'SE'))).toBeNull();
     expect(autoNext(done('capitals', 'brutal', 'FI'))).toBeNull();
     expect(autoNext(done('find', 'brutal', 'FI'))).toBe(2000);
+  });
+});
+
+describe('chime', () => {
+  it('climbs through every scale and keeps growing on a long streak', () => {
+    for (let n = 1; n <= 80; n++) {
+      const [now, later] = [chime(n), chime(n + 1)];
+      if (now.top) expect(later.notes.length).toBeGreaterThanOrEqual(now.notes.length);
+      else expect(later.notes[0]).toBeGreaterThan(now.notes[0]!);
+      expect(later.notes).not.toEqual(now.notes);
+      expect(Math.max(...now.notes)).toBeLessThan(4000);
+    }
+    expect([8, 16, 24].every((n) => chime(n).top)).toBe(true);
+    expect([1, 9, 17].map((n) => chime(n).notes.length)).toEqual([2, 3, 4]);
   });
 });

@@ -101,15 +101,32 @@ if (typeof document !== 'undefined') {
   });
 }
 
-const streakShift = (streak: number) => Math.pow(2, Math.min(Math.max(streak - 1, 0), 7) / 12);
+const SCALE = [0, 2, 4, 5, 7, 9, 11, 12];  // major scale, semitones
+const BASES = [784, 587, 659, 740];         // G5, then D5, E5, F#5: lower, as the chord grows upwards
+const CHORD = [0, 7, 12, 16];
 
-/** Chime for a correct answer; the pitch rises with the streak (max +7 semitones). */
+/**
+ * Notes for the nth right answer in a row. They climb a scale of eight steps. After the top a new
+ * scale begins, one note richer each time, so that a long streak keeps growing without getting shrill.
+ */
+export function chime(streak: number): { notes: number[]; top: boolean } {
+  const n = Math.max(streak, 1) - 1;
+  const step = n % SCALE.length;
+  const round = Math.floor(n / SCALE.length);
+  // Beyond the last base the bases go around, but the chord stays full
+  const base = BASES[round < BASES.length ? round : 1 + ((round - 1) % (BASES.length - 1))]!;
+  const notes = CHORD.slice(0, 2 + round).map((c) => base * 2 ** ((SCALE[step]! + c) / 12));
+  return { notes, top: step === SCALE.length - 1 };
+}
+
+/** Chime for a correct answer; it climbs with the streak. */
 export function playCorrect(streak: number): void {
-  const shift = streakShift(streak);
+  const { notes, top } = chime(streak);
   play((ac, t) => {
-  tone(ac, 784 * shift, t, 0.18);          // G5
-  tone(ac, 1175 * shift, t + 0.08, 0.35);  // D6
-  tone(ac, 2350 * shift, t + 0.08, 0.25, 0.04, 'triangle'); // sparkle
+    notes.forEach((f, i) => tone(ac, f, t + i * 0.08, i === notes.length - 1 ? 0.35 : 0.18, i < 2 ? 0.18 : 0.12));
+    tone(ac, notes[1]! * 2, t + 0.08, 0.25, 0.04, 'triangle');  // sparkle
+    // The top of a scale: a little run that says "next level"
+    if (top) [12, 16, 19, 24].forEach((c, i) => tone(ac, 523 * 2 ** (c / 12), t + 0.3 + i * 0.06, i === 3 ? 0.4 : 0.12, 0.09, 'triangle'));
   });
 }
 
