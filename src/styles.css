@@ -547,3 +547,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* The number of countries applies to the mix too, so it says so */
 .start .secondary { padding-block: 6px; line-height: 1.2; }
 .start small { display: block; margin-top: 1px; color: var(--muted); font-size: .8rem; font-weight: 600; white-space: nowrap; }
+/* The same height and edge as the yellow button next to it */
+#root .start button.secondary:not(:active) { box-shadow: 0 4px 0 var(--ink), 0 9px 16px -5px rgba(0, 0, 0, .3); }
+#root .start button.secondary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }

@@ -105,7 +105,7 @@ export function App() {
   const surpriseMe = () => {
     // Brutal only in the games where it is open
     const levelOf = (m: Mode) => (settings.level === 'brutal' && !brutalOpen(progress[m], m) ? 'hard' : settings.level);
-    begin(surprise(progress, levelOf, settings.length));
+    begin(surprise(progress, levelOf, settings.length, settings.regions));
   };
   const hardOnes = difficult(progress[settings.mode]);
   const practiseHardOnes = () => practise(settings.mode, hardOnes.slice(0, settings.length === ENDLESS ? 15 : settings.length));
@@ -160,7 +160,7 @@ export function App() {
         round={round}
         won={<>{opened && <h2 className="opened">{t.brutalOpened(t.modes[opened])}</h2>}<NewTrophies ids={won} earned={earned} /></>}
         onAgain={round.mix ? surpriseMe : () => begin(startRound(settings, progress[settings.mode]))}
-        onPractise={(ids) => (round.mix ? begin(fromMix(shuffle(round.mix.filter((q, i, all) => ids.includes(q.id) && all.findIndex((x) => x.id === q.id && x.mode === q.mode) === i)))) : practise(round.mode, ids))}
+        onPractise={(ids) => (round.mix ? begin(fromMix(shuffle(round.mix.filter((q, i, all) => ids.includes(q.id) && all.findIndex((x) => x.id === q.id && x.mode === q.mode) === i)), round.regions)) : practise(round.mode, ids))}
         onHome={() => setRound(null)}
       />
     );

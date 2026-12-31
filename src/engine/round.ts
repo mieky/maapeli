@@ -86,27 +86,34 @@ export function fromQuestions(s: Pick<Settings, 'mode' | 'regions' | 'level'>, q
 /** An endless mix is planned this far ahead; after that it goes back to the longest unasked. */
 const LONG_MIX = 150;
 
-/** "Surprise me": all games mixed, from the whole world, each country at most once unless the round is endless. */
-export function surprise(progress: Record<Mode, Progress>, levelOf: (m: Mode) => Level, wanted: number, rng: Rng = Math.random): Round {
+/**
+ * "Mix it up": all games mixed, from the chosen continents. Each country comes once, and again in
+ * another game only when there are too few of them. A small continent may give fewer questions than wanted.
+ */
+export function surprise(progress: Record<Mode, Progress>, levelOf: (m: Mode) => Level, wanted: number, where: RegionId[] = regions, rng: Rng = Math.random): Round {
   const length = wanted === ENDLESS ? LONG_MIX : wanted;
-  // Every game gets an equal share, in random order but never three times in a row
-  const order: Mode[] = [];
-  while (order.length < length) order.push(...shuffle(modes, rng));
-  const plans = Object.fromEntries(modes.map((m) => [m, plan({ mode: m, regions, level: levelOf(m) }, progress[m], rng)])) as Record<Mode, string[]>;
+  const plans = Object.fromEntries(modes.map((m) => [m, plan({ mode: m, regions: where, level: levelOf(m) }, progress[m], rng)])) as Record<Mode, string[]>;
   const used = new Set<string>();
   const mix: Mixed[] = [];
-  for (const mode of order.slice(0, length)) {
-    const id = plans[mode].find((x) => !used.has(x));
-    if (!id) continue;
-    used.add(id);
-    mix.push({ id, mode, level: levelOf(mode) });
+  let before = -1;
+  while (mix.length < length && mix.length > before) {
+    before = mix.length;
+    // Every game gets an equal share, in random order but never three times in a row
+    for (const mode of shuffle(modes, rng)) {
+      const left = plans[mode];
+      const id = left.find((x) => !used.has(x)) ?? left.find((x) => x !== mix[mix.length - 1]?.id) ?? left[0];
+      if (!id || mix.length === length) continue;
+      left.splice(left.indexOf(id), 1);
+      used.add(id);
+      mix.push({ id, mode, level: levelOf(mode) });
+    }
   }
-  return { ...fromMix(mix, rng), endless: wanted === ENDLESS };
+  return { ...fromMix(mix, where, rng), endless: wanted === ENDLESS };
 }
 
-export function fromMix(mix: Mixed[], rng: Rng = Math.random): Round {
+export function fromMix(mix: Mixed[], where: RegionId[] = regions, rng: Rng = Math.random): Round {
   const first = mix[0] as Mixed;
-  return { ...fromQuestions({ mode: first.mode, level: first.level, regions }, mix.map((x) => x.id), rng), mix };
+  return { ...fromQuestions({ mode: first.mode, level: first.level, regions: where }, mix.map((x) => x.id), rng), mix };
 }
 
 const OPTIONS: Record<Level, number> = { easy: 3, hard: 6, brutal: 0 };

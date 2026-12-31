@@ -292,7 +292,7 @@ describe('surprise round', () => {
     for (let seed = 1; seed <= 20; seed++) {
       const rng = mulberry32(seed);
       const none = Object.fromEntries(modes.map((m) => [m, {}])) as Record<(typeof modes)[number], {}>;
-      let r = surprise(none, (m) => (m === 'flags' ? 'hard' : 'easy'), 20, rng);
+      let r = surprise(none, (m) => (m === 'flags' ? 'hard' : 'easy'), 20, regions, rng);
       expect(new Set(r.questions).size).toBe(20);
       const seen: Record<string, number> = {};
       while (!isFinished(r)) {
@@ -308,10 +308,28 @@ describe('surprise round', () => {
     }
     expect(fromMix([{ id: 'FI', mode: 'capitals', level: 'easy' }]).options).toContain('FI');
   });
+  it('stays on the chosen continents, and only a small one repeats a country, in another game', () => {
+    const none = Object.fromEntries(modes.map((m) => [m, {}])) as Record<(typeof modes)[number], {}>;
+    for (const where of [['oceania'], ['europe'], ['africa', 'south-america']] as const) {
+      for (const level of ['easy', 'hard'] as const) {
+        for (let seed = 1; seed <= 10; seed++) {
+          const r = surprise(none, () => level, 15, [...where], mulberry32(seed));
+          expect(r.questions.every((id) => (where as readonly string[]).includes(countries.find((c) => c.id === id)!.region))).toBe(true);
+          expect(new Set(r.mix!.map((q) => q.id + q.mode)).size).toBe(r.mix!.length);
+          if (where[0] !== 'oceania') expect(new Set(r.questions).size).toBe(15);
+          else if (level === 'hard') expect(r.questions).toHaveLength(15);
+          else expect(r.questions.length).toBeGreaterThanOrEqual(5);
+          let e = surprise(none, () => level, ENDLESS, [...where], mulberry32(seed));
+          for (let i = 0; i < 60; i++) e = next(answer(e, target(e)));
+          expect(isFinished(e)).toBe(false);
+        }
+      }
+    }
+  });
   it('goes on without end, brings misses back soon and stops when asked', () => {
     const none = Object.fromEntries(modes.map((m) => [m, {}])) as Record<(typeof modes)[number], {}>;
     const rng = mulberry32(3);
-    let r = surprise(none, () => 'hard', ENDLESS, rng);
+    let r = surprise(none, () => 'hard', ENDLESS, regions, rng);
     for (let i = 0; i < 400; i++) {
       expect(isFinished(r)).toBe(false);
       expect(r.mode).toBe(r.mix![r.index]!.mode);
