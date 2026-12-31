@@ -111,6 +111,9 @@ describe('round', () => {
   it('broken settings fall back to defaults', () => {
     expect(parseSettings({ mode: 'y', regions: ['x'], length: 3 })).toEqual(defaults);
   });
+  it('lengths no longer offered become the nearest one', () => {
+    expect([5, 10, 15, 20, ENDLESS].map((length) => parseSettings({ length }).length)).toEqual([5, 15, 15, 15, ENDLESS]);
+  });
 });
 
 describe('clue', () => {
@@ -304,6 +307,25 @@ describe('surprise round', () => {
       expect(r.outcomes).toHaveLength(20);
     }
     expect(fromMix([{ id: 'FI', mode: 'capitals', level: 'easy' }]).options).toContain('FI');
+  });
+  it('goes on without end, brings misses back soon and stops when asked', () => {
+    const none = Object.fromEntries(modes.map((m) => [m, {}])) as Record<(typeof modes)[number], {}>;
+    const rng = mulberry32(3);
+    let r = surprise(none, () => 'hard', ENDLESS, rng);
+    for (let i = 0; i < 400; i++) {
+      expect(isFinished(r)).toBe(false);
+      expect(r.mode).toBe(r.mix![r.index]!.mode);
+      expect(target(r)).toBe(r.mix![r.index]!.id);
+      const id = target(r);
+      const wrong = i % 7 === 0;
+      r = answer(r, wrong ? '' : id, rng);
+      if (wrong) expect(r.questions.slice(r.index + 1, r.index + 6)).toContain(id);
+      expect(r.questions[r.index + 1]).not.toBe(id);
+      r = next(r, rng);
+    }
+    const end = stop(r);
+    expect(isFinished(end)).toBe(true);
+    expect([end.questions.length, end.mix!.length, end.outcomes.length]).toEqual([400, 400, 400]);
   });
 });
 

@@ -83,8 +83,12 @@ export function fromQuestions(s: Pick<Settings, 'mode' | 'regions' | 'level'>, q
   return prepare({ mode: s.mode, level: s.level, regions: s.regions, endless: false, questions, outcomes: [], index: 0, phase: 'ask', hint: [], wrong: [], options: [], landmark: '', reverse: false }, rng);
 }
 
-/** "Surprise me": all games mixed, from the whole world, each country at most once. */
-export function surprise(progress: Record<Mode, Progress>, levelOf: (m: Mode) => Level, length: number, rng: Rng = Math.random): Round {
+/** An endless mix is planned this far ahead; after that it goes back to the longest unasked. */
+const LONG_MIX = 150;
+
+/** "Surprise me": all games mixed, from the whole world, each country at most once unless the round is endless. */
+export function surprise(progress: Record<Mode, Progress>, levelOf: (m: Mode) => Level, wanted: number, rng: Rng = Math.random): Round {
+  const length = wanted === ENDLESS ? LONG_MIX : wanted;
   // Every game gets an equal share, in random order but never three times in a row
   const order: Mode[] = [];
   while (order.length < length) order.push(...shuffle(modes, rng));
@@ -97,7 +101,7 @@ export function surprise(progress: Record<Mode, Progress>, levelOf: (m: Mode) =>
     used.add(id);
     mix.push({ id, mode, level: levelOf(mode) });
   }
-  return fromMix(mix, rng);
+  return { ...fromMix(mix, rng), endless: wanted === ENDLESS };
 }
 
 export function fromMix(mix: Mixed[], rng: Rng = Math.random): Round {
@@ -152,6 +156,7 @@ const optionLevel = (r: Round, id: string): Level => (country(id).easy ? r.level
 function finish(r: Round, outcome: Outcome, rng: Rng): Round {
   const done: Round = { ...r, phase: 'done', outcomes: [...r.outcomes, outcome] };
   if (!r.endless) return done;
+  if (r.mix) return requeue(done, r.mix, outcome);
   const full = topUp(done, rng);
   const id = target(r);
   const at = r.index + 1 + REPEAT_AFTER;
@@ -159,10 +164,25 @@ function finish(r: Round, outcome: Outcome, rng: Rng): Round {
   return { ...full, questions: [...full.questions.slice(0, at), id, ...full.questions.slice(at)] };
 }
 
+/** The same for a mixed round, where a question is a country in one of the games. */
+function requeue(r: Round, asked: Mixed[], outcome: Outcome): Round {
+  const mix = [...asked];
+  const now = mix[r.index] as Mixed;
+  const same = (a: Mixed) => (b: Mixed) => a.id === b.id && a.mode === b.mode;
+  const at = r.index + 1 + REPEAT_AFTER;
+  while (mix.length <= at) {
+    const oldest = mix.find((x, i) => i < r.index && !mix.slice(i + 1).some(same(x)));
+    if (!oldest) break;
+    mix.push(oldest);
+  }
+  if (outcome !== 'first' && !mix.slice(r.index + 1, at + 1).some(same(now))) mix.splice(at, 0, now);
+  return { ...r, mix, questions: mix.map((x) => x.id) };
+}
+
 /** Ends the round here: only the answered questions remain. */
 export function stop(r: Round): Round {
   const n = r.outcomes.length;
-  return { ...r, questions: r.questions.slice(0, n), index: n };
+  return { ...r, questions: r.questions.slice(0, n), ...(r.mix ? { mix: r.mix.slice(0, n) } : {}), index: n };
 }
 
 /** Countries found in a row, up to the latest answer. */

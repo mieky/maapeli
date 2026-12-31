@@ -141,7 +141,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
   const start = (
     <div className="start">
       <button className="primary" onClick={onStart}>{s.length === ENDLESS ? t.playEndless : t.play(n)}</button>
-      <button className="secondary" onClick={onSurprise}>{t.surprise}</button>
+      <button className="secondary" onClick={onSurprise}>{t.surprise}<small>{s.length === ENDLESS ? t.endlessCount : t.count(s.length)}</small></button>
     </div>
   );
   return (
@@ -162,7 +162,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
           <section className="where">{world}</section>
           <button className="summary" aria-haspopup="dialog" onClick={() => setChanging(true)}>
             <strong>{all ? t.world : s.regions.map((r) => t.regions[r]).join(', ')}</strong>
-            <span>{levels.find((l) => l.id === s.level)!.name}, {s.length === ENDLESS ? t.endless.toLowerCase() : t.count(n)}</span>
+            <span>{levels.find((l) => l.id === s.level)!.name}, {s.length === ENDLESS ? t.endlessCount : t.count(n)}</span>
             <em>{t.change}</em>
           </button>
           {changing && <Sheet label={t.change} onClose={() => setChanging(false)}><section className="where">{world}{chips}</section>{choices}</Sheet>}

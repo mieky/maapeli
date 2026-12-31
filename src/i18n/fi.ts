@@ -37,7 +37,7 @@ const feats: Record<Feat, { name: string; text: string }> = {
   perfect: { name: 'Virheetön', text: 'Kaikki oikein ensimmäisellä' },
   bestStreak: { name: 'Putki päällä', text: 'Oikeita vastauksia peräkkäin' },
   comebacks: { name: 'Sisukas', text: 'Opi maa, joka meni väärin' },
-  longest: { name: 'Kestävyys', text: 'Vastauksia loputtomassa pelissä' },
+  longest: { name: 'Kestävyys', text: 'Vastaa moneen yhdessä Monta!-pelissä' },
   known: { name: 'Maailman tuntija', text: 'Osaa maita kaikissa peleissä' },
 };
 
@@ -102,8 +102,9 @@ export const fi = {
   done: 'Valmis',
   surprise: 'Sekoita!',
   play: (n: number) => `Pelaa: ${n} maata`,
-  playEndless: 'Pelaa',
-  endless: 'Loputon',
+  playEndless: 'Pelaa: monta maata!',
+  endless: 'Monta!',
+  endlessCount: 'monta maata',
   tally: (found: number, streak: number) => `Oikein ${found}${streak >= 3 ? ` · ${streak} putkeen!` : ''}`,
   version: 'versio',
   quit: 'Lopeta',

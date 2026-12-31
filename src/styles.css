@@ -543,3 +543,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 #root .world .medal3:not(.rest) { fill: url(#metal3); }
 .world .rest.is-known { fill: color-mix(in srgb, var(--rest), var(--line) 55%); }
 @media (max-width: 800px) { .about .hint { display: none; } }
+
+/* The number of countries applies to the mix too, so it says so */
+.start .secondary { padding-block: 6px; line-height: 1.2; }
+.start small { display: block; margin-top: 1px; color: var(--muted); font-size: .8rem; font-weight: 600; white-space: nowrap; }

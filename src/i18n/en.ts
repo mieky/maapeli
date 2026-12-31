@@ -29,7 +29,7 @@ const feats: Record<Feat, { name: string; text: string }> = {
   perfect: { name: 'Flawless', text: 'All right on the first try' },
   bestStreak: { name: 'On a roll', text: 'Right answers in a row' },
   comebacks: { name: 'Never give up', text: 'Learn a country you missed' },
-  longest: { name: 'Stamina', text: 'Answers in one endless game' },
+  longest: { name: 'Stamina', text: 'Answers in one Lots! game' },
   known: { name: 'World expert', text: 'Know countries in every game' },
 };
 
@@ -88,8 +88,9 @@ export const en: Strings = {
   done: 'Done',
   surprise: 'Mix it up!',
   play: (n) => `Play: ${n} ${n === 1 ? 'country' : 'countries'}`,
-  playEndless: 'Play',
-  endless: 'Endless',
+  playEndless: 'Play: lots of countries!',
+  endless: 'Lots!',
+  endlessCount: 'lots of countries',
   tally: (found, streak) => `${found} right${streak >= 3 ? ` · ${streak} in a row!` : ''}`,
   version: 'version',
   quit: 'Quit',

@@ -18,8 +18,6 @@ import { playCorrect, playFanfare, playHint, playMastered, playRoundEnd, playTap
 import { NewTrophies, Trophies } from './Trophies';
 import { applyUpdate, useUpdateReady } from './update';
 
-/** Length of a surprise round when the chosen length is endless. */
-const SURPRISE_LENGTH = 10;
 
 export function App() {
   const [settings, setSettings] = useState(loadSettings);
@@ -107,10 +105,10 @@ export function App() {
   const surpriseMe = () => {
     // Brutal only in the games where it is open
     const levelOf = (m: Mode) => (settings.level === 'brutal' && !brutalOpen(progress[m], m) ? 'hard' : settings.level);
-    begin(surprise(progress, levelOf, settings.length === ENDLESS ? SURPRISE_LENGTH : settings.length));
+    begin(surprise(progress, levelOf, settings.length));
   };
   const hardOnes = difficult(progress[settings.mode]);
-  const practiseHardOnes = () => practise(settings.mode, hardOnes.slice(0, settings.length === ENDLESS ? 20 : settings.length));
+  const practiseHardOnes = () => practise(settings.mode, hardOnes.slice(0, settings.length === ENDLESS ? 15 : settings.length));
   const advance = () => {
     if (!round) return;
     const r = next(round);
@@ -162,7 +160,7 @@ export function App() {
         round={round}
         won={<>{opened && <h2 className="opened">{t.brutalOpened(t.modes[opened])}</h2>}<NewTrophies ids={won} earned={earned} /></>}
         onAgain={round.mix ? surpriseMe : () => begin(startRound(settings, progress[settings.mode]))}
-        onPractise={(ids) => (round.mix ? begin(fromMix(shuffle(round.mix.filter((q) => ids.includes(q.id))))) : practise(round.mode, ids))}
+        onPractise={(ids) => (round.mix ? begin(fromMix(shuffle(round.mix.filter((q, i, all) => ids.includes(q.id) && all.findIndex((x) => x.id === q.id && x.mode === q.mode) === i)))) : practise(round.mode, ids))}
         onHome={() => setRound(null)}
       />
     );

@@ -3,8 +3,10 @@ import { modes, type Mode } from '../data/modes';
 import { ENDLESS, LEVELS, type Level, type Settings } from './round';
 
 const KEY = 'maapeli.settings';
-export const LENGTHS = [5, 10, 20, ENDLESS];
-export const defaults: Settings = { mode: 'find', regions: ['europe'], level: 'easy', length: 10 };
+/** A few, a proper round, or on and on until the player stops. */
+export const LENGTHS = [5, 15, ENDLESS];
+const OLD_LENGTHS = [10, 20];  // once offered; 15 is the nearest now
+export const defaults: Settings = { mode: 'find', regions: ['europe'], level: 'easy', length: 5 };
 
 export function parseSettings(raw: unknown): Settings {
   if (typeof raw !== 'object' || raw === null) return defaults;
@@ -14,7 +16,7 @@ export function parseSettings(raw: unknown): Settings {
     mode: modes.includes(o.mode as Mode) ? (o.mode as Mode) : defaults.mode,
     regions: picked.length ? picked : defaults.regions,
     level: LEVELS.includes(o.level as Level) ? (o.level as Level) : defaults.level,
-    length: LENGTHS.includes(o.length as number) ? (o.length as number) : defaults.length,
+    length: LENGTHS.includes(o.length as number) ? (o.length as number) : OLD_LENGTHS.includes(o.length as number) ? 15 : defaults.length,
   };
 }
 export function loadSettings(): Settings {
