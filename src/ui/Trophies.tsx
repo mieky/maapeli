@@ -15,6 +15,7 @@ const FEATS: Record<Feat, ReactNode> = {
   bestStreak: <path d="M13.500 1 4 14h6.500L9 23l10-13.500h-6.500Z" />,
   comebacks: <path d="M12 3 2 20h20Zm0 5.500 2.500 4.200-2.500 1.500-2.500-1.500Z" />,
   longest: <path d="M7 7a5 5 0 1 0 3.600 8.400L12 14l1.400 1.400a5 5 0 1 0 0-6.800L12 10l-1.400-1.400A5 5 0 0 0 7 7Zm0 2.800c.600 0 1.200.200 1.600.700L10.100 12l-1.500 1.500A2.200 2.200 0 1 1 7 9.800Zm10 0a2.200 2.200 0 1 1-1.600 3.700L13.900 12l1.500-1.500c.400-.500 1-.700 1.600-.700Z" />,
+  small: <><circle cx="7" cy="8" r="5" /><circle cx="18" cy="11" r="3.500" /><circle cx="10.500" cy="18.500" r="3" /></>,
   known: <path d="M12 1.500a10.500 10.500 0 1 0 0 21 10.500 10.500 0 0 0 0-21Zm1.200 18.200v-6.500h2.900c-.200 3-1.300 5.500-2.900 6.500Zm-2.400 0c-1.600-1-2.700-3.500-2.900-6.500h2.900Zm0-8.900H7.900c.200-3 1.300-5.500 2.900-6.500Zm2.400 0V4.300c1.600 1 2.700 3.500 2.900 6.500Z" />,
 };
 
@@ -114,7 +115,7 @@ function TrophySheet({ trophy: x, earned, value, onClose }: { trophy: Trophy; ea
           <p>{x.kind === 'feat' && IN_ONE_GO.includes(x.feat) ? t.bestSoFar(next.tier, value, next.goal) : t.toNextTier(next.tier, Math.max(next.goal - value, 1))}</p>
         </div>
       )}
-      {(x.kind === 'region' || x.id === 'known') && <p className="muted">{t.countryRule}</p>}
+      {(x.kind === 'region' || x.id === 'known' || x.id === 'small') && <p className="muted">{t.countryRule}</p>}
     </Sheet>
   );
 }

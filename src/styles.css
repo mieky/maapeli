@@ -576,3 +576,10 @@ html:has(.sheet[open]) { overflow: hidden; }
 @media (min-width: 561px) { .sheet.trophy { width: 440px; margin: auto; border-radius: 24px; } .trophy .sheet-body { padding-block: 28px; } }
 @media (max-height: 760px) { .trophy .coin { width: 120px; height: 120px; } .trophy .sheet-body { gap: 10px; } .goals li { padding: 6px 0; } .trophy .secondary { margin-top: 8px; } .trophy:has(.goals li:nth-child(5)) .coin { width: 96px; height: 96px; } .goals:has(li:nth-child(5)) li { padding: 3px 0; } }
 @media (hover: hover) and (pointer: fine) { :is(.trophies, .won) li > button:hover { background-color: color-mix(in srgb, var(--ink) 7%, transparent); } }
+
+/* Small countries: not a continent but a special challenge, so it looks like one. Opens with medals, hence the gold */
+#root .chips .tiny { display: inline-flex; align-items: center; gap: 7px; border: 2px dashed var(--sun-edge); background: color-mix(in srgb, var(--sun) 22%, transparent); }
+#root .chips .tiny[aria-pressed=true] { border-style: solid; background: var(--sun); color: #17324d; }
+.tiny svg { width: 18px; height: 18px; fill: currentColor; }
+.world circle { stroke: var(--ink); stroke-width: 1; pointer-events: none; }
+.sheet:has(.tiny) .world { max-height: 11dvh; }  /* one more row of buttons */

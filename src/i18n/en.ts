@@ -31,6 +31,7 @@ const feats: Record<Feat, { name: string; text: string }> = {
   comebacks: { name: 'Never give up', text: 'Learn a country you missed' },
   longest: { name: 'Stamina', text: 'Answers in one Lots! game' },
   known: { name: 'World expert', text: 'Know countries in every game' },
+  small: { name: 'Microstate expert', text: 'Learn the smallest countries' },
 };
 
 /** In a sentence some countries need an article: "That is the Netherlands." */
@@ -77,6 +78,8 @@ export const en: Strings = {
   brutal: 'Brutal',
   brutalText: brutalTexts,
   brutalLocked: (n, goal) => `Opens when you know ${goal} countries on hard. Now ${n}.`,
+  smallOnes: 'Small countries',
+  smallOpened: 'A new challenge is open: small countries!',
   brutalOpened: (mode) => `Brutal level is now open: ${mode.toLowerCase()}!`,
   greenland: 'Greenland is part of Denmark, so it is not asked. Try another place.',
   typeHelp: 'Small typing mistakes are fine.',
@@ -166,6 +169,7 @@ export const en: Strings = {
     comebacks: 'Learn a country you first got wrong: answer it right twice in a row.',
     longest: 'Choose Lots! as the number of countries and answer as many questions as you can.',
     known: 'Learn countries in every game. The same country counts separately in each game.',
+    small: 'Learn the 25 smallest countries of the world on the map, by flag and by capital. Each game counts separately.',
   },
   countryRule: 'You know a country when you get it right on the first try. If you have ever missed it, it takes two in a row.',
   trophyGoal: (what, n) => ({
@@ -176,6 +180,7 @@ export const en: Strings = {
     comebacks: n === 1 ? '1 country learned' : `${n} countries learned`,
     longest: `${n} answers in one game`,
     known: `${n} countries known`,
+    small: `${n} countries known`,
   })[what],
   gotTrophy: ['No medal yet', 'You won bronze!', 'You won silver!', 'You won gold!', 'You won platinum!'],
   toNextTier: (tier, left) => `${left} more for ${tierNames[tier]!.toLowerCase()}.`,

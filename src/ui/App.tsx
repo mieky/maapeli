@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { country } from '../data';
+import { country, regions } from '../data';
 import type { Mode } from '../data/modes';
 import { answer, fromMix, fromQuestions, surprise, ENDLESS, isFinished, next, plan, startRound, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
 import { loadSettings, saveSettings } from '../engine/settings';
-import { brutalOpen, countCountries, hardCount, difficult, loadAll, record, saveProgress, statusOf, type AllProgress } from '../engine/progress';
+import { brutalOpen, brutalShown, countCountries, hardCount, difficult, loadAll, record, saveProgress, statusOf, type AllProgress } from '../engine/progress';
 import { loadSeen, saveSeen } from '../engine/seen';
-import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, valueOf, type Stats } from '../engine/trophies';
+import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, SMALL_AT, valueOf, type Stats } from '../engine/trophies';
 import { shuffle } from '../engine/shuffle';
 import { changeLang, t } from '../i18n';
 import { Credits } from './Credits';
@@ -27,7 +27,7 @@ export function App() {
   // Knowledge from before trophies existed counts too
   const [earned, setEarned] = useState(() => award(loadEarned(), progress, stats));
   const [won, setWon] = useState<string[]>([]);  // trophies raised during this round
-  const [opened, setOpened] = useState<Mode | null>(null);  // brutal level opened during this round
+  const [opened, setOpened] = useState<(Mode | 'small')[]>([]);  // opened during this round: the brutal level of a game, or the small countries
   const [page, setPage] = useState<'home' | 'progress' | 'trophies' | 'credits'>('home');
   // Every page opens from its top, not from where the previous one was scrolled to
   const view = !round ? page : isFinished(round) ? 'result' : 'game';
@@ -48,11 +48,12 @@ export function App() {
     return () => document.removeEventListener('click', onClick, true);
   }, []);
 
-  const begin = (r: Round) => { setWon([]); setOpened(null); setPage('home'); setRound(r); };
+  const begin = (r: Round) => { setWon([]); setOpened([]); setPage('home'); setRound(r); };
   /** Saves the new numbers and returns everything won during this round so far. */
   const updateTrophies = (p: AllProgress, s: Stats): string[] => {
     const now = award(earned, p, s);
     const all = [...new Set([...won, ...raised(earned, now)])];
+    if (medalCount(earned) < SMALL_AT && medalCount(now) >= SMALL_AT) setOpened((o) => [...o, 'small']);
     setStats(s);
     setEarned(now);
     setWon(all);
@@ -79,7 +80,7 @@ export function App() {
       // Saved after every answer, so quitting mid-round loses nothing
       const old = progress[r.mode];
       const p = record(old, id, outcome, Date.now(), r.level);
-      if (!brutalOpen(old, r.mode) && brutalOpen(p, r.mode)) setOpened(r.mode);
+      if (!brutalOpen(old, r.mode) && brutalOpen(p, r.mode)) setOpened((o) => [...o, r.mode]);
       const mastered = statusOf(old, id) === 'learning' && statusOf(p, id) === 'known';
       if (outcome === 'missed') playWrong();
       else if (mastered) playMastered();
@@ -97,15 +98,19 @@ export function App() {
     setSettings(s);
     saveSettings(s);
   };
-  const practise = (mode: Mode, ids: string[]) => {
+  // The continents stay in the settings: they are back when the small countries are switched off
+  const smallOpen = medalCount(earned) >= SMALL_AT && settings.mode !== 'landmarks';
+  const small = smallOpen && settings.small === true;
+  const chosen: Settings = { ...settings, small, regions: small ? regions : settings.regions };
+  const practise = (mode: Mode, ids: string[], small = false) => {
     if (ids.length === 0) return;
-    const regions = [...new Set(ids.map((id) => country(id).region))];
-    begin(fromQuestions({ mode, regions, level: settings.level }, shuffle(ids)));
+    const where = [...new Set(ids.map((id) => country(id).region))];
+    begin(fromQuestions({ mode, regions: where, small, level: settings.level }, shuffle(ids)));
   };
   const surpriseMe = () => {
     // Brutal only in the games where it is open
     const levelOf = (m: Mode) => (settings.level === 'brutal' && !brutalOpen(progress[m], m) ? 'hard' : settings.level);
-    begin(surprise(progress, levelOf, settings.length, settings.regions));
+    begin(surprise(progress, levelOf, settings.length, chosen.regions, Math.random, small));
   };
   const hardOnes = difficult(progress[settings.mode]);
   const practiseHardOnes = () => practise(settings.mode, hardOnes.slice(0, settings.length === ENDLESS ? 15 : settings.length));
@@ -136,11 +141,14 @@ export function App() {
       <Home
         settings={settings}
         onChange={change}
-        available={plan(settings, progress[settings.mode]).length}
+        available={plan(chosen, progress[settings.mode]).length}
         onSurprise={surpriseMe}
-        onStart={() => begin(startRound(settings, progress[settings.mode]))}
+        onStart={() => begin(startRound(chosen, progress[settings.mode]))}
         progress={progress[settings.mode]}
         known={countCountries(progress[settings.mode], settings.mode, 'known')}
+        small={small}
+        smallOpen={smallOpen}
+        showBrutal={brutalShown(progress)}
         hardKnown={hardCount(progress[settings.mode])}
         difficult={hardOnes.length}
         onDifficult={practiseHardOnes}
@@ -158,9 +166,9 @@ export function App() {
     return (
       <Result
         round={round}
-        won={<>{opened && <h2 className="opened">{t.brutalOpened(t.modes[opened])}</h2>}<NewTrophies ids={won} earned={earned} valueIn={(x) => valueOf(x, progress, stats, earned)} /></>}
-        onAgain={round.mix ? surpriseMe : () => begin(startRound(settings, progress[settings.mode]))}
-        onPractise={(ids) => (round.mix ? begin(fromMix(shuffle(round.mix.filter((q, i, all) => ids.includes(q.id) && all.findIndex((x) => x.id === q.id && x.mode === q.mode) === i)), round.regions)) : practise(round.mode, ids))}
+        won={<>{opened.map((o) => <h2 key={o} className="opened">{o === 'small' ? t.smallOpened : t.brutalOpened(t.modes[o])}</h2>)}<NewTrophies ids={won} earned={earned} valueIn={(x) => valueOf(x, progress, stats, earned)} /></>}
+        onAgain={round.mix ? surpriseMe : () => begin(startRound(chosen, progress[settings.mode]))}
+        onPractise={(ids) => (round.mix ? begin({ ...fromMix(shuffle(round.mix.filter((q, i, all) => ids.includes(q.id) && all.findIndex((x) => x.id === q.id && x.mode === q.mode) === i)), round.regions), small: round.small ?? false }) : practise(round.mode, ids, round.small))}
         onHome={() => setRound(null)}
       />
     );

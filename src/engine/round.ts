@@ -1,4 +1,4 @@
-import { country, regions, type Country, type RegionId } from '../data';
+import { country, regions, SMALL, type Country, type RegionId } from '../data';
 import { landmark, landmarksIn } from '../data/landmarks';
 import { askable, identical, lookalikes, modes, type Mode } from '../data/modes';
 import { statusOf, type Progress } from './progress';
@@ -7,7 +7,7 @@ import { sample, shuffle, type Rng } from './shuffle';
 /** easy guides, hard asks to recognise, brutal to remember: a map without borders, and typed answers. */
 export type Level = 'easy' | 'hard' | 'brutal';
 export const LEVELS: Level[] = ['easy', 'hard', 'brutal'];
-export interface Settings { mode: Mode; regions: RegionId[]; level: Level; length: number }
+export interface Settings { mode: Mode; regions: RegionId[]; level: Level; length: number; small?: boolean }
 
 export const HINT_SIZE = 4;
 /** Round length meaning "until the player stops". */
@@ -16,8 +16,8 @@ export const ENDLESS = 0;
 const REPEAT_AFTER = 4;
 
 /** Countries that can be asked with these settings. */
-export function pool(s: Pick<Settings, 'mode' | 'regions' | 'level'>): Country[] {
-  return askable(s.mode).filter((c) => s.regions.includes(c.region) && (s.level !== 'easy' || c.easy));
+export function pool(s: Pick<Settings, 'mode' | 'regions' | 'level' | 'small'>): Country[] {
+  return askable(s.mode).filter((c) => s.regions.includes(c.region) && (!s.small || SMALL.has(c.id)) && (s.level !== 'easy' || c.easy));
 }
 
 export type Outcome = 'first' | 'second' | 'missed';
@@ -30,6 +30,7 @@ export interface Round {
   mode: Mode;
   level: Level;
   regions: RegionId[];
+  small?: boolean;           // only the smallest countries
   endless: boolean;
   questions: string[];
   outcomes: Outcome[];       // answered questions, in order
@@ -49,7 +50,7 @@ export interface Round {
  * The easy level starts from the best-known countries. Once all of those on a continent have
  * been asked, it brings in the rest little by little.
  */
-export function plan(s: Pick<Settings, 'mode' | 'regions' | 'level'>, progress: Progress, rng: Rng = Math.random): string[] {
+export function plan(s: Pick<Settings, 'mode' | 'regions' | 'level' | 'small'>, progress: Progress, rng: Rng = Math.random): string[] {
   const all = shuffle(pool({ ...s, level: 'hard' }), rng);
   const isNew = (c: Country) => statusOf(progress, c.id) === 'unseen';
   const basic = (c: Country) => s.level !== 'easy' || c.easy;
@@ -79,8 +80,8 @@ export function startRound(s: Settings, progress: Progress = {}, rng: Rng = Math
   return fromQuestions(s, shuffle(planned.slice(0, s.length), rng), rng);
 }
 
-export function fromQuestions(s: Pick<Settings, 'mode' | 'regions' | 'level'>, questions: string[], rng: Rng = Math.random): Round {
-  return prepare({ mode: s.mode, level: s.level, regions: s.regions, endless: false, questions, outcomes: [], index: 0, phase: 'ask', hint: [], wrong: [], options: [], landmark: '', reverse: false }, rng);
+export function fromQuestions(s: Pick<Settings, 'mode' | 'regions' | 'level' | 'small'>, questions: string[], rng: Rng = Math.random): Round {
+  return prepare({ mode: s.mode, level: s.level, regions: s.regions, small: s.small ?? false, endless: false, questions, outcomes: [], index: 0, phase: 'ask', hint: [], wrong: [], options: [], landmark: '', reverse: false }, rng);
 }
 
 /** An endless mix is planned this far ahead; after that it goes back to the longest unasked. */
@@ -89,17 +90,19 @@ const LONG_MIX = 150;
 /**
  * "Mix it up": all games mixed, from the chosen continents. Each country comes once, and again in
  * another game only when there are too few of them. A small continent may give fewer questions than wanted.
+ * Hardly any of the smallest countries has a landmark, so with them that game is left out.
  */
-export function surprise(progress: Record<Mode, Progress>, levelOf: (m: Mode) => Level, wanted: number, where: RegionId[] = regions, rng: Rng = Math.random): Round {
+export function surprise(progress: Record<Mode, Progress>, levelOf: (m: Mode) => Level, wanted: number, where: RegionId[] = regions, rng: Rng = Math.random, small = false): Round {
+  const games = small ? modes.filter((m) => m !== 'landmarks') : modes;
   const length = wanted === ENDLESS ? LONG_MIX : wanted;
-  const plans = Object.fromEntries(modes.map((m) => [m, plan({ mode: m, regions: where, level: levelOf(m) }, progress[m], rng)])) as Record<Mode, string[]>;
+  const plans = Object.fromEntries(games.map((m) => [m, plan({ mode: m, small, regions: where, level: levelOf(m) }, progress[m], rng)])) as Record<Mode, string[]>;
   const used = new Set<string>();
   const mix: Mixed[] = [];
   let before = -1;
   while (mix.length < length && mix.length > before) {
     before = mix.length;
     // Every game gets an equal share, in random order but never three times in a row
-    for (const mode of shuffle(modes, rng)) {
+    for (const mode of shuffle(games, rng)) {
       const left = plans[mode];
       const id = left.find((x) => !used.has(x)) ?? left.find((x) => x !== mix[mix.length - 1]?.id) ?? left[0];
       if (!id || mix.length === length) continue;
@@ -108,7 +111,7 @@ export function surprise(progress: Record<Mode, Progress>, levelOf: (m: Mode) =>
       mix.push({ id, mode, level: levelOf(mode) });
     }
   }
-  return { ...fromMix(mix, where, rng), endless: wanted === ENDLESS };
+  return { ...fromMix(mix, where, rng), small, endless: wanted === ENDLESS };
 }
 
 export function fromMix(mix: Mixed[], where: RegionId[] = regions, rng: Rng = Math.random): Round {
@@ -203,10 +206,10 @@ export function target(r: Round): string {
   return r.questions[r.index] as string;
 }
 
-/** Map to show: one region, or the whole world on the hard level when several are selected. */
+/** Map to show: one region, or the whole world on the hard level when several are selected. The smallest countries would not be seen on that. */
 export function mapOf(r: Round): RegionId | 'world' {
   if (r.regions.length === 1) return r.regions[0] as RegionId;
-  return r.level !== 'easy' ? 'world' : country(target(r)).region;
+  return r.level !== 'easy' && !r.small ? 'world' : country(target(r)).region;
 }
 
 export function answer(r: Round, picked: string, rng: Rng = Math.random): Round {

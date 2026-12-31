@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useState } from 'react';
-import { country, GREENLAND, regions, type RegionId } from '../data';
+import { country, GREENLAND, regions, SMALL, type RegionId } from '../data';
 import { askable } from '../data/modes';
 import { brutalGoal, masteryOf, statusOf, type Progress } from '../engine/progress';
 import { LENGTHS } from '../engine/settings';
@@ -15,13 +15,14 @@ import { useMedia } from './useMedia';
 
 const W = 760;
 const H = 330;
+const NONE: RegionId[] = [];
 
 /**
  * The world as the region picker: chosen continents are in colour. The buttons below do the same.
  * It also fills in as the player learns: known countries turn to bronze, silver and gold.
  */
-const WorldPicker = memo(function WorldPicker({ picked, progress, onToggle }: { picked: RegionId[]; progress: Progress; onToggle: (id: RegionId) => void }) {
-  const paths = useMemo(() => layout('world', W, H, 6).paths, []);
+const WorldPicker = memo(function WorldPicker({ picked, small, progress, onToggle }: { picked: RegionId[]; small: boolean; progress: Progress; onToggle: (id: RegionId) => void }) {
+  const { paths, spots } = useMemo(() => layout('world', W, H, 6), []);
   return (
     <svg className="world" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
       <defs>
@@ -37,6 +38,11 @@ const WorldPicker = memo(function WorldPicker({ picked, progress, onToggle }: { 
       {paths.map((p, i) => {
         const c = p.id === GREENLAND.id ? GREENLAND : p.id ? country(p.id) : null;
         return <path key={i} d={p.d} className={`${c && picked.includes(c.region) ? `c${c.color}` : 'rest'} is-${statusOf(progress, p.id)} medal${masteryOf(progress, p.id)}`} onClick={c ? () => onToggle(c.region) : undefined} />;
+      })}
+      {/* Too small to be seen as they are */}
+      {small && [...SMALL].map((id) => {
+        const s = spots.get(id);
+        return s && <circle key={id} cx={s.x} cy={s.y} r="5" className={`c${country(id).color} is-${statusOf(progress, id)} medal${masteryOf(progress, id)}`} />;
       })}
     </svg>
   );
@@ -69,6 +75,10 @@ interface Props {
   /** In the chosen game. */
   progress: Progress;
   known: number;
+  /** Only the smallest countries, and whether that can be chosen at all. */
+  small: boolean;
+  smallOpen: boolean;
+  showBrutal: boolean;
   /** Different countries found on the hard level in this mode. */
   hardKnown: number;
   difficult: number;
@@ -82,13 +92,13 @@ interface Props {
   onLang: () => void;
 }
 
-export function Home({ settings: s, onChange, available, onStart, onSurprise, progress, known, hardKnown, difficult, onDifficult, onProgress, medals, onTrophies, onCredits, sound, onSound, onLang }: Props) {
-  const all = s.regions.length === regions.length;
+export function Home({ settings: s, onChange, available, onStart, onSurprise, progress, known, small, smallOpen, showBrutal, hardKnown, difficult, onDifficult, onProgress, medals, onTrophies, onCredits, sound, onSound, onLang }: Props) {
+  const all = !small && s.regions.length === regions.length;
   const toggle = (id: RegionId) => {
     const has = s.regions.includes(id);
     // From "whole world" a tap picks just that region, which is what one usually wants
-    const picked = all ? [id] : has ? s.regions.filter((r) => r !== id) : [...s.regions, id];
-    if (picked.length) onChange({ ...s, regions: regions.filter((r) => picked.includes(r)) });
+    const picked = all || small ? [id] : has ? s.regions.filter((r) => r !== id) : [...s.regions, id];
+    if (picked.length) onChange({ ...s, small: false, regions: regions.filter((r) => picked.includes(r)) });
   };
   const n = Math.min(s.length, available);
   const [askedLock, setAskedLock] = useState(false);
@@ -104,14 +114,19 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
   const locked = t.brutalLocked(hardKnown, brutalGoal(s.mode));
   const levelTexts = { easy: t.easyText, hard: t.hardText, brutal: t.brutalText };
   const total = askable(s.mode).length;
-  const levels: { id: Level; name: string }[] = [{ id: 'easy', name: t.easy }, { id: 'hard', name: t.hard }, { id: 'brutal', name: t.brutal }];
-  const world = <WorldPicker picked={s.regions} progress={progress} onToggle={toggle} />;
+  const levels: { id: Level; name: string }[] = [{ id: 'easy', name: t.easy }, { id: 'hard', name: t.hard }, ...(showBrutal ? [{ id: 'brutal' as const, name: t.brutal }] : [])];
+  const world = <WorldPicker picked={small ? NONE : s.regions} small={small} progress={progress} onToggle={toggle} />;
   const chips = (
     <div className="chips" role="group" aria-label={t.where}>
-      <button className="all" aria-pressed={all} onClick={() => onChange({ ...s, regions: all ? ['europe'] : regions })}>{t.world}</button>
+      <button className="all" aria-pressed={all} onClick={() => onChange({ ...s, small: false, regions: all ? ['europe'] : regions })}>{t.world}</button>
       {regions.map((r) => (
-        <button key={r} aria-pressed={!all && s.regions.includes(r)} onClick={() => toggle(r)}>{t.regions[r]}</button>
+        <button key={r} aria-pressed={!all && !small && s.regions.includes(r)} onClick={() => toggle(r)}>{t.regions[r]}</button>
       ))}
+      {smallOpen && (
+        <button className="tiny" aria-pressed={small} onClick={() => onChange({ ...s, small: !small })}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="4" /><circle cx="17.500" cy="11" r="3" /><circle cx="10" cy="18" r="2.500" /></svg>{t.smallOnes}
+        </button>
+      )}
     </div>
   );
   const choices = (
@@ -129,7 +144,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
         <div className="explain">
           <p aria-live="polite">{askedLock && !open ? locked : levelTexts[s.level][s.mode]}</p>
           {/* Unseen, in the same place: room for the longest text, so that nothing below moves */}
-          {[locked, ...Object.values(levelTexts).flatMap((x) => Object.values(x))].map((x, i) => <p key={i} className="room" aria-hidden="true">{x}</p>)}
+          {[...(showBrutal ? [locked] : []), ...levels.flatMap((l) => Object.values(levelTexts[l.id]))].map((x, i) => <p key={i} className="room" aria-hidden="true">{x}</p>)}
         </div>
       </div>
       <div>
@@ -161,7 +176,7 @@ export function Home({ settings: s, onChange, available, onStart, onSurprise, pr
         <>
           <section className="where">{world}</section>
           <button className="summary" aria-haspopup="dialog" onClick={() => setChanging(true)}>
-            <strong>{all ? t.world : s.regions.map((r) => t.regions[r]).join(', ')}</strong>
+            <strong>{small ? t.smallOnes : all ? t.world : s.regions.map((r) => t.regions[r]).join(', ')}</strong>
             <span>{levels.find((l) => l.id === s.level)!.name}, {s.length === ENDLESS ? t.endlessCount : t.count(n)}</span>
             <em>{t.change}</em>
           </button>

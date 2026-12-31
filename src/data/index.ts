@@ -20,3 +20,6 @@ export function country(id: string): Country {
 
 /** Large area that is not a country of its own: part of Denmark. Shown with its continent on the home page. */
 export const GREENLAND = { id: 'GL', region: 'north-america' as RegionId, color: 0 };
+
+/** Independent countries with less than about 1,000 square kilometres of land: city states and small islands. */
+export const SMALL = new Set('AD LI MT MC SM VA BH MV SG ST SC AG BB DM GD KN LC VC KI MH FM NR PW TO TV'.split(' '));

@@ -44,6 +44,10 @@ export const brutalGoal = (mode: Mode) => (mode === 'landmarks' ? 25 : 50);
 export const hardCount = (p: Progress) => Object.values(p).filter((e) => e.hard).length;
 export const brutalOpen = (p: Progress, mode: Mode) => hardCount(p) >= brutalGoal(mode);
 
+/** Brutal is not even mentioned before the player has got going on the hard level in some game. */
+const BRUTAL_SHOWN = 10;
+export const brutalShown = (all: AllProgress) => modes.some((m) => hardCount(all[m]) >= BRUTAL_SHOWN);
+
 /** Missed at some point and not yet known again; the weakest first. */
 export function difficult(p: Progress): string[] {
   return Object.entries(p)

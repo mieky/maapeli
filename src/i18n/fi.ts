@@ -39,6 +39,7 @@ const feats: Record<Feat, { name: string; text: string }> = {
   comebacks: { name: 'Sisukas', text: 'Opi maa, joka meni väärin' },
   longest: { name: 'Kestävyys', text: 'Vastaa moneen yhdessä Monta!-pelissä' },
   known: { name: 'Maailman tuntija', text: 'Osaa maita kaikissa peleissä' },
+  small: { name: 'Kääpiövaltioiden tuntija', text: 'Opi pienimpiä valtioita' },
 };
 
 const brutalTexts: Record<Mode, string> = {
@@ -88,10 +89,12 @@ export const fi = {
   easyText: easyTexts,
   hard: 'Vaikea',
   hardText: hardTexts,
-  brutal: 'Brutaali',
+  brutal: 'Armoton',
   brutalText: brutalTexts,
   brutalLocked: (n: number, goal: number) => `Aukeaa, kun osaat vaikealla ${goal} maata. Nyt ${n}.`,
-  brutalOpened: (mode: string) => `Brutaali taso aukesi: ${mode.toLowerCase()}!`,
+  smallOnes: 'Pienet valtiot',
+  smallOpened: 'Uusi haaste aukesi: pienet valtiot!',
+  brutalOpened: (mode: string) => `Armoton taso aukesi: ${mode.toLowerCase()}!`,
   greenland: 'Grönlanti kuuluu Tanskaan, joten sitä ei kysytä. Kokeile toista kohtaa.',
   typeHelp: 'Pienet kirjoitusvirheet eivät haittaa.',
   typeCountry: 'Kirjoita maa',
@@ -183,6 +186,7 @@ export const fi = {
     comebacks: 'Opi maa, joka meni ensin väärin: vastaa siihen oikein kahdesti peräkkäin.',
     longest: 'Valitse maiden määräksi Monta! ja vastaa niin moneen kysymykseen kuin jaksat.',
     known: 'Opi maita kaikissa peleissä. Sama maa lasketaan jokaisessa pelissä erikseen.',
+    small: 'Opi maailman 25 pienintä valtiota kartalla, lippuina ja pääkaupunkeina. Jokainen peli lasketaan erikseen.',
   } as Record<Mode | Feat, string>,
   countryRule: 'Maan osaa, kun vastaa oikein ensimmäisellä yrityksellä. Jos maa on joskus mennyt väärin, tarvitaan kaksi oikein peräkkäin.',
   trophyGoal: (what: Feat | 'region', n: number): string => ({
@@ -193,6 +197,7 @@ export const fi = {
     comebacks: n === 1 ? '1 opittu maa' : `${n} opittua maata`,
     longest: `${n} vastausta samassa pelissä`,
     known: `${n} osattua maata`,
+    small: `${n} osattua maata`,
   })[what],
   gotTrophy: ['Ei vielä mitalia', 'Sait pronssin!', 'Sait hopean!', 'Sait kullan!', 'Sait platinan!'],
   toNextTier: (tier: number, left: number) => `${towards[tier]} puuttuu vielä ${left}.`,

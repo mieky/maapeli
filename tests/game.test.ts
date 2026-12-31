@@ -1,7 +1,7 @@
 import { landmarksIn } from '../src/data/landmarks';
 import { describe, expect, it } from 'vitest';
 import { chime } from '../src/ui/sound';
-import { countries, regions } from '../src/data';
+import { countries, regions, SMALL } from '../src/data';
 import fs from 'node:fs';
 import { askable, identical, lookalikes, modes, NO_CAPITAL } from '../src/data/modes';
 import { landmark, landmarks } from '../src/data/landmarks';
@@ -9,7 +9,7 @@ import { en } from '../src/i18n/en';
 import { fi } from '../src/i18n/fi';
 import { changeLang, pickLang, capitalName, countryName, landmarkFact, landmarkName } from '../src/i18n';
 import { answer, autoNext, fromMix, plan, surprise, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, target } from '../src/engine/round';
-import { brutalOpen, difficult, masteryOf, parseProgress, record, statusOf } from '../src/engine/progress';
+import { brutalOpen, brutalShown, difficult, masteryOf, parseProgress, record, statusOf } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
 import { meaning } from '../src/engine/spelling';
 import { mulberry32 } from '../src/engine/shuffle';
@@ -188,11 +188,11 @@ describe('trophies', () => {
     expect([one['flags.all'], one['find.all'], one.platinum]).toEqual([3, 0, 0]);
     const almost = award({}, Object.fromEntries(modes.map((m) => [m, all(m)])) as typeof none, { rounds: 100, perfect: 20, bestStreak: 50, comebacks: 50, longest: 99 });
     expect([almost['landmarks.all'], almost.platinum]).toEqual([3, 0]);
-    expect(nextMedal(trophies.find((x) => x.id === 'platinum')!, 0)).toEqual({ tier: 4, goal: 30 });
+    expect(nextMedal(trophies.find((x) => x.id === 'platinum')!, 0)).toEqual({ tier: 4, goal: 31 });
     const done = award(almost, Object.fromEntries(modes.map((m) => [m, all(m)])) as typeof none, { rounds: 100, perfect: 20, bestStreak: 50, comebacks: 50, longest: 100 });
     expect(done.platinum).toBe(4);
     expect(raised(almost, done)).toEqual(['longest', 'platinum']);
-    expect([medalCount({}), medalCount(done), MEDALS]).toEqual([0, 95, 95]);
+    expect([medalCount({}), medalCount(done), MEDALS]).toEqual([0, 98, 98]);
     expect(trophies.every((x) => nextMedal(x, done[x.id]!) === null)).toBe(true);
     expect(award(done, none, zero).platinum).toBe(4);
   });
@@ -487,5 +487,35 @@ describe('mastery of a country', () => {
     p = record(p, 'FI', 'missed', 4, 'hard');
     expect(masteryOf(p, 'FI')).toBe(0);
     expect(masteryOf(p, 'SE')).toBe(0);
+  });
+});
+
+describe('small countries', () => {
+  const none = Object.fromEntries(modes.map((m) => [m, {}])) as Record<(typeof modes)[number], {}>;
+  it('asks all of them and nothing else, on the map of their continent', () => {
+    expect(SMALL.size).toBe(25);
+    for (const level of ['easy', 'hard', 'brutal'] as const) {
+      for (const mode of ['find', 'flags', 'capitals'] as const) {
+        expect(new Set(plan({ mode, level, regions, small: true }, {}))).toEqual(SMALL);
+        let r = startRound({ mode, level, regions, small: true, length: ENDLESS }, {}, mulberry32(5));
+        for (let i = 0; i < 80; i++) {
+          expect(SMALL.has(target(r))).toBe(true);
+          expect(mapOf(r)).toBe(countries.find((c) => c.id === target(r))!.region);
+          r = next(answer(r, i % 5 ? target(r) : ''));
+        }
+      }
+    }
+  });
+  it('are mixed without landmarks', () => {
+    const r = surprise(none, () => 'hard', 15, regions, mulberry32(2), true);
+    expect(new Set(r.questions).size).toBe(15);
+    expect(r.questions.every((id) => SMALL.has(id))).toBe(true);
+    expect(r.mix!.some((q) => q.mode === 'landmarks')).toBe(false);
+  });
+  it('the choice is remembered, and brutal shows up after ten countries on hard', () => {
+    expect(parseSettings({ small: true }).small).toBe(true);
+    const hard = (n: number) => Object.fromEntries(countries.slice(0, n).map((c) => [c.id, { streak: 1, misses: 0, hard: true }]));
+    expect(brutalShown({ find: {}, flags: hard(9), capitals: {}, landmarks: {} })).toBe(false);
+    expect(brutalShown({ find: {}, flags: hard(10), capitals: {}, landmarks: {} })).toBe(true);
   });
 });

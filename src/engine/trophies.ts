@@ -1,11 +1,11 @@
-import { regions, type RegionId } from '../data';
+import { regions, SMALL, type RegionId } from '../data';
 import { askable, modes, type Mode } from '../data/modes';
-import { countCountries, type AllProgress } from './progress';
+import { countCountries, statusOf, type AllProgress } from './progress';
 import type { Round } from './round';
 
 /** Counted over all rounds; country knowledge comes from the progress record. */
 export interface Stats { rounds: number; perfect: number; bestStreak: number; comebacks: number; longest: number }
-export type Feat = 'rounds' | 'perfect' | 'bestStreak' | 'comebacks' | 'longest' | 'known';
+export type Feat = 'rounds' | 'perfect' | 'bestStreak' | 'comebacks' | 'longest' | 'known' | 'small';
 export type Tier = 0 | 1 | 2 | 3 | 4;  // nothing, bronze, silver, gold, platinum
 /** One goal per medal. Most have three; a finished game gives only gold and the whole of Maapeli only platinum. */
 export type Trophy = { id: string; goals: number[] } & (
@@ -16,6 +16,8 @@ export type Trophy = { id: string; goals: number[] } & (
 );
 
 const allKnowable = modes.reduce((n, m) => n + askable(m).length, 0);
+/** Too few of the smallest countries have a landmark. */
+const SMALL_GAMES = modes.filter((m) => m !== 'landmarks');
 const featGoals: Record<Feat, [number, number, number]> = {
   rounds: [5, 25, 100],
   perfect: [1, 5, 20],
@@ -23,6 +25,7 @@ const featGoals: Record<Feat, [number, number, number]> = {
   comebacks: [1, 10, 50],
   longest: [20, 50, 100],
   known: [50, 200, allKnowable],
+  small: [10, 35, SMALL.size * SMALL_GAMES.length],
 };
 
 function regionGoals(mode: Mode, region: RegionId): [number, number, number] {
@@ -59,6 +62,7 @@ export function valueOf(t: Trophy, progress: AllProgress, stats: Stats, earned: 
   if (t.kind === 'mode' || t.kind === 'platinum') return partsOf(t).filter((x) => earned[x.id] === 3).length;
   if (t.kind === 'region') return countCountries(progress[t.mode], t.mode, 'known', t.region);
   if (t.feat === 'known') return modes.reduce((n, m) => n + countCountries(progress[m], m, 'known'), 0);
+  if (t.feat === 'small') return SMALL_GAMES.reduce((n, m) => n + [...SMALL].filter((id) => statusOf(progress[m], id) === 'known').length, 0);
   return stats[t.feat];
 }
 
@@ -77,6 +81,9 @@ export function award(earned: Earned, progress: AllProgress, stats: Stats): Earn
 
 export const raised = (before: Earned, after: Earned) => trophies.filter((t) => (after[t.id] ?? 0) > (before[t.id] ?? 0)).map((t) => t.id);
 export const medalCount = (e: Earned) => trophies.reduce((n, t) => n + t.goals.filter((_, i) => tierAt(t, i + 1) <= (e[t.id] ?? 0)).length, 0);
+
+/** Playing only the smallest countries opens with this many medals. Medals are never lost, so it stays open. */
+export const SMALL_AT = 10;
 
 /** Shorter rounds do not count, or practising one country over and over would. */
 const MIN_ROUND = 5;
