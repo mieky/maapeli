@@ -1,3 +1,4 @@
+import type { Verdict } from '../engine/verdict';
 import { round } from './round';
 import type { RegionId } from '../data';
 import type { Feat } from '../engine/trophies';
@@ -213,9 +214,11 @@ export const fi = {
   map: 'Kartta',
   zoomIn: 'Lähennä',
   zoomOut: 'Loitonna',
-  perfect: 'Täydellistä!',
-  great: 'Hienosti meni!',
-  goodPractice: 'Hyvä harjoitus!',
+  verdicts: {
+    flawless: 'Täydellistä!', amazing: 'Huikea suoritus!', close: 'Niin lähellä!', great: 'Hienosti meni!', finish: 'Hieno loppukiri!',
+    foundAll: 'Sisulla perille!', good: 'Hyvää työtä!', half: 'Hyvässä vauhdissa!', some: 'Kyllä se siitä!', brave: 'Rohkea yritys!',
+    start: 'Siitä se lähtee!', goodStart: 'Hyvä alku!', goOn: 'Anna mennä vain!',
+  } as Record<Verdict, string>,
   countriesFound: 'maata löytyi',
   onFirstTry: (n: number) => `${n} ensimmäisellä yrityksellä`,
   worthPractising: 'Näitä kannattaa harjoitella',

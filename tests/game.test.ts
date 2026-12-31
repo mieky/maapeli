@@ -18,6 +18,7 @@ import { parseSettings, defaults } from '../src/engine/settings';
 import { meaning } from '../src/engine/spelling';
 import { mulberry32 } from '../src/engine/shuffle';
 import { parseSeen } from '../src/engine/seen';
+import { verdict, type Verdict } from '../src/engine/verdict';
 import { award, finishRound, medalCount, MEDALS, nextMedal, raised, trophies, type Stats } from '../src/engine/trophies';
 import { askedIn, codeInLink, isOpen, knownIn, openedWith, specialRound, specials, towards, withOpened } from '../src/engine/specials';
 import { states } from '../src/data/states';
@@ -1041,4 +1042,16 @@ describe('shapes', () => {
     expect(isOpen('shapes', { 'find.europe': 3, 'find.asia': 3, 'flags.asia': 2 })).toBe(false);
     expect(isOpen('shapes', { 'flags.europe': 2, 'flags.asia': 2 })).toBe(true);
   });
+});
+
+describe('what is said of a round', () => {
+  // f = first try, s = second, m = missed
+  const of = (marks: string, level: 'easy' | 'hard' = 'easy') => verdict({ level, outcomes: [...marks].map((x) => (x === 'f' ? 'first' : x === 's' ? 'second' : 'missed')) });
+  it.each<[string, Verdict]>([
+    ['fffff', 'flawless'], ['f'.repeat(15), 'amazing'], ['ff', 'goodStart'],
+    ['ffffs', 'close'], ['mffff', 'close'], ['f'.repeat(18) + 'mm', 'close'],
+    ['ffmfffffmf', 'great'], ['mmmsmfffff', 'finish'], ['sssss', 'foundAll'], ['ffsfs', 'foundAll'],
+    ['fmffm', 'good'], ['fmfmm', 'half'], ['fmmsm', 'some'], ['mmmsm', 'start'], ['m', 'goOn'], ['fmm', 'goOn'],
+  ])('%s: %s', (marks, expected) => expect(of(marks)).toBe(expected));
+  it('trying a harder level is brave', () => expect([of('fmmmm', 'hard'), of('mmmmm', 'hard'), of('ffmmf', 'hard')]).toEqual(['brave', 'brave', 'good']));
 });

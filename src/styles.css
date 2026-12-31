@@ -874,3 +874,4 @@ html:has(.sheet[open]) { overflow: hidden; }
   .home.result .won > h2 { margin: 0 0 6px; }
   .home.result .won .coin { width: 84px; height: 84px; }
 }
+@media (max-width: 350px) { .home.result > h1 { font-size: 1.75rem; } }

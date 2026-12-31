@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { countryName, t } from '../i18n';
 import type { Round } from '../engine/round';
+import { verdict } from '../engine/verdict';
 
 interface Props { round: Round; won: ReactNode; near?: ReactNode; onAgain: () => void; onPractise: (ids: string[]) => void; onHome: () => void }
 
@@ -12,10 +13,9 @@ export function Result({ round: r, won, near, onAgain, onPractise, onHome }: Pro
   const retry = [...new Set(r.questions.filter((_, i) => r.outcomes[i] !== 'first'))];
   // One or two make no round of their own. They come back in new rounds, so it is enough to name them
   const worthRound = retry.length >= 3;
-  const title = first === total ? t.perfect : found >= total * 0.7 ? t.great : t.goodPractice;
   return (
     <main className="home result">
-      <h1>{title}</h1>
+      <h1>{t.verdicts[verdict(r)]}</h1>
       <p className="score"><strong>{found}/{total}</strong> {r.special === 'states' ? t.statesFound : r.mode === 'find' && !r.mix && !r.special ? t.countriesFound : t.answersRight}{r.level === 'easy' && first < found ? `, ${t.onFirstTry(first)}` : ''}.</p>
       {won}
       {retry.length > 0 && (
