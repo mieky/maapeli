@@ -1262,3 +1262,16 @@ button > .symbol { fill: currentColor; }
 @media (max-height: 480px) { .front > header { padding-bottom: 8px; } .front > header::after { height: 3px; } }
 @media (max-height: 480px) { #root .front .level .symbol { display: none; } }
 @media (max-width: 350px) { .front .start .primary small { font-size: .85rem; } .front .mine span { font-size: .78rem; } }
+
+/* Free play: lower tiles, so that the continents come into view, and the number of countries above the button */
+.choosing .sheet-body { gap: 20px; }
+.games { gap: 10px; }
+#root .games button { min-height: 78px; gap: 5px; }
+.games svg { width: 34px; height: 34px; }
+#root .games .of-mix { grid-auto-flow: column; justify-content: center; align-items: center; gap: 12px; min-height: 56px; }
+.choosing .sheet-foot { gap: 10px; }
+.how-many { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; font-weight: 700; }
+.how-many .switch { width: 100%; }
+#root .how-many .switch button { min-height: 44px; padding-inline: 6px; font-size: 1rem; }
+@media (max-width: 350px) { .how-many { gap: 8px; font-size: .88rem; } #root .how-many .switch button { min-width: 38px; padding-inline: 4px; font-size: .92rem; } }
+@media (max-height: 480px) { .choosing .sheet-foot:has(.how-many) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 14px; } .choosing .sheet-foot .primary { min-height: 54px; } }

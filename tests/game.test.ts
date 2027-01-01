@@ -197,7 +197,7 @@ describe('round', () => {
     expect(parseSettings({ mode: 'y', regions: ['x'], length: 3 })).toEqual(defaults);
   });
   it('lengths no longer offered become the nearest one', () => {
-    expect([5, 10, 15, 20, ENDLESS].map((length) => parseSettings({ length }).length)).toEqual([5, 15, 15, 15, ENDLESS]);
+    expect([5, 10, 15, 20, ENDLESS].map((length) => parseSettings({ length }).length)).toEqual([5, 10, 10, 20, ENDLESS]);
   });
 });
 

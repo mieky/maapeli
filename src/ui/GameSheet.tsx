@@ -34,7 +34,11 @@ export function GameSheet({ parts, next, settings: s, onChange, onStart, onClose
   const set = (x: Partial<Settings>) => onChange({ ...s, ...x });
   const waiting = next && !modes.every(has) ? next : null;
   return (
-    <Sheet label={t.freePlay} className="choosing" onClose={onClose} action={<button className="primary" onClick={onStart}><Sign of="play" />{t.play}</button>}>
+    <Sheet label={t.freePlay} className="choosing" onClose={onClose} action={<>
+      {/* Beside the button, where it is always in sight */}
+      {has('choices') && <div className="how-many"><span aria-hidden="true">{t.amount}</span><Switch label={t.howMany} value={s.length} onPick={(length) => set({ length })} options={LENGTHS.map((id) => ({ id, content: id === ENDLESS ? t.endless : id }))} /></div>}
+      <button className="primary" onClick={onStart}><Sign of="play" />{t.play}</button>
+    </>}>
       <section>
       <div className="games" role="group" aria-label={t.chooseGame}>
         {has('mix') && <button className="of-mix" aria-pressed={Boolean(s.mixed)} onClick={() => set({ mixed: true })}><GameIcon game="mix" />{t.allGames}</button>}
@@ -45,19 +49,13 @@ export function GameSheet({ parts, next, settings: s, onChange, onStart, onClose
       </div>
       </section>
       {has('choices') && (
-        <>
-          <section>
+        <section>
           <h2>{t.where}</h2>
           <div className="chips" role="group" aria-label={t.where}>
             <button className="all" aria-pressed={all} onClick={() => set({ regions })}><WholeWorld /></button>
             {regions.map((r) => <button key={r} className={`in-${r}`} aria-pressed={!all && s.regions.includes(r)} onClick={() => onChange(toggleRegion(s, r))}>{t.regions[r]}</button>)}
           </div>
-          </section>
-          <section>
-          <h2>{t.howMany}</h2>
-          <Switch label={t.howMany} value={s.length} onPick={(length) => set({ length })} options={LENGTHS.map((id) => ({ id, content: id === ENDLESS ? t.endless : id }))} />
-          </section>
-        </>
+        </section>
       )}
     </Sheet>
   );
