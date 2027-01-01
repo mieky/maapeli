@@ -316,7 +316,7 @@ export const en: Strings = {
   openCode: 'Open',
   codeWrong: 'This code opens nothing. Check the letters.',
   codeUsed: 'The games of this code are already open.',
-  codeOpened: (names) => `The code works! Now open: ${names.join(', ')}.`,
+  codeOpened: (names) => `Opened with a code: ${names.join(', ')}`,
   special: {
     small: { hint: 'Small, smaller, smallest', opens: (n, goal) => `Opens with ${goal} medals. Now ${n}.`, known: (n, total) => `You know ${n}/${total} places, flags and capitals` },
     shapes: { hint: 'A boot, a ribbon and other shadows', opens: (n, goal) => `Opens with silver from the flags of two continents. Now ${n}/${goal}.`, known: (n, total) => `You know ${n}/${total}` },

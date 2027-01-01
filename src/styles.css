@@ -1207,3 +1207,6 @@ button > .symbol { fill: currentColor; }
 #root .games button { background-color: var(--tile); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--own) 28%, transparent), var(--raised); }
 #root .games button[aria-pressed=true] { background-color: var(--own); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .22), var(--raised); }
 .games .all-games i { width: 14px; height: 14px; }
+
+/* What a code opened stands out from the cards around it */
+#root .told.done { justify-self: stretch; background: var(--ok); color: #fff; }

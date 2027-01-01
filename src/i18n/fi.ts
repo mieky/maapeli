@@ -341,7 +341,7 @@ export const fi = {
   openCode: 'Avaa',
   codeWrong: 'Tällä koodilla ei aukea mitään. Tarkista kirjaimet.',
   codeUsed: 'Tämän koodin pelit ovat jo auki.',
-  codeOpened: (names: string[]) => `Koodi toimi! Aukesi: ${names.join(', ')}.`,
+  codeOpened: (names: string[]) => `Avattu koodilla: ${names.join(', ')}`,
   special: {
     small: { hint: 'Pieni, pienempi, pienin', opens: (n: number, goal: number) => `Aukeaa ${goal} mitalilla. Nyt ${n}.`, known: (n: number, total: number) => `Osaat ${n}/${total} maata, lippua ja pääkaupunkia` },
     shapes: { hint: 'Saapas, nauha ja muita varjoja', opens: (n: number, goal: number) => `Aukeaa lippujen hopealla kahdesta maanosasta. Nyt ${n}/${goal}.`, known: (n: number, total: number) => `Osaat ${n}/${total}` },
