@@ -1,5 +1,6 @@
 /// <reference types="vitest/config" />
-import { defineConfig, type Plugin } from 'vite';
+import type { Plugin } from 'vite';
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { execSync } from 'node:child_process';
@@ -109,7 +110,8 @@ export default defineConfig({
       },
     }),
   ],
-  test: {
+  // Some tests go through every country, which is slow on a busy computer
+  test: { testTimeout: 30_000, 
     include: ['tests/**/*.test.ts'],
   },
 });

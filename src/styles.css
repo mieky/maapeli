@@ -484,7 +484,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .home h1 small { margin-left: .15em; color: var(--muted); font-family: var(--body, system-ui, sans-serif); font-size: .75rem; font-weight: 500; letter-spacing: 0; opacity: .75; white-space: nowrap; }
 
 /* Trivia: a claim in place of the photo. Paper is for what can be pressed, so a question is only large text */
-.claim { display: grid; justify-items: center; gap: 12px; max-width: 20em; margin: 0; font-family: var(--display); font-size: clamp(1.35rem, 6.2vw, 2.1rem); font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance; }
+.claim { display: grid; justify-items: center; gap: 12px; max-width: 20em; margin: 0; font-size: clamp(1.35rem, 6.2vw, 2.1rem); font-weight: 500; line-height: 1.32; letter-spacing: -.012em; text-align: center; text-wrap: balance; }
 .claim svg { width: 40px; height: 40px; fill: var(--own); }
 .claim .accent { fill: #ffc02e; }
 :root[data-theme=dark] .claim svg { fill: var(--pale); }
@@ -1400,6 +1400,7 @@ button > .symbol { fill: currentColor; }
   #root .round:has(.aim) { grid-template-columns: auto minmax(0, 1fr) auto auto; }
   .round .badge { display: block; width: 52px; height: 52px; padding: 11px; border-radius: 14px; background: var(--own); fill: #fff; }
   .round .from { display: none; }
+  .claim svg { display: none; }
 }
 
 /* The name of a flag is under its card: inside it, it would never be in the middle of what the flag leaves */
