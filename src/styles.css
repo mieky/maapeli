@@ -1538,3 +1538,9 @@ button > .symbol { fill: currentColor; }
 /* Beside a field: the button and the edge below it are together as high as the field */
 #root .players .for-good .danger { margin-bottom: 4px; }
 #root :is(.typed, .code-row form, .adding form) > .primary { height: auto; min-height: 0; align-self: stretch; margin-block: 0 4px; }
+
+/* What is told next on the page of results is a matter of its own */
+@media (min-height: 700px) { #root .result .near + .retry { margin-top: 14px; } }
+@media (min-width: 561px) and (min-height: 700px) { #root .result .retry { margin-top: 18px; } }
+.sheet.players .remove .symbol { width: 22px; height: 22px; margin: 0; }
+.sign-remove .line { stroke-width: 2; }

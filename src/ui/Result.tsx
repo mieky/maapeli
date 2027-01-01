@@ -41,7 +41,8 @@ export function Result({ round: r, news, next, newGame, won, near, onAgain, onHo
         <section className="retry">
           <h2>{t.comeAgain}</h2>
           <ul>{retry.slice(0, SHOWN).map((id) => <li key={id}>{isCountry(id) && <Flag id={id} alt="" />}<span>{nameOf(id)}</span></li>)}</ul>
-          {retry.length > SHOWN && <p>{t.andMore(retry.length - SHOWN)}</p>}
+          {/* A line about a single one would tell nothing */}
+          {retry.length > SHOWN + 1 && <p>{t.andMore(retry.length - SHOWN)}</p>}
         </section>
       ))}
       <div className="leave">

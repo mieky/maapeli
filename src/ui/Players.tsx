@@ -83,7 +83,7 @@ export function PlayersSheet({ onTransfer, onClose }: { onTransfer: () => void; 
         ) : (
           <li key={p.ids[0]}>
             <button className="switch-to" onClick={() => turnTo(p)}><Face player={p} /><span><strong>{p.name || t.nameless}</strong><small>{line(p)}</small></span></button>
-            <button className="remove" aria-label={t.removePlayer(p.name || t.nameless)} onClick={() => { setTyped(''); setLeaving(p.ids[0]!); }}><Sign of="close" /></button>
+            <button className="remove" aria-label={t.removePlayer(p.name || t.nameless)} onClick={() => { setTyped(''); setLeaving(p.ids[0]!); }}><Sign of="remove" /></button>
           </li>
         )))}
         {added === null ? (
