@@ -1119,8 +1119,8 @@ button > .symbol { fill: currentColor; }
 /* What a code opened stands out from the cards around it */
 #root .told.done { justify-self: stretch; padding: 12px 16px; border-radius: 14px; background: var(--ok); color: #fff; }
 
-/* Three levels fit the narrowest phones by their names alone */
-@media (max-width: 350px) { .switch:has(button:nth-child(3)) .symbol { display: none; } }
+/* Three symbols side by side would be too much: once the brutal level is there, only it has one */
+.level:has(.sign-brutal) :is(.sign-easy, .sign-hard) { display: none; }
 
 /* What is known: the same colours as on the home map */
 
