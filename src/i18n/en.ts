@@ -107,7 +107,6 @@ export const en: Strings = {
   mixText: { easy: 'Mostly familiar, now and then something new', hard: 'Mostly uncertain and new ones', brutal: 'Mostly uncertain and new ones' },
   newOnHome: 'New on the home page',
   firstTime: ['Off to see the world!', 'Learn countries, flags and capitals'],
-  nextGame: 'The next game',
   newGame: 'A new game is open!',
   tryGame: (name) => `Try: ${name}`,
   toNextGame: (left, mode) => (left > 0 ? `${left} more right in ${en.modes[mode]}, and something new opens.` : 'Finish a round, and something new opens.'),

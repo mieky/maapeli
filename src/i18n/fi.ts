@@ -123,7 +123,6 @@ export const fi = {
   mixText: { easy: 'Enimmäkseen tuttuja ja välillä jotain uutta', hard: 'Enimmäkseen epävarmoja ja uusia', brutal: 'Enimmäkseen epävarmoja ja uusia' },
   newOnHome: 'Uutta alkusivulla',
   firstTime: ['Lähdetään maailmalle!', 'Opi maat, liput ja pääkaupungit'],
-  nextGame: 'Seuraava peli',
   newGame: 'Uusi peli aukesi!',
   tryGame: (name: string) => `Kokeile: ${name}`,
   toNextGame: (left: number, mode: Mode): string => (left > 0 ? `Vielä ${left} oikein ${inGame[mode]}, niin jotain uutta aukeaa.` : 'Pelaa kierros loppuun, niin jotain uutta aukeaa.'),

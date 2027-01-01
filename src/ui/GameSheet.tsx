@@ -36,10 +36,10 @@ export interface Choices {
 
 /** Free play: everything there is to choose about a round. What is chosen here stays here, apart from the level. */
 export function GameSheet({ parts, next, settings: s, onChange, showBrutal, hardKnown, brutalIn, onStart, onClose }: Choices & { onClose: () => void }) {
-  const [asked, setAsked] = useState<'next' | 'brutal' | null>(null);
+  const [asked, setAsked] = useState(false);
   const has = (x: Part) => parts.includes(x);
   const all = s.regions.length === regions.length;
-  const set = (x: Partial<Settings>) => { setAsked(null); onChange({ ...s, ...x }); };
+  const set = (x: Partial<Settings>) => { setAsked(false); onChange({ ...s, ...x }); };
   const locked = (l: Level) => l === 'brutal' && (s.mixed ? brutalIn.length === 0 : !brutalIn.includes(s.mode));
   const level = locked(s.level) ? 'hard' : s.level;
   const levels: Level[] = ['easy', 'hard', ...(showBrutal ? ['brutal' as const] : [])];
@@ -53,9 +53,9 @@ export function GameSheet({ parts, next, settings: s, onChange, showBrutal, hard
         {modes.filter(has).map((m) => (
           <button key={m} className={`of-${m}`} aria-pressed={!s.mixed && s.mode === m} onClick={() => set({ mode: m, mixed: false })}><GameIcon game={m} />{t.modes[m]}</button>
         ))}
-        {waiting && <button className="to-come" onClick={() => setAsked('next')}><b aria-label={t.nextGame}>?</b>{TO_OPEN - waiting.left}/{TO_OPEN}</button>}
+        {waiting && <div className="to-come" aria-hidden="true"><b>?</b>{TO_OPEN - waiting.left}/{TO_OPEN}</div>}
       </div>
-      {asked === 'next' && waiting && <p className="answer" role="status">{t.toNextGame(waiting.left, waiting.mode)}</p>}
+      {waiting && <p className="answer">{t.toNextGame(waiting.left, waiting.mode)}</p>}
       </section>
       {has('choices') && (
         <>
@@ -71,8 +71,8 @@ export function GameSheet({ parts, next, settings: s, onChange, showBrutal, hard
             <h2>{t.how}</h2>
             <div className="row">
               <span>{t.level}</span>
-              <Switch label={t.level} value={level} onPick={(level) => (locked(level) ? setAsked('brutal') : set({ level }))} options={levels.map((id) => ({ id, locked: locked(id), content: <>{id === 'brutal' && !locked(id) && <Sign of="brutal" />}{t[id]}{locked(id) && <Lock />}</> }))} />
-              <p className="explain" aria-live="polite">{asked === 'brutal' ? t.brutalLocked(hardKnown, brutalGoal(s.mode)) : s.mixed ? t.mixText[level] : about[level][s.mode]}</p>
+              <Switch label={t.level} value={level} onPick={(level) => (locked(level) ? setAsked(true) : set({ level }))} options={levels.map((id) => ({ id, locked: locked(id), content: <>{id === 'brutal' && !locked(id) && <Sign of="brutal" />}{t[id]}{locked(id) && <Lock />}</> }))} />
+              <p className="explain" aria-live="polite">{asked ? t.brutalLocked(hardKnown, brutalGoal(s.mode)) : s.mixed ? t.mixText[level] : about[level][s.mode]}</p>
             </div>
             <div className="row">
               <span>{t.howMany}</span>
