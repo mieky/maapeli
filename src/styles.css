@@ -158,7 +158,7 @@ h1, h2, .primary { font-family: var(--display); }
 .m-was-missed { fill: color-mix(in srgb, var(--bad) 78%, #fffdf6); }
 .m-ok, .m-reveal { fill: var(--ok); }
 .m-bad { fill: var(--bad); }
-.map .m-reveal { animation: blink .5s 3 alternate; }
+.map .ring.m-reveal { animation: blink .5s 3 alternate; }
 @keyframes blink { from { fill-opacity: 1; } to { fill-opacity: .35; } }
 /* .map prefix: must win over the white country borders */
 .map .hover { fill: none; stroke: var(--ink); stroke-opacity: .6; pointer-events: none; }
@@ -177,7 +177,7 @@ h1, h2, .primary { font-family: var(--display); }
 .game footer.is-first strong, .game footer.is-second strong { color: var(--ok-text); font-size: 1.3rem; }
 .game footer.is-missed strong, .game footer.is-retry strong { color: var(--bad-text); }
 .game footer .primary { flex: none; }
-@media (prefers-reduced-motion: reduce) { .map .m-reveal { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .map .ring.m-reveal { animation: none; } }
 
 /* Progress */
 .m-known { fill: var(--known); } .m-learning { fill: var(--learning); } .m-unseen { fill: var(--unseen); } .m-selected { fill: var(--ink); }
@@ -1237,3 +1237,13 @@ button > .symbol { fill: currentColor; }
 .map path.c3 { stroke: color-mix(in srgb, var(--c3), #17324d 45%); } .map path.c4 { stroke: color-mix(in srgb, var(--c4), #17324d 45%); }
 .map .off { stroke: color-mix(in srgb, var(--off), var(--deep) 45%); }
 .map .edge[class*=land-] { --edge: color-mix(in srgb, var(--land), #0b2238 25%); }
+
+/* The lines of an answered country in its own tone, like those of the others */
+.map path:is(.m-ok, .m-reveal, .m-was-first) { stroke: color-mix(in srgb, var(--ok), #17324d 45%); }
+.map path:is(.m-bad, .m-was-missed) { stroke: color-mix(in srgb, var(--bad), #17324d 45%); }
+.map path.m-was-second { stroke: color-mix(in srgb, var(--half), #17324d 45%); }
+/* The country just answered: a whole light line outside it, which swells for a moment and then stays until the next question */
+.map path.told-edge { stroke: #fff; stroke-width: calc(var(--told) * 1px); paint-order: stroke; pointer-events: none; animation: told-edge .9s ease-out; }
+.map path.told-edge.m-reveal { animation-iteration-count: 2; }
+@keyframes told-edge { 30% { stroke-width: calc(var(--told) * 2.6px); } }
+@media (prefers-reduced-motion: reduce) { .map path.told-edge { animation: none; } }

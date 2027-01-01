@@ -54,10 +54,14 @@ const Shapes = memo(function Shapes({ data, around, active, marks, blank, greenl
   const shade = (c: number) => `c${colours?.[c] ?? c}`;
   const cls = (id: string) => (lands && id === GREENLAND.id ? `m-unseen land-${GREENLAND.region}` : marks[id] ? `m-${marks[id]}${lands ? ` land-${country(id).region}` : ''}` : id === GREENLAND.id ? (!greenland ? 'off' : blank ? 'blank' : shade(GREENLAND.color))
     : active.has(id) ? (blank ? 'blank' : shade(place(id).color)) : 'off');
+  // What was just answered is drawn once more with a line around it: neighbours drawn later would cover parts of a line of its own
+  const now = data.paths.filter((p) => /^(ok|bad|reveal)$/.test(marks[p.id] ?? ''));
+  const told = now.length > 2 ? [] : now;  // not when the whole map turns green
   return (
     <>
       {around.map((e) => <g key={e.of} className={`edge${lands ? ` land-${e.of}` : ''}`}>{e.pieces.map((d, i) => <path key={i} d={d} />)}</g>)}
       {data.paths.map((p, i) => <path key={i} d={p.d} data-id={p.id || undefined} className={cls(p.id)} />)}
+      {told.map((p) => <path key={p.id} d={p.d} className={`told-edge m-${marks[p.id]}`} />)}
       {[...data.spots.values()].filter((s) => (!blank && active.has(s.id)) || marks[s.id]).map((s) => (
         <circle key={s.id} cx={s.x} cy={s.y} data-spot={s.id} className={`ring ${cls(s.id)}`} />
       ))}
@@ -113,6 +117,7 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
     halo.current?.setAttribute('stroke-width', String(1.5 / z));
     halo.current?.setAttribute('r', '0');
     g.current.querySelectorAll('.edge').forEach((n) => n.setAttribute('stroke-width', String(edgeAt(z) / z)));
+    g.current.style.setProperty('--told', String(Math.min(3.5, 2 + 0.5 * z) / z));
     g.current.querySelectorAll('.name').forEach((n) => {
       n.setAttribute('font-size', String(LABEL / z));
       n.setAttribute('stroke-width', String(5 / z));
