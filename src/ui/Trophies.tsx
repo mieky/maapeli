@@ -216,7 +216,7 @@ export function NewTrophies({ ids, earned, valueIn, onAim, opened = [] }: { ids:
 }
 /** The brutal level opened in a game: a row like the others. */
 export function LevelOpened({ mode }: { mode: Mode }) {
-  return <li><svg className="badge" viewBox="0 0 24 24" aria-hidden="true">{ICONS[mode]}</svg><p><strong>{t.modes[mode]}</strong>{t.newLevel}</p></li>;
+  return <li><svg className={`badge of-${mode}`} viewBox="0 0 24 24" aria-hidden="true">{ICONS[mode]}</svg><p><strong>{t.modes[mode]}</strong>{t.newLevel}</p></li>;
 }
 
 /** A medal within reach, suggested on the result page. */

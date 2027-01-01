@@ -40,7 +40,7 @@ What a button looks like tells what it does. Before adding a new look, use one o
 - **Tiles** (which game): a picture in two colours and a name, on a surface with a hint of the game's own colour, which fills the tile when chosen. The mix has a dot in each game's colour.
 - **Chips** (any of several): outlined, filled when chosen. "Whole world" is squarer and blue, as it stands for all the others.
 - **Card** (opens a page or a sheet): paper without an outline, left-aligned, with a chevron or a word on the right.
-- **Answers** look like cards, and turn green or red. Green and red mean right and wrong, nothing else, so no game has them as its colour. Only the brutal level is red, with a skull.
+- **Answers** look like cards, and turn green or red. Green and red mean right and wrong, nothing else, so no game has them as its colour.
 - Colour is never the only sign: right has ✓ and wrong has ✕, and in the progress bar a miss is a thin line. Red and green look alike to many.
 
 ## Heights on a phone
@@ -56,6 +56,7 @@ Nothing that can be pressed is lower than 44 px. Low screens may use 62–64 px 
 
 ## Colour and surface
 
+- **Colour tells what is played, a symbol how.** Every game and special game has a colour of its own, the same on its tile, badge and medal. How it is played (level, length) is always petrol blue; the levels have a hill, a mountain and a skull. Only the brutal level is red, as a warning.
 - Flat colour; light and shade only as fine edges. No wide gradients in pictures or medals.
 - Maps: a small one is a picture, with simplified borders, strong colours and a clear edge around each continent. A map that can be zoomed is exact.
 - Each continent has one colour, the same on the home map and in its medals. Pale means not asked yet, full colour known.

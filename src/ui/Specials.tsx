@@ -35,7 +35,7 @@ export function Specials({ progress, stats, earned, medal, onAbout, onPlay, onCo
         return (
           <div className="special" key={x}>
             <button className="about-it" aria-haspopup="dialog" onClick={() => onAbout(x)}>
-              {coin ?? <svg className="badge" viewBox="0 0 24 24" aria-hidden="true">{SPECIAL_ICONS[x]}</svg>}
+              {coin ?? <svg className={`badge of-${x}`} viewBox="0 0 24 24" aria-hidden="true">{SPECIAL_ICONS[x]}</svg>}
               <span><strong>{nameOf(x)}</strong>{left}</span>
             </button>
             <button className="primary" onClick={() => onPlay(x)}>{t.play}</button>
@@ -79,7 +79,7 @@ export function CodeRow({ locked, onCode }: { locked: boolean; onCode: Props['on
 export function SpecialOpened({ id, onPlay }: { id: SpecialId; onPlay: () => void }) {
   return (
     <li>
-      <svg className="badge" viewBox="0 0 24 24" aria-hidden="true">{SPECIAL_ICONS[id]}</svg>
+      <svg className={`badge of-${id}`} viewBox="0 0 24 24" aria-hidden="true">{SPECIAL_ICONS[id]}</svg>
       <p><strong>{nameOf(id)}</strong>{t.newSpecial}</p>
       <button className="secondary" onClick={onPlay}>{t.tryNow}</button>
     </li>

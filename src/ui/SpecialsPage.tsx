@@ -4,6 +4,7 @@ import { nextMedal, trophies, valueOf, type Earned, type Everything, type Stats,
 import { t } from '../i18n';
 import { Who } from './Players';
 import { Specials } from './Specials';
+import { Sign } from './Sign';
 import { Switch } from './Switch';
 import { Coin, TrophySheet } from './Trophies';
 
@@ -34,7 +35,7 @@ export function SpecialsPage({ level, onLevel, progress, stats, earned, onPlay, 
         </div>
         <Who />
       </header>
-      {level && specials.some((x) => isOpen(x, earned)) && <Switch className="level" label={t.level} value={level} onPick={(x) => { if (x !== level) onLevel(x); }} options={(['easy', 'hard'] as const).map((id) => ({ id, content: t[id] }))} />}
+      {level && specials.some((x) => isOpen(x, earned)) && <Switch className="level" label={t.level} value={level} onPick={(x) => { if (x !== level) onLevel(x); }} options={(['easy', 'hard'] as const).map((id) => ({ id, content: <><Sign of={id} />{t[id]}</> }))} />}
       <Specials progress={progress} stats={stats} earned={earned} medal={medal} onAbout={setAbout} onPlay={onPlay} onCode={onCode} byLink={byLink} />
       {about && <TrophySheet trophy={MEDAL_OF[about]} earned={earned} value={valueOf(MEDAL_OF[about], progress, stats, earned)} onAim={() => onPlay(about)} onClose={() => setAbout(null)} />}
     </main>

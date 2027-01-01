@@ -864,7 +864,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .gains p { margin: 0; font-size: .95rem; line-height: 1.3; color: var(--muted); }
 .gains strong { display: block; font-size: 1.05rem; color: var(--ink); }
 .gains .coin { width: 48px; height: 48px; }
-.gains .badge { width: 46px; height: 46px; padding: 10px; border-radius: 14px; background: #6a3fc8; color: #fff; fill: #fff; }
+.gains .badge { width: 46px; height: 46px; padding: 10px; border-radius: 14px; background: var(--own); color: #fff; fill: #fff; }
 .gains .secondary { min-height: 44px; padding: 6px 14px; font-size: 1rem; }
 @media (prefers-reduced-motion: reduce) { .gains ul { animation: none; } }
 @media (max-height: 700px) {
@@ -883,16 +883,25 @@ html:has(.sheet[open]) { overflow: hidden; }
 .coin.tier3 { --shine: #f3d68a; }
 .coin.tier4 { --shine: #ffffff; }
 .enamel-europe, .enamel-rounds { --enamel: #2f5c96; }
-.enamel-asia, .enamel-bestStreak, .enamel-hello { --enamel: #a53c45; }
-.enamel-africa, .enamel-known, .enamel-neighbours { --enamel: #2f6b4b; }
-.enamel-north-america, .enamel-perfect, .enamel-shapes { --enamel: #634a92; }
-.enamel-south-america, .enamel-longest, .enamel-bigger { --enamel: #94406d; }
-.enamel-oceania, .enamel-small, .enamel-states { --enamel: #22707a; }
+.enamel-asia, .enamel-bestStreak { --enamel: #a53c45; }
+.enamel-africa, .enamel-known { --enamel: #2f6b4b; }
+.enamel-north-america, .enamel-perfect { --enamel: #634a92; }
+.enamel-south-america, .enamel-longest { --enamel: #94406d; }
+.enamel-oceania { --enamel: #22707a; }
 .enamel-comebacks { --enamel: #9c5a20; }
 .enamel-platinum { --enamel: #2b2f66; }
 
 /* Each game has a colour of its own, the same as its great trophy: on the symbol, and all over the chosen one */
 .enamel-all-find { --enamel: #23599a; } .enamel-all-flags { --enamel: #a33264; } .enamel-all-capitals { --enamel: #5f45a8; } .enamel-all-landmarks { --enamel: #9c5a20; }
+/* The special games, the same in their medals */
+:root { --small: #12758c; --shapes: #84439f; --neighbours: #7a5648; --bigger: #4453b8; --hello: #a9620a; --states: #3f5f86; }
+.of-small, .enamel-small { --own: var(--small); --enamel: var(--small); }
+.of-shapes, .enamel-shapes { --own: var(--shapes); --enamel: var(--shapes); }
+.of-neighbours, .enamel-neighbours { --own: var(--neighbours); --enamel: var(--neighbours); }
+.of-bigger, .enamel-bigger { --own: var(--bigger); --enamel: var(--bigger); }
+.of-hello, .enamel-hello { --own: var(--hello); --enamel: var(--hello); }
+.of-states, .enamel-states { --own: var(--states); --enamel: var(--states); }
+
 /* Green and red are left for right and wrong */
 :root { --find: #1769c2; --flags: #c2286e; --capitals: #6a45cf; --landmarks: #b8500a; --find-pale: #7db8ff; --flags-pale: #ff8fc0; --capitals-pale: #bda6ff; --landmarks-pale: #ffb066; }
 .of-find, .picked-find { --own: var(--find); --pale: var(--find-pale); }
@@ -1014,7 +1023,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .special .about-it { display: contents; text-align: left; }
 #root .special .about-it { grid-column: 1 / 3; display: grid; grid-template-columns: subgrid; align-items: center; min-height: 52px; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
 .about-it .coin { width: 56px; height: 56px; margin: -2px; }
-.about-it .badge { width: 52px; height: 52px; padding: 11px; border-radius: 14px; background: var(--detail); fill: var(--paper); }
+.about-it .badge { width: 52px; height: 52px; padding: 11px; border-radius: 14px; background: var(--own); fill: #fff; }
 .about-it span { font-size: .92rem; line-height: 1.3; color: var(--muted); }
 #root .to-specials { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 420px; min-height: 72px; margin: 8px auto 0; padding: 10px 18px; border: 0; border-radius: 18px; background: var(--paper) var(--shade); box-shadow: var(--raised); text-align: left; }
 .to-specials strong { flex: 1; font-size: 1.1rem; }
@@ -1164,8 +1173,8 @@ button > .symbol { fill: currentColor; }
 
 /* The brutal level */
 .switch .label .symbol { width: 19px; height: 19px; margin: 0 5px 0 0; vertical-align: -3px; fill: currentColor; }
-#root .switch .thumb:has(+ .label .symbol) { background-color: #b8281f; }
-:root[data-theme=dark] #root .switch .thumb:has(+ .label .symbol) { background-color: #ff8a7e; }
+#root .switch .thumb:has(+ .label .sign-brutal) { background-color: #b8281f; }
+:root[data-theme=dark] #root .switch .thumb:has(+ .label .sign-brutal) { background-color: #ff8a7e; }
 
 /* The player's button stays put from page to page, whatever else the headers have */
 #root { --who-top: calc(19px + env(safe-area-inset-top)); }
@@ -1209,4 +1218,7 @@ button > .symbol { fill: currentColor; }
 .games .all-games i { width: 14px; height: 14px; }
 
 /* What a code opened stands out from the cards around it */
-#root .told.done { justify-self: stretch; background: var(--ok); color: #fff; }
+#root .told.done { justify-self: stretch; padding: 12px 16px; border-radius: 14px; background: var(--ok); color: #fff; }
+
+/* Three levels fit the narrowest phones by their names alone */
+@media (max-width: 350px) { .switch:has(button:nth-child(3)) .symbol { display: none; } }
