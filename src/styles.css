@@ -1468,3 +1468,8 @@ button > .symbol { fill: currentColor; }
 #root :is(.primary, .secondary, .front .choose):focus-visible { position: relative; outline: none; }
 #root :is(.primary, .secondary, .front .choose):focus-visible::after { --b: 0px; content: ""; position: absolute; inset: calc(-6px - var(--b)) calc(-6px - var(--b)) calc(-10px - var(--b)); border: 3px solid var(--ink); border-radius: 22px; pointer-events: none; }
 #root .secondary:focus-visible::after { --b: var(--rim, 3px); }
+
+/* A long name keeps clear of the number, on two lines if need be, in a button of the same height */
+@media (hover: hover) and (pointer: fine) {
+  #root .choices:not(.in-order, .flags, .sizes) button { padding: 5px 36px; line-height: 1.12; text-wrap: balance; }
+}
