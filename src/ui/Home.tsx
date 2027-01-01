@@ -1,33 +1,35 @@
 import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { regions, type RegionId } from '../data';
+import type { RegionId } from '../data';
 import { askable, modes } from '../data/modes';
 import { statusOf, type Progress } from '../engine/progress';
 import { specials } from '../engine/specials';
 import { MEDALS } from '../engine/trophies';
+import type { Level } from '../engine/round';
 import type { Part } from '../engine/welcome';
 import { t } from '../i18n';
-import { GameSheet, toggleRegion, type Choices } from './GameSheet';
+import { GameSheet, type Choices } from './GameSheet';
 import { worldPicture } from './geo';
 import { GameIcon } from './ModeSwitch';
 import { Who } from './Players';
 import { Sign } from './Sign';
 import { changeTheme, onDeviceTheme, theme } from './theme';
+import { Switch } from './Switch';
 import { useMedia } from './useMedia';
 
 const W = 760;
 const H = 330;
 
 /**
- * The world as the region picker. Each continent is a piece in its own colour, and its countries turn from pale
+ * The world, and a way to play on one continent. Each continent is a piece in its own colour, and its countries turn from pale
  * to full colour as the player learns them.
  */
-const WorldPicker = memo(function WorldPicker({ picked, progress, onToggle }: { picked: RegionId[]; progress: Progress; onToggle: (id: RegionId) => void }) {
+const WorldPicker = memo(function WorldPicker({ progress, onPick }: { progress: Progress; onPick: (id: RegionId) => void }) {
   // Europe on top, or French Guiana would be left under South America. The empty Pacific is cut off at both edges
   const continents = useMemo(() => worldPicture(W, H, 6).reverse(), []);
   return (
     <svg className="world" viewBox={`60 0 ${W - 104} ${H}`} aria-hidden="true">
       {continents.map((c) => (
-        <g key={c.region} className={`land-${c.region} ${picked.includes(c.region) ? '' : 'rest'}`} onClick={() => onToggle(c.region)}>
+        <g key={c.region} className={`land-${c.region}`} onClick={() => onPick(c.region)}>
           <path className="edge" d={c.outline} />
           <path className="base" d={c.outline} />
           {c.countries.map((x) => <path key={x.id} d={x.d} className={`is-${statusOf(progress, x.id)}`} />)}
@@ -72,6 +74,8 @@ const OptionsIcon = () => (
 const ignore = () => {};
 
 interface Props extends Choices {
+  /** The main path. */
+  onPlay: () => void;
   news: Part[];
   onOpenAll: (() => void) | undefined;
   /** In the chosen game. */
@@ -89,9 +93,9 @@ interface Props extends Choices {
   onLang: () => void;
 }
 
-/** The map, and one button to play, which tells what comes. Everything there is to choose is behind the link below it. */
-export function Home({ news, onOpenAll, progress, known, onProgress, medals, onTrophies, specialsOpen, onSpecials, onCredits, sound, onSound, onLang, ...choices }: Props) {
-  const { parts, settings: s, onChange, onStart } = choices;
+/** The map, and one button to play, for which only the level is chosen. Free play with all its choices is behind the link below it. */
+export function Home({ onPlay, news, onOpenAll, progress, known, onProgress, medals, onTrophies, specialsOpen, onSpecials, onCredits, sound, onSound, onLang, ...choices }: Props) {
+  const { parts, settings: s, onChange, brutalIn, next } = choices;
   const has = (x: Part) => parts.includes(x);
   const arriving = (...at: Part[]) => (news.some((x) => at.includes(x)) ? ' arriving' : '');
   // What is new is told in a bubble next to it, until the next tap. Many at once were asked for, and need no telling
@@ -120,12 +124,13 @@ export function Home({ news, onOpenAll, progress, known, onProgress, medals, onT
   }, [options]);
   const look = (to: 'light' | 'dark') => { changeTheme(to); setShown(theme()); };
   // Drawing 200 countries takes a moment: the buttons answer first and the map follows
-  const map = useDeferredValue(useMemo(() => ({ picked: s.auto ? regions : s.regions, progress }), [s.auto, s.regions, progress]));
+  const drawn = useDeferredValue(progress);
   const act = useRef(ignore as (id: RegionId) => void);
-  act.current = (id) => { if (has('choices')) onChange(toggleRegion(s, id)); };
-  const [onToggle] = useState(() => (id: RegionId) => act.current(id));  // always the same, or memo would not help
-  const places = s.auto || !has('choices') ? [] : s.regions.length === regions.length ? [t.world] : s.regions.length > 2 ? [t.continents(s.regions.length)] : s.regions.map((r) => t.regions[r]);
-  const what = [s.mixed ? (places.length > 0 ? t.allGames : t.allMixed) : t.modes[s.mode], ...places, ...(s.level === 'easy' ? [] : [t[s.level].toLowerCase()])].join(', ');
+  act.current = (id) => { if (has('choices')) { onChange({ ...s, regions: [id] }); setChanging(true); } };
+  const [onPick] = useState(() => (id: RegionId) => act.current(id));  // always the same, or memo would not help
+  const game = next?.mode;  // the newest one, until all are open
+  const what = has('mix') || !game ? t.allMixed : t.modes[game];
+  const levels: Level[] = ['easy', 'hard', ...(brutalIn.length > 0 ? ['brutal' as const] : [])];
   // Each picture shows how things are now; its label tells what a tap does
   const tools = (
     <>
@@ -152,12 +157,13 @@ export function Home({ news, onOpenAll, progress, known, onProgress, medals, onT
         </div>
       </header>
 
-      <section className="where"><WorldPicker {...map} onToggle={onToggle} /></section>
+      <section className="where"><WorldPicker progress={drawn} onPick={onPick} /></section>
 
       <div className="start">
         {!has('find') && <p className="first-time">{t.firstTime}</p>}
-        <button className="primary" onClick={onStart}><Sign of="play" /><span>{t.play}</span>{has('find') && <small>{what}</small>}</button>
-        {has('find') && <button className={`choose${arriving(...modes, 'choices', 'mix')}`} aria-haspopup="dialog" onClick={() => setChanging(true)}>{has('choices') ? t.choose : t.chooseGame}</button>}
+        {has('choices') && <Switch className={`level${arriving('choices')}`} label={t.level} value={levels.includes(s.level) ? s.level : 'hard'} onPick={(level) => onChange({ ...s, level })} options={levels.map((id) => ({ id, content: t[id] }))} />}
+        <button className="primary" onClick={onPlay}><Sign of="play" /><span>{t.play}</span>{has('find') && <small>{what}</small>}</button>
+        {has('find') && <button className={`choose${arriving(...modes, 'choices', 'mix')}`} aria-haspopup="dialog" onClick={() => setChanging(true)}>{t.freePlay}</button>}
         {bubble(...modes, 'choices', 'mix', 'progress', 'trophies')}
       </div>
 

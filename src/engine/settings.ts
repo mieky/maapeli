@@ -18,7 +18,6 @@ export function parseSettings(raw: unknown): Settings {
     level: LEVELS.includes(o.level as Level) ? (o.level as Level) : defaults.level,
     length: LENGTHS.includes(o.length as number) ? (o.length as number) : OLD_LENGTHS.includes(o.length as number) ? 15 : defaults.length,
     ...(typeof o.mixed === 'boolean' ? { mixed: o.mixed } : {}),
-    ...(typeof o.auto === 'boolean' ? { auto: o.auto } : {}),
   };
 }
 export function loadSettings(): Settings {

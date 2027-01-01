@@ -14,7 +14,8 @@ import { sample, shuffle, type Rng } from './shuffle';
 /** easy guides, hard asks to recognise, brutal to remember: a map without borders, and typed answers. */
 export type Level = 'easy' | 'hard' | 'brutal';
 export const LEVELS: Level[] = ['easy', 'hard', 'brutal'];
-export interface Settings { mode: Mode; regions: RegionId[]; level: Level; length: number; small?: boolean; /** All games in one round, which is the default once open; `mode` is then the one chosen before. */ mixed?: boolean; /** The game chooses the continents (see reach), which is the default for the mix; `regions` are then the ones chosen before. */ auto?: boolean }  // small: only the smallest countries, in the special game
+/** The choices of free play. Only the level is for the main path too, which chooses the rest itself. */
+export interface Settings { mode: Mode; regions: RegionId[]; level: Level; length: number; small?: boolean; /** All games in one round; `mode` is then the one chosen before. */ mixed?: boolean }  // small: only the smallest countries, in the special game
 
 export const HINT_SIZE = 4;
 /** Round length meaning "until the player stops". */

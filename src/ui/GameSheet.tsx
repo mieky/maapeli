@@ -13,11 +13,11 @@ import { Switch } from './Switch';
 
 const Lock = () => <svg className="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h2v12H5V10Zm3 0h4V7a2 2 0 0 0-4 0Z" /></svg>;
 
-/** From the whole world a tap picks just that region, which is what one usually wants. Without any the game chooses. */
+/** From the whole world a tap picks just that region, which is what one usually wants. None is the same as all. */
 export function toggleRegion(s: Settings, id: RegionId): Settings {
-  const all = s.auto || s.regions.length === regions.length;
+  const all = s.regions.length === regions.length;
   const picked = all ? [id] : s.regions.includes(id) ? s.regions.filter((r) => r !== id) : [...s.regions, id];
-  return picked.length ? { ...s, auto: false, regions: regions.filter((r) => picked.includes(r)) } : { ...s, auto: true };
+  return { ...s, regions: picked.length ? regions.filter((r) => picked.includes(r)) : regions };
 }
 
 export interface Choices {
@@ -29,21 +29,24 @@ export interface Choices {
   showBrutal: boolean;
   /** Different countries found on the hard level in this game. */
   hardKnown: number;
+  /** The games where brutal is open. */
+  brutalIn: Mode[];
   onStart: () => void;
 }
 
-/** Everything there is to choose about a round, in one place. */
-export function GameSheet({ parts, next, settings: s, onChange, showBrutal, hardKnown, onStart, onClose }: Choices & { onClose: () => void }) {
+/** Free play: everything there is to choose about a round. What is chosen here stays here, apart from the level. */
+export function GameSheet({ parts, next, settings: s, onChange, showBrutal, hardKnown, brutalIn, onStart, onClose }: Choices & { onClose: () => void }) {
   const [asked, setAsked] = useState<'next' | 'brutal' | null>(null);
   const has = (x: Part) => parts.includes(x);
-  const all = !s.auto && s.regions.length === regions.length;
+  const all = s.regions.length === regions.length;
   const set = (x: Partial<Settings>) => { setAsked(null); onChange({ ...s, ...x }); };
-  const locked = (l: Level) => l === 'brutal' && hardKnown < brutalGoal(s.mode);
+  const locked = (l: Level) => l === 'brutal' && (s.mixed ? brutalIn.length === 0 : !brutalIn.includes(s.mode));
+  const level = locked(s.level) ? 'hard' : s.level;
   const levels: Level[] = ['easy', 'hard', ...(showBrutal ? ['brutal' as const] : [])];
   const about = { easy: t.easyText, hard: t.hardText, brutal: t.brutalText };
   const waiting = next && !modes.every(has) ? next : null;
   return (
-    <Sheet label={t.chooseGame} className="choosing" onClose={onClose} action={<button className="primary" onClick={onStart}><Sign of="play" />{t.play}</button>}>
+    <Sheet label={t.freePlay} className="choosing" onClose={onClose} action={<button className="primary" onClick={onStart}><Sign of="play" />{t.play}</button>}>
       <section>
       <div className="games" role="group" aria-label={t.chooseGame}>
         {has('mix') && <button className="of-mix" aria-pressed={Boolean(s.mixed)} onClick={() => set({ mixed: true })}><GameIcon game="mix" />{t.allGames}</button>}
@@ -59,19 +62,17 @@ export function GameSheet({ parts, next, settings: s, onChange, showBrutal, hard
           <section>
           <h2>{t.where}</h2>
           <div className="chips" role="group" aria-label={t.where}>
-            <button className="all" aria-pressed={Boolean(s.auto)} onClick={() => set({ auto: true })}>{t.gameChooses}</button>
-            <button className="all" aria-pressed={all} onClick={() => set(all ? { auto: true } : { auto: false, regions })}><WholeWorld /></button>
-            {regions.map((r) => <button key={r} className={`in-${r}`} aria-pressed={!s.auto && !all && s.regions.includes(r)} onClick={() => onChange(toggleRegion(s, r))}>{t.regions[r]}</button>)}
+            <button className="all" aria-pressed={all} onClick={() => set({ regions })}><WholeWorld /></button>
+            {regions.map((r) => <button key={r} className={`in-${r}`} aria-pressed={!all && s.regions.includes(r)} onClick={() => onChange(toggleRegion(s, r))}>{t.regions[r]}</button>)}
           </div>
-          {s.auto && <p className="explain">{t.gameChoosesText}</p>}
           </section>
           {/* Seldom changed, unlike what is above */}
           <section className="how">
             <h2>{t.how}</h2>
             <div className="row">
               <span>{t.level}</span>
-              <Switch label={t.level} value={s.level} onPick={(level) => (locked(level) ? setAsked('brutal') : set({ level }))} options={levels.map((id) => ({ id, locked: locked(id), content: <>{t[id]}{locked(id) && <Lock />}</> }))} />
-              <p className="explain" aria-live="polite">{asked === 'brutal' ? t.brutalLocked(hardKnown, brutalGoal(s.mode)) : s.mixed ? t.mixText[s.level] : about[s.level][s.mode]}</p>
+              <Switch label={t.level} value={level} onPick={(level) => (locked(level) ? setAsked('brutal') : set({ level }))} options={levels.map((id) => ({ id, locked: locked(id), content: <>{t[id]}{locked(id) && <Lock />}</> }))} />
+              <p className="explain" aria-live="polite">{asked === 'brutal' ? t.brutalLocked(hardKnown, brutalGoal(s.mode)) : s.mixed ? t.mixText[level] : about[level][s.mode]}</p>
             </div>
             <div className="row">
               <span>{t.howMany}</span>

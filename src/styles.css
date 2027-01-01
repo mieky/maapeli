@@ -1133,8 +1133,6 @@ button > .symbol { fill: currentColor; }
 .world .base ~ .is-known { fill: var(--land); stroke: color-mix(in srgb, var(--land), var(--paper) 50%); }
 .land-europe { --land: #3b74c4; } .land-asia { --land: #cf5258; } .land-africa { --land: #37945f; }
 .land-north-america { --land: #7c5bc0; } .land-south-america { --land: #c9568f; } .land-oceania { --land: #1f8c96; }
-.world .rest { --land: #8fa9b5; }
-:root[data-theme=dark] .world .rest { --land: #4b6678; }
 :root[data-theme=dark] .world g { --pale: color-mix(in srgb, var(--land), var(--sea) 62%); }
 
 /* How to play: apart from what is played, on a surface of its own */
@@ -1157,3 +1155,9 @@ button > .symbol { fill: currentColor; }
   .mine:has(button:nth-of-type(3)) strong { font-size: clamp(.82rem, 4.1vw, 1rem); }
 }
 @media (min-height: 601px) and (max-height: 700px) { .trophy .coin { width: 92px; height: 92px; } .trophy .sheet-body { gap: 8px; } }
+
+/* The level, the only choice of the main path */
+.front .level { width: 100%; margin-bottom: 8px; }
+.front .level button { min-height: 44px; }
+#root .front .level .thumb { background-color: var(--detail); }
+@media (max-height: 480px) { .front .start:has(.level) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 12px; } .front .level { margin: 0; } }

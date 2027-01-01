@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { country, regions } from '../data';
+import { country, regions, type RegionId } from '../data';
 import { modes, type Mode } from '../data/modes';
 import { AGAIN, reach, cleared, answer, fromQuestions, surprise, ENDLESS, isFinished, next, startRound, startWith, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
 import { loadSettings, saveSettings } from '../engine/settings';
@@ -9,7 +9,7 @@ import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrop
 import { occasionOf } from '../engine/fanfare';
 import { goalOf, goalRound, nearest } from '../engine/goals';
 import { codeInLink, isOpen, loadSpecials, openedWith, saveSpecial, specialRound, specials, specialsInSight, withOpened, type SpecialId } from '../engine/specials';
-import { allOpen, bringIn, countRight, FAMILIAR, loadShown, openAll, saveShown, taste, toNext, type Part, type Shown } from '../engine/welcome';
+import { allOpen, bringIn, countRight, FAMILIAR, loadShown, newest, openAll, saveShown, taste, toNext, type Part, type Shown } from '../engine/welcome';
 import { shuffle } from '../engine/shuffle';
 import { changeLang, t } from '../i18n';
 import { useBack } from './back';
@@ -26,12 +26,16 @@ import { LevelOpened, NearTrophy, NewTrophies, Trophies } from './Trophies';
 import { moveAway } from '../move';
 import { applyUpdate, useUpdateReady } from './update';
 
+/** Countries on a round of the main path, and before all the games are open. */
+const ROUND = 10;
+const FIRST_ROUNDS = 5;
 
 const isSpecial = (x: Mode | SpecialId): x is SpecialId => (specials as string[]).includes(x);
 
 export function App() {
   const [settings, setSettings] = useState(loadSettings);
   const [round, setRound] = useState<Round | null>(null);
+  const [free, setFree] = useState(false);  // the round is of free play, and so is the next one
   const [progress, setProgress] = useState(loadAll);
   const [stats, setStats] = useState(loadStats);
   // Knowledge from before trophies existed counts too
@@ -89,7 +93,7 @@ export function App() {
     return () => { document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('click', onClick, true); };
   }, []);
 
-  const begin = (r: Round) => { setWon([]); setOpened([]); setHad(parts); saveShown(shown); setPage('home'); setRound(startWith(r, seen)); };
+  const begin = (r: Round) => { setWon([]); setOpened([]); setHad(parts); saveShown(shown); setPage('home'); setFree(false); setRound(startWith(r, seen)); };
   /** Saves the new numbers and returns everything won during this round so far. */
   const updateTrophies = (p: Everything, s: Stats): string[] => {
     const now = award(earned, p, s);
@@ -140,7 +144,6 @@ export function App() {
     // Ready to be tried right away
     const game = modes.find((m) => more.parts.includes(m) && !parts.includes(m));
     if (game) change({ ...settings, mode: game, mixed: false });
-    else if (more.parts.includes('mix') && !parts.includes('mix')) change({ ...settings, mixed: true, auto: true });
     const best = award(earned, everything, after);
     playFanfare(occasionOf(r.outcomes, all.map((id) => ({ id, tier: best[id] ?? 0 })), Boolean(game) || opened.length > 0));
     setRound(r);
@@ -187,12 +190,7 @@ export function App() {
     }
     setRound(r);
   };
-  const change = (wanted: Settings) => {
-    // The level is shared by the modes, but brutal opens in each one separately
-    const s: Settings = wanted.level === 'brutal' && !brutalOpen(progress[wanted.mode], wanted.mode) ? { ...wanted, level: 'hard' } : wanted;
-    setSettings(s);
-    saveSettings(s);
-  };
+  const change = (s: Settings) => { setSettings(s); saveSettings(s); };
   const practise = (mode: Mode, ids: string[]) => {
     if (ids.length === 0) return;
     const where = [...new Set(ids.map((id) => country(id).region))];
@@ -213,23 +211,29 @@ export function App() {
     const { tier } = r.goal;
     return (earned[x.id] ?? 0) >= tier ? { tier, left: 0, text: t.goalReached(tier) } : { tier, left, text: t.goalShort(tier, left) };
   };
-  // Unless the player has picked a single game
-  const mixed = parts.includes('mix') && settings.mixed !== false;
-  const auto = settings.auto ?? mixed;
-  const where = auto ? reach(progress) : settings.regions;
-  /** A round with the choices of the home page. What went wrong in the one before comes first, but does not fill it. */
-  const play = (before?: Round) => {
-    if (openGames.length === 0) { begin(taste()); return; }
-    const missed = before?.questions.flatMap((id, i) => (before.outcomes[i] === 'first' ? [] : [before.mix?.[i] ?? { id, mode: before.mode, level: before.level }])) ?? [];
-    if (mixed) {
-      begin(surprise(progress, levelOf, settings.length, auto ? regions : where, Math.random, false, missed, where));
-      return;
-    }
-    const again = missed.filter((x) => x.mode === settings.mode).slice(0, Math.ceil((settings.length || 15) * AGAIN)).map((x) => x.id);
+  /** What went wrong in the round before comes first in a new one, but does not fill it. */
+  const missedIn = (before?: Round) => before?.questions.flatMap((id, i) => (before.outcomes[i] === 'first' ? [] : [before.mix?.[i] ?? { id, mode: before.mode, level: before.level }])) ?? [];
+  const playOne = (mode: Mode, where: RegionId[], length: number, before?: Round) => {
+    const level = levelOf(mode);
+    const again = missedIn(before).filter((x) => x.mode === mode).slice(0, Math.ceil((length || 15) * AGAIN)).map((x) => x.id);
     // At first, countries that most know: a beginning should feel like one can do this
-    const familiar = !allOpen(shown) && settings.level === 'easy' ? [...FAMILIAR].filter((id) => !progress[settings.mode][id]) : [];
+    const familiar = !allOpen(shown) && level === 'easy' ? [...FAMILIAR].filter((id) => !progress[mode][id]) : [];
     const first = new Set([...again, ...familiar]);
-    begin(startRound({ ...settings, regions: where }, progress[settings.mode], Math.random, first.size > 0 ? first : undefined));
+    begin(startRound({ mode, regions: where, level, length }, progress[mode], Math.random, first.size > 0 ? first : undefined));
+  };
+  /** The main path: the game chooses everything but the level. Until all the games are open, the newest one. */
+  const play = (before?: Round) => {
+    const game = newest(shown);
+    if (!game) begin(taste());
+    else if (!parts.includes('mix')) playOne(game, reach(progress), FIRST_ROUNDS, before);
+    else begin(surprise(progress, levelOf, ROUND, regions, Math.random, false, missedIn(before), reach(progress)));
+  };
+  /** Free play: a round with the player's own choices. */
+  const freeMix = parts.includes('mix') && settings.mixed === true;
+  const playFree = (before?: Round) => {
+    if (freeMix) begin(surprise(progress, levelOf, settings.length, settings.regions, Math.random, false, missedIn(before)));
+    else playOne(settings.mode, settings.regions, settings.length, before);
+    setFree(true);
   };
   const playSpecial = (x: SpecialId) => {
     if (x !== 'small') begin(specialRound(x, special[x], settings.level, settings.length));
@@ -265,10 +269,12 @@ export function App() {
         parts={parts}
         news={news}
         next={toNext(shown)}
-        onOpenAll={allOpen(shown) ? undefined : () => { if (window.confirm(t.confirmOpenAll)) { setHad([]); keepShown(openAll(shown)); change({ ...settings, mixed: true, auto: true }); } }}
-        settings={{ ...settings, mixed, auto }}
+        onOpenAll={allOpen(shown) ? undefined : () => { if (window.confirm(t.confirmOpenAll)) { setHad([]); keepShown(openAll(shown)); } }}
+        settings={{ ...settings, mixed: freeMix }}
         onChange={change}
-        onStart={() => play()}
+        onPlay={() => play()}
+        onStart={() => playFree()}
+        brutalIn={openGames.filter((m) => brutalOpen(progress[m], m))}
         progress={progress[settings.mode]}
         known={countCountries(progress[settings.mode], settings.mode, 'known')}
         showBrutal={brutalShown(progress)}
@@ -296,7 +302,7 @@ export function App() {
         newGame={newGame && { mode: newGame, onPlay: () => play() }}
         won={opened.length + won.length > 0 && <NewTrophies ids={won} earned={earned} valueIn={(x) => valueOf(x, everything, stats, earned)} onAim={aim} opened={opened.map((o) => (isSpecial(o) ? <SpecialOpened key={o} id={o} onPlay={() => playSpecial(o)} /> : <LevelOpened key={o} mode={o} />))} />}
         near={near && <NearTrophy goal={near} onAim={aim} />}
-        onAgain={round.special ? () => playSpecial(round.special!) : round.mix && round.small ? () => playSpecial('small') : () => play(round)}
+        onAgain={round.special ? () => playSpecial(round.special!) : round.mix && round.small ? () => playSpecial('small') : () => (free ? playFree(round) : play(round))}
         onHome={() => setRound(null)}
       />
     );
