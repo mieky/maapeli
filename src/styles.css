@@ -1179,3 +1179,15 @@ html:has(.sheet[open]) { overflow: hidden; }
 }
 /* Practising the difficult ones is a card among the others */
 #root .mine .train { background-color: var(--paper); background-image: var(--shade); color: inherit; }
+
+/* The mix is a game of its own, so it has a colour of its own, on which the colours of all the others show */
+:root { --mix: #2c4378; --mix-edge: #17264d; }
+:root[data-theme=dark] { --mix: #40599c; --mix-edge: #263767; }
+#root .start button.secondary { --edge: var(--mix-edge); border: 0; background-color: var(--mix); background-image: linear-gradient(rgba(255, 255, 255, .14), rgba(255, 255, 255, 0) 60%); color: #fff; }
+#root .start button.secondary:not(:active, :disabled) { box-shadow: 0 4px 0 var(--edge), 0 9px 16px -5px rgba(0, 0, 0, .3); }
+#root .start button.secondary:active:not(:disabled) { box-shadow: 0 1px 0 var(--edge); }
+#root .start .all-games .of-find { --own: #6fd38f; }
+#root .start .all-games .of-flags { --own: #ff8a8f; }
+#root .start .all-games .of-capitals { --own: #c9a6ff; }
+#root .start .all-games .of-landmarks { --own: #ffb45c; }
+@media (hover: hover) { #root .start button.secondary:hover { background-color: color-mix(in srgb, var(--mix), #fff 9%); } }

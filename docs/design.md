@@ -7,7 +7,8 @@ What a button looks like tells what it does. Before adding a new look, use one o
 | Role | Look | Use | Examples |
 | --- | --- | --- | --- |
 | **Primary** | Yellow, raised | Takes the game forward. One on a screen, the thing most players want next. | Play, Next, Check, Practise |
-| **Secondary** | Paper with a dark outline, raised | Another way on, next to the primary one. | Mix it up, New round, Home |
+| **Secondary** | Paper with a dark outline, raised | Another way on, next to the primary one. | New round, Home |
+| **Mix** | Dark blue with a dot in each game's colour, raised | Starts a round of all games. Nothing else has this look. | Mix it up |
 | **Close** | Petrol blue, raised, full width, last in the sheet | Leaves a sheet. Same in every sheet, whether it says Done or Close. | Done, Close |
 | **Danger** | As secondary, in red | Removes something for good. Always asks first. | Remove |
 | **Quiet** | Text only, petrol blue | Rarely needed, or cancels. | I have a code, Cancel |
