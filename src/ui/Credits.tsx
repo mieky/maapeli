@@ -12,6 +12,10 @@ export function Credits({ onBack }: { onBack: () => void }) {
         <div className="ask"><h1>{t.about}</h1></div>
       </header>
       <section>
+        <h2>{t.story}</h2>
+        <p>{t.storyText}</p>
+      </section>
+      <section>
         <dl>
           <dt>{t.madeBy}</dt><dd>Mike &amp; Claude Opus 5.6</dd>
           <dt>{t.testedBy}</dt><dd>Viima, Halla, Jessica</dd>
@@ -25,6 +29,7 @@ export function Credits({ onBack }: { onBack: () => void }) {
       <section>
         <h2>{t.license}</h2>
         <p>© Mike Arvela. {t.licenseText} <Link href="https://polyformproject.org/licenses/noncommercial/1.0.0/">PolyForm Noncommercial 1.0.0</Link></p>
+        <p>{t.sourceCode} <Link href="https://github.com/mieky/maapeli">GitHub</Link></p>
       </section>
       <section>
         <h2>{t.sources}</h2>
