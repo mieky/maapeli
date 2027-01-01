@@ -49,7 +49,7 @@ const feats: Record<Feat, { name: string; text: string }> = {
 };
 
 const brutalTexts: Record<Mode, string> = {
-  find: 'Kartta ilman rajoja, yksi yritys',
+  find: 'Yksivärinen kartta, yksi yritys',
   flags: 'Kirjoita maan nimi itse',
   capitals: 'Kirjoita vastaus itse',
   landmarks: 'Kirjoita maan nimi itse',

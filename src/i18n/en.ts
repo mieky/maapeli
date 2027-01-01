@@ -22,7 +22,7 @@ const hardTexts: Record<Mode, string> = {
   landmarks: 'All countries, six options',
 };
 const brutalTexts: Record<Mode, string> = {
-  find: 'A map without borders, one try',
+  find: 'A map in one colour, one try',
   flags: 'Type the country yourself',
   capitals: 'Type the answer yourself',
   landmarks: 'Type the country yourself',

@@ -22,7 +22,7 @@ interface Props {
   /** Countries that can be tapped; others are drawn grey. */
   active: Set<string>;
   marks: Record<string, Mark>;
-  /** No borders, colours or markers: the player has to know where countries are. */
+  /** Borders only, without colours or markers for the small ones: the player has to know where countries are. */
   blank?: boolean;
   /** Which colour each of the map's colours is drawn with. */
   colours?: number[] | undefined;
