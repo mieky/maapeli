@@ -1201,7 +1201,7 @@ button > .symbol { fill: currentColor; }
 .menu-box .pick { grid-template-columns: 26px 1fr; }
 /* Low to look at, but as high as the row to a finger */
 .menu-box .switch { padding: 3px; border-radius: 12px; background: var(--sea); }
-#root .menu-box .switch button { flex: 1 1 0; min-height: 28px; padding: 0 6px; border-radius: 9px; font-size: .92rem; }
+#root .menu-box .switch button { flex: 1 1 0; min-height: 28px; padding: 0 4px; border-radius: 9px; font-size: .8rem; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; }
 .menu-box .switch button::before { content: ""; position: absolute; inset: -8px 0; }
 #root .menu-box .thumb { border-radius: 9px; }
 /* What is not a setting: space instead of a line */
@@ -1311,5 +1311,5 @@ button > .symbol { fill: currentColor; }
 /* Who plays now: the one chosen, in the same colour as other choices. Everything on the card follows from these */
 .players li.now { --paper: #1f6f8b; --ink: #fff; --muted: #d6eaf1; --detail: #fff; --line: rgba(255, 255, 255, .38); background: var(--shade) var(--paper); color: var(--ink); }
 .players li.now input { background: rgba(255, 255, 255, .14); }
-#root .players li.now :focus-visible { outline-color: #fff; }
+#root .players li.now :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (max-width: 350px) { .sheet.players .colors button { margin-inline: 2px; } .players .colors button::after { inset-inline: -3px; } }
