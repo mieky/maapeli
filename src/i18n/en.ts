@@ -127,7 +127,7 @@ export const en: Strings = {
   claim: 'Did you know?',
   whichCountry: 'Which country?',
   whereIsThis: 'Which country is this in?',
-  about: 'About',
+  about: 'About the game',
   license: 'License',
   licenseText: 'Free to play and share at home and at school. Commercial use is not allowed. Photos, flags and maps have licenses of their own, given below.',
   options: 'Settings',

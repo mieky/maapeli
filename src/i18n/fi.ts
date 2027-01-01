@@ -147,7 +147,7 @@ export const fi = {
   claim: 'Tiesitkö?',
   whichCountry: 'Mikä maa?',
   whereIsThis: 'Missä maassa tämä on?',
-  about: 'Tietoa',
+  about: 'Tietoja pelistä',
   license: 'Käyttöoikeus',
   licenseText: 'Peliä saa pelata ja jakaa vapaasti kotona ja koulussa. Kaupallinen käyttö on kielletty. Kuvilla, lipuilla ja kartoilla on omat lisenssinsä, jotka on kerrottu alla.',
   options: 'Asetukset',
