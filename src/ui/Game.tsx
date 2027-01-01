@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { countries, GREENLAND } from '../data';
+import { happening } from '../data/history';
 import { states } from '../data/states';
 import { countryName, t } from '../i18n';
-import { cleared, answered, mapOf, target, type Round } from '../engine/round';
+import { cleared, answered, mapOf, placeOf, target, type Round } from '../engine/round';
 import { recolour } from '../engine/colours';
 import { clue } from './geo';
 import { AllRight, NextButton, RoundHeader, type Aim } from './Header';
@@ -21,7 +22,8 @@ interface Props {
 let latest: number[] | undefined;  // the colours of the last map
 
 export function Game({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
-  const asked = target(r);
+  const asked = placeOf(r);
+  const event = happening(target(r));
   const [aside, setAside] = useState({ at: -1, id: '' });  // the question where a place that is not asked was tapped
   const [colours] = useState(() => recolour(latest));  // the same for as long as this map is played on
   useEffect(() => { latest = colours; }, [colours]);
@@ -56,20 +58,21 @@ export function Game({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
   // The hard level gives no extra help: it does not name the wrong pick
   const named = r.level === 'easy' ? lastWrong : undefined;
   const labels = useMemo(
-    () => (outcome === 'missed' ? [asked, ...(named ? [named] : [])] : r.phase === 'retry' && named ? [named] : []),
-    [outcome, asked, named, r.phase],
+    () => (outcome === 'missed' || (outcome && event) ? [asked, ...(named ? [named] : [])] : r.phase === 'retry' && named ? [named] : []),
+    [outcome, asked, named, r.phase, event],
   );
   const wrongName = lastWrong ? countryName(lastWrong) : '';
+  const told = event && <> {outcome === 'missed' ? t.rightAnswer(countryName(asked)) : `${countryName(asked)}.`} {event.more[t.lang]}</>;
   return (
-    <main className="game">
-      <RoundHeader round={r} label={r.special ? t.states : t.findOnMap} title={countryName(asked)} goal={goal} onExit={onExit} />
+    <main className={`game ${event ? 'tale' : ''}`}>
+      <RoundHeader round={r} label={event ? t.inYear(event.year, event.about) : r.special ? t.states : t.findOnMap} title={event ? event.what[t.lang] : countryName(asked)} goal={goal} onExit={onExit} />
       <MapView colours={colours} blank={r.level === 'brutal'} greenland={!r.special && r.phase !== 'retry' && r.regions.includes(GREENLAND.region) && (map === 'world' || map === GREENLAND.region)} onAside={(id) => setAside({ at: r.index, id })} map={map} active={active} marks={marks} labels={labels} focus={outcome === 'missed' ? asked : null} resetKey={r.index} onTap={tap} />
       <footer className={`is-${outcome ?? r.phase}`} aria-live="polite">
-        {r.phase === 'ask' && <p>{aside.at === r.index && t.notAsked[aside.id] ? t.notAsked[aside.id] : r.special ? t.askState : t.askHelp}</p>}
-        {r.phase === 'retry' && <p><strong>{t.thatIs(wrongName)}</strong> {lastWrong && (r.special ? t.stateClue : t.clue)(clue(lastWrong, asked))}</p>}
-        {outcome === 'first' && !won && <p><strong>{t.correct}</strong></p>}
-        {outcome === 'second' && <p><strong>{t.correctSecond}</strong></p>}
-        {outcome === 'missed' && <p><strong>{named ? t.thatIs(wrongName) : t.wrong}</strong> {t.shownInGreen(countryName(asked))}</p>}
+        {r.phase === 'ask' && <p>{aside.at === r.index && t.notAsked[aside.id] ? t.notAsked[aside.id] : event ? t.askWhere : r.special ? t.askState : t.askHelp}</p>}
+        {r.phase === 'retry' && <p><strong>{t.thatIs(wrongName)}</strong> {lastWrong && (r.special === 'states' ? t.stateClue : t.clue)(clue(lastWrong, asked))}</p>}
+        {outcome === 'first' && !won && <p><strong>{t.correct}</strong>{told}</p>}
+        {outcome === 'second' && <p><strong>{t.correctSecond}</strong>{told}</p>}
+        {outcome === 'missed' && <p><strong>{named ? t.thatIs(wrongName) : t.wrong}</strong>{told || ` ${t.shownInGreen(countryName(asked))}`}</p>}
         {won ? <AllRight round={r} onNext={onNext} onExit={onExit} /> : outcome && <NextButton round={r} auto={auto} onNext={onNext} />}
       </footer>
     </main>

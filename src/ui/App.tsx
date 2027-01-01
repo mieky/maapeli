@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { regions, type RegionId } from '../data';
 import { modes, type Mode } from '../data/modes';
-import { AGAIN, reach, cleared, answer, surprise, isFinished, next, startRound, startWith, stop, streak, strengthen, target, unsure, type Outcome, type Round, type Settings } from '../engine/round';
+import { AGAIN, reach, cleared, answer, surprise, isFinished, next, startRound, startWith, stop, streak, strengthen, target, unsure, type Outcome, type Round, type Settings, onMap } from '../engine/round';
 import { loadSettings, saveSettings } from '../engine/settings';
 import { brutalOpen, countCountries, loadAll, record, saveProgress, statusOf, together } from '../engine/progress';
 import { loadSeen, nowSeen, saveSeen } from '../engine/seen';
@@ -305,6 +305,6 @@ export function App() {
       />
     );
   }
-  const Play = round.mode === 'find' && (!round.special || round.special === 'states') ? Game : Quiz;
+  const Play = round.mode === 'find' && (!round.special || onMap(round.special)) ? Game : Quiz;
   return <Play auto={settings.auto !== false} round={round} goal={goalText(round)} onPick={pick} onNext={advance} onExit={exit} />;
 }

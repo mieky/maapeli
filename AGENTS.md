@@ -1,6 +1,6 @@
 # Working on Maapeli
 
-What has been decided so far, and why, for whoever changes the game next, human or AI. How things look and behave is in [docs/design.md](docs/design.md), commands are in the [README](README.md). When a decision changes, change it here in the same commit.
+What has been decided so far, and why, for whoever changes the game next, human or AI. How things look and behave is in [docs/design.md](docs/design.md): read it before changing anything that is seen. Commands are in the [README](README.md). When a decision changes, change it here in the same commit.
 
 ## Who it is for
 
@@ -52,6 +52,7 @@ The most important rule. What a child has learned and won must survive every rel
 - Nothing that is disputed is asked, such as the capitals of Israel and Palestine, or borders that are not agreed on.
 - Every claim is checked against a source, listed in `scripts/`. If it may be true of another country too, it is not asked. Avoid what soon goes out of date.
 - Facts are chosen for a child: inventions, animals, buildings, food and sport. Wars and disasters only when they matter, and gently.
+- History (the time machine) asks for the country of today where the place is, as borders and names have changed. An event without one clear place is left out.
 - Photos need a free license, and their author and license are shown in the game.
 
 ## Lessons learned

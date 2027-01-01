@@ -1,3 +1,4 @@
+import { isOther } from '../data/specials';
 import { memo, useMemo, useState, type ReactNode } from 'react';
 import { modes, type Mode } from '../data/modes';
 import { type SpecialId } from '../engine/specials';
@@ -94,7 +95,7 @@ function rowsOf(x: Trophy, tier: Tier, earned: Earned): Row[] {
       return { name, tier: gold === items.length ? 3 : 0, won: gold === items.length, text: t.golds(gold, items.length) };
     });
   }
-  const what = x.kind === 'region' ? 'region' : x.kind === 'special' ? (x.special === 'states' || x.special === 'hello' ? x.special : 'region') : x.feat;
+  const what = x.kind === 'region' ? 'region' : x.kind === 'special' ? (isOther(x.special) ? x.special : 'region') : x.feat;
   return x.goals.map((g, i) => ({ name: t.tiers[i + 1]!, tier: (i + 1) as Tier, won: i < tier, text: t.trophyGoal(what, g) }));
 }
 
@@ -130,7 +131,7 @@ export function TrophySheet({ trophy: x, earned, value, onAim, onClose }: { trop
           <p>{x.kind === 'feat' && IN_ONE_GO.includes(x.feat) ? t.bestSoFar(next.tier, value, next.goal) : t.toNextTier(next.tier, Math.max(next.goal - value, 1))}</p>
         </div>
       )}
-      {(x.kind === 'region' || (x.kind === 'special' && x.special !== 'states' && x.special !== 'hello') || x.id === 'known' || x.id === 'small') && <p className="muted">{t.countryRule}</p>}
+      {(x.kind === 'region' || (x.kind === 'special' && !isOther(x.special)) || x.id === 'known' || x.id === 'small') && <p className="muted">{t.countryRule}</p>}
     </Sheet>
   );
 }

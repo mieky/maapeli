@@ -809,12 +809,13 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* Each game has a colour of its own, the same as its great trophy: on the symbol, and all over the chosen one */
 .enamel-all-find { --enamel: #23599a; } .enamel-all-flags { --enamel: #a33264; } .enamel-all-capitals { --enamel: #5f45a8; } .enamel-all-landmarks { --enamel: #9c5a20; }
 /* The special games, the same in their medals */
-:root { --small: #12758c; --shapes: #84439f; --neighbours: #7a5648; --bigger: #4453b8; --hello: #a9620a; --states: #3f5f86; }
+:root { --small: #12758c; --shapes: #84439f; --neighbours: #7a5648; --bigger: #4453b8; --hello: #a9620a; --history: #8a3f5c; --states: #3f5f86; }
 .of-small, .enamel-small { --own: var(--small); --enamel: var(--small); }
 .of-shapes, .enamel-shapes { --own: var(--shapes); --enamel: var(--shapes); }
 .of-neighbours, .enamel-neighbours { --own: var(--neighbours); --enamel: var(--neighbours); }
 .of-bigger, .enamel-bigger { --own: var(--bigger); --enamel: var(--bigger); }
 .of-hello, .enamel-hello { --own: var(--hello); --enamel: var(--hello); }
+.of-history, .enamel-history { --own: var(--history); --enamel: var(--history); }
 .of-states, .enamel-states { --own: var(--states); --enamel: var(--states); }
 
 /* Green and red are left for right and wrong */
@@ -1285,3 +1286,9 @@ button > .symbol { fill: currentColor; }
 #root .choosing .chips button { min-height: 44px; }
 #root .games button { min-height: 74px; }
 @media (max-width: 350px) { .choosing .sheet-foot { gap: 8px; padding: 10px var(--side) calc(10px + env(safe-area-inset-bottom)); } .choosing .sheet-foot .primary { min-height: 52px; } }
+
+/* The time machine: what happened takes two or three lines, and the map stays the same size from one to the next */
+#root .tale .ask h1 { font-size: clamp(1.15rem, 4.8vw, 1.7rem); line-height: 1.15; }
+@media (max-width: 560px) { .tale .ask { min-height: calc(1.3rem + 3 * 1.15 * clamp(1.15rem, 4.8vw, 1.7rem)); } }
+/* There is a fact to read, so it gets the whole width and the button its own row */
+@media (max-width: 560px) { #root .tale footer:has(.next) { flex-direction: column; align-items: stretch; gap: 12px; } }

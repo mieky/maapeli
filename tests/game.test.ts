@@ -31,6 +31,7 @@ import { askedIn, codeInLink, isOpen, knownIn, openedWith, specialRound, special
 import { states } from '../src/data/states';
 import { withShape } from '../src/data/shapes';
 import { language, languages } from '../src/data/hello';
+import { happening, happenings } from '../src/data/history';
 import { APART, measure } from '../src/data/sizes';
 import { silhouette } from '../src/ui/geo';
 import { neighboursOf, unclear } from '../src/data/borders';
@@ -273,8 +274,8 @@ describe('trophies', () => {
   it('special games have trophies of their own, which platinum does not need', () => {
     const know = (n: number) => Object.fromEntries(askedIn.states.slice(0, n).map((x) => [x.id, { streak: 1, misses: 0 }]));
     const own = trophies.filter((x) => x.kind === 'special');
-    expect(own.map((x) => x.id)).toEqual(['special.shapes', 'special.neighbours', 'special.bigger', 'special.hello', 'special.states']);
-    for (const [i, goal] of own[4]!.goals.entries()) {
+    expect(own.map((x) => x.id)).toEqual(['special.neighbours', 'special.shapes', 'special.bigger', 'special.states', 'special.hello', 'special.history']);
+    for (const [i, goal] of own[3]!.goals.entries()) {
       expect(award({}, { ...none, states: know(goal - 1) }, zero)['special.states']).toBe(i);
       const after = award({}, { ...none, states: know(goal) }, zero);
       expect([after['special.states'], after['special.shapes'], medalCount(after)]).toEqual([i + 1, 0, i + 1]);
@@ -292,7 +293,7 @@ describe('trophies', () => {
     const done = award(almost, Object.fromEntries(modes.map((m) => [m, all(m)])) as typeof none, { rounds: 100, perfect: 20, bestStreak: 50, comebacks: 50, longest: 100, brutal: 0 });
     expect(done.platinum).toBe(4);
     expect(raised(almost, done)).toEqual(['longest', 'platinum']);
-    expect([medalCount({}), medalCount(done), MEDALS]).toEqual([0, 98, 98 + 15 + 3]);  // fifteen belong to the special games and three to the brutal level
+    expect([medalCount({}), medalCount(done), MEDALS]).toEqual([0, 98, 98 + 18 + 3]);  // eighteen belong to the special games and three to the brutal level
     expect(trophies.every((x) => x.kind === 'special' || x.id === 'brutal' || nextMedal(x, done[x.id]!) === null)).toBe(true);
     expect(award(done, none, zero).platinum).toBe(4);
   });
@@ -1409,6 +1410,42 @@ describe('languages', () => {
     const code = await toCode({ 'maapeli.progress.hello': JSON.stringify(known) }, { ids: ['a'], name: 'X' });
     const back = await fromCode(code);
     expect(JSON.parse(back!.things['maapeli.progress.hello']!)).toEqual(known);
+  });
+});
+
+describe('time machine', () => {
+  it('each event has an id, a year, a country and its texts, which do not name the country', () => {
+    expect(new Set(happenings.map((h) => h.id)).size).toBe(happenings.length);
+    expect(new Set(happenings.map((h) => countries.find((c) => c.id === h.country)!.region)).size).toBe(regions.length);
+    for (const h of happenings) {
+      expect(h.id).toMatch(/^H-[A-Z]{2}$/);
+      expect(Number.isInteger(h.year), h.id).toBe(true);
+      for (const l of ['fi', 'en'] as const) {
+        expect([h.what[l].length > 10, h.what[l].length <= 72, h.more[l].length > 10, h.more[l].length <= 110], `${h.id} ${h.what[l]} ${h.more[l]}`).toEqual([true, true, true, true]);
+      }
+    }
+  });
+  it.each(['easy', 'hard'] as const)('%s: the place is found on a map it is on', (level) => {
+    const rng = mulberry32(3);
+    for (let i = 0; i < 20; i++) {
+      let r = specialRound('history', {}, level, rng);
+      while (!isFinished(r)) {
+        const at = happening(target(r))!.country;
+        expect(mapOf(r)).toBe(level === 'easy' ? countries.find((c) => c.id === at)!.region : 'world');
+        const wrong = answer(r, at === 'FR' ? 'DE' : 'FR', rng);
+        expect(wrong.phase).toBe(level === 'easy' ? 'retry' : 'done');
+        if (level === 'easy') expect(wrong.hint).toContain(at);
+        r = next(answer(r, at, rng), rng);
+      }
+      expect(r.outcomes.every((o) => o === 'first')).toBe(true);
+    }
+  });
+  it('opens with silver from three continents, and what is known moves to another device', async () => {
+    const two = { 'landmarks.europe': 2, 'landmarks.asia': 2 } as const;
+    expect([isOpen('hello', two), isOpen('history', two), isOpen('history', { ...two, 'landmarks.africa': 2 })]).toEqual([true, false, true]);
+    const known = { 'H-PO': { streak: 1, misses: 0, seen: Date.UTC(2026, 11, 1) } };
+    const back = await fromCode(await toCode({ 'maapeli.progress.history': JSON.stringify(known) }, { ids: ['a'], name: 'X' }));
+    expect(JSON.parse(back!.things['maapeli.progress.history']!)).toEqual(known);
   });
 });
 

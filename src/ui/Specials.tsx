@@ -9,9 +9,10 @@ export const SPECIAL_ICONS: Record<SpecialId, ReactNode> = {
   shapes: <path d="M9 2 4 5l1 5-3 4 4 3 1 5 5-2 4 2 1-6 5-3-3-4 1-5-6 1Z" />,
   bigger: <path d="M2 21V3h11v5h5v5h4v8Zm3-3h3v-7h5V6H5Zm6 0h2v-4h-2Zm5 0h3v-2h-3Z" />,
   hello: <path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 5v-5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 5.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3Zm5 0a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3Zm5 0a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3Z" />,
+  history: <path d="M5 2h14v3h-1.500c0 3.500-1.500 5-3.500 7 2 2 3.500 3.500 3.500 7H19v3H5v-3h1.500c0-3.500 1.500-5 3.500-7-2-2-3.500-3.500-3.500-7H5Zm4.500 4c.3 1.500 1.200 2.500 2.500 3.800C13.300 8.500 14.200 7.500 14.500 6Z" fillRule="evenodd" />,
   states: <path d="M2 3h9v7H2Zm11 0h9v11h-9ZM2 12h9v9H2Zm11 4h9v5h-9Z" />,
 };
-export const nameOf = (x: SpecialId) => (x === 'states' ? t.states : x === 'neighbours' ? t.neighbours : x === 'shapes' ? t.shapes : x === 'bigger' ? t.bigger : x === 'hello' ? t.hello : t.smallOnes);
+export const nameOf = (x: SpecialId) => (x === 'states' ? t.states : x === 'neighbours' ? t.neighbours : x === 'shapes' ? t.shapes : x === 'bigger' ? t.bigger : x === 'hello' ? t.hello : x === 'history' ? t.history : t.smallOnes);
 
 interface Props { progress: Everything; stats: Stats; earned: Earned; /** Its coin if won, and what the next medal takes. */ medal: (x: SpecialId) => { coin: ReactNode; text: string }; onAbout: (x: SpecialId) => void; onPlay: (x: SpecialId) => void; onCode: (code: string) => SpecialId[] | null; /** What a link just opened. */ byLink: { opened: SpecialId[] | null } | null }
 

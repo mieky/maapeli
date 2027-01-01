@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n';
 import { regions } from '../data';
+import { happening } from '../data/history';
 import { moreOf } from '../i18n/facts';
-import { autoNext, cleared, clearedCount, streak, type Round } from '../engine/round';
+import { autoNext, cleared, clearedCount, streak, target, type Round } from '../engine/round';
 import { Confetti } from './Confetti';
 
 /** The medal this round aims at. */
@@ -39,7 +40,7 @@ export function NextButton({ round: r, auto, onNext }: { round: Round; auto: boo
   const button = useRef<HTMLButtonElement>(null);
   const [stopped, setStopped] = useState(false);
   // An explanation takes the longer to read the longer it is
-  const more = r.mode === 'landmarks' ? moreOf(r.landmark) : '';
+  const more = r.mode === 'landmarks' ? moreOf(r.landmark) : happening(target(r))?.more[t.lang] ?? '';
   const least = autoNext(r);
   const delay = least !== null && more ? Math.max(least, 4000 + more.length * READING) : least;
   // On a slow connection the clock waits for the pictures of the answer, but not for ever

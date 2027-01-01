@@ -4,6 +4,7 @@ import { geoDistance } from 'd3-geo';
 import { neighboursOf, unclear } from '../data/borders';
 import { APART, areaOf, measure, peopleOf, smallerThan, type Measure } from '../data/sizes';
 import { language } from '../data/hello';
+import { happening } from '../data/history';
 import { withShape } from '../data/shapes';
 import type { OwnSpecial } from '../data/specials';
 import { states } from '../data/states';
@@ -444,6 +445,9 @@ export function target(r: Round): string {
   return r.questions[r.index] as string;
 }
 
+/** The place to find on the map: what is asked, or where it happened. */
+export const placeOf = (r: Round): string => happening(target(r))?.country ?? target(r);
+
 /**
  * How the countries already asked on this round went, to be shown on the map. On the easy level only:
  * on the harder ones the map gives no such help.
@@ -458,12 +462,15 @@ export function answered(r: Round): Record<string, Outcome> {
 export function mapOf(r: Round): RegionId | 'world' | 'us' {
   if (r.special === 'states') return 'us';
   if (r.regions.length === 1) return r.regions[0] as RegionId;
-  return r.level !== 'easy' && !r.small ? 'world' : country(target(r)).region;
+  return r.level !== 'easy' && !r.small ? 'world' : country(placeOf(r)).region;
 }
+
+/** Special games played by tapping the map. */
+export const onMap = (s: OwnSpecial) => s === 'states' || s === 'history';
 
 export function answer(r: Round, picked: string, rng: Rng = Math.random): Round {
   if (r.phase === 'done') return r;
-  const t = target(r);
+  const t = placeOf(r);
   // The whole row is answered at once, as ids with spaces between
   if (r.order) return finish({ ...r, wrong: picked.split(' ') }, picked === inOrder(r).join(' ') ? 'first' : 'missed', rng);
   if (r.special === 'neighbours' || r.special === 'hello' ? picked === r.neighbour : picked === t || alsoRight(r).includes(picked)) {
@@ -471,7 +478,7 @@ export function answer(r: Round, picked: string, rng: Rng = Math.random): Round 
   }
   const wrong = [...r.wrong, picked];
   if (r.level === 'easy' && r.phase === 'ask') {
-    if (r.mode !== 'find' || (r.special && r.special !== 'states')) return { ...r, phase: 'retry', wrong };
+    if (r.mode !== 'find' || (r.special && !onMap(r.special))) return { ...r, phase: 'retry', wrong };
     const others = (r.special === 'states' ? states : pool({ mode: 'find', regions: [country(t).region], level: optionLevel(r, t) })).filter((c) => c.id !== t && c.id !== picked);
     const hint = shuffle([t, ...sample(others, HINT_SIZE - 1, rng).map((c) => c.id)], rng);
     return { ...r, phase: 'retry', hint, wrong };

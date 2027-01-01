@@ -22,8 +22,8 @@ export function Result({ round: r, news, next, newGame, won, near, onAgain, onHo
   const first = r.outcomes.filter((o) => o === 'first').length;
   const found = r.outcomes.filter((o) => o !== 'missed').length;
   const total = r.questions.length;
-  // An endless round may ask the same country several times
-  const retry = [...new Set(r.questions.filter((_, i) => r.outcomes[i] !== 'first'))];
+  // An endless round may ask the same country several times. What happened in history would be too long to list
+  const retry = r.special === 'history' ? [] : [...new Set(r.questions.filter((_, i) => r.outcomes[i] !== 'first'))];
   return (
     <main className="home result">
       <h1>{t.verdicts[verdict(r)]}</h1>
