@@ -1,3 +1,4 @@
+import { Sign } from './Sign';
 import { useEffect, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { addPlayer, belongings, change, colorOf, hasPlayed, isPlaying, MAX_NAME, players, playing, removePlayer, switchTo, tidy, type Player } from '../engine/players';
@@ -81,7 +82,7 @@ export function PlayersSheet({ onTransfer, onClose }: { onTransfer: () => void; 
         ) : (
           <li key={p.ids[0]}>
             <button className="switch-to" onClick={() => turnTo(p)}><Face player={p} /><span><strong>{p.name || t.nameless}</strong><small>{line(p)}</small></span></button>
-            <button className="remove" aria-label={t.removePlayer(p.name || t.nameless)} onClick={() => { setTyped(''); setLeaving(p.ids[0]!); }}>✕</button>
+            <button className="remove" aria-label={t.removePlayer(p.name || t.nameless)} onClick={() => { setTyped(''); setLeaving(p.ids[0]!); }}><Sign of="close" /></button>
           </li>
         )))}
         {added === null ? (

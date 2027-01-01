@@ -1,3 +1,4 @@
+import { Sign } from './Sign';
 import { useMemo, useState } from 'react';
 import { regions, type RegionId } from '../data';
 import { askable, type Mode } from '../data/modes';
@@ -38,7 +39,7 @@ export function ProgressView({ open, progress: all, onBack, unsureIn, onStrength
   return (
     <main className="game knowing">
       <header>
-        <button className="round-btn" onClick={onBack} aria-label={t.back}>←</button>
+        <button className="round-btn" onClick={onBack} aria-label={t.back}><Sign of="back" /></button>
         <div className="ask">
           {/* What the number is about: it follows both choices */}
           <span>{gameName}, {region ? t.regions[region] : t.world.toLowerCase()}</span>

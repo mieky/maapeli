@@ -1,3 +1,4 @@
+import { Sign } from './Sign';
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n';
 import { regions } from '../data';
@@ -13,7 +14,7 @@ interface Props { round: Round; label: string; title: string; goal?: Aim | undef
 export function RoundHeader({ round: r, label, title, goal, onExit }: Props) {
   return (
     <header>
-      <button className="round-btn" onClick={onExit} aria-label={t.quit}>✕</button>
+      <button className="round-btn" onClick={onExit} aria-label={t.quit}><Sign of="close" /></button>
       <div className="ask">
         {/* In a mixed round, which game the question is from */}
         <span>{r.mix && !r.taste && <i className={`from of-${r.mode}`} aria-hidden="true" />}{label}</span>

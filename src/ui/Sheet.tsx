@@ -1,3 +1,4 @@
+import { Sign } from './Sign';
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { t } from '../i18n';
 import { playTap } from './sound';
@@ -65,7 +66,7 @@ export function Sheet({ label, className = '', onClose, action, children }: Prop
   return (
     <dialog className={`sheet ${className}`} aria-label={label} tabIndex={-1} ref={ref} onClose={onClose} onPointerDown={(e) => { outside.current = e.target === ref.current; }} onClick={(e) => { if (outside.current && e.target === ref.current) ref.current.close(); }}>
       <div className="sheet-body">
-        <div className="sheet-head"><h2>{label}</h2><button className="round-btn" onClick={() => ref.current!.close()} aria-label={t.close}>✕</button></div>
+        <div className="sheet-head"><h2>{label}</h2><button className="round-btn" onClick={() => ref.current!.close()} aria-label={t.close}><Sign of="close" /></button></div>
         {children}
         {action && <div className="sheet-foot">{action}</div>}
       </div>

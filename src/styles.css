@@ -1300,3 +1300,7 @@ button > .symbol { fill: currentColor; }
 
 :root { --chosen: #ffffff; }
 :root[data-theme=dark] { --chosen: #3d5f78; }
+
+.symbol .line { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#root .symbol:is(.sign-close, .sign-back) { display: block; width: 22px; height: 22px; margin: 0; }
+#root .remove .sign-close { width: 16px; height: 16px; margin: auto; }

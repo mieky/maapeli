@@ -1,3 +1,4 @@
+import { Sign } from './Sign';
 import { isOther } from '../data/specials';
 import { memo, useMemo, useState, type ReactNode } from 'react';
 import { modes, type Mode } from '../data/modes';
@@ -171,7 +172,7 @@ export function Trophies({ progress, stats, earned, onSpecials, onCode, onAim, o
   return (
     <main className="home trophies">
       <header>
-        <button className="round-btn" onClick={onBack} aria-label={t.back}>←</button>
+        <button className="round-btn" onClick={onBack} aria-label={t.back}><Sign of="back" /></button>
         <div className="ask">
           <span>{t.trophies}</span>
           <h1>{t.medals(medalCount(earned), MEDALS)}</h1>

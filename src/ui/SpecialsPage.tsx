@@ -28,7 +28,7 @@ export function SpecialsPage({ level, onLevel, progress, stats, earned, onPlay, 
   return (
     <main className="home trophies">
       <header>
-        <button className="round-btn" onClick={onBack} aria-label={t.back}>←</button>
+        <button className="round-btn" onClick={onBack} aria-label={t.back}><Sign of="back" /></button>
         <div className="ask">
           <span>{t.specials}</span>
           <h1>{t.openOf(specials.filter((x) => isOpen(x, earned)).length, specials.length)}</h1>

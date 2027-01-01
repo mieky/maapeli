@@ -1,5 +1,8 @@
 /** Small symbols for the main actions, so that they are found without reading. */
 const SIGNS = {
+  /** Drawn, as the characters for these differ in size and place from one font to another. */
+  close: <path className="line" d="m5.500 5.500 13 13m0-13-13 13" />,
+  back: <path className="line" d="M20 12H4.500m7-7-7 7 7 7" />,
   play: <path d="M7 3.500v17L21 12Z" />,
   again: <path d="M12 4a8 8 0 1 0 8 8h-3a5 5 0 1 1-5-5v3.500L18 5.500 12 .500Z" />,
   home: <path d="M12 2 1.500 11.500 3.500 13.500 5 12.200V21h5.500v-6h3v6H19v-8.800l1.500 1.300 2-2Z" />,

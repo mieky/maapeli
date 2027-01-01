@@ -1,3 +1,4 @@
+import { Sign } from './Sign';
 import { landmarks } from '../data/landmarks';
 import { landmarkName, t } from '../i18n';
 
@@ -7,7 +8,7 @@ export function Credits({ onBack }: { onBack: () => void }) {
   return (
     <main className="home credits">
       <header>
-        <button className="round-btn" onClick={onBack} aria-label={t.back}>←</button>
+        <button className="round-btn" onClick={onBack} aria-label={t.back}><Sign of="back" /></button>
         <div className="ask"><h1>{t.about}</h1></div>
       </header>
       <section>
