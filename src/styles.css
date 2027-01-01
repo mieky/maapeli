@@ -1031,8 +1031,9 @@ button > .symbol { fill: currentColor; }
 /* High enough for two lines of text: the map above would move if the button grew */
 .front .start .primary { display: grid; align-content: center; gap: 1px; min-height: 88px; margin-bottom: 4px; font-size: 1.5rem; line-height: 1.2; }
 .front .start .primary small { font-size: .95rem; font-weight: 600; text-wrap: balance; }
-/* The symbol belongs to the whole button, beside both lines */
-.front .start .primary { grid-template-columns: auto auto; justify-content: center; column-gap: 14px; text-align: left; }
+/* The symbol belongs to the whole button, beside both lines at its edge; the words are in the very middle */
+.front .start .primary { grid-template-columns: 42px minmax(0, 1fr) 42px; column-gap: 6px; padding-inline: 18px; text-align: center; }
+.front .start .primary > :is(span, small) { grid-column: 2; }
 .front .start .primary .symbol { grid-row: 1 / span 2; align-self: center; width: 42px; height: 42px; margin: 0; }
 .front .start .primary span:last-child { grid-row: 1 / span 2; align-self: center; }
 .choose { justify-self: center; min-height: 48px; padding: 4px 18px; border: 0; border-radius: 14px; background: none; color: var(--detail); font-size: 1.05rem; font-weight: 700; }
