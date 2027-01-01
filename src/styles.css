@@ -1213,9 +1213,12 @@ button > .symbol { fill: currentColor; }
 .menu-box { display: grid; width: min(310px, 100vw - 40px); padding: 6px 16px; }
 #root .menu-box > button, .menu-box .pick { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 12px; min-height: 50px; padding: 0; border: 0; background: none; color: var(--ink); font-size: 1rem; font-weight: 600; text-align: left; }
 #root .menu-box svg { width: 24px; height: 24px; color: var(--detail); fill: currentColor; }
-.menu-box .pick { grid-template-columns: 26px 1fr; margin-block: 4px; }
-.menu-box .switch { padding: 3px; background: var(--sea); }
-#root .menu-box .switch button { flex: 1 1 0; min-height: 44px; font-size: .95rem; }
+.menu-box .pick { grid-template-columns: 26px 1fr; }
+/* Low to look at, but as high as the row to a finger */
+.menu-box .switch { padding: 3px; border-radius: 12px; background: var(--sea); }
+#root .menu-box .switch button { flex: 1 1 0; min-height: 28px; padding: 0 6px; border-radius: 9px; font-size: .92rem; }
+.menu-box .switch button::before { content: ""; position: absolute; inset: -8px 0; }
+#root .menu-box .thumb { border-radius: 9px; }
 #root .menu-box .thumb { background-color: var(--detail); }
 .menu-box b { color: var(--detail); font-weight: 800; text-align: center; }
 /* A switch: a knob that slides to the right when on */
@@ -1224,4 +1227,4 @@ button > .symbol { fill: currentColor; }
 .menu-box > [aria-checked=true] > i { background: var(--detail); }
 .menu-box > [aria-checked=true] > i::after { transform: translateX(20px); }
 @media (prefers-reduced-motion: reduce) { .menu-box > button > i, .menu-box > button > i::after { transition: none; } }
-@media (max-height: 480px) { .menu-box { top: calc(100% + 4px); padding-block: 2px; } #root .menu-box > button { min-height: 44px; } .menu-box .pick { min-height: 0; margin-block: 1px; } .menu-box .switch { padding: 1px; } }
+@media (max-height: 480px) { .menu-box { top: calc(100% + 4px); padding-block: 2px; } #root .menu-box > button { min-height: 44px; } .menu-box .pick { min-height: 44px; } }
