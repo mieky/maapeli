@@ -630,7 +630,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .menu-box::before { content: ""; position: absolute; right: calc(var(--at) + 3px); top: -6px; width: 14px; height: 14px; border-radius: 3px 0 0; background: inherit; transform: rotate(45deg); }
 
 /* A code for the special games */
-.code-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; justify-items: start; }
+.code-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; justify-items: center; }
 .code-row form { display: flex; gap: 10px; width: 100%; max-width: 420px; }
 .code-row input { flex: 1; min-width: 0; min-height: 48px; padding: 6px 14px; border: 2px solid var(--border-strong); border-radius: 14px; background: var(--paper); color: inherit; font: inherit; font-weight: 700; text-transform: uppercase; }
 .specials > .told { padding: 12px 16px; border-radius: 14px; background: var(--paper); }
@@ -1328,3 +1328,11 @@ button > .symbol { fill: currentColor; }
   .chips { row-gap: 13px; }
   .choosing .sheet-foot { gap: 15px; margin-top: 6px; padding-top: 16px; }
 }
+
+/* A round without an end is another kind of round than a longer one: when chosen it is yellow, like Play */
+#root .how-many .switch .thumb:has(+ .label .sign-endless) { background-color: var(--sun); }
+#root .how-many .switch button[aria-pressed=true] .label:has(.sign-endless) { color: #17324d; }
+
+/* Having a code is another matter than the games above it */
+#root .code-row:has(> :is(.link, form)) { margin-top: 14px; }
+@media (max-height: 480px) { #root .code-row:has(> :is(.link, form)) { margin-top: 0; } }

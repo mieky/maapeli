@@ -60,7 +60,7 @@ Nothing that can be pressed is lower than 44 px. Low screens may use 62–64 px 
 
 ## Colour and surface
 
-- **Colour tells what is played, a symbol how.** Every game and special game has a colour of its own, the same on its tile, badge and medal. How it is played is petrol blue, except for the levels, which are a scale from green through orange to red. They have a hill and a mountain, or once the brutal level is open, only its skull.
+- **Colour tells what is played, a symbol how.** Every game and special game has a colour of its own, the same on its tile, badge and medal. How it is played is petrol blue, except for the levels, which are a scale from green through orange to red. Endless, when chosen, is yellow like Play, as it is no number of countries. They have a hill and a mountain, or once the brutal level is open, only its skull.
 - Flat colour; light and shade only as fine edges. No wide gradients in pictures or medals.
 - Maps: a small one is a picture, with simplified borders, strong colours and a clear edge around each continent. A map that can be zoomed is exact. Both have the same manner: a strong line around the land and thin ones in the tone of each country inside it. In a game neighbours have different colours, not those of the continents, because green and red mean right and wrong there.
 - The special games have a puzzle piece as their common symbol, and each of them one of its own.

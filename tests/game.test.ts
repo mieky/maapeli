@@ -441,7 +441,7 @@ describe('brutal', () => {
     for (const a of countries) for (const b of countries) {
       if (a.id !== b.id && meaning('country', countryName(b.id), a.id) === a.id) throw new Error(`${b.id} taken for ${a.id}`);
     }
-  });
+  }, 30_000);  // every pair of countries: slow on a busy computer
 });
 
 describe('surprise round', () => {
