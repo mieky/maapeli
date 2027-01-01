@@ -1201,7 +1201,7 @@ button > .symbol { fill: currentColor; }
 .menu-box .pick { grid-template-columns: 26px 1fr; }
 /* Low to look at, but as high as the row to a finger */
 .menu-box .switch { padding: 3px; border-radius: 12px; background: var(--sea); }
-#root .menu-box .switch button { flex: 1 1 0; min-height: 28px; padding: 0 4px; border-radius: 9px; font-size: .8rem; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; }
+#root .menu-box .switch button { flex: 1 1 0; min-height: 28px; padding: 0 4px; border-radius: 9px; font-size: .8rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
 .menu-box .switch button::before { content: ""; position: absolute; inset: -8px 0; }
 #root .menu-box .thumb { border-radius: 9px; }
 /* What is not a setting: space instead of a line */
