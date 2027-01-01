@@ -4,7 +4,7 @@ import { modes, type Mode } from '../data/modes';
 import { brutalGoal } from '../engine/progress';
 import { ENDLESS, type Level, type Settings } from '../engine/round';
 import { LENGTHS } from '../engine/settings';
-import { TO_OPEN, type Part } from '../engine/welcome';
+import type { Part } from '../engine/welcome';
 import { t } from '../i18n';
 import { GameIcon, WholeWorld } from './ModeSwitch';
 import { Sheet } from './Sheet';
@@ -53,9 +53,8 @@ export function GameSheet({ parts, next, settings: s, onChange, showBrutal, hard
         {modes.filter(has).map((m) => (
           <button key={m} className={`of-${m}`} aria-pressed={!s.mixed && s.mode === m} onClick={() => set({ mode: m, mixed: false })}><GameIcon game={m} />{t.modes[m]}</button>
         ))}
-        {waiting && <div className="to-come" aria-hidden="true"><b>?</b>{TO_OPEN - waiting.left}/{TO_OPEN}</div>}
+        {waiting && <p className="to-come"><b aria-hidden="true">?</b>{t.toNextGame(waiting.left, waiting.mode)}</p>}
       </div>
-      {waiting && <p className="answer">{t.toNextGame(waiting.left, waiting.mode)}</p>}
       </section>
       {has('choices') && (
         <>
