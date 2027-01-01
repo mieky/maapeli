@@ -680,22 +680,23 @@ describe('small countries', () => {
   it('asks all of them and nothing else, on the map of their continent', () => {
     expect(SMALL.size).toBe(25);
     for (const level of ['easy', 'hard', 'brutal'] as const) {
-      for (const mode of ['find', 'flags', 'capitals'] as const) {
+      for (const mode of modes) {
         expect(new Set(plan({ mode, level, regions, small: true }, {}))).toEqual(SMALL);
         let r = startRound({ mode, level, regions, small: true, length: ENDLESS }, {}, mulberry32(5));
         for (let i = 0; i < 80; i++) {
           expect(SMALL.has(target(r))).toBe(true);
-          expect(mapOf(r)).toBe(countries.find((c) => c.id === target(r))!.region);
+          if (mode === 'find') expect(mapOf(r)).toBe(countries.find((c) => c.id === target(r))!.region);
           r = next(answer(r, i % 5 ? target(r) : ''));
         }
       }
     }
   });
-  it('are mixed without landmarks', () => {
-    const r = surprise(none, () => 'hard', 15, regions, mulberry32(2), true);
+  it('are mixed from all the games, with others like them as wrong options', () => {
+    let r = surprise(none, () => 'hard', 15, regions, mulberry32(2), true);
     expect(new Set(r.questions).size).toBe(15);
     expect(r.questions.every((id) => SMALL.has(id))).toBe(true);
-    expect(r.mix!.some((q) => q.mode === 'landmarks')).toBe(false);
+    for (const mode of modes) expect(r.mix!.filter((q) => q.mode === mode).length, mode).toBeGreaterThanOrEqual(3);
+    for (; r.index < r.questions.length; r = next(answer(r, target(r)))) expect(r.options.every((id) => SMALL.has(id)), `${r.mode} ${r.options}`).toBe(true);
   });
   it('are no longer chosen in the settings', () => {
     // Once chosen on the home page, now a special game: an old choice must not stay on unseen

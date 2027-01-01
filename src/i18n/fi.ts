@@ -258,7 +258,7 @@ export const fi = {
     longest: 'Valitse Vapaassa pelissä maiden määräksi Loputon ja vastaa niin moneen kysymykseen kuin jaksat.',
     brutal: 'Vastaa oikein ensimmäisellä yrityksellä Armottomalla tasolla. Taso aukeaa, kun osaat tarpeeksi maita Haastavalla.',
     known: 'Opi maita kaikissa peleissä. Sama maa lasketaan jokaisessa pelissä erikseen.',
-    small: 'Opi maailman 25 pienintä valtiota kartalla, lippuina ja pääkaupunkeina. Jokainen peli lasketaan erikseen.',
+    small: 'Opi maailman 25 pienintä valtiota kartalla, lippuina, pääkaupunkeina ja tietovisassa. Jokainen peli lasketaan erikseen.',
   } as Record<Mode | Feat | 'shapes' | 'neighbours' | 'bigger' | 'hello' | 'states', string>,
   countryRule: 'Maan osaa, kun vastaa oikein ensimmäisellä yrityksellä. Jos maa on joskus mennyt väärin, tarvitaan kaksi oikein peräkkäin.',
   trophyGoal: (what: Feat | 'region' | 'states' | 'hello', n: number): string => ({

@@ -236,7 +236,7 @@ export const en: Strings = {
     longest: 'Choose Endless as the number of countries in Free play and answer as many questions as you can.',
     brutal: 'Answer right on the first try on the Brutal level. It opens once you know enough countries on Hard.',
     known: 'Learn countries in every game. The same country counts separately in each game.',
-    small: 'Learn the 25 smallest countries of the world on the map, by flag and by capital. Each game counts separately.',
+    small: 'Learn the 25 smallest countries of the world on the map, by flag, by capital and in the trivia game. Each game counts separately.',
   },
   countryRule: 'You know a country when you get it right on the first try. If you have ever missed it, it takes two in a row.',
   trophyGoal: (what, n) => ({

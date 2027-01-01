@@ -18,8 +18,6 @@ export type Trophy = { id: string; goals: number[] } & (
 );
 
 const allKnowable = modes.reduce((n, m) => n + askable(m).length, 0);
-/** Too few of the smallest countries have a landmark. */
-const SMALL_GAMES = modes.filter((m) => m !== 'landmarks');
 const featGoals: Record<Feat, [number, number, number]> = {
   rounds: [5, 25, 100],
   perfect: [1, 5, 20],
@@ -28,7 +26,7 @@ const featGoals: Record<Feat, [number, number, number]> = {
   longest: [20, 50, 100],
   brutal: [10, 50, 200],
   known: [50, 200, allKnowable],
-  small: [10, 35, SMALL.size * SMALL_GAMES.length],
+  small: [10, 35, SMALL.size * 3],  // from before the trivia game was counted: it only makes this easier
 };
 
 function regionGoals(mode: Mode, region: RegionId): [number, number, number] {
@@ -77,7 +75,7 @@ export function valueOf(t: Trophy, progress: Everything, stats: Stats, earned: E
   if (t.kind === 'mode' || t.kind === 'platinum') return partsOf(t).filter((x) => earned[x.id] === 3).length;
   if (t.kind === 'region') return countCountries(progress[t.mode], t.mode, 'known', t.region);
   if (t.feat === 'known') return modes.reduce((n, m) => n + countCountries(progress[m], m, 'known'), 0);
-  if (t.feat === 'small') return SMALL_GAMES.reduce((n, m) => n + [...SMALL].filter((id) => statusOf(progress[m], id) === 'known').length, 0);
+  if (t.feat === 'small') return modes.reduce((n, m) => n + [...SMALL].filter((id) => statusOf(progress[m], id) === 'known').length, 0);
   return stats[t.feat];
 }
 

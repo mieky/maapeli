@@ -182,14 +182,12 @@ const LONG_MIX = 150;
 /**
  * "Mix it up": all games mixed, from the chosen continents. Each country comes once, and again in
  * another game only when there are too few of them. A small continent may give fewer questions than wanted.
- * With the smallest countries the trivia game is left out: hardly any of them has a landmark.
  * `again`: what went wrong a moment ago. It comes right after the first question.
  * `fresh`: new countries come only from these continents; the ones met before come from all of `where`.
  */
 export function surprise(progress: Record<Mode, Progress>, levelOf: (m: Mode) => Level, wanted: number, where: RegionId[] = regions, rng: Rng = Math.random, small = false, again: Mixed[] = [], fresh: RegionId[] = where): Round {
-  const games = small ? modes.filter((m) => m !== 'landmarks') : modes;
   const length = wanted === ENDLESS ? LONG_MIX : wanted;
-  const plans = Object.fromEntries(games.map((m) => [m, plan({ mode: m, small, regions: where, level: levelOf(m) }, progress[m], rng)])) as Record<Mode, string[]>;
+  const plans = Object.fromEntries(modes.map((m) => [m, plan({ mode: m, small, regions: where, level: levelOf(m) }, progress[m], rng)])) as Record<Mode, string[]>;
   const used = new Set<string>();
   const mix: Mixed[] = [];
   const kindOf = (m: Mode, id: string): Kind => (statusOf(progress[m], id) === 'unseen' ? 'new' : statusOf(progress[m], id) === 'known' && !isShaky(progress[m], id) ? 'known' : 'unsure');
@@ -216,7 +214,7 @@ export function surprise(progress: Record<Mode, Progress>, levelOf: (m: Mode) =>
     mix.push({ id, ...game });
   };
   if (again.length > 0) {
-    const game = shuffle([...games], rng)[0]!;
+    const game = shuffle([...modes], rng)[0]!;
     add(plans[game], { mode: game, level: levelOf(game) });
     for (const q of again.slice(0, Math.ceil((wanted || 15) * AGAIN))) {
       const left = plans[q.mode];
@@ -230,11 +228,11 @@ export function surprise(progress: Record<Mode, Progress>, levelOf: (m: Mode) =>
   while (mix.length < length && mix.length > before) {
     before = mix.length;
     // Every game gets an equal share, in random order but never three times in a row
-    for (const game of shuffle([...games], rng)) {
+    for (const game of shuffle([...modes], rng)) {
       add(plans[game], { mode: game, level: levelOf(game) });
     }
   }
-  return { ...fromMix(mix, where, rng), small, endless: wanted === ENDLESS };
+  return { ...fromMix(mix, where, rng, small), endless: wanted === ENDLESS };
 }
 
 /**
@@ -249,9 +247,9 @@ export function unsure(progress: Record<Mode, Progress>, games: Mode[], where: R
 /** A round of those, where what goes wrong comes back until it is right. */
 export const strengthen = (mix: Mixed[], rng: Rng = Math.random): Round => ({ ...fromMix(shuffle(mix, rng), regions, rng), insist: true });
 
-export function fromMix(mix: Mixed[], where: RegionId[] = regions, rng: Rng = Math.random): Round {
+export function fromMix(mix: Mixed[], where: RegionId[] = regions, rng: Rng = Math.random, small = false): Round {
   const first = mix[0] as Mixed;
-  return prepare({ ...fromQuestions({ mode: first.mode, level: first.level, regions: where }, [], rng), questions: mix.map((x) => x.id), mix }, rng);
+  return prepare({ ...fromQuestions({ mode: first.mode, level: first.level, regions: where, small }, [], rng), questions: mix.map((x) => x.id), mix }, rng);
 }
 
 const OPTIONS: Record<Level, number> = { easy: 3, hard: 6, brutal: 0 };
@@ -338,10 +336,11 @@ function prepare(round: Round, rng: Rng): Round {
   // come first, and the ones about to be asked last
   const soon = r.questions.slice(r.index + 1, r.index + 1 + REPEAT_AFTER);
   const turn = (x: string) => (soon.includes(x) ? Infinity : r.shown?.lastIndexOf(x) ?? -1);
-  const from = (regionIds: RegionId[]) => shuffle(pool({ mode: r.mode === 'landmarks' ? 'find' : r.mode, level: optionLevel(r, id), regions: regionIds }).map((c) => c.id), rng)
+  const from = (regionIds: RegionId[], small = false) => shuffle(pool({ mode: r.mode === 'landmarks' ? 'find' : r.mode, level: optionLevel(r, id), regions: regionIds, small }).map((c) => c.id), rng)
     .map((x) => ({ x, at: turn(x) })).sort((a, b) => (a.at === b.at ? 0 : a.at - b.at)).map(({ x }) => x);
-  // Wrong options: look-alike flags (hard), then the same region, then anywhere if that is not enough
-  const candidates = [...(r.level === 'hard' ? sample(similar, MAX_LOOKALIKES, rng) : []), ...from([country(id).region]), ...from(regions)];
+  // Wrong options: look-alike flags (hard), then the same region, then anywhere if that is not enough. Among the smallest
+  // countries only others like them, or the right one could be told by its size
+  const candidates = [...(r.level === 'hard' ? sample(similar.filter((x) => !r.small || SMALL.has(x)), MAX_LOOKALIKES, rng) : []), ...(r.small ? [...from([country(id).region], true), ...from(regions, true)] : []), ...from([country(id).region]), ...from(regions)];
   const wrong: string[] = [];
   for (const x of candidates) {
     if (wrong.length === OPTIONS[r.level] - 1) break;
