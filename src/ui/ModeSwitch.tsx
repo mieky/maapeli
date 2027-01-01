@@ -21,12 +21,12 @@ export const GameIcon = ({ game }: { game: Mode | 'mix' | 'specials' }) => (game
   : <svg viewBox="0 0 24 24" aria-hidden="true">{game === 'specials' ? PUZZLE : ICONS[game]}</svg>);
 const PUZZLE = <path d="M9 2 4 5l1 5-3 4 4 3 1 5 5-2 4 2 1-6 5-3-3-4 1-5-6 1Z" />;
 
-/** Which game, on the progress page. */
-export function ModeSwitch({ value, onPick, open }: { value: Mode; onPick: (m: Mode) => void; open: Mode[] }) {
+/** Which game, on the progress page: all of them, or one. Only the chosen one has its name beside the picture. */
+export function ModeSwitch({ value, onPick, open }: { value: Mode | 'mix'; onPick: (m: Mode | 'mix') => void; open: Mode[] }) {
   return (
     <Switch
       className={`modes picked-${value}`} label={t.whatToPractise} value={value} onPick={onPick}
-      options={modes.filter((id) => open.includes(id)).map((id) => ({ id, content: <><svg className={`of-${id}`} viewBox="0 0 24 24" aria-hidden="true">{ICONS[id]}</svg>{t.modes[id]}</> }))}
+      options={(['mix', ...modes.filter((id) => open.includes(id))] as const).map((id) => ({ id, content: <span className={`of-${id}`}><GameIcon game={id} /><span>{id === 'mix' ? t.allGames : t.modes[id]}</span></span> }))}
     />
   );
 }

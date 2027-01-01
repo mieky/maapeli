@@ -1049,7 +1049,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .first-time { margin: 0 0 24px; text-align: center; color: var(--muted); font-size: 1.1rem; font-weight: 600; text-wrap: balance; }
 .first-time strong { display: block; margin-bottom: 6px; color: var(--ink); font: 800 clamp(1.7rem, 8vw, 2.4rem)/1.1 var(--display); letter-spacing: -.02em; }
 @media (max-height: 480px) { .front .first-time { margin: 0; } }
-.of-mix { --own: var(--mix); } .of-specials { --own: var(--detail); }
+.of-mix, .picked-mix { --own: var(--mix); } .of-specials { --own: var(--detail); }
 .front .mine { position: relative; display: flex; justify-content: center; gap: 8px; width: 100%; max-width: 720px; min-height: 48px; margin-inline: auto; }
 #root .front .mine button { flex: 1 1 0; display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 9px; min-height: 48px; padding: 2px 6px; border: 0; border-radius: 14px; background: none; text-align: left; line-height: 1.2; }
 #root .mine svg { grid-row: span 2; width: 24px; height: 24px; fill: var(--detail); }
@@ -1222,3 +1222,27 @@ button > .symbol { fill: currentColor; }
 
 /* Three levels fit the narrowest phones by their names alone */
 @media (max-width: 350px) { .switch:has(button:nth-child(3)) .symbol { display: none; } }
+
+/* What is known: the same colours as on the home map */
+.progress .map [class*=land-] { --pale: color-mix(in srgb, var(--land), var(--paper) 62%); stroke: color-mix(in srgb, var(--land), var(--paper) 40%); }
+:root[data-theme=dark] .progress .map [class*=land-] { --pale: color-mix(in srgb, var(--land), var(--sea) 62%); }
+.progress .map .m-unseen { fill: var(--pale, var(--unseen)); }
+.progress .map .m-learning { fill: color-mix(in srgb, var(--land), var(--paper) 32%); }
+.progress .map .m-known { fill: var(--land); }
+.progress .map .m-selected { fill: var(--ink); }
+.progress .legend li { --land: var(--detail); }
+.progress .legend .unseen::before { background: color-mix(in srgb, var(--land), var(--paper) 75%); }
+.progress .legend .learning::before { background: color-mix(in srgb, var(--land), var(--paper) 40%); }
+.progress .legend .known::before { background: var(--land); }
+
+/* Only the chosen game has its name; the others are known by their pictures */
+#root .progress .modes button { min-width: 52px; min-height: 48px; flex: 1 1 auto; padding: 4px 8px; }
+#root .progress .modes button[aria-pressed=true] { flex-grow: 3; }
+.progress .modes .label > span { display: flex; align-items: center; justify-content: center; gap: 9px; }
+#root .progress .modes svg { width: 24px; height: 24px; }
+.progress .modes button:not([aria-pressed=true]) .label > span > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.progress .modes .all-games { gap: 3px; }
+.progress .modes .all-games i { width: 9px; height: 9px; }
+#root .progress .modes button[aria-pressed=true] { color: #fff; }
+#root .progress .modes button[aria-pressed=true] svg { fill: #fff; }
+@media (max-width: 350px) { #root .progress .modes button { min-width: 44px; padding-inline: 4px; } .progress .modes .label { font-size: .85rem; white-space: nowrap; } .progress .modes .label > span { gap: 6px; } }

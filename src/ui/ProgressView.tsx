@@ -4,7 +4,7 @@ import { landmarksIn } from '../data/landmarks';
 import { regions, type RegionId } from '../data';
 import { askable, type Mode } from '../data/modes';
 import { capitalName, countryName, landmarkName, t } from '../i18n';
-import { countCountries, masteryOf, statusOf, type Progress, type Status } from '../engine/progress';
+import { countCountries, masteryOf, statusOf, together, type AllProgress, type Status } from '../engine/progress';
 import { Flag } from './Country';
 import { Who } from './Players';
 import type { MapId } from './geo';
@@ -13,10 +13,13 @@ import { MapView, type Mark } from './MapView';
 
 interface Props {
   /** The games that are open. */
-  open: Mode[]; mode: Mode; onMode: (m: Mode) => void; progress: Progress; onBack: () => void; /** Countries unsure in any of the games. */ unsureIn: (where: RegionId[]) => number; onStrengthen: (where: RegionId[]) => void }
+  open: Mode[]; progress: AllProgress; onBack: () => void; /** Countries unsure in any of the games. */ unsureIn: (where: RegionId[]) => number; onStrengthen: (where: RegionId[]) => void }
 
-export function ProgressView({ open, mode, onMode, progress, onBack, unsureIn, onStrengthen }: Props) {
+export function ProgressView({ open, progress: all, onBack, unsureIn, onStrengthen }: Props) {
   const [map, setMap] = useState<Exclude<MapId, 'us'>>('world');
+  const [game, setGame] = useState<Mode | 'mix'>('mix');
+  const mode = game === 'mix' ? 'find' : game;  // which countries there are: on the map all of them
+  const progress = useMemo(() => (game === 'mix' ? together(all, open) : all[game]), [all, open.join(), game]);
   const [selected, setSelected] = useState<string | null>(null);
   const region = map === 'world' ? undefined : map;
   const shown = useMemo(() => askable(mode).filter((c) => !region || c.region === region), [mode, region]);
@@ -37,10 +40,10 @@ export function ProgressView({ open, mode, onMode, progress, onBack, unsureIn, o
         <button className="round-btn" onClick={onBack} aria-label={t.back}>←</button>
         <div className="ask">
           {/* What the number is about: it follows both choices below */}
-          <span>{t.modes[mode]}, {region ? t.regions[region] : t.world.toLowerCase()}</span>
+          <span>{game === 'mix' ? t.allGames : t.modes[game]}, {region ? t.regions[region] : t.world.toLowerCase()}</span>
           <h1>{t.iKnow(n('known'), shown.length)}</h1>
         </div>
-        <ModeSwitch open={open} value={mode} onPick={(m) => { onMode(m); setSelected(null); }} />
+        {open.length > 1 && <ModeSwitch open={open} value={game} onPick={(m) => { setGame(m); setSelected(null); }} />}
         <nav className="tabs">
           {tabs.map((tab) => (
             <button key={tab.id} className={tab.id === 'world' ? 'all' : undefined} aria-pressed={map === tab.id} onClick={() => { setMap(tab.id); setSelected(null); }}>{tab.id === 'world' ? <WholeWorld /> : tab.name}</button>
@@ -48,7 +51,7 @@ export function ProgressView({ open, mode, onMode, progress, onBack, unsureIn, o
         </nav>
         <Who />
       </header>
-      <MapView map={map} active={active} marks={marks} focus={null} resetKey={0} hoverNames onTap={([id]) => setSelected(id && id !== selected ? id : null)} onEmpty={() => setSelected(null)} />
+      <MapView map={map} active={active} marks={marks} focus={null} resetKey={0} lands hoverNames onTap={([id]) => setSelected(id && id !== selected ? id : null)} onEmpty={() => setSelected(null)} />
       <footer className={selected ? 'with-facts' : undefined}>
         {selected
           ? (

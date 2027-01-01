@@ -73,7 +73,7 @@ interface Props extends Choices {
   onPlay: () => void;
   news: Part[];
   onOpenAll: (() => void) | undefined;
-  /** In the chosen game. */
+  /** In all the open games together. */
   progress: Progress;
   known: number;
   onProgress: () => void;
@@ -167,7 +167,7 @@ export function Home({ onPlay, news, onOpenAll, progress, known, onProgress, med
 
       {/* Quiet: seldom needed in order to play */}
       {(has('progress') || has('trophies') || onSpecials) && <nav className="mine">
-        {has('progress') && <button className={arriving('progress')} onClick={onProgress}><Sign of="known" /><strong>{t.myProgress}</strong><span>{t.countriesOf(known, askable(s.mode).length)}</span></button>}
+        {has('progress') && <button className={arriving('progress')} onClick={onProgress}><Sign of="known" /><strong>{t.myProgress}</strong><span>{t.countriesOf(known, askable('find').length)}</span></button>}
         {has('trophies') && <button className={arriving('trophies')} onClick={onTrophies}><Sign of="medals" /><strong>{t.trophies}</strong><span>{t.medals(medals, MEDALS)}</span></button>}
         {onSpecials && <button onClick={onSpecials}><GameIcon game="specials" /><strong>{t.specials}</strong><span>{t.openOf(specialsOpen, specials.length)}</span></button>}
       </nav>}

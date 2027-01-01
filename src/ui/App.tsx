@@ -3,7 +3,7 @@ import { regions, type RegionId } from '../data';
 import { modes, type Mode } from '../data/modes';
 import { AGAIN, reach, cleared, answer, surprise, isFinished, next, startRound, startWith, stop, streak, strengthen, target, unsure, type Outcome, type Round, type Settings } from '../engine/round';
 import { loadSettings, saveSettings } from '../engine/settings';
-import { brutalOpen, brutalShown, countCountries, hardCount, loadAll, record, saveProgress, statusOf } from '../engine/progress';
+import { brutalOpen, brutalShown, countCountries, hardCount, loadAll, record, saveProgress, statusOf, together } from '../engine/progress';
 import { loadSeen, nowSeen, saveSeen } from '../engine/seen';
 import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, trophies, valueOf, type Everything, type Stats, type Trophy } from '../engine/trophies';
 import { occasionOf } from '../engine/fanfare';
@@ -48,6 +48,7 @@ export function App() {
   const [shown, setShown] = useState(() => loadShown(progress, earned, settings));
   const keepShown = (x: Shown) => { setShown(x); saveShown(x); };
   const openGames = modes.filter((m) => shown.parts.includes(m));
+  const known = useMemo(() => together(progress, modes.filter((m) => shown.parts.includes(m))), [progress, shown.parts]);
   // A special game opened by a code or a medal is on the trophies page
   const parts: Part[] = !shown.parts.includes('trophies') && specials.some((x) => isOpen(x, earned)) ? [...shown.parts, 'trophies'] : shown.parts;
   const [had, setHad] = useState(parts);
@@ -255,7 +256,7 @@ export function App() {
     return <SpecialsPage level={parts.includes('choices') ? specialLevel(settings.level) : undefined} onLevel={(level) => change({ ...settings, level })} progress={everything} stats={stats} earned={earned} onPlay={playSpecial} onCode={openWithCode} byLink={byLink} onBack={() => { setByLink(null); setPage('home'); }} />;
   }
   if (!round && page === 'progress') {
-    return <ProgressView open={openGames} mode={settings.mode} onMode={(mode) => change({ ...settings, mode })} progress={progress[settings.mode]} onBack={() => setPage('home')} unsureIn={(where) => unsure(progress, openGames, where).length}
+    return <ProgressView open={openGames} progress={progress} onBack={() => setPage('home')} unsureIn={(where) => unsure(progress, openGames, where).length}
       onStrengthen={(where) => begin(strengthen(unsure(progress, openGames, where).slice(0, ROUND).map((q) => ({ ...q, level: levelOf(q.mode) }))))} />;
   }
   if (!round) {
@@ -270,8 +271,8 @@ export function App() {
         onPlay={() => play()}
         onStart={() => playFree()}
         brutalIn={openGames.filter((m) => brutalOpen(progress[m], m))}
-        progress={progress[settings.mode]}
-        known={countCountries(progress[settings.mode], settings.mode, 'known')}
+        progress={known}
+        known={countCountries(known, 'find', 'known')}
         showBrutal={brutalShown(progress)}
         hardKnown={hardCount(progress[settings.mode])}
         onProgress={() => openPage('progress')}

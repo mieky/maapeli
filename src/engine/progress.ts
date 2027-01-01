@@ -35,6 +35,14 @@ export function masteryOf(p: Progress, id: string): 0 | 1 | 2 | 3 {
   return !e.hard ? 1 : e.streak < SURE_STREAK ? 2 : 3;
 }
 
+/** All these games as one: a country is as well known as in the game where it is known best, so a new game never takes anything away. */
+export function together(all: AllProgress, games: Mode[]): Progress {
+  const out: Progress = {};
+  const rank = (p: Progress, id: string) => masteryOf(p, id) * 1000 + Math.min(p[id]!.streak, 999);
+  for (const m of games) for (const id of Object.keys(all[m])) if (!out[id] || rank(all[m], id) > rank(out, id)) out[id] = all[m][id]!;
+  return out;
+}
+
 export function countCountries(p: Progress, mode: Mode, status: Status, region?: RegionId): number {
   return askable(mode).filter((c) => (!region || c.region === region) && statusOf(p, c.id) === status).length;
 }

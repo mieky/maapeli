@@ -2,7 +2,7 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type Mouse
 import { select } from 'd3-selection';
 import 'd3-transition';
 import { zoom, zoomIdentity, zoomTransform, type ZoomBehavior, type ZoomTransform } from 'd3-zoom';
-import { GREENLAND } from '../data';
+import { country, GREENLAND } from '../data';
 import { place } from '../data/states';
 import type { Outcome } from '../engine/round';
 import { countryName, t as text } from '../i18n';
@@ -39,13 +39,15 @@ interface Props {
   /** Draw Greenland in colour like the countries around it, and call this when it is tapped. */
   greenland?: boolean;
   onGreenland?: () => void;
+  /** Each country in the colour of its continent, the fuller the better it is known. */
+  lands?: boolean;
   /** Show the name of the country under the mouse. Never in a game: it would give the answer. */
   hoverNames?: boolean;
 }
 
-const Shapes = memo(function Shapes({ data, active, marks, blank, greenland, colours }: { data: Layout; active: Set<string>; marks: Record<string, Mark>; blank: boolean; greenland: boolean; colours?: number[] | undefined }) {
+const Shapes = memo(function Shapes({ data, active, marks, blank, greenland, colours, lands }: { data: Layout; active: Set<string>; marks: Record<string, Mark>; blank: boolean; greenland: boolean; colours?: number[] | undefined; lands: boolean }) {
   const shade = (c: number) => `c${colours?.[c] ?? c}`;
-  const cls = (id: string) => (marks[id] ? `m-${marks[id]}` : id === GREENLAND.id ? (!greenland ? 'off' : blank ? 'blank' : shade(GREENLAND.color))
+  const cls = (id: string) => (lands && id === GREENLAND.id ? `m-unseen land-${GREENLAND.region}` : marks[id] ? `m-${marks[id]}${lands ? ` land-${country(id).region}` : ''}` : id === GREENLAND.id ? (!greenland ? 'off' : blank ? 'blank' : shade(GREENLAND.color))
     : active.has(id) ? (blank ? 'blank' : shade(place(id).color)) : 'off');
   return (
     <>
@@ -70,7 +72,7 @@ function sameView(t: ZoomTransform, from: Layout, to: Layout): ZoomTransform {
   return zoomIdentity.translate(t.x - (t.k / s) * (a2.x - s * a.x), t.y - (t.k / s) * (a2.y - s * a.y)).scale(t.k / s);
 }
 
-export function MapView({ map, active, marks, blank = false, colours, greenland = false, labels = NO_LABELS, focus, resetKey, onTap, onGreenland, onEmpty, hoverNames = false }: Props) {
+export function MapView({ map, active, marks, blank = false, colours, greenland = false, labels = NO_LABELS, lands = false, focus, resetKey, onTap, onGreenland, onEmpty, hoverNames = false }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<SVGGElement>(null);
@@ -242,7 +244,7 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
     <div className="map" ref={wrap}>
       <svg ref={svg} width={w} height={h} onClick={tap} onPointerMove={hover} onPointerLeave={() => { highlight(null); showTip(null); }} role="img" aria-label={text.map}>
         <g ref={g}>
-          {data && <Shapes data={data} active={active} marks={marks} blank={blank} greenland={greenland} colours={colours} />}
+          {data && <Shapes data={data} active={active} marks={marks} blank={blank} greenland={greenland} colours={colours} lands={lands} />}
           <path ref={outline} className="hover" />
           <circle ref={halo} className="hover" />
           {spots.map((p) => (

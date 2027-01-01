@@ -18,7 +18,7 @@ import { en } from '../src/i18n/en';
 import { fi } from '../src/i18n/fi';
 import { changeLang, pickLang, capitalName, countryName, landmarkFact, landmarkName } from '../src/i18n';
 import { answer, inOrder, answered, autoNext, cleared, clearedCount, fromMix, plan, strengthen, surprise, unsure, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, startWith, target, reach } from '../src/engine/round';
-import { brutalOpen, brutalShown, difficult, masteryOf, parseProgress, record, statusOf } from '../src/engine/progress';
+import { brutalOpen, brutalShown, difficult, masteryOf, parseProgress, record, statusOf, countCountries, together as asOne } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
 import { meaning } from '../src/engine/spelling';
 import { mulberry32 } from '../src/engine/shuffle';
@@ -745,6 +745,21 @@ describe('answers on the map', () => {
     const r = play('easy');
     const mix = (['find', 'flags', 'find', 'find'] as const).map((mode, i) => ({ id: r.questions[i]!, mode, level: 'easy' as const }));
     expect(answered({ ...r, mix })).toEqual({ FI: 'first', NO: 'missed' });
+  });
+});
+
+describe('all the games as one', () => {
+  const none = { find: {}, flags: {}, capitals: {}, landmarks: {} };
+  it('a country is as well known as in the game where it is known best', () => {
+    const all = { ...none, find: { FI: { streak: 0, misses: 2 }, SE: { streak: 1, misses: 0 } }, flags: { FI: { streak: 3, misses: 0, hard: true }, NO: { streak: 0, misses: 1 } } };
+    const one = asOne(all, ['find', 'flags']);
+    expect(['FI', 'SE', 'NO', 'DK'].map((id) => statusOf(one, id))).toEqual(['known', 'known', 'learning', 'unseen']);
+    expect(masteryOf(one, 'FI')).toBe(3);
+  });
+  it('a new game never takes anything away, and one not open yet does not count', () => {
+    const all = { ...none, find: { FI: { streak: 1, misses: 0 } }, flags: { FI: { streak: 0, misses: 9 }, SE: { streak: 1, misses: 0 } } };
+    expect(countCountries(asOne(all, ['find']), 'find', 'known')).toBe(1);
+    expect(countCountries(asOne(all, ['find', 'flags']), 'find', 'known')).toBe(2);
   });
 });
 
