@@ -53,7 +53,7 @@ export function GameSheet({ parts, next, settings: s, onChange, onStart, onClose
           <h2>{t.where}</h2>
           <div className="chips" role="group" aria-label={t.where}>
             <button className="all" aria-pressed={all} onClick={() => set({ regions })}><WholeWorld /></button>
-            {regions.map((r) => <button key={r} className={`in-${r}`} aria-pressed={!all && s.regions.includes(r)} onClick={() => onChange(toggleRegion(s, r))}>{t.regions[r]}</button>)}
+            {regions.map((r) => <button key={r} aria-pressed={!all && s.regions.includes(r)} onClick={() => onChange(toggleRegion(s, r))}>{t.regions[r]}</button>)}
           </div>
         </section>
       )}
