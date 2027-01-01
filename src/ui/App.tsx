@@ -9,7 +9,7 @@ import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrop
 import { occasionOf } from '../engine/fanfare';
 import { goalOf, goalRound, nearest } from '../engine/goals';
 import { codeInLink, isOpen, loadSpecials, openedWith, saveSpecial, SPECIAL_ROUND, specialLevel, specialRound, specials, specialsInSight, withOpened, type SpecialId } from '../engine/specials';
-import { allOpen, bringIn, countRight, FAMILIAR, loadShown, newest, openAll, saveShown, taste, toNext, type Part, type Shown } from '../engine/welcome';
+import { canMix, allOpen, bringIn, countRight, FAMILIAR, loadShown, newest, openAll, saveShown, taste, toNext, type Part, type Shown } from '../engine/welcome';
 import { changeLang, t } from '../i18n';
 import { keepUnfinished, takeUnfinished } from '../engine/unfinished';
 import { useBack } from './back';
@@ -228,7 +228,7 @@ export function App() {
     else begin(surprise(progress, levelOf, ROUND, regions, Math.random, false, missedIn(before), reach(progress)));
   };
   /** Free play: a round with the player's own choices. */
-  const freeMix = parts.includes('mix') && settings.mixed === true;
+  const freeMix = canMix(parts) && settings.mixed === true;
   const playFree = (before?: Round) => {
     if (freeMix) begin(surprise(progress, levelOf, settings.length, settings.regions, Math.random, false, missedIn(before)));
     else playOne(settings.mode, settings.regions, settings.length, before);

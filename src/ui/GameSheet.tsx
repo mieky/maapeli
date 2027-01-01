@@ -2,7 +2,7 @@ import { regions, type RegionId } from '../data';
 import { modes, type Mode } from '../data/modes';
 import { ENDLESS, type Settings } from '../engine/round';
 import { LENGTHS } from '../engine/settings';
-import type { Part } from '../engine/welcome';
+import { canMix, type Part } from '../engine/welcome';
 import { t } from '../i18n';
 import { GameIcon, WholeWorld } from './ModeSwitch';
 import { Sheet } from './Sheet';
@@ -32,7 +32,7 @@ export function GameSheet({ parts, next, settings: s, onChange, onStart, onClose
   const has = (x: Part) => parts.includes(x);
   const all = s.regions.length === regions.length;
   const set = (x: Partial<Settings>) => onChange({ ...s, ...x });
-  const waiting = next && !modes.every(has) ? next : null;
+  const waiting = next && !canMix(parts) ? next : null;
   return (
     <Sheet label={t.freePlay} className="choosing" onClose={onClose} action={<>
       {/* Beside the button, where it is always in sight */}
@@ -41,7 +41,7 @@ export function GameSheet({ parts, next, settings: s, onChange, onStart, onClose
     </>}>
       <section>
       <div className="games" role="group" aria-label={t.chooseGame}>
-        {has('mix') && <button className="of-mix" aria-pressed={Boolean(s.mixed)} onClick={() => set({ mixed: true })}><GameIcon game="mix" />{t.allMixed}</button>}
+        {canMix(parts) && <button className="of-mix" aria-pressed={Boolean(s.mixed)} onClick={() => set({ mixed: true })}><GameIcon game="mix" />{t.allMixed}</button>}
         {modes.filter(has).map((m) => (
           <button key={m} className={`of-${m}`} aria-pressed={!s.mixed && s.mode === m} onClick={() => set({ mode: m, mixed: false })}><GameIcon game={m} />{t.modes[m]}</button>
         ))}

@@ -1,7 +1,7 @@
 import { inPieces } from '../src/ui/geo';
 import { parseUnfinished } from '../src/engine/unfinished';
 import { recolour } from '../src/engine/colours';
-import { allOpen, bringIn, countRight, FAMILIAR, newest, openAll, parseShown, taste, TO_OPEN, toNext, type Part, type Shown } from '../src/engine/welcome';
+import { canMix, allOpen, bringIn, countRight, FAMILIAR, newest, openAll, parseShown, taste, TO_OPEN, toNext, type Part, type Shown } from '../src/engine/welcome';
 import { landmarksIn } from '../src/data/landmarks';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addPlayer, putAside, belongings, change, playing, players, removePlayer, switchTo } from '../src/engine/players';
@@ -1410,6 +1410,13 @@ describe('languages', () => {
     const code = await toCode({ 'maapeli.progress.hello': JSON.stringify(known) }, { ids: ['a'], name: 'X' });
     const back = await fromCode(code);
     expect(JSON.parse(back!.things['maapeli.progress.hello']!)).toEqual(known);
+  });
+});
+
+describe('mixing in free play', () => {
+  it('is there as soon as all four games are, before Play mixes them', () => {
+    expect(canMix(['find', 'flags', 'landmarks', 'choices'])).toBe(false);
+    expect(canMix(['find', 'flags', 'landmarks', 'capitals'])).toBe(true);
   });
 });
 

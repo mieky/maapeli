@@ -19,6 +19,8 @@ export const TO_OPEN = 6;
 export const newest = (s: Shown): Mode | null => GAMES.filter((m) => s.parts.includes(m)).at(-1) ?? null;
 /** Everything there is to open has been opened. */
 export const allOpen = (s: Shown): boolean => s.parts.includes('mix');
+/** In free play the games can be mixed as soon as they are all there, though Play itself still waits. */
+export const canMix = (parts: Part[]): boolean => modes.every((m) => parts.includes(m));
 /** What the next game still takes; null before the first round and when all is open. */
 export function toNext(s: Shown): { mode: Mode; left: number } | null {
   const mode = newest(s);
