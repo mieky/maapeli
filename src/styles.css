@@ -1151,3 +1151,4 @@ button > .symbol { fill: currentColor; }
 @media (max-height: 480px) { .front .start:has(.choose) { grid-template-columns: 1fr auto; align-items: center; max-width: 720px; } .front .start .primary { min-height: 60px; margin: 0; } }
 #root .choosing .chips .all { margin: 0; }
 [aria-pressed=true] .of-find { --own: #6fd38f; } [aria-pressed=true] .of-flags { --own: #ff8a8f; } [aria-pressed=true] .of-capitals { --own: #c9a6ff; } [aria-pressed=true] .of-landmarks { --own: #ffb45c; }
+.front h1 small { display: block; margin: 4px 0 0 2px; line-height: 1; }
