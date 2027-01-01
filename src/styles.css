@@ -1181,8 +1181,6 @@ button > .symbol { fill: currentColor; }
 
 /* A country: what it is like, and how well it is known in each game */
 .country p { margin: 0; line-height: 1.4; }
-.country .facts { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 16px; }
-.country .facts .flag { width: 110px; }
 .country ul { margin: 0; padding: 0; list-style: none; }
 .country .in-games { padding: 2px 14px; }
 .in-games { display: grid; gap: 0 20px; border-radius: 16px; background: var(--paper); }
@@ -1422,4 +1420,20 @@ button > .symbol { fill: currentColor; }
   .below .legend li::before { width: 15px; height: 15px; margin-right: 9px; vertical-align: -2px; }
   .below .continents { gap: 10px; }
   #root .below .primary { margin-top: 8px; }
+}
+
+/* A country: its flag, and each fact under its name */
+.country .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 18px; margin: 0; }
+.country .facts .flag { grid-row: span 2; align-self: center; width: 100%; max-width: 170px; }
+.facts dt { color: var(--muted); font-size: .74rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
+.facts dd { margin: 1px 0 0; font-size: 1.05rem; font-weight: 600; line-height: 1.25; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+.country .more { display: flex; align-items: center; gap: 10px; margin: 0; padding-top: 14px; border-top: 1px solid var(--line); line-height: 1.35; }
+.country .more svg { flex: none; width: 24px; height: 24px; fill: #f0a500; }
+
+/* The rows of the settings answer to a mouse */
+@media (hover: hover) and (pointer: fine) {
+  #root .menu-box button:not(.switch *) { position: relative; }
+  .menu-box button:not(.switch *)::before { content: ""; position: absolute; inset: 3px -9px; border-radius: 10px; }
+  .menu-box .apart button:not(.switch *)::before { inset: 0 -9px; }
+  .menu-box button:not(.switch *):hover::before { background: color-mix(in srgb, var(--ink) 7%, transparent); }
 }

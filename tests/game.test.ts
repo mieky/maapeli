@@ -817,7 +817,7 @@ describe('facts about countries', () => {
     for (const lang of ['en', 'fi'] as const) {
       changeLang(lang);
       for (const c of countries) {
-        expect(factsOf(c.id), c.id).toHaveLength(3);
+        expect(factsOf(c.id), c.id).toHaveLength(4);
         const claims = claimsOf(c.id);
         expect(claims.length, c.id).toBeGreaterThanOrEqual(c.region === 'south-america' ? 5 : 3);
         for (const x of claims) {
@@ -828,9 +828,9 @@ describe('facts about countries', () => {
     }
   });
   it('are rounded and short', () => {
-    expect(factsOf('FI').map((f) => f.replace(/\s/g, ' '))).toEqual(['5,6 miljoonaa asukasta, 338 000 km²', 'Kielet: suomi, ruotsi', 'Raha: euro']);
-    expect(factsOf('VA')[0]!.replace(/\s/g, ' ')).toBe('900 asukasta, 0,5 km²');
-    expect(factsOf('ZA')[1]).toMatch(/ ym\.$/);
+    expect(factsOf('FI').map((f) => f.join(': ').replace(/\s/g, ' '))).toEqual(['Asukkaita: 5,6 miljoonaa', 'Pinta-ala: 338 000 km²', 'Kielet: suomi, ruotsi', 'Raha: euro']);
+    expect(factsOf('VA').slice(0, 2).map((f) => f[1].replace(/\s/g, ' '))).toEqual(['900', '0,5 km²']);
+    expect(factsOf('ZA')[2]![1]).toMatch(/ ym\.$/);
   });
 });
 

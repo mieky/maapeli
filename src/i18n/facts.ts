@@ -14,17 +14,18 @@ const nameOf = (lang: string, type: 'language' | 'currency', code: string): stri
   try { return new Intl.DisplayNames(lang, { type, fallback: 'none' }).of(code); } catch { return undefined; }
 };
 
-/** Short lines, the most interesting first. What the browser has no name for is left out. */
-export function factsOf(id: string): string[] {
+/** What is told, each with its name. What the browser has no name for is left out. */
+export function factsOf(id: string): [name: string, value: string][] {
   const f = facts[id];
   if (!f) return [];
   const { lang } = t;
   const languages = f.languages.map((c) => (c === 'ber' ? t.berber : nameOf(lang, 'language', c))).filter((n): n is string => !!n);
   const money = nameOf(lang, 'currency', f.money)?.replace(/ (BCEAO|BEAC)$/, '').replace('Swazimaan', 'Eswatinin');
   return [
-    `${t.people(f.people)}, ${t.area(f.area)}`,
-    ...(languages.length ? [t.languages(languages.slice(0, SHOWN), languages.length > SHOWN)] : []),
-    ...(money ? [t.money(money)] : []),
+    [t.people, t.peopleShort(f.people)],
+    [t.areaName, t.area(f.area)],
+    ...(languages.length ? [[languages.length > 1 ? t.languages : t.language, t.several(languages.slice(0, SHOWN), languages.length > SHOWN)] as [string, string]] : []),
+    ...(money ? [[t.money, money] as [string, string]] : []),
   ];
 }
 /** With a capital letter, as a name on its own. */
