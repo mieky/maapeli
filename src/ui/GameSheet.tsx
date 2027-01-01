@@ -36,7 +36,7 @@ export function GameSheet({ parts, next, settings: s, onChange, onStart, onClose
   return (
     <Sheet label={t.freePlay} className="choosing" onClose={onClose} action={<>
       {/* Beside the button, where it is always in sight */}
-      {has('choices') && <div className="how-many"><span aria-hidden="true">{t.amount}</span><Switch label={t.howMany} value={s.length} onPick={(length) => set({ length })} options={LENGTHS.map((id) => ({ id, content: id === ENDLESS ? t.endless : id }))} /></div>}
+      {has('choices') && <div className="how-many"><span aria-hidden="true">{t.amount}</span><Switch label={t.howMany} value={s.length} onPick={(length) => set({ length })} options={LENGTHS.map((id) => ({ id, content: id === ENDLESS ? <span role="img" aria-label={t.endless}><Sign of="endless" /></span> : id }))} /></div>}
       <button className="primary" onClick={onStart}><Sign of="play" />{t.play}</button>
     </>}>
       <section>

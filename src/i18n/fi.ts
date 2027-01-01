@@ -257,7 +257,7 @@ export const fi = {
     perfect: 'Vastaa koko kierros oikein ensimmäisellä yrityksellä. Kierroksessa pitää olla vähintään viisi vastausta.',
     bestStreak: 'Vastaa oikein monta kertaa peräkkäin saman kierroksen aikana. Toisella yrityksellä löytynyt maa käy myös.',
     comebacks: 'Opi maa, joka meni ensin väärin: vastaa siihen oikein kahdesti peräkkäin.',
-    longest: 'Valitse Vapaassa pelissä maiden määräksi Loputon ja vastaa niin moneen kysymykseen kuin jaksat.',
+    longest: 'Valitse Vapaassa pelissä maiden määräksi loputon (∞) ja vastaa niin moneen kysymykseen kuin jaksat.',
     brutal: 'Vastaa oikein ensimmäisellä yrityksellä Armottomalla tasolla. Taso aukeaa, kun osaat tarpeeksi maita Haastavalla.',
     known: 'Opi maita kaikissa peleissä. Sama maa lasketaan jokaisessa pelissä erikseen.',
     small: 'Opi maailman 25 pienintä valtiota kartalla, lippuina, pääkaupunkeina ja tietovisassa. Jokainen peli lasketaan erikseen.',

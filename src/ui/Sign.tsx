@@ -2,6 +2,7 @@
 const SIGNS = {
   /** Drawn, as the characters for these differ in size and place from one font to another. */
   close: <path className="line" d="m5.500 5.500 13 13m0-13-13 13" />,
+  endless: <path className="line" d="M12 12C9.500 8.500 8 7.300 6.300 7.300a4.700 4.700 0 0 0 0 9.400C8 16.700 9.500 15.500 12 12s4-4.700 5.700-4.700a4.700 4.700 0 0 1 0 9.400C16 16.700 14.500 15.500 12 12Z" />,
   back: <path className="line" d="M20 12H4.500m7-7-7 7 7 7" />,
   play: <path d="M7 3.500v17L21 12Z" />,
   again: <path d="M12 4a8 8 0 1 0 8 8h-3a5 5 0 1 1-5-5v3.500L18 5.500 12 .500Z" />,
