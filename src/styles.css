@@ -1071,8 +1071,11 @@ html:has(.sheet[open]) { overflow: hidden; }
 @media (max-height: 600px) { .news:has(em) { padding-block: 7px; } .news:has(em):not(:has(svg)) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 8px; } }
 :root[data-theme=dark] .note { background: color-mix(in srgb, var(--paper), var(--ink) 20%); }
 
-/* What is mixed: the symbols of the games in their colours, a little askew. How many is on the button beside it */
-.all-games { display: flex; justify-content: center; gap: 6px; margin-top: 4px; }
-.all-games svg { width: 17px; height: 17px; fill: var(--own); }
-.all-games svg:nth-child(odd) { transform: rotate(-12deg) translateY(1px); }
-.all-games svg:nth-child(even) { transform: rotate(10deg) translateY(-1px); }
+/* What is mixed: a dot in the colour of each game. How many is on the button beside it */
+.all-games { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
+.all-games i { width: 10px; height: 10px; border-radius: 50%; background: var(--own); }
+
+/* How far one is, in a colour that belongs to no game and no button */
+.mine progress { --bar: color-mix(in srgb, var(--ink) 72%, var(--sea)); }
+.mine progress::-webkit-progress-value { background: var(--bar); }
+.mine progress::-moz-progress-bar { background: var(--bar); }
