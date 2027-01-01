@@ -60,10 +60,13 @@ const Shapes = memo(function Shapes({ data, around, active, marks, blank, greenl
   // What was just answered is drawn once more with a line around it: neighbours drawn later would cover parts of a line of its own
   const now = data.paths.filter((p) => /^(ok|bad|reveal)$/.test(marks[p.id] ?? ''));
   const told = now.length > 2 ? [] : now;  // not when the whole map turns green
+  // What is grey comes first and what has been answered last, or the pale line of a neighbour would cover parts of a darker one
+  const rank = (id: string) => (marks[id] ? 2 : cls(id) === 'off' ? 0 : 1);
+  const inOrder = data.paths.map((p, at) => ({ ...p, at, rank: rank(p.id) })).sort((a, b) => a.rank - b.rank);
   return (
     <>
       {around.map((e) => <g key={e.of} className={`edge${lands ? ` land-${e.of}` : ''}`}>{e.pieces.map((d, i) => <path key={i} d={d} />)}</g>)}
-      {data.paths.map((p, i) => <path key={i} d={p.d} data-id={p.id || undefined} className={cls(p.id)} />)}
+      {inOrder.map((p) => <path key={p.at} d={p.d} data-id={p.id || undefined} className={cls(p.id)} />)}
       {told.map((p) => <path key={p.id} d={p.d} className={`told-edge m-${marks[p.id]}`} />)}
       {[...data.spots.values()].filter((s) => (!blank && active.has(s.id)) || marks[s.id]).map((s) => (
         <circle key={s.id} cx={s.x} cy={s.y} data-spot={s.id} className={`ring ${cls(s.id)}`} />
