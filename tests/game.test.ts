@@ -15,7 +15,7 @@ import { landmark, landmarks } from '../src/data/landmarks';
 import { en } from '../src/i18n/en';
 import { fi } from '../src/i18n/fi';
 import { changeLang, pickLang, capitalName, countryName, landmarkFact, landmarkName } from '../src/i18n';
-import { answer, inOrder, answered, autoNext, cleared, clearedCount, fromMix, plan, surprise, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, startWith, target, sameAgain } from '../src/engine/round';
+import { answer, inOrder, answered, autoNext, cleared, clearedCount, fromMix, plan, surprise, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, startWith, target } from '../src/engine/round';
 import { brutalOpen, brutalShown, difficult, masteryOf, parseProgress, record, statusOf } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
 import { meaning } from '../src/engine/spelling';
@@ -138,18 +138,6 @@ describe('round', () => {
     }
     // Hardly ever: look-alikes are left out on the easy level, and then there may be too few others
     expect(again / 1500).toBeLessThan(0.02);
-  });
-  it('the same again: all once, of a long round the missed and the latest', () => {
-    const r = fromQuestions({ mode: 'flags', regions: ['europe'], level: 'hard' }, ['FI', 'SE', 'NO', 'DK', 'IS']);
-    expect([...sameAgain({ ...r, outcomes: ['first', 'first', 'first', 'first', 'first'] })].sort()).toEqual(['DK', 'FI', 'IS', 'NO', 'SE']);
-    const long = startRound({ mode: 'flags', regions: ['europe'], level: 'hard', length: ENDLESS }, {}, mulberry32(1));
-    const questions = long.questions.slice(0, 30);
-    const same = sameAgain({ ...long, questions, outcomes: questions.map((_, i) => (i === 2 ? 'missed' : 'first')) });
-    expect(same).toHaveLength(15);
-    expect(same).toEqual(expect.arrayContaining([questions[2], questions[29]]));
-    const done = { ...r, outcomes: Array(5).fill('first') };
-    const none = { rounds: 0, perfect: 0, bestStreak: 0, comebacks: 0, longest: 0 };
-    expect([finishRound(none, done).perfect, finishRound(none, { ...done, again: true }).perfect]).toEqual([1, 0]);
   });
   it('endless works with the smallest pool', () => {
     let r = startRound({ mode: 'find', regions: ['oceania'], level: 'easy', length: ENDLESS }, {}, mulberry32(4));

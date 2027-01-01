@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { country, regions } from '../data';
 import { modes, type Mode } from '../data/modes';
-import { cleared, answer, fromMix, fromQuestions, sameAgain, surprise, ENDLESS, isFinished, next, plan, startRound, startWith, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
+import { cleared, answer, fromMix, fromQuestions, surprise, ENDLESS, isFinished, next, plan, startRound, startWith, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
 import { loadSettings, saveSettings } from '../engine/settings';
 import { brutalOpen, brutalShown, countCountries, hardCount, difficult, loadAll, record, saveProgress, statusOf } from '../engine/progress';
 import { loadSeen, nowSeen, saveSeen } from '../engine/seen';
@@ -187,16 +187,16 @@ export function App() {
     setSettings(s);
     saveSettings(s);
   };
-  const practise = (mode: Mode, ids: string[], again = false) => {
+  const practise = (mode: Mode, ids: string[]) => {
     if (ids.length === 0) return;
     const where = [...new Set(ids.map((id) => country(id).region))];
-    begin({ ...fromQuestions({ mode, regions: where, level: levelOf(mode) }, shuffle(ids)), again });
+    begin(fromQuestions({ mode, regions: where, level: levelOf(mode) }, shuffle(ids)));
   };
-  /** Some or all of the countries of the round just played, in the same game. */
-  const replay = (r: Round, ids: string[], again = false) => {
+  /** Some of the countries of the round just played, in the same game. */
+  const replay = (r: Round, ids: string[]) => {
     if (r.special) begin(specialFrom(r.special, shuffle(ids), settings.level));
-    else if (r.mix) begin({ ...fromMix(shuffle(r.mix.filter((q, i, all) => ids.includes(q.id) && all.findIndex((x) => x.id === q.id && x.mode === q.mode) === i)), r.regions), small: r.small ?? false, again });
-    else practise(r.mode, ids, again);
+    else if (r.mix) begin({ ...fromMix(shuffle(r.mix.filter((q, i, all) => ids.includes(q.id) && all.findIndex((x) => x.id === q.id && x.mode === q.mode) === i)), r.regions), small: r.small ?? false });
+    else practise(r.mode, ids);
   };
   // Brutal only in the games where it is open
   const levelOf = (m: Mode) => (settings.level === 'brutal' && !brutalOpen(progress[m], m) ? 'hard' : settings.level);
@@ -293,7 +293,6 @@ export function App() {
         near={near && <NearTrophy goal={near} onAim={aim} />}
         onAgain={round.special ? () => playSpecial(round.special!) : round.mix && round.small ? () => playSpecial('small') : round.mix && !round.taste ? surpriseMe : play}
         onPractise={(ids) => replay(round, ids)}
-        onSame={() => replay(round, sameAgain(round), true)}
         onHome={() => setRound(null)}
       />
     );

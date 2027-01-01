@@ -8,17 +8,17 @@ import { ICONS } from './ModeSwitch';
 import type { Part } from '../engine/welcome';
 import { verdict } from '../engine/verdict';
 
-interface Props { round: Round; /** New on the home page. */ news: Part[]; /** How far the next game is. */ next?: { mode: Mode; left: number } | null; /** A game that just opened. */ newGame?: { mode: Mode; onPlay: () => void } | undefined; won: ReactNode; near?: ReactNode; onAgain: () => void; onPractise: (ids: string[]) => void; /** The same ones once more, when one does not feel sure yet. */ onSame?: () => void; onHome: () => void }
+interface Props { round: Round; /** New on the home page. */ news: Part[]; /** How far the next game is. */ next?: { mode: Mode; left: number } | null; /** A game that just opened. */ newGame?: { mode: Mode; onPlay: () => void } | undefined; won: ReactNode; near?: ReactNode; onAgain: () => void; onPractise: (ids: string[]) => void; onHome: () => void }
 
 const nameOf = (id: string) => (isLanguage(id) ? languageName(language(id).code) : countryName(id));
 
-export function Result({ round: r, news, next, newGame, won, near, onAgain, onPractise, onSame, onHome }: Props) {
+export function Result({ round: r, news, next, newGame, won, near, onAgain, onPractise, onHome }: Props) {
   const first = r.outcomes.filter((o) => o === 'first').length;
   const found = r.outcomes.filter((o) => o !== 'missed').length;
   const total = r.questions.length;
   // An endless round may ask the same country several times
   const retry = [...new Set(r.questions.filter((_, i) => r.outcomes[i] !== 'first'))];
-  // One or two make no round of their own. They come back in new rounds, so it is enough to name them
+  // One or two make no round of their own. They come back in new rounds, so nothing is said of them
   const worthRound = retry.length >= 3 && !newGame;
   return (
     <main className="home result">
@@ -26,11 +26,11 @@ export function Result({ round: r, news, next, newGame, won, near, onAgain, onPr
       <p className="score"><strong>{found}/{total}</strong> {r.special === 'states' ? t.statesFound : r.mode === 'find' && !r.mix && !r.special ? t.countriesFound : t.answersRight}{r.level === 'easy' && first < found ? `, ${t.onFirstTry(first)}` : ''}.</p>
       {won}
       {/* With something new on the page the names take just a line */}
-      {retry.length > 0 && (won ? (
-        <p className="retry-line">{worthRound ? t.worthPractising : t.worthRemembering(retry.length)}: <strong>{retry.map(nameOf).join(', ')}</strong></p>
+      {worthRound && (won ? (
+        <p className="retry-line">{t.worthPractising}: <strong>{retry.map(nameOf).join(', ')}</strong></p>
       ) : (
         <section className="retry">
-          <h2>{worthRound ? t.worthPractising : t.worthRemembering(retry.length)}</h2>
+          <h2>{t.worthPractising}</h2>
           <ul className="names">{retry.map((id) => <li key={id}>{nameOf(id)}</li>)}</ul>
         </section>
       ))}
@@ -42,7 +42,6 @@ export function Result({ round: r, news, next, newGame, won, near, onAgain, onPr
         {newGame ? <button className="primary" onClick={newGame.onPlay}>{t.tryGame(t.modes[newGame.mode])}</button> : !worthRound && <button className="primary" onClick={onAgain}>{t.newRound}</button>}
         <div className="pair">
           {worthRound && <button className="secondary" onClick={onAgain}>{t.newRound}</button>}
-          {!worthRound && !newGame && onSame && <button className="secondary" onClick={onSame}>{t.sameAgain}</button>}
           <button className="secondary" onClick={onHome}>{t.home}</button>
         </div>
       </div>

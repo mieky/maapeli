@@ -109,8 +109,7 @@ export function finishRound(s: Stats, r: Round): Stats {
   return {
     ...s,
     rounds: s.rounds + 1,
-    // The same questions right after each other would make it too easy
-    perfect: s.perfect + (!r.again && r.outcomes.every((o) => o === 'first') ? 1 : 0),
+    perfect: s.perfect + (r.outcomes.every((o) => o === 'first') ? 1 : 0),
     longest: r.endless ? Math.max(s.longest, n) : s.longest,
   };
 }
