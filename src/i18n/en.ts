@@ -61,7 +61,7 @@ export const en: Strings = {
   dark: 'Dark',
   myProgress: 'My progress',
   strengthen: 'Strengthen',
-  unsureIn: (n) => (n === 0 ? 'Nothing unsure' : n === 1 ? 'All games: 1 country' : `All games: ${n} countries`),
+  unsureIn: (game, n) => (n === 0 ? 'Nothing unsure' : `${game}: ${n === 1 ? '1 country' : `${n} countries`}`),
   where: 'Where?',
   level: 'Level',
   easy: 'Easy',

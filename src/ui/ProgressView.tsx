@@ -13,9 +13,9 @@ interface Props {
   open: Mode[];
   progress: AllProgress;
   onBack: () => void;
-  /** Countries unsure in any of the games. */
-  unsureIn: (where: RegionId[]) => number;
-  onStrengthen: (where: RegionId[]) => void;
+  /** Countries unsure in any of these games. */
+  unsureIn: (games: Mode[], where: RegionId[]) => number;
+  onStrengthen: (games: Mode[], where: RegionId[]) => void;
 }
 
 /** What the player knows: the map, the continents, and a round of what is unsure. */
@@ -29,7 +29,9 @@ export function ProgressView({ open, progress: all, onBack, unsureIn, onStrength
   const active = useMemo(() => new Set(shown.map((c) => c.id)), [shown]);
   const marks = useMemo(() => Object.fromEntries(shown.map((c): [string, Mark] => [c.id, c.id === selected ? 'selected' : statusOf(progress, c.id)])), [shown, progress, selected]);
   const where = region ? [region] : regions;
-  const waiting = unsureIn(where);
+  const games = game === 'mix' ? open : [game];
+  const gameName = game === 'mix' ? t.allGames : t.modes[game];
+  const waiting = unsureIn(games, where);
   const n = (s: Status, r = region) => countCountries(progress, mode, s, r ?? undefined);
   const sizeOf = (r: RegionId) => askable(mode).filter((c) => c.region === r).length;
 
@@ -39,7 +41,7 @@ export function ProgressView({ open, progress: all, onBack, unsureIn, onStrength
         <button className="round-btn" onClick={onBack} aria-label={t.back}>←</button>
         <div className="ask">
           {/* What the number is about: it follows both choices */}
-          <span>{game === 'mix' ? t.allGames : t.modes[game]}, {region ? t.regions[region] : t.world.toLowerCase()}</span>
+          <span>{gameName}, {region ? t.regions[region] : t.world.toLowerCase()}</span>
           <h1>{t.iKnow(n('known'), shown.length)}</h1>
         </div>
         {open.length > 1 && <ModeSwitch open={open} value={game} onPick={setGame} />}
@@ -63,7 +65,7 @@ export function ProgressView({ open, progress: all, onBack, unsureIn, onStrength
             </button>
           ))}
         </div>
-        <button className="primary" disabled={waiting === 0} onClick={() => onStrengthen(where)}>{t.strengthen}<small>{t.unsureIn(waiting)}</small></button>
+        <button className="primary" disabled={waiting === 0} onClick={() => onStrengthen(games, where)}>{t.strengthen}<small>{t.unsureIn(gameName, waiting)}</small></button>
       </div>
       {selected && <CountrySheet id={selected} open={open} progress={all} onClose={() => setSelected(null)} />}
     </main>

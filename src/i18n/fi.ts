@@ -79,7 +79,7 @@ export const fi = {
   myProgress: 'Osaamiseni',
   strengthen: 'Vahvista',
   /** In all the games together, unlike the other numbers on the page. */
-  unsureIn: (n: number) => (n === 0 ? 'Ei epävarmoja' : n === 1 ? 'Kaikki pelit: 1 maa' : `Kaikki pelit: ${n} maata`),
+  unsureIn: (game: string, n: number) => (n === 0 ? 'Ei epävarmoja' : `${game}: ${n === 1 ? '1 maa' : `${n} maata`}`),
   where: 'Missä?',
   level: 'Taso',
   easy: 'Helppo',

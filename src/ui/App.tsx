@@ -260,8 +260,8 @@ export function App() {
     return <SpecialsPage level={parts.includes('choices') ? specialLevel(settings.level) : undefined} onLevel={(level) => change({ ...settings, level })} progress={everything} stats={stats} earned={earned} onPlay={playSpecial} onCode={openWithCode} byLink={byLink} onBack={() => { setByLink(null); setPage('home'); }} />;
   }
   if (!round && page === 'progress') {
-    return <ProgressView open={openGames} progress={progress} onBack={() => setPage('home')} unsureIn={(where) => unsure(progress, openGames, where).length}
-      onStrengthen={(where) => begin(strengthen(unsure(progress, openGames, where).slice(0, ROUND).map((q) => ({ ...q, level: levelOf(q.mode) }))))} />;
+    return <ProgressView open={openGames} progress={progress} onBack={() => setPage('home')} unsureIn={(games, where) => unsure(progress, games, where).length}
+      onStrengthen={(games, where) => begin(strengthen(unsure(progress, games, where).slice(0, ROUND).map((q) => ({ ...q, level: levelOf(q.mode) }))))} />;
   }
   if (!round) {
     return (
