@@ -1,3 +1,5 @@
+import { naturalThing } from '../data/nature';
+import { natureName } from './Nature';
 import { useState, type ReactNode } from 'react';
 import { countryName, t } from '../i18n';
 import { isLanguage, language } from '../data/hello';
@@ -17,7 +19,7 @@ interface Props { round: Round; /** New on the home page. */ news: Part[]; /** H
 /** Missed countries shown with their flags. */
 const SHOWN = 6;
 const isCountry = (id: string) => countries.some((c) => c.id === id);
-const nameOf = (id: string) => (isLanguage(id) ? languageName(language(id).code) : countryName(id));
+const nameOf = (id: string) => (naturalThing(id) ? natureName(id) : isLanguage(id) ? languageName(language(id).code) : countryName(id));
 
 export function Result({ round: r, news, next, newGame, won, near, onAgain, onHome }: Props) {
   const first = r.outcomes.filter((o) => o === 'first').length;

@@ -802,12 +802,13 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* Each game has a colour of its own, the same as its great trophy: on the symbol, and all over the chosen one */
 .enamel-all-find { --enamel: #23599a; } .enamel-all-flags { --enamel: #a33264; } .enamel-all-capitals { --enamel: #5f45a8; } .enamel-all-landmarks { --enamel: #9c5a20; }
 /* The special games, the same in their medals */
-:root { --small: #12758c; --shapes: #84439f; --neighbours: #7a5648; --bigger: #4453b8; --hello: #a9620a; --history: #8a3f5c; --states: #3f5f86; }
+:root { --small: #12758c; --shapes: #84439f; --neighbours: #7a5648; --bigger: #4453b8; --hello: #a9620a; --history: #8a3f5c; --states: #3f5f86; --nature: #6f6a2a; }
 .of-small, .enamel-small { --own: var(--small); --enamel: var(--small); }
 .of-shapes, .enamel-shapes { --own: var(--shapes); --enamel: var(--shapes); }
 .of-neighbours, .enamel-neighbours { --own: var(--neighbours); --enamel: var(--neighbours); }
 .of-bigger, .enamel-bigger { --own: var(--bigger); --enamel: var(--bigger); }
 .of-hello, .enamel-hello { --own: var(--hello); --enamel: var(--hello); }
+.of-nature, .enamel-nature { --own: var(--nature); --enamel: var(--nature); }
 .of-history, .enamel-history { --own: var(--history); --enamel: var(--history); }
 .of-states, .enamel-states { --own: var(--states); --enamel: var(--states); }
 
@@ -1580,3 +1581,13 @@ button > .symbol { fill: currentColor; }
 .home .give-code strong { display: block; margin: 0; color: var(--ink); font-size: 1.15rem; letter-spacing: .06em; }
 #root .give-code .secondary { flex: none; min-height: 44px; padding: 6px 14px; font-size: 1rem; }
 .trophy:has(.give-code) .coin { width: 92px; height: 92px; }
+
+/* Waters and mountains: water is blue and high ground brown, as on maps */
+.nature-map { --water: #1767c9; --high: #93501c; }
+:root[data-theme=dark] .nature-map { --water: #6db4ff; --high: #f0a566; }
+#root .nature-map .lands { stroke: var(--border-strong); }
+.nature-map .it { fill: var(--water); stroke: var(--water); stroke-width: 1.5px; }
+.nature-map.is-river .it { fill: none; stroke-width: 4px; stroke-linecap: round; stroke-linejoin: round; }
+.nature-map.is-range .it { fill: var(--high); fill-opacity: .6; stroke: var(--high); }
+.nature-map.is-peak .it { fill: var(--high); stroke: var(--paper); stroke-width: 2px; }
+:root[data-theme=dark] #root .nature-map .lands { fill: color-mix(in srgb, var(--ink) 24%, var(--paper)); }

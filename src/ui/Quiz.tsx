@@ -8,6 +8,8 @@ import { capitalName, countryName, t } from '../i18n';
 import { cleared, target, type Round } from '../engine/round';
 import { Around, ClaimCard, NeighbourCard, ShapeCard, Silhouette, CountryCard, Flag, flagUrl, LandmarkCard, Photo } from './Country';
 import { Bubble, HelloCard, helloHint } from './Hello';
+import { NatureCard, NatureMap, natureName } from './Nature';
+import { naturalThing } from '../data/nature';
 import { Sizes } from './Sizes';
 import { GameIcon } from './ModeSwitch';
 import { AllRight, NextButton, RoundHeader, type Aim } from './Header';
@@ -44,7 +46,7 @@ interface Props { round: Round; /** Whether the next question comes by itself. *
 export function Quiz({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
   const asked = target(r);
   // The answer often shows the flag: fetched already while the question is being thought about
-  const answerFlag = r.mode !== 'flags' && !isLanguage(asked) ? asked : null;
+  const answerFlag = r.mode !== 'flags' && !isLanguage(asked) && r.special !== 'nature' ? asked : null;
   useEffect(() => { if (answerFlag) new Image().src = flagUrl(answerFlag); }, [answerFlag]);
   // On a keyboard the options are 1, 2, 3 and so on, or arrows and Enter. When they are put in order, numbers mean places instead
   const numbered = !r.order;
@@ -81,7 +83,8 @@ export function Quiz({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
   const pickFlag = flags && r.reverse;
   const places = r.mode === 'landmarks';
   const pickCapital = r.mode === 'capitals' && !r.reverse;
-  const text = (id: string) => (pickCapital ? capitalName(id) : countryName(id));
+  const wild = r.special === 'nature' ? naturalThing(asked)! : null;
+  const text = (id: string) => (wild ? natureName(id) : pickCapital ? capitalName(id) : countryName(id));
 
   const claim = places && isClaim(r.landmark);
   const doors = r.special === 'neighbours';
@@ -89,7 +92,7 @@ export function Quiz({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
   const sizes = r.special === 'bigger';
   const hello = r.special === 'hello';
   const right = doors || hello ? r.neighbour ?? asked : asked;
-  const [label, title] = hello ? [r.level === 'easy' ? helloHint(asked, right) : t.greeting, t.whereSpoken] : sizes ? (r.by === 'people' ? [t.byPeople, r.order ? t.orderByPeople : t.whereMostPeople] : [t.bySize, r.order ? t.orderBySize : t.whichIsBiggest]) : doors ? [t.whichNeighbour, countryName(asked)] : shape ? [r.level === 'easy' ? t.regions[country(asked).region] : t.shape, t.whichCountry] : claim ? [t.claim, t.whichCountry] : places ? [t.landmark, t.whereIsThis] : flags
+  const [label, title] = wild ? [t.nature, t.whichNature[wild.kind]] : hello ? [r.level === 'easy' ? helloHint(asked, right) : t.greeting, t.whereSpoken] : sizes ? (r.by === 'people' ? [t.byPeople, r.order ? t.orderByPeople : t.whereMostPeople] : [t.bySize, r.order ? t.orderBySize : t.whichIsBiggest]) : doors ? [t.whichNeighbour, countryName(asked)] : shape ? [r.level === 'easy' ? t.regions[country(asked).region] : t.shape, t.whichCountry] : claim ? [t.claim, t.whichCountry] : places ? [t.landmark, t.whereIsThis] : flags
     ? r.reverse ? [t.pickFlag, countryName(asked)] : [t.flag, t.whoseFlag]
     : r.reverse ? [t.whoseCapital, capitalName(asked)] : [t.whatCapital, countryName(asked)];
 
@@ -97,17 +100,18 @@ export function Quiz({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
   const wrongText = lastWrong === undefined ? '' : r.order ? t.wrongOrder : sizes ? (r.by === 'people' ? t.notMostPeople : t.notBiggest)(countryName(lastWrong)) : r.level !== 'easy' ? t.wrong
     : pickFlag ? t.thatFlagIs(countryName(lastWrong))
     : pickCapital ? t.thatCapitalIs(capitalName(lastWrong), countryName(lastWrong))
-    : t.notThat(countryName(lastWrong));
+    : t.notThat(text(lastWrong));
 
   const cls = (id: string) => (r.phase === 'done' && id === right ? 'right' : r.wrong.includes(id) ? 'wrong' : r.phase === 'done' ? 'dim' : '');
   return (
-    <main className={`game quiz ${places || doors || shape || hello ? 'places' : ''}`}>
+    <main className={`game quiz ${places || doors || shape || hello || wild ? 'places' : ''}`}>
       <RoundHeader round={r} label={label} title={title} goal={goal} onExit={onExit} />
       <div className="board">
         {sizes ? <Sizes key={r.index} round={r} done={!!outcome} cls={cls} disabled={(id) => !!outcome || r.wrong.includes(id)} onPick={onPick} onArranged={(ids) => setArranged({ at: r.index, ids })} /> : <>
         {/* Fixed height, so the choices stay put when the card replaces the flag */}
         <div className="stage">
-          {hello ? (outcome ? <HelloCard id={asked} at={right} /> : <Bubble key={asked} id={asked} say={r.level === 'easy'} />)
+          {wild ? (outcome ? <NatureCard id={asked} /> : <NatureMap key={asked} id={asked} />)
+            : hello ? (outcome ? <HelloCard id={asked} at={right} /> : <Bubble key={asked} id={asked} say={r.level === 'easy'} />)
             : shape ? (outcome ? <ShapeCard id={asked} /> : <Silhouette key={asked} id={asked} />)
             : doors ? (outcome ? <NeighbourCard id={asked} /> : r.level === 'easy' ? <Around key={asked} id={asked} /> : <Flag id={asked} />)
             : claim ? (outcome ? <ClaimCard id={asked} claim={r.landmark} /> : <p className="claim of-landmarks" key={r.landmark}><GameIcon game="landmarks" />{triviaOf(r.landmark)}</p>)

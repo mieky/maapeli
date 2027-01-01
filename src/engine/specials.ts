@@ -11,17 +11,17 @@ import { CODE, medalCount, SMALL_AT, trophies, valueOf, type Earned, type Everyt
  * told only once they open. They have trophies of their own, which platinum does not need, so a new one never moves it farther away.
  */
 export { askedIn, type OwnSpecial };
-export type SpecialId = 'small' | 'shapes' | 'neighbours' | 'bigger' | 'hello' | 'history' | 'states';
+export type SpecialId = 'small' | 'shapes' | 'neighbours' | 'bigger' | 'hello' | 'history' | 'states' | 'nature';
 /** From the countries on the map to the wider world, and much as they open. */
-export const specials: SpecialId[] = ['small', 'neighbours', 'shapes', 'bigger', 'states', 'hello', 'history'];
+export const specials: SpecialId[] = ['small', 'neighbours', 'shapes', 'bigger', 'states', 'hello', 'history', 'nature'];
 export type SpecialProgress = Record<OwnSpecial, Progress>;
 
 /** The medal that opens the states: silver from the map of North America. */
 const STATES_BY = trophies.find((t) => t.id === 'find.north-america')!;
 const SILVER: Tier = 2;
 /** These open with silver from this many continents in one of the games. */
-const OPENED_BY = { neighbours: 'find', shapes: 'flags', bigger: 'capitals', hello: 'landmarks', history: 'landmarks' } as const satisfies Partial<Record<SpecialId, Mode>>;
-const continentsFor = (s: SpecialId) => (s === 'history' ? 3 : 2);
+const OPENED_BY = { neighbours: 'find', shapes: 'flags', bigger: 'capitals', hello: 'landmarks', history: 'landmarks', nature: 'find' } as const satisfies Partial<Record<SpecialId, Mode>>;
+const continentsFor = (s: SpecialId) => (s === 'history' || s === 'nature' ? 3 : 2);
 const silvers = (mode: Mode, earned: Earned) => trophies.filter((t) => t.kind === 'region' && t.mode === mode && (earned[t.id] ?? 0) >= SILVER).length;
 
 /** How far the player is from opening it. */
@@ -35,7 +35,7 @@ export const isOpen = (s: SpecialId, earned: Earned): boolean => Boolean(earned[
   s === 'small' ? medalCount(earned) >= SMALL_AT : s !== 'states' ? silvers(OPENED_BY[s], earned) >= continentsFor(s) : (earned[STATES_BY.id] ?? 0) >= SILVER);
 
 /** A code opens a game at once. Once open, the game tells its code, to give to a friend. Listed in the README too. */
-export const CODES: Record<SpecialId, string> = { small: 'MURU', neighbours: 'AITA', shapes: 'VARJO', bigger: 'NORSU', states: 'TILKKU', hello: 'PAPUKAIJA', history: 'TIIMALASI' };
+export const CODES: Record<SpecialId, string> = { small: 'MURU', neighbours: 'AITA', shapes: 'VARJO', bigger: 'NORSU', states: 'TILKKU', hello: 'PAPUKAIJA', history: 'TIIMALASI', nature: 'PURO' };
 const ALL = 'KOMPASSI';
 /** A link opens a game too: maapeli.mike.fi/#koodi=... */
 export const codeInLink = (text: string): string | null => {
@@ -93,7 +93,7 @@ export function specialFrom(s: OwnSpecial, ids: string[], level: Level, rng: Rng
 const key = (s: OwnSpecial) => `maapeli.progress.${s}`;
 export function loadSpecials(): SpecialProgress {
   const load = (s: OwnSpecial): Progress => { try { return parseProgress(JSON.parse(localStorage.getItem(key(s)) ?? 'null'), askedIn[s]); } catch { return {}; } };
-  return { states: load('states'), neighbours: load('neighbours'), shapes: load('shapes'), bigger: load('bigger'), hello: load('hello'), history: load('history') };
+  return { states: load('states'), neighbours: load('neighbours'), shapes: load('shapes'), bigger: load('bigger'), hello: load('hello'), history: load('history'), nature: load('nature') };
 }
 export function saveSpecial(s: OwnSpecial, p: Progress): void {
   try { localStorage.setItem(key(s), JSON.stringify(p)); } catch { /* no storage */ }

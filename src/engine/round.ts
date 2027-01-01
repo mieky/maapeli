@@ -5,6 +5,7 @@ import { neighboursOf, unclear } from '../data/borders';
 import { APART, areaOf, measure, peopleOf, smallerThan, type Measure } from '../data/sizes';
 import { language } from '../data/hello';
 import { happening } from '../data/history';
+import { naturalThing, nature } from '../data/nature';
 import { withShape } from '../data/shapes';
 import type { OwnSpecial } from '../data/specials';
 import { states } from '../data/states';
@@ -300,6 +301,19 @@ function bySpeech(r: Round, id: string, rng: Rng): Round {
   return { ...r, neighbour: right.id, options: shuffle([right.id, ...wrong], rng) };
 }
 
+/** Two closer than this cannot be told apart on the map, in radians: about 600 km. */
+const TOO_CLOSE = 0.095;
+/** Others of the same kind: on the easy level well-known ones, on the hard one those nearby first. */
+function byPlace(r: Round, id: string, rng: Rng): Round {
+  const it = naturalThing(id)!;
+  const far = (x: { point: [number, number] }) => geoDistance(x.point, it.point);
+  const others = shuffle(nature, rng).filter((x) => x.kind === it.kind && x.id !== id && far(x) > TOO_CLOSE);
+  const near = [...others].sort((a, b) => far(a) - far(b));
+  const candidates = r.level === 'easy' ? others.filter((x) => x.easy) : [...near.slice(0, 3), ...others];
+  const wrong = [...new Set(candidates.map((x) => x.id))].slice(0, OPTIONS[r.level] - 1);
+  return { ...r, options: shuffle([id, ...wrong], rng) };
+}
+
 /** One neighbour among countries that are close but not next to it, or on the easy level anywhere on the continent. */
 function nextDoor(r: Round, id: string, rng: Rng): Round {
   const all = neighboursOf(id);
@@ -327,6 +341,7 @@ function prepare(round: Round, rng: Rng): Round {
   if (round.special === 'shapes' && id !== undefined) return byShape(round, id, rng);
   if (round.special === 'bigger' && id !== undefined) return bySize(round, id, rng);
   if (round.special === 'hello' && id !== undefined) return bySpeech(round, id, rng);
+  if (round.special === 'nature' && id !== undefined) return byPlace(round, id, rng);
   if (round.mode === 'find' || id === undefined) return round;
   const r = round.mode === 'landmarks' ? { ...round, landmark: leastSeen(thingsAbout(id).filter((x) => !round.taste || !isClaim(x)), round.seen ?? [], rng) } : round;
   const flags = r.mode === 'flags';
@@ -509,6 +524,7 @@ export function autoNext(r: Round): number | null {
   // Right on the second try was just learned too, and has as much to read
   if (r.outcomes[r.index] !== 'first') return 7000;
   if (r.order) return 5000;
+  if (r.special === 'nature') return 4000;
   if (r.mode === 'landmarks') return 4000;
   return r.fresh ? 3500 : 2000;
 }

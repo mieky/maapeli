@@ -31,6 +31,10 @@ import { askedIn, CODES, codeInLink, isOpen, knownIn, openedWith, specialRound, 
 import { states } from '../src/data/states';
 import { withShape } from '../src/data/shapes';
 import { language, languages } from '../src/data/hello';
+import { naturalThing, nature } from '../src/data/nature';
+import natureSources from '../scripts/nature-sources.json';
+import { natureMap } from '../src/ui/geo';
+import { geoDistance } from 'd3-geo';
 import { happening, happenings } from '../src/data/history';
 import { APART, measure } from '../src/data/sizes';
 import { silhouette } from '../src/ui/geo';
@@ -274,7 +278,7 @@ describe('trophies', () => {
   it('special games have trophies of their own, which platinum does not need', () => {
     const know = (n: number) => Object.fromEntries(askedIn.states.slice(0, n).map((x) => [x.id, { streak: 1, misses: 0 }]));
     const own = trophies.filter((x) => x.kind === 'special');
-    expect(own.map((x) => x.id)).toEqual(['special.neighbours', 'special.shapes', 'special.bigger', 'special.states', 'special.hello', 'special.history']);
+    expect(own.map((x) => x.id)).toEqual(['special.neighbours', 'special.shapes', 'special.bigger', 'special.states', 'special.hello', 'special.history', 'special.nature']);
     for (const [i, goal] of own[3]!.goals.entries()) {
       expect(award({}, { ...none, states: know(goal - 1) }, zero)['special.states']).toBe(i);
       const after = award({}, { ...none, states: know(goal) }, zero);
@@ -293,7 +297,7 @@ describe('trophies', () => {
     const done = award(almost, Object.fromEntries(modes.map((m) => [m, all(m)])) as typeof none, { rounds: 100, perfect: 20, bestStreak: 50, comebacks: 50, longest: 100, brutal: 0 });
     expect(done.platinum).toBe(4);
     expect(raised(almost, done)).toEqual(['longest', 'platinum']);
-    expect([medalCount({}), medalCount(done), MEDALS]).toEqual([0, 98, 98 + 18 + 3]);  // eighteen belong to the special games and three to the brutal level
+    expect([medalCount({}), medalCount(done), MEDALS]).toEqual([0, 98, 98 + 21 + 3]);  // twenty-one belong to the special games and three to the brutal level
     expect(trophies.every((x) => x.kind === 'special' || x.id === 'brutal' || nextMedal(x, done[x.id]!) === null)).toBe(true);
     expect(award(done, none, zero).platinum).toBe(4);
   });
@@ -405,7 +409,7 @@ describe('brutal', () => {
   const LATER = Date.UTC(2027, 5, 1);
   const right = (level: 'easy' | 'hard', ids: string[], at: number) => ids.reduce((acc, id) => record(acc, id, 'first', at, level), {} as Progress);
   const opens = (p: Partial<Record<(typeof modes)[number], Progress>>, earned = {}, stats = none) =>
-    brutalOpen(award(earned, { find: {}, flags: {}, capitals: {}, landmarks: {}, shapes: {}, neighbours: {}, bigger: {}, states: {}, hello: {}, history: {}, ...p } as never, stats));
+    brutalOpen(award(earned, { find: {}, flags: {}, capitals: {}, landmarks: {}, shapes: {}, neighbours: {}, bigger: {}, states: {}, hello: {}, history: {}, nature: {}, ...p } as never, stats));
   const all = (m: (typeof modes)[number], level: 'easy' | 'hard') => right(level, askable(m).map((c) => c.id), LATER);
   it('opens in every game at once when half of everything has been right on the hard level, for good', () => {
     const find = all('find', 'hard'), flags = all('flags', 'hard');
@@ -1426,6 +1430,41 @@ describe('languages', () => {
     const code = await toCode({ 'maapeli.progress.hello': JSON.stringify(known) }, { ids: ['a'], name: 'X' });
     const back = await fromCode(code);
     expect(JSON.parse(back!.things['maapeli.progress.hello']!)).toEqual(known);
+  });
+});
+
+describe('waters and mountains', () => {
+  it('each has an id, a place, a source, and a name and a fact in both languages', () => {
+    expect(new Set(nature.map((x) => x.id)).size).toBe(nature.length);
+    expect(Object.keys(natureSources).sort()).toEqual(nature.map((x) => x.id).sort());
+    for (const x of nature) {
+      expect(x.id).toMatch(/^N-[A-Z]{2}$/);
+      for (const l of ['fi', 'en'] as const) { expect(x.name[l], x.id).toBeTruthy(); expect(x.fact[l], x.id).toMatch(/^.{15,105}\.$/); }
+      const { lands, it: shape, at } = natureMap(x.id);
+      expect(lands.length, x.id).toBeGreaterThan(50);
+      expect(x.kind === 'peak' || shape.length > 10, x.id).toBe(true);
+      expect(at.every(Number.isFinite), x.id).toBe(true);
+    }
+  });
+  it.each(['easy', 'hard'] as const)('%s: options are of the same kind, far enough from each other to be told apart', (level) => {
+    const rng = mulberry32(8);
+    for (let i = 0; i < 40; i++) {
+      let r = specialRound('nature', {}, level, rng);
+      while (!isFinished(r)) {
+        const it = naturalThing(target(r))!;
+        const others = r.options.filter((x) => x !== it.id).map((x) => naturalThing(x)!);
+        expect(new Set(r.options).size).toBe(level === 'easy' ? 3 : 6);
+        expect(r.options).toContain(it.id);
+        for (const x of others) { expect(x.kind).toBe(it.kind); expect(geoDistance(x.point, it.point) * 6371, `${x.id} ${it.id}`).toBeGreaterThan(500); }
+        r = next(answer(r, it.id, rng), rng);
+      }
+      expect(r.outcomes.every((o) => o === 'first')).toBe(true);
+    }
+  });
+  it('what is known moves to another device', async () => {
+    const known = { 'N-NI': { streak: 2, misses: 1, seen: Date.UTC(2027, 0, 1) } };
+    const back = await fromCode(await toCode({ 'maapeli.progress.nature': JSON.stringify(known) }, { ids: ['a'], name: 'X' }));
+    expect(JSON.parse(back!.things['maapeli.progress.nature']!)).toEqual(known);
   });
 });
 

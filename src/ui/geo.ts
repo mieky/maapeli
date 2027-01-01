@@ -6,6 +6,7 @@ import type { Feature, FeatureCollection, Geometry, MultiPoint, Polygon } from '
 import us from '../data/us.json';
 import world from '../data/world.json';
 import { isInset, place, states } from '../data/states';
+import { naturalThing } from '../data/nature';
 import { countries, GREENLAND, regions, type RegionId } from '../data';
 
 export type MapId = RegionId | 'world' | 'us';
@@ -66,6 +67,20 @@ export function silhouette(id: string): string {
 }
 /** How large the outline is drawn compared to the earth: divide by this to compare countries. */
 export function magnified(id: string): number { silhouette(id); return scales.get(id)!; }
+
+/** The part of the world around a river, a lake or a mountain, with the borders of countries. */
+export const NATURE_W = 400, NATURE_H = 300;
+/** A small one is shown from this far, so that what is around it tells where it is: the picture is about 4 000 km wide. */
+const CLOSEST = NATURE_W / 0.63;
+export function natureMap(id: string): { lands: string; it: string; at: [number, number] } {
+  const { point, lines, kind } = naturalThing(id)!;
+  const shape: Geometry = kind === 'river' ? { type: 'MultiLineString', coordinates: lines } : { type: 'MultiPolygon', coordinates: lines.map((l) => [l]) };
+  const projection = geoAzimuthalEqualArea().rotate([-point[0], -point[1]]).clipAngle(90).clipExtent([[-5, -5], [NATURE_W + 5, NATURE_H + 5]]);
+  if (lines.length > 0) projection.fitExtent([[70, 50], [NATURE_W - 70, NATURE_H - 50]], shape);
+  if (lines.length === 0 || projection.scale() > CLOSEST) projection.scale(CLOSEST).translate([NATURE_W / 2, NATURE_H / 2]);
+  const path = geoPath(projection).digits(1);
+  return { lands: shapes.map((s) => path(s.geo) ?? '').join(''), it: lines.length > 0 ? path(shape) ?? '' : '', at: projection(point)! };
+}
 
 export type Direction = 'north' | 'south' | 'east' | 'west';
 export interface Clue { direction: Direction | null; size: 'bigger' | 'smaller' | null }

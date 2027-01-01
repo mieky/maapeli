@@ -260,7 +260,7 @@ export const fi = {
   /** A trophy looked at up close: what counts, how much of it each medal takes, and what is missing. */
   trophyHow: {
     find: 'Löydä maat kartalta.', flags: 'Tunnista maat ja liput.', capitals: 'Yhdistä maat ja pääkaupungit.', landmarks: 'Tunnista maat kuvista ja väitteistä.',
-    shapes: 'Tunnista maat pelkästä muodosta.', neighbours: 'Löydä maille naapurit.', bigger: 'Vertaa maiden pinta-aloja ja väkilukuja.', hello: 'Tunnista kieli tervehdyksestä ja löydä maa, jossa se on virallinen.', history: 'Löydä kartalta, missä nykyisessä maassa jokin tapahtui.', states: 'Löydä osavaltiot kartalta.',
+    shapes: 'Tunnista maat pelkästä muodosta.', neighbours: 'Löydä maille naapurit.', bigger: 'Vertaa maiden pinta-aloja ja väkilukuja.', hello: 'Tunnista kieli tervehdyksestä ja löydä maa, jossa se on virallinen.', history: 'Löydä kartalta, missä nykyisessä maassa jokin tapahtui.', nature: 'Tunnista joet, järvet ja vuoret kartalta.', states: 'Löydä osavaltiot kartalta.',
     rounds: 'Pelaa kierroksia loppuun asti. Kierroksessa pitää olla vähintään viisi vastausta.',
     perfect: 'Vastaa koko kierros oikein ensimmäisellä yrityksellä. Kierroksessa pitää olla vähintään viisi vastausta.',
     bestStreak: 'Vastaa oikein monta kertaa peräkkäin saman kierroksen aikana. Toisella yrityksellä löytynyt maa käy myös.',
@@ -269,13 +269,14 @@ export const fi = {
     brutal: 'Vastaa oikein ensimmäisellä yrityksellä Armottomalla tasolla. Taso aukeaa kaikkiin peleihin kerralla.',
     known: 'Opi maita kaikissa peleissä. Sama maa lasketaan jokaisessa pelissä erikseen.',
     small: 'Opi maailman 25 pienintä valtiota kartalla, lippuina, pääkaupunkeina ja tietovisassa. Jokainen peli lasketaan erikseen.',
-  } as Record<Mode | Feat | 'shapes' | 'neighbours' | 'bigger' | 'hello' | 'history' | 'states', string>,
+  } as Record<Mode | Feat | 'shapes' | 'neighbours' | 'bigger' | 'hello' | 'history' | 'states' | 'nature', string>,
   countryRule: 'Maan osaa, kun vastaa oikein ensimmäisellä yrityksellä. Jos maa on joskus mennyt väärin, tarvitaan kaksi oikein peräkkäin.',
-  trophyGoal: (what: Feat | 'region' | 'states' | 'hello' | 'history', n: number): string => ({
+  trophyGoal: (what: Feat | 'region' | 'states' | 'hello' | 'history' | 'nature', n: number): string => ({
     region: n === 1 ? '1 osattu maa' : `${n} osattua maata`,
     states: `${n} osattua osavaltiota`,
     hello: `${n} osattua kieltä`,
     history: `${n} osattua tapahtumaa`,
+    nature: `${n} osattua paikkaa`,
     rounds: `${n} pelattua kierrosta`,
     perfect: n === 1 ? '1 virheetön kierros' : `${n} virheetöntä kierrosta`,
     bestStreak: `${n} oikein peräkkäin`,
@@ -295,6 +296,8 @@ export const fi = {
   bigger: 'Suurin maa',
   hello: 'Maailman kielet',
   history: 'Aikakone',
+  nature: 'Vedet ja vuoret',
+  whichNature: { river: 'Mikä joki tämä on?', lake: 'Mikä järvi tämä on?', range: 'Mikä vuoristo tämä on?', peak: 'Mikä vuori tämä on?' },
   inYear: (year: number, about: boolean) => `${about ? 'Noin vuonna' : 'Vuonna'} ${Math.abs(year)}${year < 0 ? ' ennen ajanlaskun alkua' : ''}`,
   askWhere: 'Minkä nykyisen maan alueella tämä tapahtui?',
   greeting: 'Tervehdys',
@@ -348,6 +351,7 @@ export const fi = {
     bigger: { hint: 'Hiiri vai elefantti?', opens: (n: number, goal: number) => `Aukeaa pääkaupunkien hopealla kahdesta maanosasta. Nyt ${n}/${goal}.`, known: (n: number, total: number) => `Osaat ${n}/${total}` },
     hello: { hint: 'Miten sanotaan hei?', opens: (n: number, goal: number) => `Aukeaa tietovisan hopealla kahdesta maanosasta. Nyt ${n}/${goal}.`, known: (n: number, total: number) => `Osaat ${n}/${total} kieltä` },
     history: { hint: 'Missä ja milloin?', opens: (n: number, goal: number) => `Aukeaa tietovisan hopealla kolmesta maanosasta. Nyt ${n}/${goal}.`, known: (n: number, total: number) => `Osaat ${n}/${total} tapahtumaa` },
+    nature: { hint: 'Märkää ja korkeaa', opens: (n: number, goal: number) => `Aukeaa kartan hopealla kolmesta maanosasta. Nyt ${n}/${goal}.`, known: (n: number, total: number) => `Osaat ${n}/${total}` },
     neighbours: { hint: 'Kuka asuu aidan takana?', opens: (n: number, goal: number) => `Aukeaa kartan hopealla kahdesta maanosasta. Nyt ${n}/${goal}.`, known: (n: number, total: number) => `Osaat ${n}/${total}` },
     states: { hint: 'Yksi maa, monta palaa', opens: (n: number, goal: number) => `Aukeaa Pohjois-Amerikan kartan hopealla. Nyt ${n}/${goal} maata.`, known: (n: number, total: number) => `Osaat ${n}/${total}` },
   },
