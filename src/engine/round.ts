@@ -42,6 +42,7 @@ export interface Round {
   outcomes: Outcome[];       // answered questions, in order
   lap?: number;              // endless: the first question since every country was last right
   cleared?: RegionId[];      // endless: continents already right on this lap
+  stopped?: boolean;         // ended by the player before all of it was asked
   index: number;
   phase: 'ask' | 'retry' | 'done';
   hint: string[];            // on retry: the remaining options, target included
@@ -345,7 +346,7 @@ function requeue(r: Round, asked: Mixed[], outcome: Outcome): Round {
 /** Ends the round here: only the answered questions remain. */
 export function stop(r: Round): Round {
   const n = r.outcomes.length;
-  return { ...r, questions: r.questions.slice(0, n), ...(r.mix ? { mix: r.mix.slice(0, n) } : {}), index: n };
+  return { ...r, stopped: !r.endless && n < r.questions.length, questions: r.questions.slice(0, n), ...(r.mix ? { mix: r.mix.slice(0, n) } : {}), index: n };
 }
 
 /** Countries found in a row, up to the latest answer. */

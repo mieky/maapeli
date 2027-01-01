@@ -120,6 +120,25 @@ export function Home({ parts, news, next, onOpenAll, settings: s, onChange, avai
   };
   const n = Math.min(s.length, available);
   const [askedNext, setAskedNext] = useState(false);
+  // What is new is told in a bubble next to it, until the next tap. Many at once were asked for, and need no telling
+  const [told, setTold] = useState(false);
+  const fresh = news.length === 1 && !told ? news[0]! : null;
+  useEffect(() => {
+    if (!fresh) return;
+    const away = () => setTold(true);
+    document.addEventListener('pointerdown', away);
+    return () => document.removeEventListener('pointerdown', away);
+  }, [fresh]);
+  const about = (x: Part) => <><strong>{t.newParts[x][0]}</strong> {t.newParts[x][1]}</>;
+  const bubble = (...at: Part[]) => (fresh && at.includes(fresh) ? <p className={`note above at-${fresh}`} role="status">{about(fresh)}</p> : null);
+  // The answer goes away by itself, or with the next tap
+  useEffect(() => {
+    if (!askedNext) return;
+    const away = () => setAskedNext(false);
+    const timer = setTimeout(away, 6000);
+    document.addEventListener('pointerdown', away);
+    return () => { clearTimeout(timer); document.removeEventListener('pointerdown', away); };
+  }, [askedNext]);
   const [askedLock, setAskedLock] = useState(false);
   const open = hardKnown >= brutalGoal(s.mode);
   const isLocked = (l: Level) => l === 'brutal' && !open;
@@ -157,6 +176,7 @@ export function Home({ parts, news, next, onOpenAll, settings: s, onChange, avai
       {regions.map((r) => (
         <button key={r} aria-pressed={!all && s.regions.includes(r)} onClick={() => toggle(r)}>{t.regions[r]}</button>
       ))}
+      {!narrow && bubble('choices')}
     </div>
   );
   const choices = (
@@ -189,6 +209,7 @@ export function Home({ parts, news, next, onOpenAll, settings: s, onChange, avai
     <div className="start">
       <button className="primary" onClick={onStart}>{t.play}<small>{s.length === ENDLESS ? t.endlessCount : t.count(n)}</small></button>
       {has('mix') && <button className={`secondary${arriving('mix')}`} onClick={onSurprise}>{t.surprise}<small>{s.length === ENDLESS ? t.endlessCount : t.count(s.length)}</small></button>}
+      {bubble('mix')}
     </div>
   );
   // Each picture shows how things are now; its label tells what a tap does
@@ -205,7 +226,7 @@ export function Home({ parts, news, next, onOpenAll, settings: s, onChange, avai
   return (
     <main className="home">
       <header>
-        <h1>{t.gameName} <small title={__COMMIT__} aria-label={`${t.version} ${__VERSION__}`}>{__VERSION__}</small></h1>
+        <h1>{t.gameName} <small title={__COMMIT__} aria-label={`${t.version} ${__VERSION__}`}>v{__VERSION__}</small></h1>
         <div className="tools">
           {!narrow ? tools : (
             <div className="menu" ref={menu}>
@@ -220,14 +241,15 @@ export function Home({ parts, news, next, onOpenAll, settings: s, onChange, avai
       {has('find') && (
         <ModeSwitch
           value={s.mode} onPick={(mode) => { setAskedNext(false); onChange({ ...s, mode }); }} open={modes.filter(has)}
+          note={askedNext && next && !modes.every(has) ? t.toNextGame(next.left, next.mode) : modes.some((m) => m === fresh) ? about(fresh!) : undefined}
+          asked={askedNext}
           next={next && !modes.every(has) ? { got: `${TO_OPEN - next.left}/${TO_OPEN}`, onAsk: () => setAskedNext(true) } : undefined}
         />
       )}
-      {askedNext && next && !modes.every(has) && <p className="first-time ask-next" role="status">{t.toNextGame(next.left, next.mode)}</p>}
 
       {!has('choices') ? <><section className="where">{world}</section>{!has('find') && <p className="first-time">{t.firstTime}</p>}</> : narrow ? (
         <>
-          <section className="where">{world}</section>
+          <section className="where">{world}{bubble('choices')}</section>
           <button className={`summary${arriving('choices')}`} aria-haspopup="dialog" onClick={() => setChanging(true)}>
             <strong>{all ? t.world : s.regions.map((r) => t.regions[r]).join(', ')}</strong>
             <span>{levels.find((l) => l.id === s.level)!.name}, {s.length === ENDLESS ? t.endlessCount : t.count(n)}</span>
@@ -259,6 +281,7 @@ export function Home({ parts, news, next, onOpenAll, settings: s, onChange, avai
             <span>{t.hardWaiting(difficult)}</span>
           </button>
         )}
+        {bubble('progress', 'trophies')}
       </section> : null}
 
       {!wide && start}

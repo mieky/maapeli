@@ -235,12 +235,9 @@ export function App() {
     else setRound(r);
   };
   const exit = () => {
-    if (round?.endless && round.outcomes.length > 0) {
-      finish(stop(round));
-      return;
-    }
-    if (round && round.outcomes.length > 0 && !window.confirm(t.confirmQuit)) return;
-    setRound(null);
+    // Every answer is saved already: the result shows what they brought. The very first round is begun again
+    if (round && round.outcomes.length > 0 && !round.taste) finish(stop(round));
+    else setRound(null);
   };
 
   if (!round && page === 'credits') return <Credits onBack={() => setPage('home')} />;

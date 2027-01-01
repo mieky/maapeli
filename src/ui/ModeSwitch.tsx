@@ -12,10 +12,11 @@ export const ICONS: Record<Mode, ReactNode> = {
 };
 
 /** Which game: the same on the home and progress pages. `next` is the place of a game that is still to open. */
-export function ModeSwitch({ value, onPick, open = modes, next }: { value: Mode; onPick: (m: Mode) => void; open?: Mode[]; next?: { got: string; onAsk: () => void } | undefined }) {
+export function ModeSwitch({ value, onPick, open = modes, next, note, asked = false }: { value: Mode; onPick: (m: Mode) => void; open?: Mode[]; next?: { got: string; onAsk: () => void } | undefined; note?: ReactNode; /** The note is about the game still to open, and points at it. */ asked?: boolean }) {
   return (
     <Switch
-      className={`modes picked-${value}`} label={t.whatToPractise} value={value as Mode | 'next'} onPick={(id) => (id === 'next' ? next?.onAsk() : onPick(id))}
+      className={`modes picked-${value}${asked ? ' asked' : ''}`} label={t.whatToPractise} value={value as Mode | 'next'} onPick={(id) => (id === 'next' ? next?.onAsk() : onPick(id))}
+      note={note}
       options={[
         ...modes.filter((id) => open.includes(id)).map((id) => ({ id: id as Mode | 'next', content: <><svg className={`of-${id}`} viewBox="0 0 24 24" aria-hidden="true">{ICONS[id]}</svg>{t.modes[id]}</> })),
         ...(next ? [{ id: 'next' as const, locked: true, content: <><b className="mystery" aria-label={t.nextGame}>?</b>{next.got}</> }] : []),

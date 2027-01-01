@@ -101,7 +101,7 @@ export const medalCount = (e: Earned) => trophies.reduce((n, t) => n + t.goals.f
 /** Playing only the smallest countries opens with this many medals. Medals are never lost, so it stays open. */
 export const SMALL_AT = 10;
 
-/** Shorter rounds do not count, or practising one country over and over would. */
+/** Shorter rounds do not count, nor is one that was stopped ever a flawless one, or practising one country over and over would. */
 const MIN_ROUND = 5;
 export function finishRound(s: Stats, r: Round): Stats {
   const n = r.outcomes.length;
@@ -109,7 +109,7 @@ export function finishRound(s: Stats, r: Round): Stats {
   return {
     ...s,
     rounds: s.rounds + 1,
-    perfect: s.perfect + (r.outcomes.every((o) => o === 'first') ? 1 : 0),
+    perfect: s.perfect + (!r.stopped && r.outcomes.every((o) => o === 'first') ? 1 : 0),
     longest: r.endless ? Math.max(s.longest, n) : s.longest,
   };
 }

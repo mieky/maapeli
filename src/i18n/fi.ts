@@ -126,6 +126,8 @@ export const fi = {
   toNextGame: (left: number, mode: Mode): string => (left > 0 ? `Vielä ${left} oikein ${inGame[mode]}, niin jotain uutta aukeaa.` : 'Pelaa kierros loppuun, niin jotain uutta aukeaa.'),
   openAll: 'Avaa kaikki pelit',
   confirmOpenAll: 'Avataanko kaikki pelit heti?',
+  /** What the choices are called on the result page: the name of their button says nothing there. */
+  ownChoices: 'Omat valinnat',
   newParts: {
     find: ['Kartta:', 'löydä maat kartalta.'],
     flags: ['Liput:', 'tunnista maiden liput.'],
@@ -145,7 +147,6 @@ export const fi = {
   goOn: 'Jatka',
   allRight: 'Onneksi olkoon, sait kaikki oikein!',
   clearedAll: (place: string, n: number) => `${place}: ${n} maata.`,
-  confirmQuit: 'Lopetetaanko kierros?',
   findOnMap: 'Etsi kartalta',
   questionOf: (i: number, total: number) => `Kysymys ${i} / ${total}`,
   askHelp: 'Napauta oikeaa maata. Karttaa voi lähentää kahdella sormella.',

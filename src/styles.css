@@ -977,7 +977,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 .mystery { display: grid; place-items: center; width: 28px; height: 28px; border: 2px dashed currentColor; border-radius: 50%; font-family: var(--display); font-size: 1.05rem; line-height: 1; }
 #root .tools .round-btn.open-all { padding: 6px; background: #ffc93c content-box; color: #17304a; }
 #root .tools .open-all svg { width: 21px; height: 21px; }
-@media (min-width: 1000px) { .first-time.ask-next { margin-top: 0; } }
 .news svg { justify-self: center; width: 52px; height: 52px; padding: 11px; border-radius: 16px; background: var(--game, #6a3fc8); fill: #fff; animation: arrive .5s .15s cubic-bezier(.2, 1.3, .4, 1) both; }
 .news:has(svg) em { color: inherit; font-size: 1.1rem; font-weight: 700; }
 #root .modes button[aria-disabled=true] { flex-grow: .8; color: #fff; opacity: 1; }
@@ -1019,30 +1018,55 @@ html:has(.sheet[open]) { overflow: hidden; }
 .coin.tier2 { --shine: #eef4f8; }
 .coin.tier3 { --shine: #ffe07a; }
 .coin.tier4 { --shine: #ffffff; }
-.enamel-europe, .enamel-rounds, .enamel-all-find { --enamel: #2763c4; }
+.enamel-europe, .enamel-rounds { --enamel: #2763c4; }
 .enamel-asia, .enamel-bestStreak, .enamel-all-flags, .enamel-hello { --enamel: #c2333d; }
-.enamel-africa, .enamel-known, .enamel-all-landmarks, .enamel-neighbours { --enamel: #237a41; }
+.enamel-africa, .enamel-known, .enamel-all-find, .enamel-neighbours { --enamel: #237a41; }
 .enamel-north-america, .enamel-perfect, .enamel-all-capitals, .enamel-shapes { --enamel: #7440bd; }
 .enamel-south-america, .enamel-longest, .enamel-bigger { --enamel: #b8327f; }
 .enamel-oceania, .enamel-small, .enamel-states { --enamel: #0b7f8c; }
-.enamel-comebacks { --enamel: #a8500f; }
+.enamel-comebacks, .enamel-all-landmarks { --enamel: #b45309; }
 .enamel-platinum { --enamel: #2c2f86; }
 
-/* On a computer each game has a colour of its own, the same as its great trophy: on the symbol, and all over the chosen one */
-@media (min-width: 1000px) {
-  .of-find, .picked-find { --own: #2763c4; }
-  .of-flags, .picked-flags { --own: #c2333d; }
-  .of-capitals, .picked-capitals { --own: #7440bd; }
-  .of-landmarks, .picked-landmarks { --own: #237a41; }
-  :root[data-theme=dark] .of-find { --own: #8ab4ff; }
-  :root[data-theme=dark] .of-flags { --own: #ff9097; }
-  :root[data-theme=dark] .of-capitals { --own: #c9a6ff; }
-  :root[data-theme=dark] .of-landmarks { --own: #7fd69b; }
-  #root .switch.modes { background: var(--shade) var(--paper); color: var(--ink); padding: 5px; box-shadow: var(--raised); }
-  #root .modes svg { fill: var(--own); transition: fill .2s; }
-  #root .modes .thumb { background-color: var(--own); }
-  #root .modes button[aria-pressed=true] { color: #fff; }
-  #root .modes button[aria-pressed=true] svg { fill: #fff; }
-  #root .modes button[aria-disabled=true] { color: var(--muted); }
-  #root .modes button:not([aria-pressed=true]):hover { background-color: color-mix(in srgb, var(--ink) 8%, transparent); }
-}
+/* Each game has a colour of its own, the same as its great trophy: on the symbol, and all over the chosen one */
+.of-find, .picked-find { --own: #237a41; }
+.of-flags, .picked-flags { --own: #c2333d; }
+.of-capitals, .picked-capitals { --own: #7440bd; }
+.of-landmarks, .picked-landmarks { --own: #b45309; }
+:root[data-theme=dark] .of-find { --own: #7fd69b; }
+:root[data-theme=dark] .of-flags { --own: #ff9097; }
+:root[data-theme=dark] .of-capitals { --own: #c9a6ff; }
+:root[data-theme=dark] .of-landmarks { --own: #ffb066; }
+#root .switch.modes { background: var(--shade) var(--paper); color: var(--ink); padding: 5px; box-shadow: var(--raised); }
+#root .modes svg { fill: var(--own); transition: fill .2s; }
+#root .modes .thumb { background-color: var(--own); }
+#root .modes button[aria-pressed=true] { color: #fff; }
+#root .modes button[aria-pressed=true] svg { fill: #fff; }
+#root .modes button[aria-disabled=true] { color: var(--muted); }
+#root .modes button:not([aria-pressed=true]):hover { background-color: color-mix(in srgb, var(--ink) 8%, transparent); }
+
+/* Bubbles over the page, so that nothing moves: what the next game takes, and what is new, next to it */
+.note { position: absolute; z-index: 5; right: 0; width: max-content; max-width: min(100%, 320px); margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--paper); color: var(--ink); font-size: 1rem; line-height: 1.35; text-align: center; text-wrap: balance; box-shadow: 0 1px 3px rgba(23, 50, 77, .18), 0 10px 26px -6px rgba(23, 50, 77, .38); animation: fade .15s both; }
+.note::before { content: ""; position: absolute; right: var(--at, 30px); width: 14px; height: 14px; border-radius: 3px; background: inherit; transform: rotate(45deg); }
+.switch .note { top: calc(100% + 12px); }
+.switch .note::before { top: -6px; }
+.switch:not(.asked) .note { left: 0; margin-inline: auto; }
+.switch:not(.asked) .note::before { display: none; }
+.note.above { bottom: calc(100% + 12px); animation: fade .3s .6s both; }
+.note.above::before { bottom: -6px; }
+.mine, .chips { position: relative; }
+.where > .note.above { bottom: 12px; right: var(--side); max-width: min(320px, 100% - 2 * var(--side)); }
+.chips .note.above { left: 0; margin-inline: auto; }
+.chips .note.above::before, .mine .note.above::before { right: calc(50% - 7px); }
+.mine .note.above { left: 0; margin-inline: auto; }
+.mine:not(.one) .at-progress { left: 0; right: auto; margin: 0; }
+.mine:not(.one) .at-trophies { left: auto; margin: 0; }
+.mine:not(.one) .at-progress::before { right: auto; left: 60px; }
+.mine:not(.one) .at-trophies::before { right: 60px; }
+.start .note.above { right: max(20px, calc(50vw - 360px)); max-width: min(320px, 100% - 40px); }
+@media (min-width: 1000px) { .start { position: relative; } .start .note.above { right: 0; } }
+@keyframes fade { from { opacity: 0; } }
+
+/* What is new on the home page is a matter of its own: barely raised, so that it does not look like a button */
+.news:has(em) { padding: 12px 18px; border-radius: 16px; background: color-mix(in srgb, var(--paper) 55%, transparent); box-shadow: 0 1px 2px rgba(23, 50, 77, .08), 0 4px 12px -6px rgba(23, 50, 77, .18); }
+@media (max-height: 600px) { .news:has(em) { padding-block: 7px; } .news:has(em):not(:has(svg)) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 8px; } }
+:root[data-theme=dark] .note { background: color-mix(in srgb, var(--paper), var(--ink) 20%); }

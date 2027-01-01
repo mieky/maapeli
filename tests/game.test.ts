@@ -252,6 +252,11 @@ describe('trophies', () => {
     };
     expect(play(4)).toEqual(zero);
     expect(play(5)).toEqual({ ...zero, rounds: 1, perfect: 1 });
+    // Stopped after five of six: a round played, but not a flawless one
+    let r = fromQuestions({ mode: 'find', level: 'easy', regions: ['europe'] }, ['FI', 'SE', 'NO', 'DK', 'FR', 'ES']);
+    for (let i = 0; i < 5; i++) r = next(answer(r, target(r)));
+    expect(isFinished(stop(r))).toBe(true);
+    expect(finishRound(zero, stop(r))).toEqual({ ...zero, rounds: 1 });
   });
 });
 

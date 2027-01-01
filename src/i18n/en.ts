@@ -110,6 +110,7 @@ export const en: Strings = {
   toNextGame: (left, mode) => (left > 0 ? `${left} more right in ${en.modes[mode]}, and something new opens.` : 'Finish a round, and something new opens.'),
   openAll: 'Open all games',
   confirmOpenAll: 'Open all games right away?',
+  ownChoices: 'Your own choices',
   newParts: {
     find: ['Map:', 'find countries on the map.'],
     flags: ['Flags:', 'tell whose flag it is.'],
@@ -129,7 +130,6 @@ export const en: Strings = {
   goOn: 'Keep going',
   allRight: 'Congratulations, you got them all right!',
   clearedAll: (place, n) => `${place}: ${n} countries.`,
-  confirmQuit: 'Quit this round?',
   findOnMap: 'Find on the map',
   questionOf: (i, total) => `Question ${i} of ${total}`,
   askHelp: 'Tap the right country. Zoom the map with two fingers.',

@@ -25,7 +25,8 @@ export function Result({ round: r, news, next, newGame, won, near, onAgain, onPr
       <h1>{t.verdicts[verdict(r)]}</h1>
       <p className="score"><strong>{found}/{total}</strong> {r.special === 'states' ? t.statesFound : r.mode === 'find' && !r.mix && !r.special ? t.countriesFound : t.answersRight}{r.level === 'easy' && first < found ? `, ${t.onFirstTry(first)}` : ''}.</p>
       {won}
-      {news.length > 0 && <p className="news">{newGame ? <><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[newGame.mode]}</svg><em>{t.newGame}</em></> : <em>{t.newOnHome}</em>}{news.map((x) => <span key={x}><strong>{t.newParts[x][0]}</strong> {t.newParts[x][1]}</span>)}</p>}
+      {/* Only the name: what it is for is told on the home page, next to it */}
+      {news.length > 0 && <p className="news">{newGame ? <><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[newGame.mode]}</svg><em>{t.newGame}</em></> : <em>{t.newOnHome}</em>}{news.map((x) => <strong key={x}>{x === 'choices' ? t.ownChoices : t.newParts[x][0].replace(':', '')}</strong>)}</p>}
       {/* One thing to look forward to at a time */}
       {news.length === 0 && (next && next.left > 0 ? <p className="news">{t.toNextGame(next.left, next.mode)}</p> : !won && !worthRound && near)}
       <div className="stack">
