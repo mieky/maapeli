@@ -99,7 +99,7 @@ export interface Sum { medals: number; known: number }
 export function sumOf(s: Stored): Sum {
   const known = modes.reduce((n, m) => { const p = parse(m, json(s[`${PREFIX}progress.${m}`])); return n + Object.keys(p).filter((id) => statusOf(p, id) === 'known').length; }, 0);
   // Counted as when the game starts: a medal may be due for something learned before it existed
-  const stats = { rounds: 0, perfect: 0, bestStreak: 0, comebacks: 0, longest: 0, ...(json(s[`${PREFIX}stats`]) as Partial<Stats> | null) };
+  const stats = { rounds: 0, perfect: 0, bestStreak: 0, comebacks: 0, longest: 0, brutal: 0, ...(json(s[`${PREFIX}stats`]) as Partial<Stats> | null) };
   const progress = Object.fromEntries(GAMES.map((g) => [g, parse(g, json(s[`${PREFIX}progress.${g}`]))])) as unknown as Everything;
   return { known, medals: medalCount(award((json(s[`${PREFIX}trophies`]) ?? {}) as Earned, progress, stats)) };
 }

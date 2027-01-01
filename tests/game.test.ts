@@ -26,7 +26,7 @@ import { meaning } from '../src/engine/spelling';
 import { mulberry32 } from '../src/engine/shuffle';
 import { nowSeen, parseSeen } from '../src/engine/seen';
 import { verdict, type Verdict } from '../src/engine/verdict';
-import { award, finishRound, medalCount, MEDALS, nextMedal, raised, trophies, type Stats } from '../src/engine/trophies';
+import { award, finishRound, medalCount, MEDALS, nextMedal, partsOf, raised, trophies, type Stats } from '../src/engine/trophies';
 import { askedIn, codeInLink, isOpen, knownIn, openedWith, specialRound, specials, towards, withOpened } from '../src/engine/specials';
 import { states } from '../src/data/states';
 import { withShape } from '../src/data/shapes';
@@ -253,7 +253,7 @@ describe('flags and capitals', () => {
 
 describe('trophies', () => {
   const none = { find: {}, flags: {}, capitals: {}, landmarks: {} };
-  const zero: Stats = { rounds: 0, perfect: 0, bestStreak: 0, comebacks: 0, longest: 0 };
+  const zero: Stats = { rounds: 0, perfect: 0, bestStreak: 0, comebacks: 0, longest: 0, brutal: 0 };
   const know = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, { streak: 1, misses: 0 }]));
   it('goals rise and bronze is within reach of the easy level', () => {
     for (const x of trophies) {
@@ -286,15 +286,19 @@ describe('trophies', () => {
     const all = (m: (typeof modes)[number]) => know(askable(m).map((c) => c.id));
     const one = award({}, { ...none, flags: all('flags') }, zero);
     expect([one['flags.all'], one['find.all'], one.platinum]).toEqual([3, 0, 0]);
-    const almost = award({}, Object.fromEntries(modes.map((m) => [m, all(m)])) as typeof none, { rounds: 100, perfect: 20, bestStreak: 50, comebacks: 50, longest: 99 });
+    const almost = award({}, Object.fromEntries(modes.map((m) => [m, all(m)])) as typeof none, { rounds: 100, perfect: 20, bestStreak: 50, comebacks: 50, longest: 99, brutal: 0 });
     expect([almost['landmarks.all'], almost.platinum]).toEqual([3, 0]);
     expect(nextMedal(trophies.find((x) => x.id === 'platinum')!, 0)).toEqual({ tier: 4, goal: 31 });
-    const done = award(almost, Object.fromEntries(modes.map((m) => [m, all(m)])) as typeof none, { rounds: 100, perfect: 20, bestStreak: 50, comebacks: 50, longest: 100 });
+    const done = award(almost, Object.fromEntries(modes.map((m) => [m, all(m)])) as typeof none, { rounds: 100, perfect: 20, bestStreak: 50, comebacks: 50, longest: 100, brutal: 0 });
     expect(done.platinum).toBe(4);
     expect(raised(almost, done)).toEqual(['longest', 'platinum']);
-    expect([medalCount({}), medalCount(done), MEDALS]).toEqual([0, 98, 98 + 15]);  // fifteen belong to the special games
-    expect(trophies.every((x) => x.kind === 'special' || nextMedal(x, done[x.id]!) === null)).toBe(true);
+    expect([medalCount({}), medalCount(done), MEDALS]).toEqual([0, 98, 98 + 15 + 3]);  // fifteen belong to the special games and three to the brutal level
+    expect(trophies.every((x) => x.kind === 'special' || x.id === 'brutal' || nextMedal(x, done[x.id]!) === null)).toBe(true);
     expect(award(done, none, zero).platinum).toBe(4);
+  });
+  it('the brutal level has a trophy of its own, which platinum does not need', () => {
+    for (const [n, tier] of [[9, 0], [10, 1], [50, 2], [200, 3]] as const) expect(award({}, none, { ...zero, brutal: n }).brutal).toBe(tier);
+    expect(partsOf(trophies.find((x) => x.id === 'platinum')!).some((x) => x.id === 'brutal')).toBe(false);
   });
   it('counts rounds of at least five answers', () => {
     const play = (n: number) => {
@@ -939,7 +943,7 @@ describe('claims', () => {
 });
 
 describe('aiming at a medal', () => {
-  const stats: Stats = { rounds: 0, perfect: 0, bestStreak: 0, comebacks: 0, longest: 0 };
+  const stats: Stats = { rounds: 0, perfect: 0, bestStreak: 0, comebacks: 0, longest: 0, brutal: 0 };
   const none = () => Object.fromEntries(modes.map((m) => [m, {}])) as Parameters<typeof nearest>[0];
   const trophy = (id: string) => trophies.find((x) => x.id === id)!;
   it('any medal is won by getting the rounds right, whatever was missed before', () => {
@@ -995,7 +999,7 @@ describe('aiming at a medal', () => {
 });
 
 describe('special games', () => {
-  const stats: Stats = { rounds: 0, perfect: 0, bestStreak: 0, comebacks: 0, longest: 0 };
+  const stats: Stats = { rounds: 0, perfect: 0, bestStreak: 0, comebacks: 0, longest: 0, brutal: 0 };
   it('has 50 states with names, and all of them fit on the map', () => {
     expect(states).toHaveLength(50);
     for (const names of [fi.stateNames, en.stateNames]) expect(Object.keys(names).sort()).toEqual(states.map((s) => s.id).sort());
@@ -1290,7 +1294,7 @@ describe('neighbours', () => {
   });
   it('a code opens a game without giving medals, and the opening stays with the player', async () => {
     const none = { find: {}, flags: {}, capitals: {}, landmarks: {} };
-    const zero = { rounds: 0, perfect: 0, bestStreak: 0, comebacks: 0, longest: 0 };
+    const zero = { rounds: 0, perfect: 0, bestStreak: 0, comebacks: 0, longest: 0, brutal: 0 };
     expect(openedWith('')).toBeNull();
     expect(openedWith('EI OLE KOODI')).toBeNull();
     expect(codeInLink('Kokeile: https://maapeli.mike.fi/#koodi=abc%20d ja pelaa')).toBe('abc d');

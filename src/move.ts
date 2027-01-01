@@ -17,7 +17,7 @@ const bag = (s: string | undefined): Bag => { const v = json(s); return typeof v
 
 /** What to store here when `from` arrives: nothing learned at either address is lost, and choices made here stay. */
 /** Counted over rounds, so two separate histories add up. The rest are records, and the best one stays. */
-const COUNTED = ['rounds', 'perfect', 'comebacks'];
+const COUNTED = ['rounds', 'perfect', 'comebacks', 'brutal'];
 /**
  * `apart`: the two have been played separately until now, so what either knows is known and rounds add up.
  * Otherwise they share a history, which must not be counted twice, and the later answer tells what is known.

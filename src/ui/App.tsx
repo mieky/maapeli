@@ -188,7 +188,7 @@ export function App() {
       else playCorrect(streak(r));
       const all = { ...progress, [r.mode]: p };
       setProgress(all);
-      updateTrophies({ ...everything, ...all }, { ...stats, bestStreak: Math.max(stats.bestStreak, streak(r)), comebacks: stats.comebacks + (mastered ? 1 : 0) });
+      updateTrophies({ ...everything, ...all }, { ...stats, bestStreak: Math.max(stats.bestStreak, streak(r)), comebacks: stats.comebacks + (mastered ? 1 : 0), brutal: stats.brutal + (r.level === 'brutal' && outcome === 'first' ? 1 : 0) });
       saveProgress(r.mode, p);
       if (outcome !== 'missed') keepShown(countRight(shown, r.mode));
     }

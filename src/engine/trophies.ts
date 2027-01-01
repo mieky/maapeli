@@ -5,8 +5,8 @@ import { countCountries, statusOf, type AllProgress, type Progress } from './pro
 import type { Round } from './round';
 
 /** Counted over all rounds; country knowledge comes from the progress record. */
-export interface Stats { rounds: number; perfect: number; bestStreak: number; comebacks: number; longest: number }
-export type Feat = 'rounds' | 'perfect' | 'bestStreak' | 'comebacks' | 'longest' | 'known' | 'small';
+export interface Stats { rounds: number; perfect: number; bestStreak: number; comebacks: number; longest: number; /** Right on the first try on the brutal level. */ brutal: number }
+export type Feat = 'rounds' | 'perfect' | 'bestStreak' | 'comebacks' | 'longest' | 'brutal' | 'known' | 'small';
 export type Tier = 0 | 1 | 2 | 3 | 4;  // nothing, bronze, silver, gold, platinum
 /** One goal per medal. Most have three; a finished game gives only gold and the whole of Maapeli only platinum. */
 export type Trophy = { id: string; goals: number[] } & (
@@ -26,6 +26,7 @@ const featGoals: Record<Feat, [number, number, number]> = {
   bestStreak: [10, 25, 50],
   comebacks: [1, 10, 50],
   longest: [20, 50, 100],
+  brutal: [10, 50, 200],
   known: [50, 200, allKnowable],
   small: [10, 35, SMALL.size * SMALL_GAMES.length],
 };
@@ -37,9 +38,10 @@ function regionGoals(mode: Mode, region: RegionId): [number, number, number] {
   return [bronze, Math.ceil((all.length * 2) / 3), all.length];
 }
 
+const featTrophy = (feat: Feat): Trophy => ({ id: feat, kind: 'feat', feat, goals: featGoals[feat] });
 const basic: Trophy[] = [
   ...modes.flatMap((mode) => regions.map((region): Trophy => ({ id: `${mode}.${region}`, kind: 'region', mode, region, goals: regionGoals(mode, region) }))),
-  ...(Object.keys(featGoals) as Feat[]).map((feat): Trophy => ({ id: feat, kind: 'feat', feat, goals: featGoals[feat] })),
+  ...(Object.keys(featGoals) as Feat[]).filter((feat) => feat !== 'brutal').map(featTrophy),
 ];
 
 /** A quarter, two thirds, and all. Platinum does not need these. */
@@ -53,6 +55,7 @@ export type Everything = AllProgress & Partial<Record<OwnSpecial, Progress>>;
 /** The later ones build on the earlier ones: a game is finished with gold on every continent, everything with gold in all basic trophies. */
 export const trophies: Trophy[] = [
   ...basic,
+  featTrophy('brutal'),  // not needed for platinum: nobody has to play on that level
   ...special,
   ...modes.map((mode): Trophy => ({ id: `${mode}.all`, kind: 'mode', mode, goals: [regions.length] })),
   { id: 'platinum', kind: 'platinum', goals: [basic.length] },
@@ -126,7 +129,7 @@ const count = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v
 
 export function loadStats(): Stats {
   const o = read(STATS_KEY);
-  return { rounds: count(o.rounds), perfect: count(o.perfect), bestStreak: count(o.bestStreak), comebacks: count(o.comebacks), longest: count(o.longest) };
+  return { rounds: count(o.rounds), perfect: count(o.perfect), bestStreak: count(o.bestStreak), comebacks: count(o.comebacks), longest: count(o.longest), brutal: count(o.brutal) };
 }
 export function loadEarned(): Earned {
   const o = read(EARNED_KEY);
