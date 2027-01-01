@@ -312,7 +312,6 @@ export const en: Strings = {
   newTrophy: 'New trophy!',
   newTrophies: 'New trophies!',
   mastery: ['', 'Known: bronze', 'Known: silver', 'Known: gold'],
-  nextMastery: ['', 'A right answer on hard makes it silver.', 'Three right in a row makes it gold.', ''],
   status: { known: 'You know this!', learning: 'Practising', unseen: 'Not asked yet' },
   legend: { known: (n) => `Known ${n}`, learning: (n) => `Practising ${n}`, unseen: (n) => `Not asked ${n}` },
 };

@@ -1,78 +1,71 @@
-import { factsOf, moreOf, triviaOf } from '../i18n/facts';
 import { useMemo, useState } from 'react';
-import { landmarksIn } from '../data/landmarks';
 import { regions, type RegionId } from '../data';
 import { askable, type Mode } from '../data/modes';
-import { capitalName, countryName, landmarkName, t } from '../i18n';
-import { countCountries, masteryOf, statusOf, together, type AllProgress, type Status } from '../engine/progress';
-import { Flag } from './Country';
-import { Who } from './Players';
-import type { MapId } from './geo';
-import { ModeSwitch, WholeWorld } from './ModeSwitch';
+import { countCountries, statusOf, together, type AllProgress, type Status } from '../engine/progress';
+import { t } from '../i18n';
+import { CountrySheet } from './CountrySheet';
 import { MapView, type Mark } from './MapView';
+import { ModeSwitch, WholeWorld } from './ModeSwitch';
+import { Who } from './Players';
 
 interface Props {
   /** The games that are open. */
-  open: Mode[]; progress: AllProgress; onBack: () => void; /** Countries unsure in any of the games. */ unsureIn: (where: RegionId[]) => number; onStrengthen: (where: RegionId[]) => void }
+  open: Mode[];
+  progress: AllProgress;
+  onBack: () => void;
+  /** Countries unsure in any of the games. */
+  unsureIn: (where: RegionId[]) => number;
+  onStrengthen: (where: RegionId[]) => void;
+}
 
+/** What the player knows: the map, the continents, and a round of what is unsure. */
 export function ProgressView({ open, progress: all, onBack, unsureIn, onStrengthen }: Props) {
-  const [map, setMap] = useState<Exclude<MapId, 'us'>>('world');
+  const [region, setRegion] = useState<RegionId | null>(null);
   const [game, setGame] = useState<Mode | 'mix'>('mix');
+  const [selected, setSelected] = useState<string | null>(null);
   const mode = game === 'mix' ? 'find' : game;  // which countries there are: on the map all of them
   const progress = useMemo(() => (game === 'mix' ? together(all, open) : all[game]), [all, open.join(), game]);
-  const [selected, setSelected] = useState<string | null>(null);
-  const region = map === 'world' ? undefined : map;
   const shown = useMemo(() => askable(mode).filter((c) => !region || c.region === region), [mode, region]);
   const active = useMemo(() => new Set(shown.map((c) => c.id)), [shown]);
-  const marks = useMemo(() => {
-    const m: Record<string, Mark> = {};
-    for (const c of shown) m[c.id] = c.id === selected ? 'selected' : statusOf(progress, c.id);
-    return m;
-  }, [shown, progress, selected]);
+  const marks = useMemo(() => Object.fromEntries(shown.map((c): [string, Mark] => [c.id, c.id === selected ? 'selected' : statusOf(progress, c.id)])), [shown, progress, selected]);
   const where = region ? [region] : regions;
   const waiting = unsureIn(where);
-  const n = (s: Status) => countCountries(progress, mode, s, region);
-  const tabs: { id: typeof map; name: string }[] = [{ id: 'world', name: t.world }, ...regions.map((id) => ({ id, name: t.regions[id] }))];
+  const n = (s: Status, r = region) => countCountries(progress, mode, s, r ?? undefined);
+  const sizeOf = (r: RegionId) => askable(mode).filter((c) => c.region === r).length;
 
   return (
-    <main className="game progress">
+    <main className="game knowing">
       <header>
         <button className="round-btn" onClick={onBack} aria-label={t.back}>←</button>
         <div className="ask">
-          {/* What the number is about: it follows both choices below */}
+          {/* What the number is about: it follows both choices */}
           <span>{game === 'mix' ? t.allGames : t.modes[game]}, {region ? t.regions[region] : t.world.toLowerCase()}</span>
           <h1>{t.iKnow(n('known'), shown.length)}</h1>
         </div>
-        {open.length > 1 && <ModeSwitch open={open} value={game} onPick={(m) => { setGame(m); setSelected(null); }} />}
-        <nav className="tabs">
-          {tabs.map((tab) => (
-            <button key={tab.id} className={tab.id === 'world' ? 'all' : undefined} aria-pressed={map === tab.id} onClick={() => { setMap(tab.id); setSelected(null); }}>{tab.id === 'world' ? <WholeWorld /> : tab.name}</button>
-          ))}
-        </nav>
+        {open.length > 1 && <ModeSwitch open={open} value={game} onPick={setGame} />}
         <Who />
       </header>
-      <MapView map={map} active={active} marks={marks} focus={null} resetKey={0} lands hoverNames onTap={([id]) => setSelected(id && id !== selected ? id : null)} onEmpty={() => setSelected(null)} />
-      <footer className={selected ? 'with-facts' : undefined}>
-        {selected
-          ? (
-            <div className="about">
-              <Flag id={selected} alt="" />
-              <p><strong>{countryName(selected)}</strong>{mode === 'landmarks' && landmarksIn(selected).length > 0 ? `: ${landmarksIn(selected).map((l) => landmarkName(l.id)).join(', ')}` : capitalName(selected) && `, ${capitalName(selected)}`}<br />{t.mastery[masteryOf(progress, selected)] || t.status[statusOf(progress, selected)]}<span className="hint"> {t.nextMastery[masteryOf(progress, selected)]}</span></p>
-              <div className="facts">
-                <p>{moreOf(selected) || triviaOf(selected)}</p>
-                <ul>{factsOf(selected).map((f) => <li key={f}>{f}</li>)}</ul>
-              </div>
-            </div>
-          )
-          : (
-            <ul className="legend">
-              <li className="known">{t.legend.known(n('known'))}</li>
-              <li className="learning">{t.legend.learning(n('learning'))}</li>
-              <li className="unseen">{t.legend.unseen(n('unseen'))}</li>
-            </ul>
-          )}
-        <button className="primary train" disabled={waiting === 0} onClick={() => onStrengthen(where)}>{t.strengthen}<small>{t.unsureIn(waiting)}</small></button>
-      </footer>
+      <div className="lands">
+        <MapView map={region ?? 'world'} active={active} marks={marks} focus={null} resetKey={0} lands hoverNames onTap={([id]) => setSelected(id ?? null)} />
+        {region && <button className="secondary whole" aria-label={t.world} onClick={() => setRegion(null)}><WholeWorld /></button>}
+      </div>
+      <div className="below">
+        <ul className={`legend${region ? ` land-${region}` : ''}`}>
+          <li className="known">{t.legend.known(n('known'))}</li>
+          <li className="learning">{t.legend.learning(n('learning'))}</li>
+          <li className="unseen">{t.legend.unseen(n('unseen'))}</li>
+        </ul>
+        <div className="continents">
+          {regions.map((r) => (
+            <button key={r} className={`land-${r}`} aria-pressed={region === r} onClick={() => setRegion(region === r ? null : r)}>
+              <strong>{t.regions[r]}</strong>
+              <progress value={n('known', r)} max={sizeOf(r)} aria-hidden="true" /><span>{n('known', r)}/{sizeOf(r)}</span>
+            </button>
+          ))}
+        </div>
+        <button className="primary" disabled={waiting === 0} onClick={() => onStrengthen(where)}>{t.strengthen}<small>{t.unsureIn(waiting)}</small></button>
+      </div>
+      {selected && <CountrySheet id={selected} open={open} progress={all} onClose={() => setSelected(null)} />}
     </main>
   );
 }

@@ -184,15 +184,8 @@ h1, h2, .primary { font-family: var(--display); }
 
 /* Progress */
 .m-known { fill: var(--known); } .m-learning { fill: var(--learning); } .m-unseen { fill: var(--unseen); } .m-selected { fill: var(--ink); }
-.progress .map path { stroke: var(--border-strong); }
-.tabs { grid-column: 1 / -1; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px -12px; padding: 2px 16px 14px; }  /* room for the shadows */
-.tabs button { flex: none; min-height: 44px; padding: 6px 16px; border-radius: 22px; border: 0; background: var(--paper); font-size: .95rem; font-weight: 600; }
-.tabs .all { background: var(--all); }
-.tabs button[aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
-.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-weight: 600; }
-.legend li { white-space: nowrap; }
-.legend li::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 7px; vertical-align: -1px; border: 1px solid var(--border-strong); background: var(--unseen); }
-.legend .known::before { background: var(--known); } .legend .learning::before { background: var(--learning); }
+
+  /* room for the shadows */
 
 /* Flags and capitals */
 .flag i { position: absolute; inset: 0; margin: auto; width: calc(100% * min(1, var(--ratio) / 1.5)); height: auto; max-height: 100%; aspect-ratio: var(--ratio); overflow: hidden; border-radius: inherit; box-shadow: 0 0 0 1px rgba(23, 50, 77, .25); }
@@ -235,15 +228,11 @@ h1, h2, .primary { font-family: var(--display); }
 .locator { display: block; aspect-ratio: 4 / 3; background: var(--sea); border-radius: 8px; fill: var(--unseen); stroke: var(--border-strong); stroke-width: .4; }
 .locator .here { fill: var(--ok); }
 .locator circle { fill: none; stroke: var(--ok); stroke-width: 3; }
-.about { display: flex; align-items: center; gap: 14px; }
-.about .flag { width: 64px; flex: none; }
+
 @media (max-width: 480px) {
   .choices.many { gap: 10px; }
   .choices.many button { font-size: .95rem; padding: 8px 4px; }
-  .progress footer { gap: 10px; }
-  .progress footer .primary { padding: 8px 14px; font-size: 1rem; }
-  .about { gap: 10px; }
-  .about .flag { width: 48px; }
+
 }
 
 /* Phone on its side: question and choices next to each other */
@@ -367,34 +356,8 @@ h1, h2, .primary { font-family: var(--display); }
 #root .primary:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 1px 0 var(--sun-edge); }
 
 /* Progress page: the game is chosen like on the home page, the continent with pills below it */
-.progress .modes { grid-column: 1 / -1; }
+
 /* ...and exactly in the same place: the paddings, gaps and columns here repeat those of .home */
-@media (min-height: 481px) {
-  .game.progress header {
-    --row: max(48px, clamp(2.2rem, 8vw, 3.4rem));
-    padding: calc(16px + env(safe-area-inset-top)) max(20px, 50% - 360px) 12px;
-    grid-template-rows: var(--row); row-gap: 20px;
-  }
-  .progress .ask h1 { font-size: clamp(1.5rem, 3.6vw, 1.9rem); }
-}
-@media (min-height: 481px) and (max-width: 560px) {
-  .game.progress header { padding-top: calc(8px + env(safe-area-inset-top)); row-gap: 12px; }
-}
-@media (min-height: 481px) and (min-width: 1000px) {
-  .game.progress header { padding-inline: max(20px, 50% - 730px); grid-template-columns: 1fr clamp(340px, 35.7%, 400px); column-gap: 40px; }
-  .progress header .round-btn { grid-area: 1 / 1; }
-  .progress header .ask { grid-area: 1 / 1; margin-left: 62px; }
-  .progress .modes { grid-area: 2 / 2; align-self: start; }
-  .progress .tabs { grid-area: 2 / 1; align-self: center; }
-}
-@media (max-height: 480px) {
-  .game.progress header { grid-template-columns: auto auto 1fr; }
-  .progress .modes { grid-column: 3; justify-self: end; width: 100%; max-width: 440px; gap: 2px; }
-  .progress .modes button { flex: 1 1 auto; min-height: 44px; padding-inline: 4px; font-size: .8rem; font-weight: 600; }
-  .progress .modes button[aria-pressed=true] { flex-grow: 1.9; }
-  .progress .modes .label { flex-direction: row; gap: 6px; }
-  .progress .modes svg { width: 18px; height: 18px; }
-}
 
 /* Won coins: a soft shadow under the coin, and a light lower edge that makes the picture look engraved */
 .coin { overflow: visible; }
@@ -403,16 +366,16 @@ h1, h2, .primary { font-family: var(--display); }
  * Three kinds of controls. Settings of the game are raised (above). Continents belong to the map:
  * flat outlines, filled with the colour of land when chosen. Language and sound are only tools: no surface at all.
  */
-#root :is(.chips, .tabs) button { border: 2px solid var(--line); background: none; }
-#root :is(.chips, .tabs) .all { background: color-mix(in srgb, var(--all) 45%, transparent); border-color: var(--all); }
-#root :is(.chips, .tabs) button[aria-pressed=true] { background: var(--c4); border-color: color-mix(in srgb, var(--c4), #17324d 30%); color: #10283a; }
+#root .chips button { border: 2px solid var(--line); background: none; }
+#root .chips .all { background: color-mix(in srgb, var(--all) 45%, transparent); border-color: var(--all); }
+#root .chips button[aria-pressed=true] { background: var(--c4); border-color: color-mix(in srgb, var(--c4), #17324d 30%); color: #10283a; }
 #root .tools { gap: 2px; margin-right: -8px; }
 #root .tools .round-btn { display: grid; place-items: center; background: none; box-shadow: none; color: var(--muted); }
 #root .tools .round-btn:active { background: var(--paper); }
 #root .tools svg { width: 26px; height: 26px; }
 @media (hover: hover) {
   #root .tools .round-btn:hover { color: var(--ink); }
-  #root :is(.chips, .tabs) button:not([aria-pressed=true]):hover { border-color: var(--muted); }
+  #root .chips button:not([aria-pressed=true]):hover { border-color: var(--muted); }
 }
 
 /* A colour for each kind of choice: the game violet, its details blue, continents green, playing yellow */
@@ -435,10 +398,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
 
 /* Progress page: all continents in sight, as a mouse cannot swipe a row. Only low touch screens keep the one row. */
-@media (min-height: 601px), (pointer: fine) {
-  .tabs { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; gap: 6px; }
-  .tabs button { min-height: 40px; padding: 4px 13px; font-size: .9rem; }
-}
 
 /* Long pages: the way back and the title stay in sight */
 .home:is(.trophies, .credits) { padding-top: 0; }
@@ -507,9 +466,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 @media (max-width: 350px) { .front h1 { font-size: 1.8rem; } }
 
 /* Always there, so that it can be found; dimmed when there is nothing to practise */
-.progress footer .train { min-width: 164px; }
-.progress footer .train small { display: block; font-size: .8rem; font-weight: 600; line-height: 1.2; }
-#root .progress footer .train:disabled { background: color-mix(in srgb, var(--line) 40%, var(--paper)); color: var(--muted); box-shadow: none; transform: none; cursor: default; }
 
 /* The seldom-used buttons on a phone open right below their icon */
 .menu { position: relative; }
@@ -522,21 +478,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .menu-box { animation: none; } }
 
 /* What there is to know about the chosen country */
-.progress .with-facts .about { flex: 1; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 14px; }
-.facts { grid-column: 1 / -1; display: grid; gap: 6px; }
-.facts ul { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: .92rem; }
-@media (min-width: 1001px) { .progress .with-facts .about { grid-template-columns: auto minmax(220px, auto) 1fr; column-gap: 20px; } .facts { grid-column: 3; } }
-@media (max-width: 800px) { .progress .with-facts .train { display: none; } }  /* back when the country is let go */
-@media (max-width: 560px) {
-  /* The continents on one row that scrolls sideways, to leave room for the map and the facts */
-  #root .progress .tabs { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: -20px; padding-inline: 20px; }
-  .progress .tabs::-webkit-scrollbar { display: none; }
-  .progress .tabs button { flex: none; white-space: nowrap; }
-  .progress .with-facts { padding-top: 10px; font-size: 1rem; line-height: 1.35; }
-  .progress .with-facts .about { gap: 6px 12px; }
-  .facts { gap: 4px; }
-  .facts ul { font-size: .85rem; gap: 0 14px; }
-}
+
+  /* back when the country is let go */
 
 /* Every country right on an endless round */
 .all-right { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
@@ -548,11 +491,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 /* The version beside the game's name */
 .home h1 small { margin-left: .15em; color: var(--muted); font-family: var(--body, system-ui, sans-serif); font-size: .75rem; font-weight: 500; letter-spacing: 0; opacity: .75; white-space: nowrap; }
-@media (max-width: 560px) {
-  .progress .legend { gap: 5px; font-size: .92rem; }
-  .progress .legend li::before { width: 14px; height: 14px; }
-  .game.progress header { row-gap: 16px; }
-}
 
 /* Trivia: a claim in place of the photo */
 .claim { max-width: 24em; margin: 0; padding: 18px 22px; border-radius: 18px; background: var(--paper); box-shadow: var(--drop); font-family: var(--display); font-size: clamp(1.25rem, 5.4vw, 1.8rem); font-weight: 700; line-height: 1.3; text-align: center; text-wrap: balance; }
@@ -647,23 +585,12 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* The player is in the same corner of every page, the face in line with what is below it */
 #root .round-btn.who { background: none; box-shadow: none; margin-right: -6px; }
 #root .tools:has(.who) { margin-right: 0; }
-.game.progress header { grid-template-columns: auto 1fr auto; }
-.progress header .who { grid-area: 1 / 3; }
-.progress .tabs { grid-column: 1 / -1; }
-@media (min-height: 481px) and (min-width: 1000px) {
-  .game.progress header { grid-template-columns: 1fr clamp(340px, 35.7%, 400px); }
-  .progress header .round-btn.who { grid-area: 1 / 2; justify-self: end; }
-  .progress .tabs { grid-area: 2 / 1; }
-}
-@media (max-height: 480px) {
-  .game.progress header { grid-template-columns: auto auto 1fr auto; }
-  .progress header .who { grid-area: 1 / 4; }
-}
+
 .sheet { --side: 20px; --ground: var(--sea); background: var(--ground); }
 @media (min-width: 1000px) { .home.trophies header { padding-inline: max(20px, 50vw - 730px); } }
 @media (max-width: 560px) { .home.trophies header { padding-top: calc(7px + env(safe-area-inset-top)); } }
 @media (max-width: 360px) {
-  :is(.trophies, .progress) header .ask h1 { font-size: 1.2rem; white-space: nowrap; }
+  .trophies header .ask h1 { font-size: 1.2rem; white-space: nowrap; }
   .home.trophies header { gap: 8px; }
 }
 #root .trophies header .who { margin-left: auto; }
@@ -686,13 +613,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 .who-moves small { color: var(--muted); font-size: .88rem; }
 
 /* The games stay put between the home page and the progress page */
-@media (min-height: 481px) and (max-width: 560px) { .game.progress header { row-gap: 12px; } }
-@media (min-height: 481px) and (max-width: 560px) and (max-height: 720px) {
-  .game.progress header { row-gap: 10px; }
-  .progress .modes button { min-height: 60px; padding-block: 5px; }
-}
+
 @media (max-width: 350px) { .front h1:lang(en) { font-size: 1.5rem; } }
-@media (max-width: 360px) { #root .progress footer .train { min-width: 0; padding-inline: 10px; font-size: .95rem; } .progress footer { gap: 10px; } }
 
 /* Players: what belongs to one is on their card, a new one is the last on the list, and only leaving is a big button */
 .sheet.players .row-link { flex: 1 0 100%; display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: auto; min-height: 48px; margin-top: 6px; padding: 4px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: var(--detail); font-size: 1rem; font-weight: 700; text-align: left; }
@@ -737,10 +659,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 @media (max-width: 360px) { .quiz .ask h1 { font-size: 1.25rem; } }
 
 /* Phones: air between the title row, the games and the continents. The games are at the same height on both pages */
-@media (min-height: 481px) and (max-width: 560px) {
-  .game.progress header { row-gap: 14px; }
-  .progress .modes { margin-top: 4px; }
-}
 
 .coin text { font-family: var(--display); font-size: 52px; font-weight: 800; }
 
@@ -849,7 +767,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .news:has(svg) em { color: inherit; font-size: 1.1rem; font-weight: 700; }
 @media (max-width: 560px) and (max-height: 600px) { .result:has(:is(.won, .gains) li) .news svg { display: none; } }
 /* Way out on the left, the medal on the right, and the progress on a row of its own. In a quiz all of it is as wide as the question */
-.game:not(.progress) header:has(.aim) { grid-template-columns: auto 1fr auto; }
+.game header:has(.aim) { grid-template-columns: auto 1fr auto; }
 @media (min-width: 752px) and (min-height: 481px) { .quiz > :is(header, footer) { padding-inline: calc(50% - 360px); } }
 @media (max-width: 430px) { .quiz header:has(.aim) { column-gap: 10px; } .quiz header:has(.aim) h1 { font-size: 1.2rem; line-height: 1.2; } }
 @media (max-width: 360px) { .quiz header:has(.aim) h1 { font-size: 1.05rem; } .quiz header:has(.aim) :is(.round-btn, .aim) { width: 42px; height: 42px; } }
@@ -935,12 +853,9 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* How far one is, in a colour that belongs to no game and no button */
 
 /* The whole world is a shortcut for all the continents, so it does not look like one of them */
-#root :is(.chips, .tabs) .all { display: inline-flex; align-items: center; gap: 7px; margin-right: 6px; border-radius: 13px; background: var(--all); border-color: transparent; }
-#root :is(.chips, .tabs) .all[aria-pressed=true] { background: var(--detail); border-color: transparent; color: var(--on-ink); }
-:is(.chips, .tabs) .all svg { width: 18px; height: 18px; fill: currentColor; }
-.progress header .ask { min-width: 0; }
-.progress header .ask span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 560px) { .progress header .ask span { font-size: .85rem; } }
+#root .chips .all { display: inline-flex; align-items: center; gap: 7px; margin-right: 6px; border-radius: 13px; background: var(--all); border-color: transparent; }
+#root .chips .all[aria-pressed=true] { background: var(--detail); border-color: transparent; color: var(--on-ink); }
+.chips .all svg { width: 18px; height: 18px; fill: currentColor; }
 
 /* Long names in the narrow rows of putting in order: more room, and broken where the language allows */
 .sizes strong { hyphens: auto; -webkit-hyphens: auto; }
@@ -955,7 +870,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* Where there is height, the parts of a quiz have air between them, and the question stands a little above the middle */
 @media (min-width: 561px) and (min-height: 620px) {
   .quiz header { padding-top: calc(clamp(14px, 3.4dvh, 40px) + env(safe-area-inset-top)); row-gap: clamp(20px, 3.2dvh, 30px); }
-  .game:not(.quiz, .progress) header { padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: 16px; row-gap: 18px; }
+  .game:not(.quiz) header { padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: 16px; row-gap: 18px; }
   .quiz .board { padding-block: clamp(10px, 2dvh, 32px); }
   .quiz .board::before { content: ""; flex: 1 0 0; margin-bottom: -20px; }
   .quiz .board::after { content: ""; flex: 2 0 0; margin-top: -20px; }
@@ -967,8 +882,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 @media (min-width: 561px) and (min-height: 620px) { #root .sizes.in-order button { padding-top: 52px; } .sizes.in-order .place-no { right: calc(50% - 17px); } }
 
 /* On phones too the progress is a thing of its own, not an underline of the question */
-@media (max-width: 560px) { .game:not(.progress) header { row-gap: 12px; } }
-@media (max-width: 560px) and (min-height: 620px) { .game:not(.progress) header { row-gap: 16px; } }
+@media (max-width: 560px) { .game header { row-gap: 12px; } }
+@media (max-width: 560px) and (min-height: 620px) { .game header { row-gap: 16px; } }
 
 /* Names under flags: whole, on two lines if need be */
 .choices.two-lines { --lines: 2; }
@@ -983,7 +898,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 /* Choosing where and how to play on a phone: the continents in three full rows, and the way out always in sight */
 
-
 /* Primary, secondary and close are the same raised button in different colours (docs/design.md) */
 #root button.secondary { border-width: 2px; --edge: var(--ink); }
 #root button.secondary:not(:active, :disabled) { box-shadow: 0 4px 0 var(--edge), 0 9px 16px -5px rgba(0, 0, 0, .3); }
@@ -994,14 +908,14 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 /* Heights on a phone: 44 for small choices, 56 for buttons and switches, 72 for what has two lines or a picture */
 @media (max-width: 560px) {
-  #root .near .secondary, #root .progress .train { min-height: 56px; }
-  #root .tabs button, #root .special .primary, #root .code-row :is(.primary, input), #root .gains .secondary { min-height: 44px; }
+  #root .near .secondary{ min-height: 56px; }
+   #root .special .primary, #root .code-row :is(.primary, input), #root .gains .secondary { min-height: 44px; }
   #root .choices:not(.flags) button { min-height: 56px; }
   #root .choices:not(.flags) { gap: 10px; }
 }
 @media (max-width: 560px) and (min-height: 620px) {
-  #root :is(.home, .progress) .modes { min-height: 72px; }
-  #root :is(.home, .progress) .modes button { min-height: 62px; }
+  #root .home .modes { min-height: 72px; }
+  #root .home .modes button { min-height: 62px; }
 }
 /* Practising the difficult ones is a card among the others */
 
@@ -1165,13 +1079,12 @@ button > .symbol { fill: currentColor; }
 /* The player's button stays put from page to page, whatever else the headers have */
 #root { --who-top: calc(19px + env(safe-area-inset-top)); }
 .front .tools { align-self: start; margin-top: 9px; }
-#root :is(.progress, .trophies) header .who { position: fixed; z-index: 1; top: var(--who-top); right: calc(20px + env(safe-area-inset-right)); margin-top: 0; }
-:is(.progress, .trophies) header .ask { padding-right: 48px; }
+#root .trophies header .who { position: fixed; z-index: 1; top: var(--who-top); right: calc(20px + env(safe-area-inset-right)); margin-top: 0; }
+.trophies header .ask { padding-right: 48px; }
 @media (max-width: 560px) {
   #root { --who-top: calc(8px + env(safe-area-inset-top)); }
   .front .tools { margin-top: -2px; }
 }
-@media (max-height: 480px) { .game.progress header { padding-right: calc(72px + env(safe-area-inset-right)); } .progress header .ask { padding-right: 0; white-space: nowrap; } .progress .tabs { margin-right: calc(-58px - env(safe-area-inset-right)); } #root .progress header .ask h1 { font-size: 1.3rem; } }
 
 /* In the dark a sheet stands out from the page by being lighter, with a fine edge; its cards are lighter still */
 :root[data-theme=dark] .sheet { --sea: #18364a; --ground: #18364a; --paper: #264e67; --line: #46708a; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 -8px 40px rgba(0, 0, 0, .5); }
@@ -1210,30 +1123,88 @@ button > .symbol { fill: currentColor; }
 @media (max-width: 350px) { .switch:has(button:nth-child(3)) .symbol { display: none; } }
 
 /* What is known: the same colours as on the home map */
-.progress .map [class*=land-] { --pale: color-mix(in srgb, var(--land), var(--paper) 62%); stroke: color-mix(in srgb, var(--land), var(--paper) 40%); }
-:root[data-theme=dark] .progress .map [class*=land-] { --pale: color-mix(in srgb, var(--land), var(--sea) 62%); }
-.progress .map .m-unseen { fill: var(--pale, var(--unseen)); }
-.progress .map .m-learning { fill: color-mix(in srgb, var(--land), var(--paper) 32%); }
-.progress .map .m-known { fill: var(--land); }
-.progress .map .m-selected { fill: var(--ink); }
-.progress .legend li { --land: var(--detail); }
-.progress .legend .unseen::before { background: color-mix(in srgb, var(--land), var(--paper) 75%); }
-.progress .legend .learning::before { background: color-mix(in srgb, var(--land), var(--paper) 40%); }
-.progress .legend .known::before { background: var(--land); }
 
 /* Only the chosen game has its name; the others are known by their pictures */
-#root .progress .modes button { min-width: 52px; min-height: 48px; flex: 1 1 auto; padding: 4px 8px; }
-#root .progress .modes button[aria-pressed=true] { flex-grow: 3; }
-.progress .modes .label > span { display: flex; align-items: center; justify-content: center; gap: 9px; }
-#root .progress .modes svg { width: 24px; height: 24px; }
-.progress .modes button:not([aria-pressed=true]) .label > span > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.progress .modes .all-games { gap: 3px; }
-.progress .modes .all-games i { width: 9px; height: 9px; }
-#root .progress .modes button[aria-pressed=true] { color: #fff; }
-#root .progress .modes button[aria-pressed=true] svg { fill: #fff; }
-@media (max-width: 350px) { #root .progress .modes button { min-width: 44px; padding-inline: 4px; } .progress .modes .label { font-size: .85rem; white-space: nowrap; } .progress .modes .label > span { gap: 6px; } }
 
 /* The level is a small choice next to the button that plays */
 #root .level button { font-size: .95rem; }
 #root .level .symbol { width: 17px; height: 17px; }
-@media (max-width: 350px) { #root .progress .modes button { min-width: 0; padding-inline: 3px; } #root .progress .modes button[aria-pressed=true] { flex: none; padding-inline: 8px; } #root .progress .modes svg { width: 20px; height: 20px; } }
+
+/* What is known: the map on top in the colours of the home map, the continents below it, and one button. On wide and low screens side by side */
+.knowing { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+#root .knowing header { display: grid; grid-template-columns: auto minmax(0, 1fr) 44px; align-items: center; gap: 12px 14px; padding: calc(12px + env(safe-area-inset-top)) 20px 12px; }
+.knowing .ask span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
+#root .knowing .ask h1 { font-size: clamp(1.15rem, 5.6vw, 1.7rem); white-space: nowrap; }
+#root .knowing header .who { position: fixed; z-index: 1; top: var(--who-top); right: calc(20px + env(safe-area-inset-right)); margin-top: 0; }
+#root .knowing .modes { grid-column: 1 / -1; }
+.lands { position: relative; display: flex; min-height: 0; }
+#root .lands .whole { position: absolute; top: 10px; left: calc(14px + env(safe-area-inset-left)); display: flex; align-items: center; gap: 7px; width: auto; min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background-color: var(--paper); font-size: 1rem; box-shadow: var(--raised); }
+@media (max-width: 350px) { #root .lands .whole { width: 48px; padding: 0 15px; overflow: hidden; } #root .whole svg { flex: none; } }
+/* On a phone the fingers zoom, and the buttons would cover half of Asia */
+@media (max-width: 560px) { .lands .zoom { display: none; } }
+.whole svg { width: 18px; height: 18px; fill: currentColor; }
+.below { display: grid; gap: 12px; padding: 12px 20px calc(16px + env(safe-area-inset-bottom)); background: var(--sea); }
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px clamp(7px, 2.8vw, 16px); margin: 0; padding: 0; list-style: none; font-size: clamp(.72rem, 3.3vw, .95rem); font-weight: 600; white-space: nowrap; }
+.legend li::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 5px; border: 1px solid color-mix(in srgb, var(--land, var(--detail)), transparent 40%); border-radius: 4px; vertical-align: -1px; background: var(--land, var(--detail)); }
+.legend .learning::before { background: color-mix(in srgb, var(--land, var(--detail)), var(--paper) 40%); }
+.legend .unseen::before { background: color-mix(in srgb, var(--land, var(--detail)), var(--paper) 75%); }
+.continents { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#root .continents button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1px 9px; min-height: 52px; padding: 6px 12px; border: 0; border-radius: 14px; background: var(--paper); text-align: left; font-size: .95rem; box-shadow: var(--raised); }
+.continents strong { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.continents span { color: var(--muted); font-size: .85rem; line-height: 1.2; }
+.continents progress { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 7px; border: 0; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--land), var(--paper) 72%); }
+.continents progress::-webkit-progress-bar { background: color-mix(in srgb, var(--land), var(--paper) 72%); }
+.continents progress::-webkit-progress-value { background: var(--land); }
+.continents progress::-moz-progress-bar { background: var(--land); }
+#root .continents button[aria-pressed=true] { background: var(--land); color: #fff; }
+.continents [aria-pressed=true] span { color: inherit; }
+.continents [aria-pressed=true] progress, .continents [aria-pressed=true] progress::-webkit-progress-bar { background: rgba(255, 255, 255, .35); }
+.continents [aria-pressed=true] progress::-webkit-progress-value { background: #fff; }
+.continents [aria-pressed=true] progress::-moz-progress-bar { background: #fff; }
+#root .below .primary { width: 100%; min-height: 60px; padding: 8px; font-size: 1.2rem; }
+.below .primary small { display: block; font-size: .85rem; font-weight: 600; line-height: 1.2; }
+#root .below .primary:disabled { background: color-mix(in srgb, var(--line) 40%, var(--paper)); color: var(--muted); box-shadow: none; transform: none; cursor: default; }
+@media (min-width: 561px) { .continents { grid-template-columns: repeat(3, minmax(0, 1fr)); } #root .below .primary { max-width: 420px; justify-self: center; } }
+@media (min-width: 1000px), (max-height: 480px) {
+  .knowing { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(300px, 32%, 400px); }
+  #root .knowing header { grid-column: 1 / -1; grid-template-columns: auto minmax(max-content, 1fr) minmax(0, 440px) 44px; }
+  #root .knowing .modes { grid-column: 3; }
+  .below { align-content: center; padding-right: calc(20px + env(safe-area-inset-right)); overflow-y: auto; }
+  .continents { grid-template-columns: 1fr; }
+}
+@media (max-height: 480px) {
+  #root .knowing header { padding-block: 8px; }
+  .below { gap: 8px; padding-block: 0 10px; }
+  .continents { grid-template-columns: 1fr 1fr; gap: 6px; }
+  #root .continents button { min-height: 44px; padding: 4px 10px; font-size: .85rem; }
+  .legend { font-size: .75rem; gap: 2px 9px; }
+  #root .below .primary { min-height: 52px; }
+}
+.map [class*=land-] { --pale: color-mix(in srgb, var(--land), var(--paper) 62%); stroke: color-mix(in srgb, var(--land), var(--paper) 40%); }
+:root[data-theme=dark] .map [class*=land-] { --pale: color-mix(in srgb, var(--land), var(--sea) 62%); }
+.map .m-unseen { fill: var(--pale); } .map .m-learning { fill: color-mix(in srgb, var(--land), var(--paper) 32%); } .map .m-known { fill: var(--land); } .map .m-selected { fill: var(--ink); }
+
+/* Only the chosen game has its name; the others are known by their pictures */
+#root .modes button { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 4px 8px; font-size: 1rem; }
+#root .modes button[aria-pressed=true] { flex-grow: 2; }
+.modes .label > span { display: flex; align-items: center; justify-content: center; gap: 9px; white-space: nowrap; }
+#root .modes svg { display: block; width: 24px; height: 24px; }
+.modes .label { vertical-align: middle; }
+.modes button:not([aria-pressed=true]) .label > span > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.modes .all-games { gap: 3px; } .modes .all-games i { width: 9px; height: 9px; }
+@media (max-width: 350px) { #root .modes button { padding-inline: 4px; font-size: .9rem; } #root .modes svg { width: 20px; height: 20px; } }
+
+/* A country: what it is like, and how well it is known in each game */
+.country p { margin: 0; line-height: 1.4; }
+.country .facts { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 16px; }
+.country .facts .flag { width: 110px; }
+.country ul { margin: 0; padding: 0; list-style: none; }
+.country .in-games { padding: 2px 14px; }
+.in-games { display: grid; gap: 0 20px; border-radius: 16px; background: var(--paper); }
+.in-games li { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 12px; min-height: 46px; }
+.in-games li + li { border-top: 1px solid var(--line); }
+.in-games svg { width: 24px; height: 24px; fill: var(--own); }
+:root[data-theme=dark] .in-games svg { fill: var(--pale); }
+.in-games span { color: var(--muted); }
+.in-games .is-known span { color: var(--ok-text); font-weight: 600; }
+@media (min-width: 561px) { .sheet.country { width: 480px; margin: auto; border-radius: 24px; } }
