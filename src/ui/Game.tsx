@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { countries, GREENLAND } from '../data';
 import { states } from '../data/states';
 import { countryName, t } from '../i18n';
 import { cleared, answered, mapOf, target, type Round } from '../engine/round';
+import { recolour } from '../engine/colours';
 import { clue } from './geo';
 import { AllRight, NextButton, RoundHeader, type Aim } from './Header';
 import { MapView, type Mark } from './MapView';
@@ -15,9 +16,13 @@ interface Props {
   onExit: () => void;
 }
 
+let latest: number[] | undefined;  // the colours of the last map
+
 export function Game({ round: r, goal, onPick, onNext, onExit }: Props) {
   const asked = target(r);
   const [greenlandAt, setGreenlandAt] = useState(-1);  // question where Greenland was tapped
+  const [colours] = useState(() => recolour(latest));  // the same for as long as this map is played on
+  useEffect(() => { latest = colours; }, [colours]);
   const map = mapOf(r);
   const outcome = r.phase === 'done' ? r.outcomes[r.index] : undefined;
   const won = cleared(r);
@@ -56,7 +61,7 @@ export function Game({ round: r, goal, onPick, onNext, onExit }: Props) {
   return (
     <main className="game">
       <RoundHeader round={r} label={r.special ? t.states : t.findOnMap} title={countryName(asked)} goal={goal} onExit={onExit} />
-      <MapView blank={r.level === 'brutal'} greenland={!r.special && r.phase !== 'retry' && r.regions.includes(GREENLAND.region) && (map === 'world' || map === GREENLAND.region)} onGreenland={() => setGreenlandAt(r.index)} map={map} active={active} marks={marks} labels={labels} focus={outcome === 'missed' ? asked : null} resetKey={r.index} onTap={tap} />
+      <MapView colours={colours} blank={r.level === 'brutal'} greenland={!r.special && r.phase !== 'retry' && r.regions.includes(GREENLAND.region) && (map === 'world' || map === GREENLAND.region)} onGreenland={() => setGreenlandAt(r.index)} map={map} active={active} marks={marks} labels={labels} focus={outcome === 'missed' ? asked : null} resetKey={r.index} onTap={tap} />
       <footer className={`is-${outcome ?? r.phase}`} aria-live="polite">
         {r.phase === 'ask' && <p>{greenlandAt === r.index ? t.greenland : r.special ? t.askState : t.askHelp}</p>}
         {r.phase === 'retry' && <p><strong>{t.thatIs(wrongName)}</strong> {lastWrong && (r.special ? t.stateClue : t.clue)(clue(lastWrong, asked))}</p>}

@@ -24,6 +24,8 @@ interface Props {
   marks: Record<string, Mark>;
   /** No borders, colours or markers: the player has to know where countries are. */
   blank?: boolean;
+  /** Which colour each of the map's colours is drawn with. */
+  colours?: number[] | undefined;
   /** Write the names of these countries on the map (at most two). */
   labels?: string[];
   /** Zoom to this country (when the correct answer is revealed). */
@@ -41,9 +43,10 @@ interface Props {
   hoverNames?: boolean;
 }
 
-const Shapes = memo(function Shapes({ data, active, marks, blank, greenland }: { data: Layout; active: Set<string>; marks: Record<string, Mark>; blank: boolean; greenland: boolean }) {
-  const cls = (id: string) => (marks[id] ? `m-${marks[id]}` : id === GREENLAND.id ? (!greenland ? 'off' : blank ? 'blank' : `c${GREENLAND.color}`)
-    : active.has(id) ? (blank ? 'blank' : `c${place(id).color}`) : 'off');
+const Shapes = memo(function Shapes({ data, active, marks, blank, greenland, colours }: { data: Layout; active: Set<string>; marks: Record<string, Mark>; blank: boolean; greenland: boolean; colours?: number[] | undefined }) {
+  const shade = (c: number) => `c${colours?.[c] ?? c}`;
+  const cls = (id: string) => (marks[id] ? `m-${marks[id]}` : id === GREENLAND.id ? (!greenland ? 'off' : blank ? 'blank' : shade(GREENLAND.color))
+    : active.has(id) ? (blank ? 'blank' : shade(place(id).color)) : 'off');
   return (
     <>
       {data.paths.map((p, i) => <path key={i} d={p.d} data-id={p.id || undefined} className={cls(p.id)} />)}
@@ -67,7 +70,7 @@ function sameView(t: ZoomTransform, from: Layout, to: Layout): ZoomTransform {
   return zoomIdentity.translate(t.x - (t.k / s) * (a2.x - s * a.x), t.y - (t.k / s) * (a2.y - s * a.y)).scale(t.k / s);
 }
 
-export function MapView({ map, active, marks, blank = false, greenland = false, labels = NO_LABELS, focus, resetKey, onTap, onGreenland, onEmpty, hoverNames = false }: Props) {
+export function MapView({ map, active, marks, blank = false, colours, greenland = false, labels = NO_LABELS, focus, resetKey, onTap, onGreenland, onEmpty, hoverNames = false }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<SVGGElement>(null);
@@ -239,7 +242,7 @@ export function MapView({ map, active, marks, blank = false, greenland = false, 
     <div className="map" ref={wrap}>
       <svg ref={svg} width={w} height={h} onClick={tap} onPointerMove={hover} onPointerLeave={() => { highlight(null); showTip(null); }} role="img" aria-label={text.map}>
         <g ref={g}>
-          {data && <Shapes data={data} active={active} marks={marks} blank={blank} greenland={greenland} />}
+          {data && <Shapes data={data} active={active} marks={marks} blank={blank} greenland={greenland} colours={colours} />}
           <path ref={outline} className="hover" />
           <circle ref={halo} className="hover" />
           {spots.map((p) => (

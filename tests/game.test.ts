@@ -1,3 +1,4 @@
+import { recolour } from '../src/engine/colours';
 import { allOpen, bringIn, countRight, FAMILIAR, newest, openAll, parseShown, taste, TO_OPEN, toNext, type Part, type Shown } from '../src/engine/welcome';
 import { landmarksIn } from '../src/data/landmarks';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -653,6 +654,19 @@ describe('facts about countries', () => {
     expect(factsOf('FI').map((f) => f.replace(/\s/g, ' '))).toEqual(['5,6 miljoonaa asukasta, 338 000 km²', 'Kielet: suomi, ruotsi', 'Raha: euro']);
     expect(factsOf('VA')[0]!.replace(/\s/g, ' ')).toBe('900 asukasta, 0,5 km²');
     expect(factsOf('ZA')[1]).toMatch(/ ym\.$/);
+  });
+});
+
+describe('map colours', () => {
+  it('trade places so that every country looks different from the last time', () => {
+    const rng = mulberry32(5);
+    let before = recolour(undefined, rng);
+    for (let i = 0; i < 200; i++) {
+      const now = recolour(before, rng);
+      expect([...now].sort()).toEqual([0, 1, 2, 3, 4]);
+      expect(now.some((c, k) => c === before[k])).toBe(false);
+      before = now;
+    }
   });
 });
 
