@@ -12,7 +12,7 @@ const RING = 9;            // marker radius on screen, px
 const LABEL = 20;          // country name on screen, px
 const TOUCH = 24;          // a tap this close to a marker counts, px
 /** The strong line around a continent, px, half of it under the countries: thin from afar, where it would cover islands and fjords, and stronger closer up. */
-const edgeAt = (zoom: number) => Math.min(4, 1.6 + 0.6 * zoom);
+const edgeAt = (zoom: number) => Math.min(2.6, 1.6 + 0.4 * zoom);
 /** The borders between countries likewise, px. */
 const borderAt = (zoom: number) => Math.min(2, 0.55 + 0.25 * zoom);
 const SMALL = 13;          // countries smaller than this on screen get a marker, px
