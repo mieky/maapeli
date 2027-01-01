@@ -1102,7 +1102,7 @@ button > .symbol { fill: currentColor; }
 @media (pointer: coarse) { .sheet-head::before { content: ""; position: absolute; top: 6px; left: calc(50% - 18px); width: 36px; height: 5px; border-radius: 3px; background: var(--muted); opacity: .6; } }
 
 /* The tiles of the games: a hint of the game's own colour on the surface, and a second one in the picture */
-.games button { --tile: color-mix(in srgb, var(--own) 9%, #fff); }
+.games button { --tile: color-mix(in srgb, var(--own) 4%, #fff); }
 :root[data-theme=dark] .games button { --tile: color-mix(in srgb, var(--pale) 10%, var(--paper)); }
 :root .games button.of-mix, :root[data-theme=dark] .games button.of-mix { --tile: var(--paper); }
 .accent { fill: none; }
