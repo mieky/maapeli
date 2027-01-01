@@ -1413,3 +1413,13 @@ button > .symbol { fill: currentColor; }
 /* What the next game takes: a line of text, not a box, so that it does not look like something to press */
 #root .games .to-come { padding: 2px 4px; border: 0; background: none; font-weight: 600; }
 #root .games .to-come svg { width: 26px; height: 26px; fill: #f0a500; }
+
+/* What is known: where there is room, the meanings of the colours one below the other, and the button apart from the continents */
+@media (min-height: 640px) { #root .below .primary { margin-top: 6px; } }
+@media (min-width: 1000px) and (min-height: 700px) {
+  .below { gap: 20px; }
+  .below .legend { display: grid; justify-content: start; gap: 7px; padding-left: 12px; font-size: 1rem; }
+  .below .legend li::before { width: 15px; height: 15px; margin-right: 9px; vertical-align: -2px; }
+  .below .continents { gap: 10px; }
+  #root .below .primary { margin-top: 8px; }
+}
