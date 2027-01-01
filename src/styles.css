@@ -112,9 +112,7 @@ h1, h2, .primary { font-family: var(--display); }
 .modes button { flex: 1 1 0; min-height: 72px; }
 .modes .label { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
 .modes svg { width: 28px; height: 28px; fill: currentColor; }
-.world { display: block; width: calc(100% + 2 * var(--side)); margin: 0 calc(-1 * var(--side)); stroke: var(--sea); stroke-width: .6; }
-.world path { cursor: pointer; }
-.world .rest { fill: var(--rest); }
+.world { display: block; width: calc(100% + 2 * var(--side)); margin: 0 calc(-1 * var(--side)); }
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .chips button { min-height: 44px; padding: 6px 16px; border: 0; border-radius: 22px; background: var(--paper); font-size: 1rem; font-weight: 600; }
 .chips .all { background: var(--all); }
@@ -471,26 +469,12 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 /* By day the sea is deeper behind a map, so that pale countries stand out. At night the contrast is there already. */
 .world { overflow: visible; }
-.world .deep { stroke: none; pointer-events: none; }
-:root[data-theme=dark] .world .deep { display: none; }
 :root:not([data-theme=dark]) {
   --deep: #a6d0e0;
-  .world path { stroke: #f4fafb; stroke-width: .5; }
   .map { background: linear-gradient(var(--sea), var(--deep) 36px); }
 }  /* above the soft edge of the deep sea */
 
 /* The home map fills in as the player learns: the metals are those of the trophies. Colours not yet earned are paler. */
-:root { --metal1: #c08a68; --metal2: #9fadb8; --metal3: #e2b64a; }
-:root[data-theme=dark] { --metal1: #b98462; --metal2: #b9c5ce; --metal3: #e3bd5c; }
-.world .c0 { fill: color-mix(in srgb, var(--c0) 62%, var(--rest)); } .world .c0.is-learning { fill: var(--c0); }
-.world .c1 { fill: color-mix(in srgb, var(--c1) 62%, var(--rest)); } .world .c1.is-learning { fill: var(--c1); }
-.world .c2 { fill: color-mix(in srgb, var(--c2) 62%, var(--rest)); } .world .c2.is-learning { fill: var(--c2); }
-.world .c3 { fill: color-mix(in srgb, var(--c3) 62%, var(--rest)); } .world .c3.is-learning { fill: var(--c3); }
-.world .c4 { fill: color-mix(in srgb, var(--c4) 62%, var(--rest)); } .world .c4.is-learning { fill: var(--c4); }
-#root .world .medal1:not(.rest) { fill: var(--metal1); }
-#root .world .medal2:not(.rest) { fill: var(--metal2); }
-#root .world .medal3:not(.rest) { fill: var(--metal3); }
-.world .rest.is-known { fill: color-mix(in srgb, var(--rest), var(--line) 55%); }
 @media (max-width: 800px) { .about .hint { display: none; } }
 
 /* The number of countries applies to the mix too, so it says so */
@@ -523,7 +507,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 @media (hover: hover) and (pointer: fine) { :is(.trophies, .won) li > button:hover { background-color: color-mix(in srgb, var(--ink) 7%, transparent); } }
 
 /* Small countries: not a continent but a special challenge, so it looks like one. Opens with medals, hence the gold */
-.world circle { stroke: var(--ink); stroke-width: 1; pointer-events: none; }
 
 /* Phones with the browser's bars showing: everything a little lower, so that the whole page is in sight */
 @media (max-width: 350px) { .front h1 { font-size: 1.8rem; } }
@@ -1152,3 +1135,17 @@ button > .symbol { fill: currentColor; }
 #root .choosing .chips .all { margin: 0; }
 [aria-pressed=true] .of-find { --own: #6fd38f; } [aria-pressed=true] .of-flags { --own: #ff8a8f; } [aria-pressed=true] .of-capitals { --own: #c9a6ff; } [aria-pressed=true] .of-landmarks { --own: #ffb45c; }
 .front h1 small { display: block; margin: 4px 0 0 2px; line-height: 1; }
+
+/* The world on the home page: a piece for each continent, in the colour of its medals. What is known is in full colour */
+.world g { --pale: color-mix(in srgb, var(--land), var(--paper) 62%); cursor: pointer; }
+.world path { stroke-linejoin: round; }
+.world .edge { fill: none; stroke: var(--sea); stroke-width: 7; }
+.world .base { fill: var(--land); stroke: color-mix(in srgb, var(--land), #0b2238 25%); stroke-width: 3.5; }
+.world .base ~ path { fill: var(--pale); stroke: color-mix(in srgb, var(--land), var(--paper) 35%); stroke-width: .8; }
+.world .base ~ .is-learning { fill: color-mix(in srgb, var(--land), var(--paper) 32%); }
+.world .base ~ .is-known { fill: var(--land); stroke: color-mix(in srgb, var(--land), var(--paper) 50%); }
+.land-europe { --land: #3b74c4; } .land-asia { --land: #cf5258; } .land-africa { --land: #37945f; }
+.land-north-america { --land: #7c5bc0; } .land-south-america { --land: #c9568f; } .land-oceania { --land: #1f8c96; }
+.world .rest { --land: #8fa9b5; }
+:root[data-theme=dark] .world .rest { --land: #4b6678; }
+:root[data-theme=dark] .world g { --pale: color-mix(in srgb, var(--land), var(--sea) 62%); }

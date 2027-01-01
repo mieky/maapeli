@@ -6,7 +6,7 @@ import type { Feature, FeatureCollection, Geometry, MultiPoint, Polygon } from '
 import us from '../data/us.json';
 import world from '../data/world.json';
 import { isInset, place, states } from '../data/states';
-import { countries, type RegionId } from '../data';
+import { countries, GREENLAND, regions, type RegionId } from '../data';
 
 export type MapId = RegionId | 'world' | 'us';
 
@@ -164,4 +164,36 @@ export function layout(map: MapId, width: number, height: number, pad = 14): Lay
     });
   }
   return { paths, spots };
+}
+
+/** Points closer than this to the previous one are left out of the small world map, degrees. */
+const COARSE = 1.1;
+/** The same world with rounder borders. Neighbours share their borders in the data, so no gaps appear between them. */
+function coarse(): Topology<{ countries: GeometryCollection }> {
+  const { scale: [sx, sy], translate: [tx, ty] } = topo.transform!;
+  const arcs = topo.arcs.map((arc) => {
+    let [x, y] = [0, 0];
+    const points = arc.map(([dx, dy]) => { x += dx!; y += dy!; return [x * sx + tx, y * sy + ty]; });
+    const kept = [points[0]!];
+    for (const p of points.slice(1, -1)) {
+      const last = kept[kept.length - 1]!;
+      if (Math.hypot((p[0]! - last[0]!) * Math.cos(p[1]! * Math.PI / 180), p[1]! - last[1]!) >= COARSE) kept.push(p);
+    }
+    return [...kept, points[points.length - 1]!];
+  });
+  return { type: 'Topology', objects: topo.objects, arcs };
+}
+
+export interface Continent { region: RegionId; outline: string; countries: Placed[] }
+/** The world as a picture, a continent at a time: simple enough to be clear when it is small. Specks of islands are left out. */
+export function worldPicture(width: number, height: number, pad: number): Continent[] {
+  const simple = coarse();
+  const path = geoPath(projectionFor('world', width, height, pad)).digits(1);
+  // An island that has shrunk to a line or a dot
+  const clean = (d: string | null) => (d ?? '').split('M').filter((ring) => new Set(ring.replace('Z', '').split('L')).size > 3).map((ring) => `M${ring}`).join('');
+  return regions.map((region) => {
+    const ids = new Set([...countries.filter((c) => c.region === region).map((c) => c.id), ...(GREENLAND.region === region ? [GREENLAND.id] : [])]);
+    const parts = simple.objects.countries.geometries.filter((g): g is TopoPolygon | MultiPolygon => ids.has(String(g.id)) && /Polygon$/.test(g.type ?? ''));
+    return { region, outline: clean(path(merge(simple, parts))), countries: parts.map((g) => ({ id: String(g.id), d: clean(path(feature(simple, g))) })) };
+  });
 }

@@ -1,12 +1,12 @@
 import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { country, GREENLAND, regions, type RegionId } from '../data';
+import { regions, type RegionId } from '../data';
 import { askable, modes } from '../data/modes';
-import { masteryOf, statusOf, type Progress } from '../engine/progress';
+import { statusOf, type Progress } from '../engine/progress';
 import { MEDALS } from '../engine/trophies';
 import type { Part } from '../engine/welcome';
 import { t } from '../i18n';
 import { GameSheet, toggleRegion, type Choices } from './GameSheet';
-import { layout } from './geo';
+import { worldPicture } from './geo';
 import { Who } from './Players';
 import { Sign } from './Sign';
 import { changeTheme, onDeviceTheme, theme } from './theme';
@@ -16,24 +16,21 @@ const W = 760;
 const H = 330;
 
 /**
- * The world as the region picker: chosen continents are in colour. The buttons below do the same.
- * It also fills in as the player learns: known countries turn to bronze, silver and gold.
+ * The world as the region picker. Each continent is a piece in its own colour, and its countries turn from pale
+ * to full colour as the player learns them.
  */
 const WorldPicker = memo(function WorldPicker({ picked, progress, onToggle }: { picked: RegionId[]; progress: Progress; onToggle: (id: RegionId) => void }) {
-  const { paths } = useMemo(() => layout('world', W, H, 6), []);
+  // Europe on top, or French Guiana would be left under South America. The empty Pacific is cut off at both edges
+  const continents = useMemo(() => worldPicture(W, H, 6).reverse(), []);
   return (
-    <svg className="world" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-      <defs>
-        <radialGradient id="deep-sea">
-          {/* Fades out evenly, without an edge that the eye would catch */}
-          {[[0, 1], [0.45, 0.9], [0.65, 0.62], [0.8, 0.3], [0.92, 0.07], [1, 0]].map(([at, a]) => <stop key={at} offset={at} stopColor="var(--deep)" stopOpacity={a} />)}
-        </radialGradient>
-      </defs>
-      <ellipse className="deep" cx={W / 2} cy={H / 2} rx={W * 0.6} ry={H * 0.72} fill="url(#deep-sea)" />
-      {paths.map((p, i) => {
-        const c = p.id === GREENLAND.id ? GREENLAND : p.id ? country(p.id) : null;
-        return <path key={i} d={p.d} className={`${c && picked.includes(c.region) ? `c${c.color}` : 'rest'} is-${statusOf(progress, p.id)} medal${masteryOf(progress, p.id)}`} onClick={c ? () => onToggle(c.region) : undefined} />;
-      })}
+    <svg className="world" viewBox={`60 0 ${W - 104} ${H}`} aria-hidden="true">
+      {continents.map((c) => (
+        <g key={c.region} className={`land-${c.region} ${picked.includes(c.region) ? '' : 'rest'}`} onClick={() => onToggle(c.region)}>
+          <path className="edge" d={c.outline} />
+          <path className="base" d={c.outline} />
+          {c.countries.map((x) => <path key={x.id} d={x.d} className={`is-${statusOf(progress, x.id)}`} />)}
+        </g>
+      ))}
     </svg>
   );
 });

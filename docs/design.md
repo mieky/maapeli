@@ -52,5 +52,7 @@ Nothing that can be pressed is lower than 44 px. Low screens may use 62–64 px 
 ## Colour and surface
 
 - Flat colour; light and shade only as fine edges. No wide gradients in pictures or medals.
+- Maps: a small one is a picture, with simplified borders, strong colours and a clear edge around each continent. A map that can be zoomed is exact.
+- Each continent has one colour, the same on the home map and in its medals. Pale means not asked yet, full colour known.
 - Medals: the enamel tells the subject, the metal (bronze, silver, gold) how good it is.
 - Every colour is a variable with a light and a dark value, at the top of `src/styles.css`.
