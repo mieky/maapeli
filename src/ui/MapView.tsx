@@ -11,7 +11,10 @@ import { edges, layout, type Edge, type Layout, type MapId } from './geo';
 const RING = 9;            // marker radius on screen, px
 const LABEL = 20;          // country name on screen, px
 const TOUCH = 24;          // a tap this close to a marker counts, px
-const EDGE = 4;            // the strong line around a continent, px; half of it is under the countries
+/** The strong line around a continent, px, half of it under the countries: thin from afar, where it would cover islands and fjords, and stronger closer up. */
+const edgeAt = (zoom: number) => Math.min(4, 1.6 + 0.6 * zoom);
+/** The borders between countries likewise, px. */
+const borderAt = (zoom: number) => Math.min(2, 0.55 + 0.25 * zoom);
 const SMALL = 13;          // countries smaller than this on screen get a marker, px
 const MAX_ZOOM = 40;
 const BACK_MS = 800;       // gliding back to the whole map
@@ -105,11 +108,11 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
   const rescale = () => {
     if (!g.current || !data) return;
     const z = k.current;
-    g.current.setAttribute('stroke-width', String(0.8 / z));
+    g.current.setAttribute('stroke-width', String(borderAt(z) / z));
     outline.current?.setAttribute('stroke-width', String(1.5 / z));
     halo.current?.setAttribute('stroke-width', String(1.5 / z));
     halo.current?.setAttribute('r', '0');
-    g.current.querySelectorAll('.edge').forEach((n) => n.setAttribute('stroke-width', String(EDGE / z)));
+    g.current.querySelectorAll('.edge').forEach((n) => n.setAttribute('stroke-width', String(edgeAt(z) / z)));
     g.current.querySelectorAll('.name').forEach((n) => {
       n.setAttribute('font-size', String(LABEL / z));
       n.setAttribute('stroke-width', String(5 / z));
