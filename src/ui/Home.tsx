@@ -9,7 +9,7 @@ import { ENDLESS, type Level, type Settings } from '../engine/round';
 import { TO_OPEN, type Part } from '../engine/welcome';
 import { MEDALS } from '../engine/trophies';
 import { layout } from './geo';
-import { ModeSwitch } from './ModeSwitch';
+import { ModeSwitch, WholeWorld } from './ModeSwitch';
 import { Sheet } from './Sheet';
 import { Switch } from './Switch';
 import { changeTheme, onDeviceTheme, theme } from './theme';
@@ -172,7 +172,7 @@ export function Home({ parts, news, next, onOpenAll, settings: s, onChange, avai
   const world = <WorldPicker {...map} onToggle={parts.includes('choices') ? onToggle : ignore} />;
   const chips = (
     <div className="chips" role="group" aria-label={t.where}>
-      <button className="all" aria-pressed={all} onClick={() => onChange({ ...s, regions: all ? ['europe'] : regions })}>{t.world}</button>
+      <button className="all" aria-pressed={all} onClick={() => onChange({ ...s, regions: all ? ['europe'] : regions })}><WholeWorld /></button>
       {regions.map((r) => (
         <button key={r} aria-pressed={!all && s.regions.includes(r)} onClick={() => toggle(r)}>{t.regions[r]}</button>
       ))}

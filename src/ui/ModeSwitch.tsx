@@ -11,6 +11,10 @@ export const ICONS: Record<Mode, ReactNode> = {
   capitals: <path fillRule="evenodd" d="M12 1.500a10.500 10.500 0 1 0 0 21 10.500 10.500 0 0 0 0-21Zm0 3.700 2 4.500 4.900.5-3.700 3.200 1.100 4.800L12 15.700l-4.300 2.500 1.100-4.800-3.700-3.200 4.900-.5Z" />,
 };
 
+export const GLOBE = <path d="M12 1.500a10.500 10.500 0 1 0 0 21 10.500 10.500 0 0 0 0-21Zm1.200 18.200v-6.500h2.900c-.200 3-1.300 5.500-2.900 6.500Zm-2.400 0c-1.600-1-2.700-3.500-2.900-6.500h2.900Zm0-8.900H7.900c.200-3 1.300-5.500 2.900-6.500Zm2.400 0V4.300c1.600 1 2.700 3.500 2.900 6.500Z" />;
+/** All the continents at once: a shortcut, and not one among them. */
+export const WholeWorld = () => <><svg viewBox="0 0 24 24" aria-hidden="true">{GLOBE}</svg>{t.world}</>;
+
 /** Which game: the same on the home and progress pages. `next` is the place of a game that is still to open. */
 export function ModeSwitch({ value, onPick, open = modes, next, note, asked = false }: { value: Mode; onPick: (m: Mode) => void; open?: Mode[]; next?: { got: string; onAsk: () => void } | undefined; note?: ReactNode; /** The note is about the game still to open, and points at it. */ asked?: boolean }) {
   return (

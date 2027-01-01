@@ -6,7 +6,7 @@ import { medalCount, MEDALS, nextMedal, partsOf, trophies, valueOf, type Earned,
 import { t } from '../i18n';
 import { Confetti } from './Confetti';
 import { continentOutline } from './geo';
-import { ICONS } from './ModeSwitch';
+import { GLOBE, ICONS } from './ModeSwitch';
 import { Sheet } from './Sheet';
 import { Who } from './Players';
 import { nameOf, SPECIAL_ICONS, Specials } from './Specials';
@@ -19,7 +19,7 @@ const FEATS: Record<Feat, ReactNode> = {
   comebacks: <path d="M12 3 2 20h20Zm0 5.500 2.500 4.200-2.500 1.500-2.500-1.500Z" />,
   longest: <path d="M7 7a5 5 0 1 0 3.600 8.400L12 14l1.400 1.400a5 5 0 1 0 0-6.800L12 10l-1.400-1.400A5 5 0 0 0 7 7Zm0 2.800c.600 0 1.200.200 1.600.700L10.100 12l-1.500 1.500A2.200 2.200 0 1 1 7 9.800Zm10 0a2.200 2.200 0 1 1-1.600 3.700L13.900 12l1.500-1.500c.400-.500 1-.700 1.600-.700Z" />,
   small: <><circle cx="7" cy="8" r="5" /><circle cx="18" cy="11" r="3.500" /><circle cx="10.500" cy="18.500" r="3" /></>,
-  known: <path d="M12 1.500a10.500 10.500 0 1 0 0 21 10.500 10.500 0 0 0 0-21Zm1.200 18.200v-6.500h2.900c-.200 3-1.300 5.500-2.900 6.500Zm-2.400 0c-1.600-1-2.700-3.500-2.900-6.500h2.900Zm0-8.900H7.900c.200-3 1.300-5.500 2.900-6.500Zm2.400 0V4.300c1.600 1 2.700 3.500 2.900 6.500Z" />,
+  known: GLOBE,
 };
 
 const CUP = <path d="M6 2h12v2h4v3a5 5 0 0 1-4.600 5A6 6 0 0 1 13.300 15v3H17v4H7v-4h3.700v-3A6 6 0 0 1 6.600 12 5 5 0 0 1 2 7V4h4Zm0 4H4v1a3 3 0 0 0 2 2.800Zm12 0v3.800A3 3 0 0 0 20 7V6Z" />;

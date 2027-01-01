@@ -8,7 +8,7 @@ import { countCountries, difficult, masteryOf, statusOf, type Progress, type Sta
 import { Flag } from './Country';
 import { Who } from './Players';
 import type { MapId } from './geo';
-import { ModeSwitch } from './ModeSwitch';
+import { ModeSwitch, WholeWorld } from './ModeSwitch';
 import { MapView, type Mark } from './MapView';
 
 interface Props {
@@ -35,13 +35,14 @@ export function ProgressView({ open, mode, onMode, progress, onBack, onPractise 
       <header>
         <button className="round-btn" onClick={onBack} aria-label={t.back}>←</button>
         <div className="ask">
-          <span>{t.myProgress}</span>
-          <h1>{t.countriesOf(n('known'), shown.length)}</h1>
+          {/* What the number is about: it follows both choices below */}
+          <span>{t.modes[mode]}, {region ? t.regions[region] : t.world.toLowerCase()}</span>
+          <h1>{t.iKnow(n('known'), shown.length)}</h1>
         </div>
         <ModeSwitch open={open} value={mode} onPick={(m) => { onMode(m); setSelected(null); }} />
         <nav className="tabs">
           {tabs.map((tab) => (
-            <button key={tab.id} className={tab.id === 'world' ? 'all' : undefined} aria-pressed={map === tab.id} onClick={() => { setMap(tab.id); setSelected(null); }}>{tab.name}</button>
+            <button key={tab.id} className={tab.id === 'world' ? 'all' : undefined} aria-pressed={map === tab.id} onClick={() => { setMap(tab.id); setSelected(null); }}>{tab.id === 'world' ? <WholeWorld /> : tab.name}</button>
           ))}
         </nav>
         <Who />

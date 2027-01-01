@@ -1079,3 +1079,11 @@ html:has(.sheet[open]) { overflow: hidden; }
 .mine progress { --bar: color-mix(in srgb, var(--ink) 72%, var(--sea)); }
 .mine progress::-webkit-progress-value { background: var(--bar); }
 .mine progress::-moz-progress-bar { background: var(--bar); }
+
+/* The whole world is a shortcut for all the continents, so it does not look like one of them */
+#root :is(.chips, .tabs) .all { display: inline-flex; align-items: center; gap: 7px; margin-right: 6px; border-radius: 13px; background: var(--all); border-color: transparent; }
+#root :is(.chips, .tabs) .all[aria-pressed=true] { background: var(--detail); border-color: transparent; color: var(--on-ink); }
+:is(.chips, .tabs) .all svg { width: 18px; height: 18px; fill: currentColor; }
+.progress header .ask { min-width: 0; }
+.progress header .ask span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 560px) { .progress header .ask span { font-size: .85rem; } }
