@@ -1355,3 +1355,15 @@ button > .symbol { fill: currentColor; }
   .to-next { margin-top: 10px; }
 }
 @media (max-width: 560px) and (min-height: 761px) { .to-next { margin-top: 6px; } }
+
+/* After an answer on a large screen: what is told about the country fills its place between the flag and the map */
+@media (min-width: 700px) and (min-height: 600px) {
+  .stage .card:not(.place) > div { text-align: center; }
+  .stage .card:not(.place) strong { font-size: 1.8rem; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+  .stage .card:not(.place) div > span { font-size: 1.25rem; }
+  .choices.flags:not(.two-lines) small { font-size: 1.05rem; }
+}
+@media (min-width: 700px) and (min-height: 760px) {
+  .stage .card.place strong { font-size: 1.5rem; }
+  .stage .card.place div:not(.locator) > span { font-size: 1.1rem; line-height: 1.35; }
+}
