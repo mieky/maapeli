@@ -6,6 +6,7 @@ import { loadSettings, saveSettings } from '../engine/settings';
 import { brutalOpen, brutalShown, countCountries, hardCount, difficult, loadAll, record, saveProgress, statusOf } from '../engine/progress';
 import { loadSeen, nowSeen, saveSeen } from '../engine/seen';
 import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, trophies, valueOf, type Everything, type Stats, type Trophy } from '../engine/trophies';
+import { occasionOf } from '../engine/fanfare';
 import { goalOf, goalRound, nearest } from '../engine/goals';
 import { codeInLink, isOpen, loadSpecials, openedWith, saveSpecial, specialFrom, specialRound, specials, withOpened, type SpecialId } from '../engine/specials';
 import { allOpen, bringIn, countRight, FAMILIAR, loadShown, openAll, saveShown, taste, toNext, type Part, type Shown } from '../engine/welcome';
@@ -17,7 +18,7 @@ import { Home } from './Home';
 import { Quiz } from './Quiz';
 import { ProgressView } from './ProgressView';
 import { Result } from './Result';
-import { playCorrect, playFanfare, playHint, playMastered, playRoundEnd, playTap, playTrophy, playWrong, setSoundEnabled, soundEnabled, soundsOnTouch } from './sound';
+import { playCorrect, playFanfare, playHint, playMastered, playTap, playWrong, setSoundEnabled, soundEnabled, soundsOnTouch } from './sound';
 import { SpecialOpened } from './Specials';
 import { LevelOpened, NearTrophy, NewTrophies, Trophies } from './Trophies';
 import { moveAway } from '../move';
@@ -107,7 +108,7 @@ export function App() {
       const now = withOpened(earned, fresh);
       setEarned(now);
       saveTrophies(stats, now);
-      playTrophy();
+      playFanfare('open');
     }
     return fresh;
   };
@@ -137,7 +138,8 @@ export function App() {
     // Ready to be tried right away
     const game = modes.find((m) => more.parts.includes(m) && !parts.includes(m));
     if (game) change({ ...settings, mode: game });
-    (all.length > 0 ? playTrophy : r.outcomes.every((o) => o === 'first') ? playFanfare : playRoundEnd)();
+    const best = award(earned, everything, after);
+    playFanfare(occasionOf(r.outcomes, all.map((id) => ({ id, tier: best[id] ?? 0 })), Boolean(game) || opened.length > 0));
     setRound(r);
   };
 
@@ -169,7 +171,8 @@ export function App() {
       const p = record(old, id, outcome, Date.now(), r.level);
       if (!brutalOpen(old, r.mode) && brutalOpen(p, r.mode)) setOpened((o) => [...o, r.mode]);
       const mastered = statusOf(old, id) === 'learning' && statusOf(p, id) === 'known';
-      if (cleared(r)) playFanfare();
+      const clear = cleared(r);
+      if (clear) playFanfare(clear === 'all' ? 'flawlessLong' : 'flawless');
       else if (outcome === 'missed') playWrong();
       else if (mastered) playMastered();
       else playCorrect(streak(r));

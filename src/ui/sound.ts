@@ -1,4 +1,5 @@
 // Small sound effects using Web Audio (no audio files).
+import { melodies, type Occasion } from '../engine/fanfare';
 
 const KEY = 'maapeli.sound';
 let ctx: AudioContext | null = null;
@@ -130,28 +131,9 @@ export function playCorrect(streak: number): void {
   });
 }
 
-/** A small fanfare for a full round. */
-export function playFanfare(): void {
-  play((ac, t) => {
-    const notes = [523, 659, 784, 1047, 784, 1047, 1319];
-    notes.forEach((f, i) => tone(ac, f, t + i * 0.11, i === notes.length - 1 ? 0.7 : 0.16, 0.16, 'triangle'));
-    tone(ac, 262, t + 0.66, 0.7, 0.1, 'sine');
-  });
-}
-
-/** A new trophy: a herald's call, "ta-ta-ta taa, ta-daa!", and then a glitter that falls with the confetti. */
-export function playTrophy(): void {
-  play((ac, t) => {
-    const horn = (f: number, at: number, dur: number) => {
-      tone(ac, f, t + at, dur, 0.15, 'triangle');
-      tone(ac, f / 2, t + at, dur, 0.07, 'triangle');  // an octave below for body
-    };
-    for (const at of [0, 0.12, 0.24]) horn(784, at, 0.11);  // G5 x 3
-    horn(1047, 0.36, 0.34);                                 // C6
-    horn(880, 0.72, 0.13);                                  // A5
-    [523, 784, 1047, 1319].forEach((f) => tone(ac, f, t + 0.88, 1.3, 0.1, 'triangle'));  // C major
-    [2637, 2093, 2349, 1568, 2093, 1319, 1568, 1047].forEach((f, i) => tone(ac, f, t + 1.05 + i * 0.13, 0.4, 0.045));
-  });
+/** What was achieved, in the size of it. */
+export function playFanfare(what: Occasion): void {
+  play((ac, t) => melodies[what].forEach((n) => tone(ac, 523.25 * 2 ** (n.pitch / 12), t + n.at, n.dur, n.vol, n.soft ? 'sine' : 'triangle')));
 }
 
 /** A soft low note for a wrong answer. */
@@ -219,9 +201,4 @@ export function playHint(): void {
 /** A difficult country is now known: a quick rising run. */
 export function playMastered(): void {
   play((ac, t) => [784, 988, 1175, 1568].forEach((f, i) => tone(ac, f, t + i * 0.07, i === 3 ? 0.45 : 0.14, 0.15, 'triangle')));
-}
-
-/** End of a round that was not perfect. */
-export function playRoundEnd(): void {
-  play((ac, t) => [523, 659, 784].forEach((f, i) => tone(ac, f, t + i * 0.13, i === 2 ? 0.5 : 0.16, 0.14, 'triangle')));
 }

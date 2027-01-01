@@ -8,6 +8,7 @@ import { factsOf, triviaOf } from '../src/i18n/facts';
 import { merge, pack, unpack } from '../src/move';
 import { join, together, codeIn, fromCode, sameAs, sumOf, takeIn, toCode, untouched } from '../src/transfer';
 import { chime } from '../src/ui/sound';
+import { lengthOf, melodies, occasionOf, occasions } from '../src/engine/fanfare';
 import { countries, regions, SMALL } from '../src/data';
 import fs from 'node:fs';
 import { askable, isClaim, thingsAbout, identical, lookalikes, modes, NO_CAPITAL } from '../src/data/modes';
@@ -536,6 +537,30 @@ describe('seen landmarks', () => {
   });
   it('is read back as saved, without rubbish', () => {
     expect(parseSeen(['a', 'a', 3, null], {})).toEqual(['a']);
+  });
+});
+
+describe('fanfares', () => {
+  const outcomes = (first: number, missed: number) => [...Array(first).fill('first'), ...Array(missed).fill('missed')] as ('first' | 'missed')[];
+  it('follow the greatest thing the round brought', () => {
+    expect([[1, 4], [3, 2], [4, 1], [5, 0], [15, 0], [1, 0]].map(([a, b]) => occasionOf(outcomes(a!, b!), []))).toEqual(['gentle', 'good', 'great', 'flawless', 'flawlessLong', 'good']);
+    const r = outcomes(5, 0);
+    expect(occasionOf(r, [], true)).toBe('open');
+    expect(([1, 2, 3] as const).map((tier) => occasionOf(r, [{ id: 'find.europe', tier }], true))).toEqual(['bronze', 'silver', 'gold']);
+    expect(occasionOf(r, ['find.europe', 'rounds', 'known'].map((id) => ({ id, tier: 1 })))).toBe('silver');
+    expect(occasionOf(r, [{ id: 'find.europe', tier: 3 }, { id: 'find.all', tier: 3 }])).toBe('master');
+    expect(occasionOf(r, [{ id: 'find.all', tier: 3 }, { id: 'platinum', tier: 4 }])).toBe('platinum');
+  });
+  it('grow with the success, and are never too loud', () => {
+    for (const row of [['gentle', 'good', 'great', 'flawless', 'flawlessLong'], ['bronze', 'silver', 'gold', 'master', 'platinum']] as const) {
+      const lengths = row.map((x) => lengthOf(melodies[x]));
+      expect(lengths).toEqual([...lengths].sort((a, b) => a - b));
+    }
+    for (const x of occasions) {
+      const notes = melodies[x];
+      for (const { at } of notes) expect(notes.filter((n) => n.at <= at && at < n.at + n.dur).reduce((sum, n) => sum + n.vol, 0), x).toBeLessThan(0.8);
+      expect(lengthOf(notes), x).toBeLessThan(6.5);
+    }
   });
 });
 

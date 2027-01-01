@@ -4,28 +4,29 @@ import { fromQuestions, type Outcome, type Round } from '../engine/round';
 import { trophies, type Tier } from '../engine/trophies';
 import { t } from '../i18n';
 import { Result } from './Result';
-import { playFanfare, playRoundEnd, playTrophy } from './sound';
+import { playFanfare } from './sound';
+import { occasionOf } from '../engine/fanfare';
 import { SpecialOpened } from './Specials';
 import { LevelOpened, NewTrophies } from './Trophies';
 
-interface Scene { name: string; ids: string[]; tier: Tier; outcomes: Outcome[]; opened?: 'states' | 'hello' | 'flags'; sound: () => void }
+interface Scene { name: string; ids: string[]; tier: Tier; outcomes: Outcome[]; opened?: 'states' | 'hello' | 'flags' }
 
 const MIXED: Outcome[] = ['first', 'first', 'missed', 'first', 'first'];
 const PERFECT: Outcome[] = MIXED.map(() => 'first');
 const HARD: Outcome[] = ['first', 'missed', 'second', 'missed', 'first'];
 const SCENES: Scene[] = [
-  { name: t.tiers[1]!, ids: ['find.europe'], tier: 1, outcomes: MIXED, sound: playTrophy },
-  { name: t.tiers[2]!, ids: ['flags.africa'], tier: 2, outcomes: MIXED, sound: playTrophy },
-  { name: t.tiers[3]!, ids: ['perfect'], tier: 3, outcomes: PERFECT, sound: playTrophy },
-  { name: t.newTrophies, ids: ['find.asia', 'landmarks.oceania', 'rounds', 'bestStreak'], tier: 1, outcomes: MIXED, sound: playTrophy },
-  { name: t.masters.flags, ids: ['flags.oceania', 'flags.all'], tier: 3, outcomes: PERFECT, sound: playTrophy },
-  { name: t.tiers[4]!, ids: ['platinum'], tier: 4, outcomes: PERFECT, sound: playTrophy },
-  { name: t.brutalOpened(t.modes.flags), ids: ['known'], tier: 2, outcomes: MIXED, opened: 'flags', sound: playTrophy },
-  { name: t.specialOpened(t.states), ids: ['find.north-america'], tier: 2, outcomes: MIXED, opened: 'states', sound: playTrophy },
-  { name: t.verdicts.flawless, ids: [], tier: 0, outcomes: PERFECT, sound: playFanfare },
-  { name: t.verdicts.great, ids: [], tier: 0, outcomes: MIXED, sound: playRoundEnd },
-  { name: t.worthPractising, ids: [], tier: 0, outcomes: HARD, sound: playRoundEnd },
-  { name: `${t.worthPractising} + ${t.newSpecial.toLowerCase()}`, ids: ['landmarks.europe'], tier: 2, outcomes: HARD, opened: 'hello', sound: playTrophy },
+  { name: t.tiers[1]!, ids: ['find.europe'], tier: 1, outcomes: MIXED },
+  { name: t.tiers[2]!, ids: ['flags.africa'], tier: 2, outcomes: MIXED },
+  { name: t.tiers[3]!, ids: ['perfect'], tier: 3, outcomes: PERFECT },
+  { name: t.newTrophies, ids: ['find.asia', 'landmarks.oceania', 'rounds', 'bestStreak'], tier: 1, outcomes: MIXED },
+  { name: t.masters.flags, ids: ['flags.oceania', 'flags.all'], tier: 3, outcomes: PERFECT },
+  { name: t.tiers[4]!, ids: ['platinum'], tier: 4, outcomes: PERFECT },
+  { name: t.brutalOpened(t.modes.flags), ids: ['known'], tier: 2, outcomes: MIXED, opened: 'flags' },
+  { name: t.specialOpened(t.states), ids: ['find.north-america'], tier: 2, outcomes: MIXED, opened: 'states' },
+  { name: t.verdicts.flawless, ids: [], tier: 0, outcomes: PERFECT },
+  { name: t.verdicts.great, ids: [], tier: 0, outcomes: MIXED },
+  { name: t.worthPractising, ids: [], tier: 0, outcomes: HARD },
+  { name: `${t.worthPractising} + ${t.newSpecial.toLowerCase()}`, ids: ['landmarks.europe'], tier: 2, outcomes: HARD, opened: 'hello' },
 ];
 
 const played = (outcomes: Outcome[]): Round => ({
@@ -36,7 +37,7 @@ const played = (outcomes: Outcome[]): Round => ({
 export function TestMode() {
   const [scene, setScene] = useState<Scene | null>(null);
   const [run, setRun] = useState(0);
-  const show = (s: Scene) => { s.sound(); setScene(s); setRun((n) => n + 1); window.scrollTo(0, 0); };
+  const show = (s: Scene) => { playFanfare(occasionOf(s.outcomes, s.ids.map((id) => ({ id, tier: s.tier })), s.opened !== undefined)); setScene(s); setRun((n) => n + 1); window.scrollTo(0, 0); };
   if (scene) {
     return (
       <Result
