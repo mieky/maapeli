@@ -15,6 +15,7 @@ const SIGNS = {
   brutal: <path fillRule="evenodd" d="M12 1.500a9.500 9.500 0 0 0-5.500 17.200V22h3v-2.500h1.500V22h2v-2.500h1.500V22h3v-3.300A9.500 9.500 0 0 0 12 1.500ZM8.300 9.200a2.400 2.400 0 1 1 0 4.800 2.400 2.400 0 0 1 0-4.800Zm7.400 0a2.400 2.400 0 1 1 0 4.800 2.400 2.400 0 0 1 0-4.800ZM12 14.200l1.500 2.600h-3Z" />,
   /** A bright idea: something to know. */
   hint: <path d="M12 1.500a7.500 7.500 0 0 0-4.500 13.500c.8.6 1.200 1.400 1.200 2.300v.7h6.600v-.7c0-.9.4-1.700 1.200-2.300A7.500 7.500 0 0 0 12 1.500ZM8.700 19.300h6.600v1.200c0 1.100-.9 2-2 2h-2.600c-1.100 0-2-.9-2-2Z" />,
+  about: <path className="line" d="M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19ZM12 11v6m0-10v.100" />,
   medals: <path d="M6 1.500h4.500l1.500 4 1.500-4H18l-3 7.200a7 7 0 1 1-6 0Z" />,
 };
 export const Sign = ({ of }: { of: keyof typeof SIGNS }) => <svg className={`symbol sign-${of}`} viewBox="0 0 24 24" aria-hidden="true">{SIGNS[of]}</svg>;

@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { isOpen, specials, towards, type SpecialId } from '../engine/specials';
 import { type Earned, type Everything, type Stats } from '../engine/trophies';
 import { t } from '../i18n';
+import { Sign } from './Sign';
 
 export const SPECIAL_ICONS: Record<SpecialId, ReactNode> = {
   small: <><circle cx="7" cy="8" r="4.500" /><circle cx="17.500" cy="11" r="3.300" /><circle cx="10" cy="18.500" r="2.700" /></>,
@@ -55,6 +56,7 @@ const Told = ({ opened }: { opened: SpecialId[] | null }) => (
 /** Opens a game with a code. Out of the way until asked for, and gone once everything is open. */
 export function CodeRow({ locked, onCode }: { locked: boolean; onCode: Props['onCode'] }) {
   const [code, setCode] = useState<string | null>(null);
+  const [about, setAbout] = useState(false);
   const [told, setTold] = useState<{ opened: SpecialId[] | null } | null>(null);
   const open = (e: FormEvent) => {
     e.preventDefault();
@@ -70,7 +72,13 @@ export function CodeRow({ locked, onCode }: { locked: boolean; onCode: Props['on
           <input value={code} onChange={(e) => { setCode(e.target.value); setTold(null); }} aria-label={t.code} placeholder={t.code} autoFocus maxLength={80} autoComplete="off" autoCorrect="off" autoCapitalize="characters" spellCheck={false} enterKeyHint="go" />
           <button className="primary" disabled={code.trim() === ''}>{t.openCode}</button>
         </form>
-      ) : locked && <button className="link" onClick={() => { setTold(null); setCode(''); }}>{t.haveCode}</button>}
+      ) : locked && (
+        <div className="ask-code">
+          <button className="link" onClick={() => { setTold(null); setCode(''); }}>{t.haveCode}</button>
+          <button className="link" aria-label={t.whatCode} aria-expanded={about} onClick={() => setAbout(!about)}><Sign of="about" /></button>
+        </div>
+      )}
+      {about && locked && <p className="about-code" role="status">{t.aboutCode}</p>}
     </div>
   );
 }

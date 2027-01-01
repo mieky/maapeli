@@ -1334,8 +1334,8 @@ button > .symbol { fill: currentColor; }
 #root .how-many .switch button[aria-pressed=true] .label:has(.sign-endless) { color: #17324d; }
 
 /* Having a code is another matter than the games above it */
-#root .code-row:has(> :is(.link, form)) { margin-top: 14px; }
-@media (max-height: 480px) { #root .code-row:has(> :is(.link, form)) { margin-top: 0; } }
+#root .code-row:has(> :is(.ask-code, form)) { margin-top: 14px; }
+@media (max-height: 480px) { #root .code-row:has(> :is(.ask-code, form)) { margin-top: 0; } }
 
 /* On a large screen the front page does not end right at the edge of the window, least of all with the lone button of the first visit */
 @media (min-width: 700px) and (min-height: 600px) {
@@ -1561,3 +1561,10 @@ button > .symbol { fill: currentColor; }
   .home > header .menu-box { position: fixed; top: calc(var(--who-top) + 64px); right: calc(12px + env(safe-area-inset-right)); border-radius: 20px; }
   #root .sheet:is(.players, .transfer) { border-radius: 20px; }
 }
+
+/* The codes: what they are is told on request. */
+.ask-code { display: flex; align-items: center; }
+#root .ask-code [aria-expanded] { display: grid; place-items: center; width: 44px; }
+.ask-code .symbol { width: 20px; height: 20px; }
+.about-code { margin: 0; max-width: 24rem; text-align: center; text-wrap: balance; color: var(--detail); }
+.sign-about .line { stroke-width: 2.2; }

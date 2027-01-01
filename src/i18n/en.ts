@@ -305,6 +305,8 @@ export const en: Strings = {
   newLevel: 'New level, now open in every game',
   newTier: (tier) => `New ${tierNames[tier]!.toLowerCase()} medal`,
   haveCode: 'I have a code',
+  whatCode: 'What code?',
+  aboutCode: 'A code opens a special game at once. You may get one from a friend, for example. The games open without a code too, as you win medals.',
   code: 'Code',
   openCode: 'Open',
   codeWrong: 'This code opens nothing. Check the letters.',

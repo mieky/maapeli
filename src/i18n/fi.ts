@@ -331,6 +331,8 @@ export const fi = {
   newTier: (tier: number): string => `Uusi ${['', 'pronssi', 'hopea', 'kulta', 'platina'][tier]}mitali`,
   /** Until it opens only a hint is given. */
   haveCode: 'Minulla on koodi',
+  whatCode: 'Mikä koodi?',
+  aboutCode: 'Koodi avaa erikoispelin heti. Sen voi saada vaikka kaverilta. Pelit aukeavat myös ilman koodia, kun keräät mitaleita.',
   code: 'Koodi',
   openCode: 'Avaa',
   codeWrong: 'Tällä koodilla ei aukea mitään. Tarkista kirjaimet.',
