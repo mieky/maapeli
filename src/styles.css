@@ -1307,3 +1307,9 @@ button > .symbol { fill: currentColor; }
 .chips .all svg { width: 18px; height: 18px; fill: currentColor; }
 @media (min-width: 561px) { #root .chips button:not(.all) { grid-column: span 2; } }
 @media (max-width: 350px) { .chips { gap: 8px; } }
+
+/* Who plays now: the one chosen, in the same colour as other choices. Everything on the card follows from these */
+.players li.now { --paper: #1f6f8b; --ink: #fff; --muted: #d6eaf1; --detail: #fff; --line: rgba(255, 255, 255, .38); background: var(--shade) var(--paper); color: var(--ink); }
+.players li.now input { background: rgba(255, 255, 255, .14); }
+#root .players li.now :focus-visible { outline-color: #fff; }
+@media (max-width: 350px) { .sheet.players .colors button { margin-inline: 2px; } .players .colors button::after { inset-inline: -3px; } }
