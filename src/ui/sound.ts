@@ -149,7 +149,7 @@ export function playWrong(): void {
  * All steps are from one pentatonic scale, so that any taps in a row sound good together.
  */
 const TAPS: [string, number][] = [
-  ['header .round-btn:not(.tools *), .sheet-body > .secondary', -3],  // back, close
+  ['header .round-btn:not(.tools *), .sheet-head .round-btn', -3],  // back, close
   ['.tools, .version, .settings', 0],
   ['.chips, .tabs, .modes', 2],
   ['.summary, .mine, .trophies li, .won li', 4],                      // opens something
