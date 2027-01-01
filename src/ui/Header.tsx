@@ -65,7 +65,7 @@ export function NextButton({ round: r, onNext }: { round: Round; onNext: () => v
     <button className="primary next" ref={button} onClick={onNext} autoFocus>
       {/* The bar is the clock: no separate timer that could disagree with what is seen */}
       {delay !== null && !stopped && loaded && <i style={{ animationDuration: `${delay}ms` }} onAnimationEnd={onNext} />}
-      <span>{r.endless || r.index + 1 < r.questions.length ? t.next : t.results}</span>
+      <span>{r.endless || (r.insist && r.outcomes[r.index] === 'missed') || r.index + 1 < r.questions.length ? t.next : t.results}</span>
     </button>
   );
 }

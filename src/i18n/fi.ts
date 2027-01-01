@@ -94,8 +94,9 @@ export const fi = {
   soundOn: 'Äänet päällä',
   soundOff: 'Äänet pois',
   myProgress: 'Osaamiseni',
-  practiseHard: 'Treenaa vaikeita',
-  hardWaiting: (n: number) => (n === 0 ? 'Ei vaikeita juuri nyt' : n === 1 ? '1 maa odottaa' : `${n} maata odottaa`),
+  strengthen: 'Vahvista',
+  /** In all the games together, unlike the other numbers on the page. */
+  unsureIn: (n: number) => (n === 0 ? 'Ei epävarmoja' : n === 1 ? 'Kaikki pelit: 1 maa' : `Kaikki pelit: ${n} maata`),
   where: 'Missä?',
   how: 'Miten pelataan?',
   level: 'Taso',

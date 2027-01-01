@@ -17,7 +17,7 @@ import { landmark, landmarks } from '../src/data/landmarks';
 import { en } from '../src/i18n/en';
 import { fi } from '../src/i18n/fi';
 import { changeLang, pickLang, capitalName, countryName, landmarkFact, landmarkName } from '../src/i18n';
-import { answer, inOrder, answered, autoNext, cleared, clearedCount, fromMix, plan, surprise, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, startWith, target, reach } from '../src/engine/round';
+import { answer, inOrder, answered, autoNext, cleared, clearedCount, fromMix, plan, strengthen, surprise, unsure, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, startWith, target, reach } from '../src/engine/round';
 import { brutalOpen, brutalShown, difficult, masteryOf, parseProgress, record, statusOf } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
 import { meaning } from '../src/engine/spelling';
@@ -479,6 +479,34 @@ describe('surprise round', () => {
     const end = stop(r);
     expect(isFinished(end)).toBe(true);
     expect([end.questions.length, end.mix!.length, end.outcomes.length]).toEqual([400, 400, 400]);
+  });
+});
+
+describe('strengthening', () => {
+  const none = { find: {}, flags: {}, capitals: {}, landmarks: {} };
+  const shaky = { streak: 0, misses: 2, seen: 1 };
+  const progress = { ...none, find: { FI: shaky, SE: { streak: 3, misses: 0, seen: 1 }, CN: shaky }, flags: { FI: shaky, NO: shaky } };
+  it('gathers what is unsure from all the open games, each country once', () => {
+    expect(unsure(progress, ['find', 'flags'], ['europe']).map((q) => `${q.id} ${q.mode}`)).toEqual(['FI find', 'NO flags']);
+    expect(unsure(progress, ['find', 'flags']).map((q) => q.id).sort()).toEqual(['CN', 'FI', 'NO']);
+    expect(unsure(progress, ['find'], ['europe']).map((q) => q.id)).toEqual(['FI']);
+    expect(unsure(none, ['find', 'flags'])).toEqual([]);
+  });
+  it('asks again what went wrong until it is right', () => {
+    const rng = mulberry32(4);
+    let r = strengthen(unsure(progress, ['find', 'flags'], ['europe']).map((q) => ({ ...q, level: 'hard' as const })), rng);
+    const first = target(r);
+    for (let i = 0; i < 2; i++) {  // the first one goes wrong, and once more when it comes back
+      while (target(r) !== first) r = next(answer(r, target(r), rng), rng);
+      r = answer(r, r.mode === 'find' ? 'DE' : r.options.find((x) => x !== first)!, rng);
+      expect(r.outcomes.at(-1)).toBe('missed');
+      r = next(r, rng);
+      expect(isFinished(r)).toBe(false);
+    }
+    while (!isFinished(r)) r = next(answer(r, target(r), rng), rng);
+    expect(r.outcomes.filter((o) => o !== 'missed').length).toBe(2);
+    expect(r.questions.length).toBe(4);
+    expect(r.mix!.length).toBe(4);
   });
 });
 

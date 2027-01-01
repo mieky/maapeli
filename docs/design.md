@@ -10,6 +10,8 @@ The map, the level and Play. The level is the only choice: the game decides what
 
 Free play is behind the link below Play, which is there only once there is something to choose from. There the player chooses the game, the continents and the number of countries. A tap on a continent on the map opens it with that continent chosen. Its choices stay until they are changed, but never change what Play does. Only the level is shared, and it is shown wherever a round is started from.
 
+My progress has Strengthen, which takes what is unsure on the chosen continent from all the games, ten countries at most. What goes wrong comes back until it is right.
+
 There are two kinds of games, and they are never mixed. The ones about whole countries make up the main path: what is known grows, new countries and continents join. Special games (shapes, island states, US states and so on) are extras on a page of their own, and never come up in a round of all games. They have the same level as the main path, easy or hard, and the game decides the rest: ten questions, known ones among new ones. A new game gets a tile in the sheet, not a button on the home page.
 
 The sheet of free play has two parts: what is played (the game and the continents, changed often) and how (the level and the length, seldom changed), which is on a surface of its own. It may scroll. Use empty space and clear headings rather than squeezing everything onto one screen; its main button stays in sight at the bottom.

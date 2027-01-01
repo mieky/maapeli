@@ -8,7 +8,7 @@ import { withShape } from '../data/shapes';
 import type { OwnSpecial } from '../data/specials';
 import { states } from '../data/states';
 import { isClaim, thingsAbout, askable, identical, lookalikes, modes, type Mode } from '../data/modes';
-import { isShaky, statusOf, type Progress } from './progress';
+import { difficult, isShaky, statusOf, type Progress } from './progress';
 import { sample, shuffle, type Rng } from './shuffle';
 
 /** easy guides, hard asks to recognise, brutal to remember: a map without borders, and typed answers. */
@@ -44,6 +44,7 @@ export interface Round {
   outcomes: Outcome[];       // answered questions, in order
   lap?: number;              // endless: the first question since every country was last right
   cleared?: RegionId[];      // endless: continents already right on this lap
+  insist?: boolean;          // what goes wrong is asked again at the end, until it is right
   stopped?: boolean;         // ended by the player before all of it was asked
   index: number;
   phase: 'ask' | 'retry' | 'done';
@@ -234,6 +235,18 @@ export function surprise(progress: Record<Mode, Progress>, levelOf: (m: Mode) =>
   }
   return { ...fromMix(mix, where, rng), small, endless: wanted === ENDLESS };
 }
+
+/**
+ * What is unsure in any of the games, the farthest from sure first and the games by turns. Each country comes once, in the
+ * first game where its turn comes.
+ */
+export function unsure(progress: Record<Mode, Progress>, games: Mode[], where: RegionId[] = regions): Omit<Mixed, 'level'>[] {
+  const lists = games.map((mode) => { const here = new Set(pool({ mode, regions: where, level: 'hard' }).map((c) => c.id)); return difficult(progress[mode]).filter((id) => here.has(id)).map((id) => ({ id, mode })); });
+  const turns = Array.from({ length: Math.max(0, ...lists.map((l) => l.length)) }, (_, i) => lists.flatMap((l) => l[i] ?? [])).flat();
+  return turns.filter((q, i) => turns.findIndex((x) => x.id === q.id) === i);
+}
+/** A round of those, where what goes wrong comes back until it is right. */
+export const strengthen = (mix: Mixed[], rng: Rng = Math.random): Round => ({ ...fromMix(shuffle(mix, rng), regions, rng), insist: true });
 
 export function fromMix(mix: Mixed[], where: RegionId[] = regions, rng: Rng = Math.random): Round {
   const first = mix[0] as Mixed;
@@ -466,7 +479,9 @@ export function answer(r: Round, picked: string, rng: Rng = Math.random): Round 
   return finish({ ...r, wrong }, 'missed', rng);
 }
 
-export function next(r: Round, rng: Rng = Math.random): Round {
+export function next(before: Round, rng: Rng = Math.random): Round {
+  const again = before.insist && before.outcomes[before.index] === 'missed' && before.mix?.[before.index];
+  const r = again ? { ...before, questions: [...before.questions, again.id], mix: [...before.mix!, again] } : before;
   const q = r.mix?.[r.index + 1];
   const won = cleared(r);
   const lap = won === 'all' ? { lap: r.outcomes.length, cleared: [] } : won ? { cleared: [...(r.cleared ?? []), won] } : {};

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { country, regions, type RegionId } from '../data';
+import { regions, type RegionId } from '../data';
 import { modes, type Mode } from '../data/modes';
-import { AGAIN, reach, cleared, answer, fromQuestions, surprise, ENDLESS, isFinished, next, startRound, startWith, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
+import { AGAIN, reach, cleared, answer, surprise, isFinished, next, startRound, startWith, stop, streak, strengthen, target, unsure, type Outcome, type Round, type Settings } from '../engine/round';
 import { loadSettings, saveSettings } from '../engine/settings';
 import { brutalOpen, brutalShown, countCountries, hardCount, loadAll, record, saveProgress, statusOf } from '../engine/progress';
 import { loadSeen, nowSeen, saveSeen } from '../engine/seen';
@@ -10,7 +10,6 @@ import { occasionOf } from '../engine/fanfare';
 import { goalOf, goalRound, nearest } from '../engine/goals';
 import { codeInLink, isOpen, loadSpecials, openedWith, saveSpecial, SPECIAL_ROUND, specialLevel, specialRound, specials, specialsInSight, withOpened, type SpecialId } from '../engine/specials';
 import { allOpen, bringIn, countRight, FAMILIAR, loadShown, newest, openAll, saveShown, taste, toNext, type Part, type Shown } from '../engine/welcome';
-import { shuffle } from '../engine/shuffle';
 import { changeLang, t } from '../i18n';
 import { useBack } from './back';
 import { Credits } from './Credits';
@@ -191,11 +190,6 @@ export function App() {
     setRound(r);
   };
   const change = (s: Settings) => { setSettings(s); saveSettings(s); };
-  const practise = (mode: Mode, ids: string[]) => {
-    if (ids.length === 0) return;
-    const where = [...new Set(ids.map((id) => country(id).region))];
-    begin(fromQuestions({ mode, regions: where, level: levelOf(mode) }, shuffle(ids)));
-  };
   // Brutal only in the games where it is open
   const levelOf = (m: Mode) => (settings.level === 'brutal' && !brutalOpen(progress[m], m) ? 'hard' : settings.level);
   /** A round towards a medal. The player's own choices stay as they are. */
@@ -261,7 +255,8 @@ export function App() {
     return <SpecialsPage level={parts.includes('choices') ? specialLevel(settings.level) : undefined} onLevel={(level) => change({ ...settings, level })} progress={everything} stats={stats} earned={earned} onPlay={playSpecial} onCode={openWithCode} byLink={byLink} onBack={() => { setByLink(null); setPage('home'); }} />;
   }
   if (!round && page === 'progress') {
-    return <ProgressView open={openGames} mode={settings.mode} onMode={(mode) => change({ ...settings, mode })} progress={progress[settings.mode]} onBack={() => setPage('home')} onPractise={(ids) => practise(settings.mode, ids.slice(0, settings.length === ENDLESS ? 15 : settings.length))} />;
+    return <ProgressView open={openGames} mode={settings.mode} onMode={(mode) => change({ ...settings, mode })} progress={progress[settings.mode]} onBack={() => setPage('home')} unsureIn={(where) => unsure(progress, openGames, where).length}
+      onStrengthen={(where) => begin(strengthen(unsure(progress, openGames, where).slice(0, ROUND).map((q) => ({ ...q, level: levelOf(q.mode) }))))} />;
   }
   if (!round) {
     return (
