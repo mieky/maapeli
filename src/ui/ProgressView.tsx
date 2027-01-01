@@ -1,4 +1,4 @@
-import { factsOf, triviaOf } from '../i18n/facts';
+import { factsOf, moreOf, triviaOf } from '../i18n/facts';
 import { useMemo, useState } from 'react';
 import { landmarksIn } from '../data/landmarks';
 import { regions } from '../data';
@@ -55,7 +55,7 @@ export function ProgressView({ open, mode, onMode, progress, onBack, onPractise 
               <Flag id={selected} alt="" />
               <p><strong>{countryName(selected)}</strong>{mode === 'landmarks' && landmarksIn(selected).length > 0 ? `: ${landmarksIn(selected).map((l) => landmarkName(l.id)).join(', ')}` : capitalName(selected) && `, ${capitalName(selected)}`}<br />{t.mastery[masteryOf(progress, selected)] || t.status[statusOf(progress, selected)]}<span className="hint"> {t.nextMastery[masteryOf(progress, selected)]}</span></p>
               <div className="facts">
-                <p>{triviaOf(selected)}</p>
+                <p>{triviaOf(selected)} {moreOf(selected)}</p>
                 <ul>{factsOf(selected).map((f) => <li key={f}>{f}</li>)}</ul>
               </div>
             </div>

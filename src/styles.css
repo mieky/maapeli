@@ -1182,3 +1182,6 @@ button > .symbol { fill: currentColor; }
 /* In the dark a sheet stands out from the page by being lighter, with a fine edge; its cards are lighter still */
 :root[data-theme=dark] .sheet { --sea: #18364a; --ground: #18364a; --paper: #264e67; --line: #46708a; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 -8px 40px rgba(0, 0, 0, .5); }
 :root[data-theme=dark] .sheet::backdrop { background: rgba(3, 10, 16, .7); }
+
+/* The claim itself is plain, so that what is told only now stands out */
+#root .card.told { font-weight: 400; }

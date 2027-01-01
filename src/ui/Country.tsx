@@ -1,5 +1,5 @@
 import { neighboursOf } from '../data/borders';
-import { triviaOf } from '../i18n/facts';
+import { moreOf, triviaOf } from '../i18n/facts';
 import { useMemo, type CSSProperties } from 'react';
 import { country } from '../data';
 import ratios from '../data/flags.json';
@@ -77,7 +77,7 @@ export function ClaimCard({ id, claim }: { id: string; claim: string }) {
       <Flag id={id} alt="" />
       <div>
         <strong>{countryName(id)}</strong>
-        <span>{triviaOf(claim)}</span>
+        <span>{triviaOf(claim)} {moreOf(claim) && <b>{moreOf(claim)}</b>}</span>
       </div>
       <Locator id={id} />
     </div>

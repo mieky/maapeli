@@ -4,7 +4,8 @@ import { landmarksIn } from '../src/data/landmarks';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addPlayer, putAside, belongings, change, playing, players, removePlayer, switchTo } from '../src/engine/players';
 import sources from '../scripts/trivia-sources.json';
-import { factsOf, triviaOf } from '../src/i18n/facts';
+import more from '../src/i18n/trivia-more.json';
+import { factsOf, moreOf, triviaOf } from '../src/i18n/facts';
 import { merge, pack, unpack } from '../src/move';
 import { join, together, codeIn, fromCode, sameAs, sumOf, takeIn, toCode, untouched } from '../src/transfer';
 import { chime } from '../src/ui/sound';
@@ -819,6 +820,17 @@ describe('claims', () => {
     expect(fi.map((x) => x.length)).toEqual(en.map((x) => x.length));
     for (const all of [en.flat(), fi.flat()]) expect(new Set(all).size).toBe(all.length);
     countries.forEach((c, i) => expect((sources as Record<string, string[]>)[c.id], c.id).toHaveLength(fi[i]!.length));
+  });
+  it('have explanations in both languages, each for a claim that exists', () => {
+    for (const lang of ['en', 'fi'] as const) {
+      changeLang(lang);
+      for (const id of Object.keys(more)) {
+        expect(claimsOf(id.slice(0, 2)), id).toContain(triviaOf(id));
+        expect(moreOf(id), id).toMatch(/^\S.*\.$/);
+      }
+      expect(moreOf('FI')).toBe('');
+    }
+    expect(moreOf('IT')).toBe('Ne ovat San Marino ja Vatikaani.');
   });
   it('are not repeated before everything about the country has been asked', () => {
     const rng = mulberry32(5);
