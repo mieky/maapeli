@@ -74,8 +74,11 @@ export function Options({ sound, onSound, auto, onAuto, onLang, onCredits, onOpe
           <button className="auto" role="switch" aria-checked={auto} onClick={() => onAuto(!auto)}><OnIcon />{t.auto}<i /></button>
           <div className="pick theme"><ThemeIcon dark={dark} /><Switch label={t.look} value={dark ? 'dark' : 'light'} onPick={(to) => { changeTheme(to); setDark(to === 'dark'); }} options={[{ id: 'light', content: t.light }, { id: 'dark', content: t.dark }]} /></div>
           <div className="pick lang"><svg viewBox="0 0 24 24" aria-hidden="true">{GLOBE}</svg><Switch label={t.language} value={t.lang} onPick={onLang} options={LANGS} /></div>
+          {/* These are not settings, so they are a little apart */}
+          <div className="apart">
           {onOpenAll && <button className="open-all" onClick={() => { setOpen(false); onOpenAll(); }}><SkipIcon />{t.openAll}</button>}
           <button onClick={onCredits}><AboutIcon />{t.about}<em aria-hidden="true" /></button>
+          </div>
         </div>
       )}
     </div>

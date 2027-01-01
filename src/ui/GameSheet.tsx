@@ -41,7 +41,7 @@ export function GameSheet({ parts, next, settings: s, onChange, onStart, onClose
     </>}>
       <section>
       <div className="games" role="group" aria-label={t.chooseGame}>
-        {has('mix') && <button className="of-mix" aria-pressed={Boolean(s.mixed)} onClick={() => set({ mixed: true })}><GameIcon game="mix" />{t.allGames}</button>}
+        {has('mix') && <button className="of-mix" aria-pressed={Boolean(s.mixed)} onClick={() => set({ mixed: true })}><GameIcon game="mix" />{t.allMixed}</button>}
         {modes.filter(has).map((m) => (
           <button key={m} className={`of-${m}`} aria-pressed={!s.mixed && s.mode === m} onClick={() => set({ mode: m, mixed: false })}><GameIcon game={m} />{t.modes[m]}</button>
         ))}

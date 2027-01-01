@@ -36,7 +36,7 @@ What a button looks like tells what it does. Before adding a new look, use one o
 
 ## Choices and cards
 
-- **Settings** (sounds, going on by itself, colours, language) concern all playing. They are a list behind one button on the home page, each by its name; what is on or off has an ordinary switch, and the whole row turns it. A choice of two (light or dark, the language) shows both, the chosen one only raised: in this list full colour is for what is on. Thin lines part the rows, and the row that opens a page has a chevron.
+- **Settings** (sounds, going on by itself, colours, language) concern all playing. They are a list behind one button on the home page, each by its name; what is on or off has an ordinary switch, and the whole row turns it. A choice of two (light or dark, the language) shows both, the chosen one only raised: in this list full colour is for what is on. Thin lines part the rows, and the row that opens a page has a chevron. What is not a setting (past the beginning, about the game) is last, apart from the others by space alone.
 - **Switch** (one of a few): a sunken track, the chosen one raised. Petrol blue, or the game's own colour when choosing a game.
 - **Tiles** (which game): a picture in two colours and a name, on a surface with a hint of the game's own colour, which fills the tile when chosen. The mix has a dot in each game's colour.
 - **Chips** (any of several): outlined, filled when chosen. "Whole world" is squarer and blue, as it stands for all the others.
