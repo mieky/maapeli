@@ -11,6 +11,7 @@ import { goalOf, goalRound, nearest } from '../engine/goals';
 import { codeInLink, isOpen, loadSpecials, openedWith, saveSpecial, SPECIAL_ROUND, specialLevel, specialRound, specials, specialsInSight, withOpened, type SpecialId } from '../engine/specials';
 import { allOpen, bringIn, countRight, FAMILIAR, loadShown, newest, openAll, saveShown, taste, toNext, type Part, type Shown } from '../engine/welcome';
 import { changeLang, t } from '../i18n';
+import { keepUnfinished, takeUnfinished } from '../engine/unfinished';
 import { useBack } from './back';
 import { Credits } from './Credits';
 import { Game } from './Game';
@@ -33,16 +34,17 @@ const isSpecial = (x: Mode | SpecialId): x is SpecialId => (specials as string[]
 
 export function App() {
   const [settings, setSettings] = useState(loadSettings);
-  const [round, setRound] = useState<Round | null>(null);
-  const [free, setFree] = useState(false);  // the round is of free play, and so is the next one
+  const [left] = useState(takeUnfinished);  // in the middle of a round when the page was loaded again
+  const [round, setRound] = useState<Round | null>(left?.round ?? null);
+  const [free, setFree] = useState(left?.free ?? false);  // the round is of free play, and so is the next one
   const [progress, setProgress] = useState(loadAll);
   const [stats, setStats] = useState(loadStats);
   // Knowledge from before trophies existed counts too
   const [special, setSpecial] = useState(loadSpecials);
   const everything = useMemo((): Everything => ({ ...progress, ...special }), [progress, special]);
   const [earned, setEarned] = useState(() => award(loadEarned(), everything, stats));
-  const [won, setWon] = useState<string[]>([]);  // trophies raised during this round
-  const [opened, setOpened] = useState<(Mode | SpecialId)[]>([]);  // opened during this round: the brutal level of a game, or a special game
+  const [won, setWon] = useState<string[]>(left?.won ?? []);  // trophies raised during this round
+  const [opened, setOpened] = useState((left?.opened ?? []) as (Mode | SpecialId)[]);  // opened during this round: the brutal level of a game, or a special game
   const [page, setPage] = useState<'home' | 'progress' | 'trophies' | 'specials' | 'credits'>('home');
   // The home page grows as the player gets going. What was not there before the round is told about after it
   const [shown, setShown] = useState(() => loadShown(progress, earned, settings));
@@ -60,6 +62,8 @@ export function App() {
   const [seen, setSeen] = useState(() => loadSeen(progress.landmarks));
   const [, redraw] = useState(0);
   const [sound, setSound] = useState(soundEnabled);
+
+  useEffect(() => keepUnfinished(round && { round, free, won, opened }), [round, free, won, opened]);
 
   // Apply a downloaded app update only on the home screen, never mid-round
   const updateReady = useUpdateReady();

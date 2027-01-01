@@ -32,6 +32,7 @@ export type Outcome = 'first' | 'second' | 'missed';
 /** One question of a mixed round. */
 export interface Mixed { id: string; mode: Mode; level: Level }
 
+/** Kept over a reload by unfinished.ts: raise its FORMAT if an old one would no longer do. */
 export interface Round {
   /** On a mixed round, the game and level of each question; `mode` and `level` then follow the current one. */
   mix?: Mixed[];

@@ -1,3 +1,4 @@
+import { parseUnfinished } from '../src/engine/unfinished';
 import { recolour } from '../src/engine/colours';
 import { allOpen, bringIn, countRight, FAMILIAR, newest, openAll, parseShown, taste, TO_OPEN, toNext, type Part, type Shown } from '../src/engine/welcome';
 import { landmarksIn } from '../src/data/landmarks';
@@ -742,6 +743,23 @@ describe('answers on the map', () => {
     const r = play('easy');
     const mix = (['find', 'flags', 'find', 'find'] as const).map((mode, i) => ({ id: r.questions[i]!, mode, level: 'easy' as const }));
     expect(answered({ ...r, mix })).toEqual({ FI: 'first', NO: 'missed' });
+  });
+});
+
+describe('a round left in the middle', () => {
+  const round = startRound({ mode: 'flags', regions: ['europe'], level: 'easy', length: 5 }, {}, mulberry32(4));
+  const kept = { format: 1, at: 1000, player: 'a', round, free: true, won: ['x'], opened: [] };
+  it('goes on as it was, after any answer', () => {
+    const on = answer(round, target(round));
+    expect(parseUnfinished(JSON.parse(JSON.stringify({ ...kept, round: on })), 'a', 2000)).toEqual({ round: on, free: true, won: ['x'], opened: [] });
+  });
+  it('is not for another player, nor after hours, nor when it is over or broken', () => {
+    expect(parseUnfinished(kept, 'b', 2000)).toBeNull();
+    expect(parseUnfinished(kept, 'a', 1000 + 3 * 3600_000)).toBeNull();
+    expect(parseUnfinished({ ...kept, round: { ...round, index: 5 } }, 'a', 2000)).toBeNull();
+    expect(parseUnfinished({ ...kept, round: { ...round, options: undefined } }, 'a', 2000)).toBeNull();
+    expect(parseUnfinished({ ...kept, format: 0 }, 'a', 2000)).toBeNull();
+    for (const x of [null, 3, 'x', [], {}]) expect(parseUnfinished(x, 'a', 2000)).toBeNull();
   });
 });
 
