@@ -6,7 +6,9 @@ The main goal is that a page is clear and understood at a glance, by a child too
 
 ## Home page
 
-The map and Play, which tells what it starts. It needs no choices: the game decides what to ask, from all the games and the continents that suit the player. Everything there is to choose about a round is in the sheet behind the link below it, and nowhere else. There is never a second large button, or one would wonder how they differ. The same on every screen; a large one only gets a larger map. My progress and Trophies are quiet links below. A choice stays until it is changed. A new game gets a tile in the sheet, not a button on the home page.
+The map and Play, which tells what it starts. It needs no choices: the game decides what to ask, from all the games and the continents that suit the player. Everything there is to choose about a round is in the sheet behind the link below it, and nowhere else. There is never a second large button, or one would wonder how they differ. The same on every screen; a large one only gets a larger map. My progress, Trophies and Special games are quiet links below. A choice stays until it is changed.
+
+There are two kinds of games, and they are never mixed. The ones about whole countries make up the main path: what is known grows, new countries and continents join. Special games (shapes, island states, US states and so on) are extras on a page of their own, and never come up in a round of all games. A new game gets a tile in the sheet, not a button on the home page.
 
 The sheet has two parts: what is played (the game and the continents, changed often) and how (the level and the length, seldom changed), which is on a surface of its own. It may scroll. Use empty space and clear headings rather than squeezing everything onto one screen; its main button stays in sight at the bottom.
 

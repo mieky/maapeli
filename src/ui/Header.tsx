@@ -14,7 +14,7 @@ export function RoundHeader({ round: r, label, title, goal, onExit }: Props) {
       <button className="round-btn" onClick={onExit} aria-label={t.quit}>✕</button>
       <div className="ask">
         {/* In a mixed round, which game the question is from */}
-        <span>{r.mix && !r.taste && <i className={`from of-${r.special ?? r.mode}`} aria-hidden="true" />}{label}</span>
+        <span>{r.mix && !r.taste && <i className={`from of-${r.mode}`} aria-hidden="true" />}{label}</span>
         <h1>{title}</h1>
       </div>
       {/* How many are still needed, and then the medal itself */}

@@ -29,12 +29,11 @@ export interface Choices {
   showBrutal: boolean;
   /** Different countries found on the hard level in this game. */
   hardKnown: number;
-  onSpecials: (() => void) | undefined;
   onStart: () => void;
 }
 
 /** Everything there is to choose about a round, in one place. */
-export function GameSheet({ parts, next, settings: s, onChange, showBrutal, hardKnown, onSpecials, onStart, onClose }: Choices & { onClose: () => void }) {
+export function GameSheet({ parts, next, settings: s, onChange, showBrutal, hardKnown, onStart, onClose }: Choices & { onClose: () => void }) {
   const [asked, setAsked] = useState<'next' | 'brutal' | null>(null);
   const has = (x: Part) => parts.includes(x);
   const all = !s.auto && s.regions.length === regions.length;
@@ -52,7 +51,6 @@ export function GameSheet({ parts, next, settings: s, onChange, showBrutal, hard
           <button key={m} className={`of-${m}`} aria-pressed={!s.mixed && s.mode === m} onClick={() => set({ mode: m, mixed: false })}><GameIcon game={m} />{t.modes[m]}</button>
         ))}
         {waiting && <button className="to-come" onClick={() => setAsked('next')}><b aria-label={t.nextGame}>?</b>{TO_OPEN - waiting.left}/{TO_OPEN}</button>}
-        {onSpecials && <button className="of-specials" onClick={onSpecials}><GameIcon game="specials" />{t.specials}</button>}
       </div>
       {asked === 'next' && waiting && <p className="answer" role="status">{t.toNextGame(waiting.left, waiting.mode)}</p>}
       </section>

@@ -29,7 +29,7 @@ export function pool(s: Pick<Settings, 'mode' | 'regions' | 'level' | 'small'>):
 
 export type Outcome = 'first' | 'second' | 'missed';
 /** One question of a mixed round. */
-export interface Mixed { id: string; mode: Mode; level: Level; special?: OwnSpecial | undefined }
+export interface Mixed { id: string; mode: Mode; level: Level }
 
 export interface Round {
   /** On a mixed round, the game and level of each question; `mode` and `level` then follow the current one. */
@@ -142,8 +142,6 @@ export const begin = (r: Round, rng: Rng = Math.random): Round => prepare(r, rng
 /** Knowing what has been asked about, so that the first question too is a new one if there are any. */
 export const startWith = (r: Round, seen: string[], rng: Rng = Math.random): Round => (r.mode === 'landmarks' ? prepare({ ...r, seen }, rng) : { ...r, seen });
 
-const EXTRAS = 2;
-const isMode = (x: Mode | OwnSpecial): x is Mode => (modes as string[]).includes(x);
 type Kind = 'known' | 'unsure' | 'new';
 /**
  * What a mix is made of. The easy level is gentle: half of it is familiar, and a new country comes now and then
@@ -182,15 +180,13 @@ const LONG_MIX = 150;
  * "Mix it up": all games mixed, from the chosen continents. Each country comes once, and again in
  * another game only when there are too few of them. A small continent may give fewer questions than wanted.
  * With the smallest countries the trivia game is left out: hardly any of them has a landmark.
- * `extras`: special games the player has opened, with what to ask in each, the most useful first.
  * `again`: what went wrong a moment ago. It comes right after the first question.
  * `fresh`: new countries come only from these continents; the ones met before come from all of `where`.
  */
-export function surprise(progress: Record<Mode, Progress>, levelOf: (m: Mode) => Level, wanted: number, where: RegionId[] = regions, rng: Rng = Math.random, small = false, extras: Partial<Record<OwnSpecial, string[]>> = {}, again: Mixed[] = [], fresh: RegionId[] = where): Round {
+export function surprise(progress: Record<Mode, Progress>, levelOf: (m: Mode) => Level, wanted: number, where: RegionId[] = regions, rng: Rng = Math.random, small = false, again: Mixed[] = [], fresh: RegionId[] = where): Round {
   const games = small ? modes.filter((m) => m !== 'landmarks') : modes;
   const length = wanted === ENDLESS ? LONG_MIX : wanted;
   const plans = Object.fromEntries(games.map((m) => [m, plan({ mode: m, small, regions: where, level: levelOf(m) }, progress[m], rng)])) as Record<Mode, string[]>;
-  const more = shuffle(Object.keys(extras) as OwnSpecial[], rng);
   const used = new Set<string>();
   const mix: Mixed[] = [];
   const kindOf = (m: Mode, id: string): Kind => (statusOf(progress[m], id) === 'unseen' ? 'new' : statusOf(progress[m], id) === 'known' && !isShaky(progress[m], id) ? 'known' : 'unsure');
@@ -210,7 +206,7 @@ export function surprise(progress: Record<Mode, Progress>, levelOf: (m: Mode) =>
     return free.find((x) => near.has(x));
   };
   const add = (left: string[], game: Omit<Mixed, 'id'>) => {
-    const id = (small || game.special ? undefined : fitting(game.mode, left)) ?? left.find((x) => !used.has(x)) ?? left.find((x) => x !== mix[mix.length - 1]?.id) ?? left[0];
+    const id = (small ? undefined : fitting(game.mode, left)) ?? left.find((x) => !used.has(x)) ?? left.find((x) => x !== mix[mix.length - 1]?.id) ?? left[0];
     if (!id || mix.length === length) return;
     left.splice(left.indexOf(id), 1);
     used.add(id);
@@ -220,23 +216,19 @@ export function surprise(progress: Record<Mode, Progress>, levelOf: (m: Mode) =>
     const game = shuffle([...games], rng)[0]!;
     add(plans[game], { mode: game, level: levelOf(game) });
     for (const q of again.slice(0, Math.ceil((wanted || 15) * AGAIN))) {
-      const left = q.special ? extras[q.special] : plans[q.mode];
-      if (!left?.includes(q.id) || used.has(q.id)) continue;
+      const left = plans[q.mode];
+      if (!left.includes(q.id) || used.has(q.id)) continue;
       left.splice(left.indexOf(q.id), 1);
       used.add(q.id);
-      mix.push({ ...q, level: q.special ? q.level : levelOf(q.mode) });
+      mix.push({ ...q, level: levelOf(q.mode) });
     }
   }
   let before = -1;
   while (mix.length < length && mix.length > before) {
     before = mix.length;
     // Every game gets an equal share, in random order but never three times in a row
-    // and special games take turns, so that at most a third of the round is theirs
-    const turn = more.splice(0, EXTRAS);
-    more.push(...turn);
-    for (const game of shuffle([...games, ...turn], rng)) {
-      if (isMode(game)) add(plans[game], { mode: game, level: levelOf(game) });
-      else add(extras[game]!, { mode: 'find', level: levelOf('find') === 'brutal' ? 'hard' : levelOf('find'), special: game });
+    for (const game of shuffle([...games], rng)) {
+      add(plans[game], { mode: game, level: levelOf(game) });
     }
   }
   return { ...fromMix(mix, where, rng), small, endless: wanted === ENDLESS };
@@ -244,7 +236,7 @@ export function surprise(progress: Record<Mode, Progress>, levelOf: (m: Mode) =>
 
 export function fromMix(mix: Mixed[], where: RegionId[] = regions, rng: Rng = Math.random): Round {
   const first = mix[0] as Mixed;
-  return prepare({ ...fromQuestions({ mode: first.mode, level: first.level, regions: where }, [], rng), questions: mix.map((x) => x.id), special: first.special, mix }, rng);
+  return prepare({ ...fromQuestions({ mode: first.mode, level: first.level, regions: where }, [], rng), questions: mix.map((x) => x.id), mix }, rng);
 }
 
 const OPTIONS: Record<Level, number> = { easy: 3, hard: 6, brutal: 0 };
@@ -410,7 +402,7 @@ function finish(r: Round, outcome: Outcome, rng: Rng): Round {
 function requeue(r: Round, asked: Mixed[], outcome: Outcome): Round {
   const mix = [...asked];
   const now = mix[r.index] as Mixed;
-  const same = (a: Mixed) => (b: Mixed) => a.id === b.id && a.mode === b.mode && a.special === b.special;
+  const same = (a: Mixed) => (b: Mixed) => a.id === b.id && a.mode === b.mode;
   const at = r.index + 1 + REPEAT_AFTER;
   while (mix.length <= at) {
     const oldest = mix.find((x, i) => i < r.index && !mix.slice(i + 1).some(same(x)));
@@ -445,7 +437,7 @@ export function target(r: Round): string {
 export function answered(r: Round): Record<string, Outcome> {
   if (r.mode !== 'find' || r.level !== 'easy') return {};
   if (!r.mix) return Object.fromEntries(latest(r));
-  return Object.fromEntries(r.outcomes.flatMap((o, i) => (r.mix?.[i]?.mode === 'find' && !r.mix[i].special ? [[r.questions[i]!, o]] : [])));
+  return Object.fromEntries(r.outcomes.flatMap((o, i) => (r.mix?.[i]?.mode === 'find' ? [[r.questions[i]!, o]] : [])));
 }
 
 /** Map to show: one region, or the whole world on the hard level when several are selected. The smallest countries would not be seen on that. */
@@ -477,7 +469,7 @@ export function next(r: Round, rng: Rng = Math.random): Round {
   const q = r.mix?.[r.index + 1];
   const won = cleared(r);
   const lap = won === 'all' ? { lap: r.outcomes.length, cleared: [] } : won ? { cleared: [...(r.cleared ?? []), won] } : {};
-  return prepare({ ...r, ...lap, ...(q ? { mode: q.mode, level: q.level } : {}), ...(r.mix ? { special: q?.special } : {}), index: r.index + 1, phase: 'ask', hint: [], wrong: [], shown: [...(r.shown ?? []), ...r.options], options: [], landmark: '', reverse: false }, rng);
+  return prepare({ ...r, ...lap, ...(q ? { mode: q.mode, level: q.level } : {}), index: r.index + 1, phase: 'ask', hint: [], wrong: [], shown: [...(r.shown ?? []), ...r.options], options: [], landmark: '', reverse: false }, rng);
 }
 
 export const isFinished = (r: Round) => r.index >= r.questions.length;

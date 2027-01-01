@@ -8,7 +8,7 @@ import { loadSeen, nowSeen, saveSeen } from '../engine/seen';
 import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, trophies, valueOf, type Everything, type Stats, type Trophy } from '../engine/trophies';
 import { occasionOf } from '../engine/fanfare';
 import { goalOf, goalRound, nearest } from '../engine/goals';
-import { codeInLink, extrasFor, isOpen, loadSpecials, openedWith, saveSpecial, specialRound, specials, specialsInSight, withOpened, type SpecialId } from '../engine/specials';
+import { codeInLink, isOpen, loadSpecials, openedWith, saveSpecial, specialRound, specials, specialsInSight, withOpened, type SpecialId } from '../engine/specials';
 import { allOpen, bringIn, countRight, FAMILIAR, loadShown, openAll, saveShown, taste, toNext, type Part, type Shown } from '../engine/welcome';
 import { shuffle } from '../engine/shuffle';
 import { changeLang, t } from '../i18n';
@@ -221,10 +221,10 @@ export function App() {
     if (openGames.length === 0) { begin(taste()); return; }
     const missed = before?.questions.flatMap((id, i) => (before.outcomes[i] === 'first' ? [] : [before.mix?.[i] ?? { id, mode: before.mode, level: before.level }])) ?? [];
     if (mixed) {
-      begin(surprise(progress, levelOf, settings.length, auto ? regions : where, Math.random, false, extrasFor(earned, special, settings.level, where), missed, where));
+      begin(surprise(progress, levelOf, settings.length, auto ? regions : where, Math.random, false, missed, where));
       return;
     }
-    const again = missed.filter((x) => x.mode === settings.mode && !x.special).slice(0, Math.ceil((settings.length || 15) * AGAIN)).map((x) => x.id);
+    const again = missed.filter((x) => x.mode === settings.mode).slice(0, Math.ceil((settings.length || 15) * AGAIN)).map((x) => x.id);
     // At first, countries that most know: a beginning should feel like one can do this
     const familiar = !allOpen(shown) && settings.level === 'easy' ? [...FAMILIAR].filter((id) => !progress[settings.mode][id]) : [];
     const first = new Set([...again, ...familiar]);
@@ -275,6 +275,7 @@ export function App() {
         medals={medalCount(earned)}
         onCredits={() => openPage('credits')}
         onTrophies={() => openPage('trophies')}
+        specialsOpen={specials.filter((x) => isOpen(x, earned)).length}
         onSpecials={specialsNear ? () => openPage('specials') : undefined}
         onLang={() => { changeLang(t.otherLang.id); redraw((n) => n + 1); }}
         sound={sound}

@@ -2,11 +2,13 @@ import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 're
 import { regions, type RegionId } from '../data';
 import { askable, modes } from '../data/modes';
 import { statusOf, type Progress } from '../engine/progress';
+import { specials } from '../engine/specials';
 import { MEDALS } from '../engine/trophies';
 import type { Part } from '../engine/welcome';
 import { t } from '../i18n';
 import { GameSheet, toggleRegion, type Choices } from './GameSheet';
 import { worldPicture } from './geo';
+import { GameIcon } from './ModeSwitch';
 import { Who } from './Players';
 import { Sign } from './Sign';
 import { changeTheme, onDeviceTheme, theme } from './theme';
@@ -78,6 +80,9 @@ interface Props extends Choices {
   onProgress: () => void;
   medals: number;
   onTrophies: () => void;
+  specialsOpen: number;
+  /** Left out before there is anything to tell. */
+  onSpecials: (() => void) | undefined;
   onCredits: () => void;
   sound: boolean;
   onSound: () => void;
@@ -85,7 +90,7 @@ interface Props extends Choices {
 }
 
 /** The map, and one button to play, which tells what comes. Everything there is to choose is behind the link below it. */
-export function Home({ news, onOpenAll, progress, known, onProgress, medals, onTrophies, onCredits, sound, onSound, onLang, ...choices }: Props) {
+export function Home({ news, onOpenAll, progress, known, onProgress, medals, onTrophies, specialsOpen, onSpecials, onCredits, sound, onSound, onLang, ...choices }: Props) {
   const { parts, settings: s, onChange, onStart } = choices;
   const has = (x: Part) => parts.includes(x);
   const arriving = (...at: Part[]) => (news.some((x) => at.includes(x)) ? ' arriving' : '');
@@ -157,9 +162,10 @@ export function Home({ news, onOpenAll, progress, known, onProgress, medals, onT
       </div>
 
       {/* Quiet: seldom needed in order to play */}
-      {(has('progress') || has('trophies')) && <nav className="mine">
+      {(has('progress') || has('trophies') || onSpecials) && <nav className="mine">
         {has('progress') && <button className={arriving('progress')} onClick={onProgress}><Sign of="known" /><strong>{t.myProgress}</strong><span>{t.countriesOf(known, askable(s.mode).length)}</span></button>}
         {has('trophies') && <button className={arriving('trophies')} onClick={onTrophies}><Sign of="medals" /><strong>{t.trophies}</strong><span>{t.medals(medals, MEDALS)}</span></button>}
+        {onSpecials && <button onClick={onSpecials}><GameIcon game="specials" /><strong>{t.specials}</strong><span>{t.openOf(specialsOpen, specials.length)}</span></button>}
       </nav>}
       {changing && <GameSheet {...choices} onClose={() => setChanging(false)} />}
     </main>

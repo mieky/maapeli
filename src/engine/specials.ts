@@ -1,6 +1,5 @@
-import { country, regions, type RegionId } from '../data';
-import { language } from '../data/hello';
-import { askedIn, ownSpecials, type OwnSpecial } from '../data/specials';
+import { regions } from '../data';
+import { askedIn, type OwnSpecial } from '../data/specials';
 import type { Mode } from '../data/modes';
 import { parseProgress, statusOf, type AllProgress, type Progress } from './progress';
 import { begin, ENDLESS, fromQuestions, type Level, type Round } from './round';
@@ -75,12 +74,6 @@ export function specialPlan(s: OwnSpecial, p: Progress, level: Level, rng: Rng =
 export const specialRound = (s: OwnSpecial, p: Progress, level: Level, wanted: number, rng: Rng = Math.random): Round =>
   specialFrom(s, shuffle(specialPlan(s, p, level, rng).slice(0, wanted === ENDLESS ? 15 : wanted), rng), level, rng);
 
-/** On these continents: a language where it is spoken, the states in North America. */
-const isIn = (s: OwnSpecial, id: string, where: RegionId[]): boolean =>
-  (s === 'states' ? where.includes('north-america') : (s === 'hello' ? language(id).countries : [id]).some((x) => where.includes(country(x).region)));
-/** What the special games that are open bring to a mixed round. */
-export const extrasFor = (earned: Earned, all: SpecialProgress, level: Level, where: RegionId[], rng: Rng = Math.random): Partial<Record<OwnSpecial, string[]>> =>
-  Object.fromEntries(ownSpecials.filter((s) => isOpen(s, earned)).map((s) => [s, specialPlan(s, all[s], level, rng).filter((id) => isIn(s, id, where))]));
 /** These have no brutal level of their own, so it is played as hard. */
 export function specialFrom(s: OwnSpecial, ids: string[], level: Level, rng: Rng = Math.random): Round {
   const r = fromQuestions({ mode: 'find', level: level === 'brutal' ? 'hard' : level, regions: s === 'states' ? ['north-america'] : regions }, ids, rng);
