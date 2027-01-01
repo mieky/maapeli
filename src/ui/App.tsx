@@ -8,7 +8,7 @@ import { loadSeen, nowSeen, saveSeen } from '../engine/seen';
 import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, trophies, valueOf, type Everything, type Stats, type Trophy } from '../engine/trophies';
 import { occasionOf } from '../engine/fanfare';
 import { goalOf, goalRound, nearest } from '../engine/goals';
-import { codeInLink, isOpen, loadSpecials, openedWith, saveSpecial, specialFrom, specialRound, specials, withOpened, type SpecialId } from '../engine/specials';
+import { codeInLink, extrasFor, isOpen, loadSpecials, openedWith, saveSpecial, specialFrom, specialRound, specials, withOpened, type SpecialId } from '../engine/specials';
 import { allOpen, bringIn, countRight, FAMILIAR, loadShown, openAll, saveShown, taste, toNext, type Part, type Shown } from '../engine/welcome';
 import { shuffle } from '../engine/shuffle';
 import { changeLang, t } from '../i18n';
@@ -197,8 +197,8 @@ export function App() {
   };
   /** Some of the countries of the round just played, in the same game. */
   const replay = (r: Round, ids: string[]) => {
-    if (r.special) begin(specialFrom(r.special, shuffle(ids), settings.level));
-    else if (r.mix) begin({ ...fromMix(shuffle(r.mix.filter((q, i, all) => ids.includes(q.id) && all.findIndex((x) => x.id === q.id && x.mode === q.mode) === i)), r.regions), small: r.small ?? false });
+    if (r.special && !r.mix) begin(specialFrom(r.special, shuffle(ids), settings.level));
+    else if (r.mix) begin({ ...fromMix(shuffle(r.mix.filter((q, i, all) => ids.includes(q.id) && all.findIndex((x) => x.id === q.id && x.mode === q.mode && x.special === q.special) === i)), r.regions), small: r.small ?? false });
     else practise(r.mode, ids);
   };
   // Brutal only in the games where it is open
@@ -223,7 +223,7 @@ export function App() {
     begin(startRound(settings, progress[settings.mode], Math.random, familiar));
   };
   const surpriseMe = () => {
-    begin(surprise(progress, levelOf, settings.length, settings.regions));
+    begin(surprise(progress, levelOf, settings.length, settings.regions, Math.random, false, extrasFor(earned, special, settings.level, settings.regions)));
   };
   const playSpecial = (x: SpecialId) => {
     if (x !== 'small') begin(specialRound(x, special[x], settings.level, settings.length));

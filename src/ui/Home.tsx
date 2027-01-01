@@ -9,7 +9,7 @@ import { ENDLESS, type Level, type Settings } from '../engine/round';
 import { TO_OPEN, type Part } from '../engine/welcome';
 import { MEDALS } from '../engine/trophies';
 import { layout } from './geo';
-import { ModeSwitch } from './ModeSwitch';
+import { ICONS, ModeSwitch } from './ModeSwitch';
 import { Sheet } from './Sheet';
 import { Switch } from './Switch';
 import { changeTheme, onDeviceTheme, theme } from './theme';
@@ -208,7 +208,7 @@ export function Home({ parts, news, next, onOpenAll, settings: s, onChange, avai
   const start = (
     <div className="start">
       <button className="primary" onClick={onStart}>{t.play}<small>{s.length === ENDLESS ? t.endlessCount : t.count(n)}</small></button>
-      {has('mix') && <button className={`secondary${arriving('mix')}`} onClick={onSurprise}>{t.surprise}<small>{s.length === ENDLESS ? t.endlessCount : t.count(s.length)}</small></button>}
+      {has('mix') && <button className={`secondary${arriving('mix')}`} onClick={onSurprise}>{t.surprise}<span className="all-games" aria-hidden="true">{modes.map((m) => <svg key={m} className={`of-${m}`} viewBox="0 0 24 24">{ICONS[m]}</svg>)}</span></button>}
       {bubble('mix')}
     </div>
   );

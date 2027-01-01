@@ -24,7 +24,7 @@ import { mulberry32 } from '../src/engine/shuffle';
 import { nowSeen, parseSeen } from '../src/engine/seen';
 import { verdict, type Verdict } from '../src/engine/verdict';
 import { award, finishRound, medalCount, MEDALS, nextMedal, raised, trophies, type Stats } from '../src/engine/trophies';
-import { askedIn, codeInLink, isOpen, knownIn, openedWith, specialRound, specials, towards, withOpened } from '../src/engine/specials';
+import { askedIn, codeInLink, extrasFor, isOpen, knownIn, openedWith, specialRound, specials, towards, withOpened } from '../src/engine/specials';
 import { states } from '../src/data/states';
 import { withShape } from '../src/data/shapes';
 import { language, languages } from '../src/data/hello';
@@ -375,6 +375,37 @@ describe('brutal', () => {
 });
 
 describe('surprise round', () => {
+  it('special games join the mix as they open, each answered in its own way', () => {
+    const own = { states: {}, neighbours: {}, shapes: {}, bigger: {}, hello: {} };
+    const none = { find: {}, flags: {}, capitals: {}, landmarks: {} };
+    expect(extrasFor({}, own, 'easy', regions)).toEqual({});
+    const earned = withOpened({}, [...specials]);
+    // On the chosen continents only
+    expect(Object.keys(extrasFor(earned, own, 'hard', ['africa'])).sort()).toEqual(['bigger', 'hello', 'neighbours', 'shapes', 'states']);
+    expect(extrasFor(earned, own, 'hard', ['africa']).states).toEqual([]);
+    expect(extrasFor(earned, own, 'hard', ['africa']).shapes!.every((id) => countries.find((c) => c.id === id)!.region === 'africa')).toBe(true);
+    const met = new Set<string>();
+    for (const level of ['easy', 'hard', 'brutal'] as const) for (const length of [5, 15, ENDLESS]) for (let seed = 1; seed <= 8; seed++) {
+      const rng = mulberry32(seed);
+      let r = surprise(none, () => level, length, regions, rng, false, extrasFor(earned, own, level, regions, rng));
+      if (length !== ENDLESS) expect(r.questions).toHaveLength(length);
+      for (let i = 0; i < 40 && !isFinished(r); i++) {
+        const q = r.mix![r.index]!;
+        expect([r.special, r.mode, target(r)]).toEqual([q.special, q.mode, q.id]);
+        if (q.special) { met.add(q.special); expect(r.level).not.toBe('brutal'); }
+        if (r.special && r.special !== 'states') expect(r.options.length).toBeGreaterThan(1);
+        const right = r.order ? inOrder(r).join(' ') : r.special === 'neighbours' || r.special === 'hello' ? r.neighbour! : target(r);
+        r = answer(r, right, rng);
+        expect(r.outcomes[r.index]).toBe('first');
+        r = next(r, rng);
+      }
+      if (r.endless) r = stop(r);
+      // As a whole it is a round like any other
+      expect(r.special).toBeUndefined();
+      if (length === 15) expect(r.mix!.filter((q) => q.special).length).toBeLessThanOrEqual(6);
+    }
+    expect([...met].sort()).toEqual(['bigger', 'hello', 'neighbours', 'shapes', 'states']);
+  });
   it('mixes every game evenly, never repeats a country and records each answer in its own game', () => {
     for (let seed = 1; seed <= 20; seed++) {
       const rng = mulberry32(seed);
