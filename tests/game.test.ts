@@ -243,6 +243,7 @@ describe('flags and capitals', () => {
   });
   it('old settings without a mode open the map game', () => {
     expect(parseSettings({ regions: ['asia'], level: 'hard', length: 5 }).mode).toBe('find');
+    expect([true, false, 'x', undefined].map((auto) => parseSettings({ auto }).auto)).toEqual([undefined, false, undefined, undefined]);
     expect(parseSettings({ mode: 'flags', mixed: true })).toMatchObject({ mode: 'flags', mixed: true });
     expect(parseSettings({ mode: 'flags' }).mixed).toBeUndefined();
     expect(modes).toHaveLength(4);

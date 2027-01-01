@@ -9,6 +9,7 @@ import { cleared, target, type Round } from '../engine/round';
 import { Around, ClaimCard, NeighbourCard, ShapeCard, Silhouette, CountryCard, Flag, flagUrl, LandmarkCard, Photo } from './Country';
 import { Bubble, HelloCard, helloHint } from './Hello';
 import { Sizes } from './Sizes';
+import { GameIcon } from './ModeSwitch';
 import { AllRight, NextButton, RoundHeader, type Aim } from './Header';
 
 /** Brutal level: no options, the answer is typed. */
@@ -37,10 +38,10 @@ function TypedAnswer({ round: r, onPick }: { round: Round; onPick: (id: string) 
 const ONE_LINE = 11;
 const TWO_LINES = 24;
 
-interface Props { round: Round; goal?: Aim | undefined; onPick: (id: string) => void; onNext: () => void; onExit: () => void }
+interface Props { round: Round; /** Whether the next question comes by itself. */ auto: boolean; goal?: Aim | undefined; onPick: (id: string) => void; onNext: () => void; onExit: () => void }
 
 /** Multiple choice for flags and capitals. `reverse` asks from the flag's or capital's name side. */
-export function Quiz({ round: r, goal, onPick, onNext, onExit }: Props) {
+export function Quiz({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
   const asked = target(r);
   // The answer often shows the flag: fetched already while the question is being thought about
   const answerFlag = r.mode !== 'flags' && !isLanguage(asked) ? asked : null;
@@ -83,7 +84,7 @@ export function Quiz({ round: r, goal, onPick, onNext, onExit }: Props) {
           {hello ? (outcome ? <HelloCard id={asked} at={right} /> : <Bubble key={asked} id={asked} say={r.level === 'easy'} />)
             : shape ? (outcome ? <ShapeCard id={asked} /> : <Silhouette key={asked} id={asked} />)
             : doors ? (outcome ? <NeighbourCard id={asked} /> : r.level === 'easy' ? <Around key={asked} id={asked} /> : <Flag id={asked} />)
-            : claim ? (outcome ? <ClaimCard id={asked} claim={r.landmark} /> : <p className="claim" key={r.landmark}>{triviaOf(r.landmark)}</p>)
+            : claim ? (outcome ? <ClaimCard id={asked} claim={r.landmark} /> : <p className="claim of-landmarks" key={r.landmark}><GameIcon game="landmarks" />{triviaOf(r.landmark)}</p>)
             : places ? (outcome ? <LandmarkCard id={r.landmark} /> : <Photo key={r.landmark} id={r.landmark} />)
             : outcome ? <CountryCard id={asked} /> : r.reverse ? <span className="unknown" aria-hidden="true">?</span> : <Flag id={asked} />}
         </div>
@@ -107,7 +108,7 @@ export function Quiz({ round: r, goal, onPick, onNext, onExit }: Props) {
         {outcome === 'first' && !won && <p><strong>{t.correct}</strong></p>}
         {outcome === 'second' && <p><strong>{t.correctSecond}</strong></p>}
         {outcome === 'missed' && <p><strong>{wrongText}</strong> {r.order ? t.seeNumbers : t.rightAnswer(pickFlag ? countryName(asked) : text(right))}</p>}
-        {won ? <AllRight round={r} onNext={onNext} onExit={onExit} /> : outcome && <NextButton round={r} onNext={onNext} />}
+        {won ? <AllRight round={r} onNext={onNext} onExit={onExit} /> : outcome && <NextButton round={r} auto={auto} onNext={onNext} />}
       </footer>
     </main>
   );

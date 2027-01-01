@@ -36,10 +36,12 @@ What a button looks like tells what it does. Before adding a new look, use one o
 
 ## Choices and cards
 
+- **Settings** (sounds, going on by itself, colours, language) concern all playing. They are a list behind one button on the home page, each by its name with how it is now.
 - **Switch** (one of a few): a sunken track, the chosen one raised. Petrol blue, or the game's own colour when choosing a game.
 - **Tiles** (which game): a picture in two colours and a name, on a surface with a hint of the game's own colour, which fills the tile when chosen. The mix has a dot in each game's colour.
 - **Chips** (any of several): outlined, filled when chosen. "Whole world" is squarer and blue, as it stands for all the others.
 - **Card** (opens a page or a sheet): paper without an outline, left-aligned, with a chevron or a word on the right.
+- **Questions** are text or a picture straight on the sea, never on paper: paper is for what can be pressed.
 - **Answers** look like cards, and turn green or red. Green and red mean right and wrong, nothing else, so no game has them as its colour.
 - Colour is never the only sign: right has ✓ and wrong has ✕, and in the progress bar a miss is a thin line. Red and green look alike to many.
 

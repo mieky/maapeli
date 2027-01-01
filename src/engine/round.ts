@@ -15,7 +15,7 @@ import { sample, shuffle, type Rng } from './shuffle';
 export type Level = 'easy' | 'hard' | 'brutal';
 export const LEVELS: Level[] = ['easy', 'hard', 'brutal'];
 /** The choices of free play. Only the level is for the main path too, which chooses the rest itself. */
-export interface Settings { mode: Mode; regions: RegionId[]; level: Level; length: number; small?: boolean; /** All games in one round; `mode` is then the one chosen before. */ mixed?: boolean }  // small: only the smallest countries, in the special game
+export interface Settings { mode: Mode; regions: RegionId[]; level: Level; length: number; small?: boolean; /** All games in one round; `mode` is then the one chosen before. */ mixed?: boolean; /** False when the next question waits for a tap. Concerns all playing, like the level. */ auto?: boolean }  // small: only the smallest countries, in the special game
 
 export const HINT_SIZE = 4;
 /** Round length meaning "until the player stops". */

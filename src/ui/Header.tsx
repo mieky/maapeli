@@ -35,7 +35,7 @@ export function RoundHeader({ round: r, label, title, goal, onExit }: Props) {
 const PICTURE_WAIT = 10_000;
 /** For one letter, at the pace of a child. */
 const READING = 75;
-export function NextButton({ round: r, onNext }: { round: Round; onNext: () => void }) {
+export function NextButton({ round: r, auto, onNext }: { round: Round; auto: boolean; onNext: () => void }) {
   const button = useRef<HTMLButtonElement>(null);
   const [stopped, setStopped] = useState(false);
   // An explanation takes the longer to read the longer it is
@@ -64,7 +64,7 @@ export function NextButton({ round: r, onNext }: { round: Round; onNext: () => v
   return (
     <button className="primary next" ref={button} onClick={onNext} autoFocus>
       {/* The bar is the clock: no separate timer that could disagree with what is seen */}
-      {delay !== null && !stopped && loaded && <i style={{ animationDuration: `${delay}ms` }} onAnimationEnd={onNext} />}
+      {auto && delay !== null && !stopped && loaded && <i style={{ animationDuration: `${delay}ms` }} onAnimationEnd={onNext} />}
       <span>{r.endless || (r.insist && r.outcomes[r.index] === 'missed') || r.index + 1 < r.questions.length ? t.next : t.results}</span>
     </button>
   );

@@ -9,6 +9,8 @@ import { AllRight, NextButton, RoundHeader, type Aim } from './Header';
 import { MapView, type Mark } from './MapView';
 
 interface Props {
+  /** Whether the next question comes by itself. */
+  auto: boolean;
   round: Round;
   goal?: Aim | undefined;
   onPick: (id: string) => void;
@@ -18,7 +20,7 @@ interface Props {
 
 let latest: number[] | undefined;  // the colours of the last map
 
-export function Game({ round: r, goal, onPick, onNext, onExit }: Props) {
+export function Game({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
   const asked = target(r);
   const [greenlandAt, setGreenlandAt] = useState(-1);  // question where Greenland was tapped
   const [colours] = useState(() => recolour(latest));  // the same for as long as this map is played on
@@ -68,7 +70,7 @@ export function Game({ round: r, goal, onPick, onNext, onExit }: Props) {
         {outcome === 'first' && !won && <p><strong>{t.correct}</strong></p>}
         {outcome === 'second' && <p><strong>{t.correctSecond}</strong></p>}
         {outcome === 'missed' && <p><strong>{named ? t.thatIs(wrongName) : t.wrong}</strong> {t.shownInGreen(countryName(asked))}</p>}
-        {won ? <AllRight round={r} onNext={onNext} onExit={onExit} /> : outcome && <NextButton round={r} onNext={onNext} />}
+        {won ? <AllRight round={r} onNext={onNext} onExit={onExit} /> : outcome && <NextButton round={r} auto={auto} onNext={onNext} />}
       </footer>
     </main>
   );

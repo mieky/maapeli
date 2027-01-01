@@ -306,5 +306,5 @@ export function App() {
     );
   }
   const Play = round.mode === 'find' && (!round.special || round.special === 'states') ? Game : Quiz;
-  return <Play round={round} goal={goalText(round)} onPick={pick} onNext={advance} onExit={exit} />;
+  return <Play auto={settings.auto !== false} round={round} goal={goalText(round)} onPick={pick} onNext={advance} onExit={exit} />;
 }

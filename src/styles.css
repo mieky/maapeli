@@ -94,9 +94,6 @@ h1, h2, .primary { font-family: var(--display); }
 .tools { display: flex; gap: 10px; }
 .lang { font-size: 1rem; font-weight: 700; }
 /* Leads to another page, unlike the switches beside it */
-.about-btn { position: relative; margin-left: 9px; }
-.about-btn::before { content: ""; position: absolute; left: -6px; top: 12px; bottom: 12px; border-left: 2px solid var(--line); }
-.about-btn i { width: 26px; height: 26px; border: 2px solid currentColor; border-radius: 50%; display: grid; place-items: center; font: 800 1rem/1 var(--display); }
 .home h1 { font-size: clamp(2.2rem, 8vw, 3.4rem); font-weight: 800; line-height: 1; letter-spacing: -.02em; }
 .home h2 { font-size: 1.05rem; margin: 0 0 8px; }
 
@@ -470,9 +467,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* The seldom-used buttons on a phone open right below their icon */
 .menu { position: relative; }
 .menu-box { position: absolute; z-index: 5; top: calc(100% + 12px); right: 8px; padding: 6px 8px; border-radius: 18px; background: var(--paper); box-shadow: 0 2px 4px rgba(8, 22, 34, .18), 0 12px 28px -6px rgba(8, 22, 34, .45); transform-origin: calc(100% - 16px) 0; animation: unfold .16s ease-out; }
-.menu-box { display: flex; gap: 6px; }
 #root .tools .options[aria-expanded=true] { background: var(--paper); color: var(--ink); }
-#root .menu-box .round-btn:active { background: var(--sea); }
 .home > header:has(.menu-box) { position: relative; z-index: 3; }
 @keyframes unfold { from { opacity: 0; transform: scale(.85); } }
 @media (prefers-reduced-motion: reduce) { .menu-box { animation: none; } }
@@ -492,8 +487,13 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* The version beside the game's name */
 .home h1 small { margin-left: .15em; color: var(--muted); font-family: var(--body, system-ui, sans-serif); font-size: .75rem; font-weight: 500; letter-spacing: 0; opacity: .75; white-space: nowrap; }
 
-/* Trivia: a claim in place of the photo */
-.claim { max-width: 24em; margin: 0; padding: 18px 22px; border-radius: 18px; background: var(--paper); box-shadow: var(--drop); font-family: var(--display); font-size: clamp(1.25rem, 5.4vw, 1.8rem); font-weight: 700; line-height: 1.3; text-align: center; text-wrap: balance; }
+/* Trivia: a claim in place of the photo. Paper is for what can be pressed, so a question is only large text */
+.claim { display: grid; justify-items: center; gap: 12px; max-width: 20em; margin: 0; font-family: var(--display); font-size: clamp(1.35rem, 6.2vw, 2.1rem); font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance; }
+.claim svg { width: 40px; height: 40px; fill: var(--own); }
+.claim .accent { fill: #ffc02e; }
+:root[data-theme=dark] .claim svg { fill: var(--pale); }
+:root[data-theme=dark] .claim .accent { fill: var(--sea); }
+@media (max-height: 560px) { .claim svg { display: none; } }
 
 /* A medal within reach, on the result page; and on its way in the header of a round */
 .near { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; width: 100%; max-width: 420px; margin: 4px auto 0; padding: 10px; border-radius: 18px; background: var(--paper); text-align: left; }
@@ -761,8 +761,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .sizes .folk { transition: none; } }
 
 /* The next game, still to open */
-#root .tools .round-btn.open-all { padding: 6px; background: #ffc93c content-box; color: #17304a; }
-#root .tools .open-all svg { width: 21px; height: 21px; }
 .news svg { justify-self: center; width: 52px; height: 52px; padding: 11px; border-radius: 16px; background: var(--game, #6a3fc8); fill: #fff; animation: arrive .5s .15s cubic-bezier(.2, 1.3, .4, 1) both; }
 .news:has(svg) em { color: inherit; font-size: 1.1rem; font-weight: 700; }
 @media (max-width: 560px) and (max-height: 600px) { .result:has(:is(.won, .gains) li) .news svg { display: none; } }
@@ -995,7 +993,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .games .all-games { grid-template-columns: repeat(4, auto); align-items: center; gap: 6px; height: 34px; }
 .games .all-games i { width: 12px; height: 12px; }
 /* Nothing to press: what is still to come, and when */
-.games .to-come { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin: 0; padding: 9px 14px; border: 2px dashed var(--border-strong); border-radius: 14px; color: var(--muted); font-size: .92rem; line-height: 1.3; }
+.games .to-come { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin: 0; padding: 9px 14px; border: 2px dashed color-mix(in srgb, var(--muted) 75%, transparent); border-radius: 14px; font-size: .92rem; line-height: 1.3; }
 .to-come svg { flex: none; width: 22px; height: 22px; fill: currentColor; }
 .choosing .chips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
 #root .choosing .chips button { grid-column: span 3; justify-content: center; margin: 0; min-height: 48px; padding: 3px 6px; line-height: 1.1; }
@@ -1101,7 +1099,7 @@ button > .symbol { fill: currentColor; }
 
 /* A sheet can be pulled down by its title row */
 .sheet-head { touch-action: none; }
-@media (pointer: coarse) { .sheet-head::before { content: ""; position: absolute; top: 6px; left: calc(50% - 18px); width: 36px; height: 5px; border-radius: 3px; background: var(--border-strong); opacity: .6; } }
+@media (pointer: coarse) { .sheet-head::before { content: ""; position: absolute; top: 6px; left: calc(50% - 18px); width: 36px; height: 5px; border-radius: 3px; background: var(--muted); opacity: .6; } }
 
 /* The tiles of the games: a hint of the game's own colour on the surface, and a second one in the picture */
 .games button { --tile: color-mix(in srgb, var(--own) 9%, #fff); }
@@ -1111,7 +1109,8 @@ button > .symbol { fill: currentColor; }
 .games .accent { fill: #ffc02e; }
 :root[data-theme=dark] .games .accent, .games [aria-pressed=true] .accent { fill: var(--own); }
 .games svg { width: 42px; height: 42px; }
-.games .to-come svg { width: 20px; height: 20px; fill: currentColor; }
+.games .to-come svg { width: 22px; height: 22px; fill: #c77700; }
+:root[data-theme=dark] .games .to-come svg { fill: #ffc02e; }
 #root .games button { background-color: var(--tile); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--own) 28%, transparent), var(--raised); }
 #root .games button[aria-pressed=true] { background-color: var(--own); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .22), var(--raised); }
 .games .all-games i { width: 14px; height: 14px; }
@@ -1208,3 +1207,12 @@ button > .symbol { fill: currentColor; }
 .in-games span { color: var(--muted); }
 .in-games .is-known span { color: var(--ok-text); font-weight: 600; }
 @media (min-width: 561px) { .sheet.country { width: 480px; margin: auto; border-radius: 24px; } }
+
+/* The settings: each by its name, with how it is now */
+.menu-box { display: grid; width: min(310px, 100vw - 40px); padding: 6px 16px; }
+#root .menu-box button { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 12px; min-height: 50px; padding: 0; border: 0; background: none; color: var(--ink); font-size: 1rem; font-weight: 600; text-align: left; }
+.menu-box button + button { box-shadow: 0 -1px var(--line); }
+#root .menu-box svg { width: 24px; height: 24px; color: var(--detail); }
+.menu-box b { color: var(--detail); font-weight: 800; text-align: center; }
+.menu-box span { color: var(--muted); font-weight: 500; }
+.menu-box [aria-pressed=true] span { color: var(--detail); font-weight: 700; }
