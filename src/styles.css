@@ -499,7 +499,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 :is(.to-next, .special) progress::-webkit-progress-bar { background: var(--line); }
 :is(.to-next, .special) progress::-webkit-progress-value { background: var(--known); }
 :is(.to-next, .special) progress::-moz-progress-bar { background: var(--known); }
-:root[data-theme=dark] .sheet.trophy { --ground: #16303f; }
 @media (min-width: 561px) { .sheet.trophy { width: 440px; margin: auto; border-radius: 24px; } }
 @media (max-height: 760px) { .trophy .coin { width: 120px; height: 120px; } .trophy .sheet-body { gap: 10px; } .goals li { padding: 6px 0; } .trophy:has(.goals li:nth-child(5)) .coin { width: 96px; height: 96px; } .goals:has(li:nth-child(5)) li { padding: 3px 0; } }
 @media (hover: hover) and (pointer: fine) { :is(.trophies, .won) li > button:hover { background-color: color-mix(in srgb, var(--ink) 7%, transparent); } }
@@ -1179,3 +1178,7 @@ button > .symbol { fill: currentColor; }
   .front .tools { margin-top: -2px; }
 }
 @media (max-height: 480px) { .game.progress header { padding-right: calc(72px + env(safe-area-inset-right)); } .progress header .ask { padding-right: 0; white-space: nowrap; } .progress .tabs { margin-right: calc(-58px - env(safe-area-inset-right)); } #root .progress header .ask h1 { font-size: 1.3rem; } }
+
+/* In the dark a sheet stands out from the page by being lighter, with a fine edge; its cards are lighter still */
+:root[data-theme=dark] .sheet { --sea: #18364a; --ground: #18364a; --paper: #264e67; --line: #46708a; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 -8px 40px rgba(0, 0, 0, .5); }
+:root[data-theme=dark] .sheet::backdrop { background: rgba(3, 10, 16, .7); }
