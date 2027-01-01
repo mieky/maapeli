@@ -12,24 +12,24 @@ const FAST = 0.4;
 function pullable(d: HTMLDialogElement): () => void {
   let from: { x: number; y: number; at: number } | null = null;
   let down = 0;
+  let moved = false;
   const start = (e: TouchEvent) => {
     const at = e.touches[0]!;
     from = e.touches.length === 1 && (e.target as Element).closest('.sheet-head') ? { x: at.clientX, y: at.clientY, at: e.timeStamp } : null;
     down = 0;
+    moved = false;
   };
   const move = (e: TouchEvent) => {
     if (!from) return;
     const { clientX: x, clientY: y } = e.touches[0]!;
-    if (down === 0) {
-      if (Math.hypot(x - from.x, y - from.y) < 4) return;
-      if (y - from.y <= Math.abs(x - from.x) || !e.cancelable) { from = null; return; }
-    }
+    if (!moved && Math.hypot(x - from.x, y - from.y) < 4) return;
+    moved = true;
     e.preventDefault();  // or the page would scroll too
-    down = Math.max(1, y - from.y);
+    down = Math.max(0, y - from.y);  // upwards it stays where it is
     d.style.transform = `translateY(${down}px)`;
   };
   const end = (e: TouchEvent) => {
-    if (!from || down === 0) return;
+    if (!from || !moved) return;
     e.preventDefault();  // no tap on what was under the finger
     const away = e.type === 'touchend' && (down > FAR || down / (e.timeStamp - from.at) > FAST);
     const now = d.style.transform;
@@ -51,6 +51,7 @@ function pullable(d: HTMLDialogElement): () => void {
 /** A panel from the bottom edge, with its title and a cross in the same place in all of them. Esc, a tap outside and a pull down by the title row close it too. */
 export function Sheet({ label, className = '', onClose, action, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
+  const outside = useRef(false);  // the press began outside: a drag that only ends there is no tap
   useLayoutEffect(() => {
     const d = ref.current!;
     if (!d.open) d.showModal();
@@ -62,7 +63,7 @@ export function Sheet({ label, className = '', onClose, action, children }: Prop
   }, []);
   useEffect(() => pullable(ref.current!), []);
   return (
-    <dialog className={`sheet ${className}`} aria-label={label} tabIndex={-1} ref={ref} onClose={onClose} onClick={(e) => { if (e.target === ref.current) ref.current.close(); }}>
+    <dialog className={`sheet ${className}`} aria-label={label} tabIndex={-1} ref={ref} onClose={onClose} onPointerDown={(e) => { outside.current = e.target === ref.current; }} onClick={(e) => { if (outside.current && e.target === ref.current) ref.current.close(); }}>
       <div className="sheet-body">
         <div className="sheet-head"><h2>{label}</h2><button className="round-btn" onClick={() => ref.current!.close()} aria-label={t.close}>✕</button></div>
         {children}
