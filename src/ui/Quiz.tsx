@@ -46,6 +46,17 @@ export function Quiz({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
   // The answer often shows the flag: fetched already while the question is being thought about
   const answerFlag = r.mode !== 'flags' && !isLanguage(asked) ? asked : null;
   useEffect(() => { if (answerFlag) new Image().src = flagUrl(answerFlag); }, [answerFlag]);
+  // On a keyboard the options are 1, 2, 3 and so on, and Enter goes on. When they are put in order, numbers mean places instead
+  const keys = !r.order;
+  useEffect(() => {
+    if (!keys) return;
+    const press = (e: KeyboardEvent) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !/^[1-9]$/.test(e.key) || e.target instanceof HTMLInputElement) return;
+      document.querySelectorAll<HTMLButtonElement>('.choices button')[Number(e.key) - 1]?.click();
+    };
+    document.addEventListener('keydown', press);
+    return () => document.removeEventListener('keydown', press);
+  }, [keys]);
   const flags = r.mode === 'flags';
   const outcome = r.phase === 'done' ? r.outcomes[r.index] : undefined;
   const won = cleared(r);

@@ -1380,3 +1380,11 @@ button > .symbol { fill: currentColor; }
   #root .front :is(.choose, .mine button):hover { background-color: color-mix(in srgb, var(--paper), var(--ink) 7%); }
   #root .front :is(.choose, .mine button):active { box-shadow: var(--sunken); }
 }
+
+/* With a keyboard the options can be picked by number. On pictures the number hangs over the corner, so as not to cover any of them */
+@media (hover: hover) and (pointer: fine) {
+  .choices:not(.in-order) { counter-reset: option; }
+  #root .choices:not(.in-order) button { position: relative; counter-increment: option; }
+  .choices:not(.in-order) button::before { content: counter(option); position: absolute; top: 50%; left: 16px; transform: translateY(-50%); color: inherit; font-size: .9rem; font-weight: 600; line-height: 1; opacity: .55; }
+  .choices:is(.flags, .sizes):not(.in-order) button::before { top: -8px; left: -7px; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--paper); box-shadow: 0 1px 3px rgba(0, 0, 0, .3); color: var(--muted); font-size: .85rem; opacity: 1; transform: none; }
+}

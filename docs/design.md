@@ -41,6 +41,7 @@ What a button looks like tells what it does. Before adding a new look, use one o
 - **Tiles** (which game): a picture in two colours and a name, on a surface with a hint of the game's own colour, which fills the tile when chosen. The mix has a dot in each game's colour.
 - **Low tiles** (any of several continents): as the tiles of the games but with a name only, filled with petrol blue when chosen. Not with the colours of the continents: next to the games the same blue and purple would mean two things. "Whole world" takes a whole row, as the mix of all games does.
 - **A continent known in full** has a tick and a light ground in its own colour on the progress page.
+- **Options have a number** where there is a mouse, as they can be picked with the number keys too. On a touch screen it would only be one thing more to look at.
 - **The one playing** is a petrol blue card among the paper ones of the other players, as petrol blue is what has been chosen.
 - **Card** (opens a page or a sheet): paper without an outline, left-aligned, with a chevron or a word on the right.
 - **Questions** are text or a picture straight on the sea, never on paper: paper is for what can be pressed.
