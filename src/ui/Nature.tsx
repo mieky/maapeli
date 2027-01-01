@@ -14,7 +14,7 @@ export function NatureMap({ id }: { id: string }) {
       {under && <path className="it" d={it} />}
       <path className="lands" d={lands} />
       {it && !under && <path className="it" d={it} />}
-      {kind === 'peak' && <path className="it" d="M0-17 17 13H-17Z" transform={`translate(${at[0]} ${at[1]})`} />}
+      {kind === 'peak' && <path className="it" d="M0-12 12 9H-12Z" transform={`translate(${at[0]} ${at[1]})`} />}
     </svg>
   );
 }

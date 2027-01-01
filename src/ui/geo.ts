@@ -70,14 +70,16 @@ export function magnified(id: string): number { silhouette(id); return scales.ge
 
 /** The part of the world around a river, a lake or a mountain, with the borders of countries. */
 export const NATURE_W = 400, NATURE_H = 300;
-/** A small one is shown from this far, so that what is around it tells where it is: the picture is about 4 000 km wide. */
-const CLOSEST = NATURE_W / 0.63;
+/** A small one is shown from far enough for what is around it to tell where it is, km. */
+const WIDE = 4000;
+const EARTH = 6371;
 export function natureMap(id: string): { lands: string; it: string; at: [number, number] } {
-  const { point, lines, kind } = naturalThing(id)!;
+  const { point, lines, kind, wide = WIDE } = naturalThing(id)!;
+  const closest = (NATURE_W * EARTH) / wide;
   const shape: Geometry = kind === 'river' ? { type: 'MultiLineString', coordinates: lines } : { type: 'MultiPolygon', coordinates: lines.map((l) => [l]) };
   const projection = geoAzimuthalEqualArea().rotate([-point[0], -point[1]]).clipAngle(90).clipExtent([[-5, -5], [NATURE_W + 5, NATURE_H + 5]]);
   if (lines.length > 0) projection.fitExtent([[70, 50], [NATURE_W - 70, NATURE_H - 50]], shape);
-  if (lines.length === 0 || projection.scale() > CLOSEST) projection.scale(CLOSEST).translate([NATURE_W / 2, NATURE_H / 2]);
+  if (lines.length === 0 || projection.scale() > closest) projection.scale(closest).translate([NATURE_W / 2, NATURE_H / 2]);
   const path = geoPath(projection).digits(1);
   return { lands: shapes.map((s) => path(s.geo) ?? '').join(''), it: lines.length > 0 ? path(shape) ?? '' : '', at: projection(point)! };
 }

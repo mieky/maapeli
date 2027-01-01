@@ -32,6 +32,8 @@ import { states } from '../src/data/states';
 import { withShape } from '../src/data/shapes';
 import { language, languages } from '../src/data/hello';
 import { naturalThing, nature } from '../src/data/nature';
+import triviaFi from '../src/i18n/trivia.fi.json';
+import landmarksFi from '../src/i18n/landmarks.fi.json';
 import natureSources from '../scripts/nature-sources.json';
 import { natureMap } from '../src/ui/geo';
 import { geoDistance } from 'd3-geo';
@@ -1445,6 +1447,10 @@ describe('waters and mountains', () => {
       expect(x.kind === 'peak' || shape.length > 10, x.id).toBe(true);
       expect(at.every(Number.isFinite), x.id).toBe(true);
     }
+  });
+  it('a thousand is never split over two lines, in any text', () => {
+    const all = JSON.stringify([nature, happenings, more, triviaFi, landmarksFi]);
+    expect(all.match(/\d \d{3}(?!\d)/g)).toBeNull();
   });
   it.each(['easy', 'hard'] as const)('%s: options are of the same kind, far enough from each other to be told apart', (level) => {
     const rng = mulberry32(8);
