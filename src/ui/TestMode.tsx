@@ -12,6 +12,7 @@ interface Scene { name: string; ids: string[]; tier: Tier; outcomes: Outcome[]; 
 
 const MIXED: Outcome[] = ['first', 'first', 'missed', 'first', 'first'];
 const PERFECT: Outcome[] = MIXED.map(() => 'first');
+const HARD: Outcome[] = ['first', 'missed', 'second', 'missed', 'first'];
 const SCENES: Scene[] = [
   { name: t.tiers[1]!, ids: ['find.europe'], tier: 1, outcomes: MIXED, sound: playTrophy },
   { name: t.tiers[2]!, ids: ['flags.africa'], tier: 2, outcomes: MIXED, sound: playTrophy },
@@ -23,6 +24,8 @@ const SCENES: Scene[] = [
   { name: t.specialOpened(t.states), ids: ['find.north-america'], tier: 2, outcomes: MIXED, opened: 'states', sound: playTrophy },
   { name: t.verdicts.flawless, ids: [], tier: 0, outcomes: PERFECT, sound: playFanfare },
   { name: t.verdicts.great, ids: [], tier: 0, outcomes: MIXED, sound: playRoundEnd },
+  { name: t.worthPractising, ids: [], tier: 0, outcomes: HARD, sound: playRoundEnd },
+  { name: `${t.worthPractising} + ${t.newSpecial.toLowerCase()}`, ids: ['landmarks.europe'], tier: 2, outcomes: HARD, opened: 'hello', sound: playTrophy },
 ];
 
 const played = (outcomes: Outcome[]): Round => ({

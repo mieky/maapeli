@@ -242,7 +242,7 @@ export const fi = {
   countriesFound: 'maata löytyi',
   onFirstTry: (n: number) => `${n} ensimmäisellä yrityksellä`,
   worthPractising: 'Näitä kannattaa harjoitella',
-  practiseThese: 'Harjoittele näitä',
+  practiseThese: 'Harjoittele',
   newRound: 'Uusi kierros',
   home: 'Alkuun',
   back: 'Takaisin',

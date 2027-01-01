@@ -25,19 +25,19 @@ export function Result({ round: r, news, next, newGame, won, near, onAgain, onPr
       <h1>{t.verdicts[verdict(r)]}</h1>
       <p className="score"><strong>{found}/{total}</strong> {r.special === 'states' ? t.statesFound : r.mode === 'find' && !r.mix && !r.special ? t.countriesFound : t.answersRight}{r.level === 'easy' && first < found ? `, ${t.onFirstTry(first)}` : ''}.</p>
       {won}
-      {/* With something new on the page the names take just a line */}
-      {worthRound && (won ? (
-        <p className="retry-line">{t.worthPractising}: <strong>{retry.map(nameOf).join(', ')}</strong></p>
-      ) : (
-        <section className="retry">
-          <h2>{t.worthPractising}</h2>
-          <ul className="names">{retry.map((id) => <li key={id}>{nameOf(id)}</li>)}</ul>
-        </section>
-      ))}
       {news.length > 0 && <p className="news">{newGame ? <><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[newGame.mode]}</svg><em>{t.newGame}</em></> : <em>{t.newOnHome}</em>}{news.map((x) => <span key={x}><strong>{t.newParts[x][0]}</strong> {t.newParts[x][1]}</span>)}</p>}
       {/* One thing to look forward to at a time */}
-      {news.length === 0 && (next && next.left > 0 ? <p className="news">{t.toNextGame(next.left, next.mode)}</p> : !won && near)}
+      {news.length === 0 && (next && next.left > 0 ? <p className="news">{t.toNextGame(next.left, next.mode)}</p> : !won && !worthRound && near)}
       <div className="stack">
+        {/* What to practise, right above its button. With something new on the page the names take just a line */}
+        {worthRound && (won ? (
+          <p className="retry-line">{t.worthPractising}: <strong>{retry.map(nameOf).join(', ')}</strong></p>
+        ) : (
+          <section className="retry">
+            <h2>{t.worthPractising}</h2>
+            <ul className="names">{retry.map((id) => <li key={id}>{nameOf(id)}</li>)}</ul>
+          </section>
+        ))}
         {worthRound && <button className="primary" onClick={() => onPractise(retry)}>{t.practiseThese}</button>}
         {newGame ? <button className="primary" onClick={newGame.onPlay}>{t.tryGame(t.modes[newGame.mode])}</button> : !worthRound && <button className="primary" onClick={onAgain}>{t.newRound}</button>}
         <div className="pair">

@@ -1009,3 +1009,4 @@ html:has(.sheet[open]) { overflow: hidden; }
   .gains ul:has(li:nth-child(4)) .coin { width: 40px; height: 40px; justify-self: center; }
 }
 @media (max-width: 560px) { .home.result:has(.gains):not(:has(.won)) { --between: clamp(12px, 2.6dvh, 22px); } }
+.result .stack > :is(.retry, .retry-line) { margin: 0 auto 2px; }
