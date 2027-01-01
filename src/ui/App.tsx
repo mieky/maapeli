@@ -8,7 +8,7 @@ import { loadSeen, nowSeen, saveSeen } from '../engine/seen';
 import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, trophies, valueOf, type Everything, type Stats, type Trophy } from '../engine/trophies';
 import { occasionOf } from '../engine/fanfare';
 import { goalOf, goalRound, nearest } from '../engine/goals';
-import { codeInLink, extrasFor, isOpen, loadSpecials, openedWith, saveSpecial, specialFrom, specialRound, specials, withOpened, type SpecialId } from '../engine/specials';
+import { codeInLink, extrasFor, isOpen, loadSpecials, openedWith, saveSpecial, specialFrom, specialRound, specials, specialsInSight, withOpened, type SpecialId } from '../engine/specials';
 import { allOpen, bringIn, countRight, FAMILIAR, loadShown, openAll, saveShown, taste, toNext, type Part, type Shown } from '../engine/welcome';
 import { shuffle } from '../engine/shuffle';
 import { changeLang, t } from '../i18n';
@@ -20,6 +20,7 @@ import { ProgressView } from './ProgressView';
 import { Result } from './Result';
 import { playCorrect, playFanfare, playHint, playMastered, playTap, playWrong, setSoundEnabled, soundEnabled, soundsOnTouch } from './sound';
 import { SpecialOpened } from './Specials';
+import { SpecialsPage } from './SpecialsPage';
 import { LevelOpened, NearTrophy, NewTrophies, Trophies } from './Trophies';
 import { moveAway } from '../move';
 import { applyUpdate, useUpdateReady } from './update';
@@ -38,7 +39,7 @@ export function App() {
   const [earned, setEarned] = useState(() => award(loadEarned(), everything, stats));
   const [won, setWon] = useState<string[]>([]);  // trophies raised during this round
   const [opened, setOpened] = useState<(Mode | SpecialId)[]>([]);  // opened during this round: the brutal level of a game, or a special game
-  const [page, setPage] = useState<'home' | 'progress' | 'trophies' | 'credits'>('home');
+  const [page, setPage] = useState<'home' | 'progress' | 'trophies' | 'specials' | 'credits'>('home');
   // The home page grows as the player gets going. What was not there before the round is told about after it
   const [shown, setShown] = useState(() => loadShown(progress, earned, settings));
   const keepShown = (x: Shown) => { setShown(x); saveShown(x); };
@@ -112,7 +113,7 @@ export function App() {
     }
     return fresh;
   };
-  // Arrived with a link that has a code: shows on the trophies page what it opened
+  // Arrived with a link that has a code: shows on the page of special games what it opened
   const [byLink, setByLink] = useState<{ opened: SpecialId[] | null } | null>(null);
   const fromLink = useRef(() => {});
   fromLink.current = () => {
@@ -121,7 +122,7 @@ export function App() {
     history.replaceState(null, '', location.pathname + location.search);
     setByLink({ opened: openWithCode(code) });
     setRound(null);
-    setPage('trophies');
+    setPage('specials');
   };
   useEffect(() => {
     const go = () => fromLink.current();
@@ -229,8 +230,9 @@ export function App() {
     if (x !== 'small') begin(specialRound(x, special[x], settings.level, settings.length));
     else begin(surprise(progress, levelOf, settings.length, regions, Math.random, true));
   };
-  const hardOnes = difficult(progress[settings.mode]);
-  const practiseHardOnes = () => practise(settings.mode, hardOnes.slice(0, settings.length === ENDLESS ? 15 : settings.length));
+  const hardOnes = difficult(progress[settings.mode]).filter((id) => settings.regions.includes(country(id).region));
+  const practiseHardOnes = (ids: string[]) => practise(settings.mode, ids.slice(0, settings.length === ENDLESS ? 15 : settings.length));
+  const specialsNear = specialsInSight(everything, stats, earned);
   const advance = () => {
     if (!round) return;
     const r = next(round);
@@ -245,7 +247,10 @@ export function App() {
 
   if (!round && page === 'credits') return <Credits onBack={() => setPage('home')} />;
   if (!round && page === 'trophies') {
-    return <Trophies progress={everything} stats={stats} earned={earned} special={special} onSpecial={playSpecial} onCode={openWithCode} byLink={byLink} onAim={aim} onBack={() => { setByLink(null); setPage('home'); }} />;
+    return <Trophies progress={everything} stats={stats} earned={earned} onSpecials={specialsNear ? () => setPage('specials') : undefined} onCode={(code) => { const opened = openWithCode(code); if (opened) { setByLink({ opened }); setPage('specials'); } return opened; }} onAim={aim} onBack={() => setPage('home')} />;
+  }
+  if (!round && page === 'specials') {
+    return <SpecialsPage progress={everything} stats={stats} earned={earned} onPlay={playSpecial} onCode={openWithCode} byLink={byLink} onBack={() => { setByLink(null); setPage('home'); }} />;
   }
   if (!round && page === 'progress') {
     return <ProgressView open={openGames} mode={settings.mode} onMode={(mode) => change({ ...settings, mode })} progress={progress[settings.mode]} onBack={() => setPage('home')} onPractise={practiseHardOnes} />;
@@ -268,11 +273,14 @@ export function App() {
         showBrutal={brutalShown(progress)}
         hardKnown={hardCount(progress[settings.mode])}
         difficult={hardOnes.length}
-        onDifficult={practiseHardOnes}
+        onDifficult={() => practiseHardOnes(hardOnes)}
+        anyDifficult={difficult(progress[settings.mode]).length > 0}
         onProgress={() => openPage('progress')}
         medals={medalCount(earned)}
         onCredits={() => openPage('credits')}
         onTrophies={() => openPage('trophies')}
+        specialsOpen={specialsNear ? specials.filter((x) => isOpen(x, earned)).length : undefined}
+        onSpecials={() => openPage('specials')}
         onLang={() => { changeLang(t.otherLang.id); redraw((n) => n + 1); }}
         sound={sound}
         onSound={() => { setSoundEnabled(!sound); setSound(!sound); if (!sound) playTap(); }}

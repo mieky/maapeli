@@ -198,7 +198,8 @@ h1, h2, .primary { font-family: var(--display); }
 .map .name { fill: var(--ink); stroke: var(--paper); stroke-linejoin: round; paint-order: stroke; font-family: var(--display); font-weight: 700; pointer-events: none; }
 .map .name.is-bad { fill: var(--bad-text); }
 .ring { pointer-events: none; fill-opacity: .55; stroke: var(--ink); }
-.zoom { position: absolute; right: calc(14px + env(safe-area-inset-right)); bottom: 14px; display: grid; gap: 8px; }
+/* Side by side in the upper right corner no small country is left under them on any map (a test sees to it) */
+.zoom { position: absolute; right: calc(14px + env(safe-area-inset-right)); top: 10px; display: flex; flex-direction: row-reverse; gap: 8px; }
 .zoom button { width: 48px; height: 48px; border-radius: 14px; border: 0; background: var(--paper); font-size: 1.6rem; line-height: 1; font-weight: 600; }
 
 .game footer {
@@ -544,16 +545,16 @@ html:has(.sheet[open]) { overflow: hidden; }
 .home > .modes { position: relative; z-index: 1; }  /* above the soft edge of the deep sea */
 
 /* The home map fills in as the player learns: the metals are those of the trophies. Colours not yet earned are paler. */
-:root { --metal1: #cf8553; --metal1-low: #9d5830; --metal2: #b3c0cb; --metal2-low: #74848f; --metal3: #ffcb3d; --metal3-low: #cf8f08; }
-:root[data-theme=dark] { --metal1: #dc935f; --metal1-low: #ad653b; --metal2: #dfe8ef; --metal2-low: #94a4b1; --metal3: #ffdc6b; --metal3-low: #e3a31a; }
+:root { --metal1: #c08a68; --metal2: #9fadb8; --metal3: #e2b64a; }
+:root[data-theme=dark] { --metal1: #b98462; --metal2: #b9c5ce; --metal3: #e3bd5c; }
 .world .c0 { fill: color-mix(in srgb, var(--c0) 62%, var(--rest)); } .world .c0.is-learning { fill: var(--c0); }
 .world .c1 { fill: color-mix(in srgb, var(--c1) 62%, var(--rest)); } .world .c1.is-learning { fill: var(--c1); }
 .world .c2 { fill: color-mix(in srgb, var(--c2) 62%, var(--rest)); } .world .c2.is-learning { fill: var(--c2); }
 .world .c3 { fill: color-mix(in srgb, var(--c3) 62%, var(--rest)); } .world .c3.is-learning { fill: var(--c3); }
 .world .c4 { fill: color-mix(in srgb, var(--c4) 62%, var(--rest)); } .world .c4.is-learning { fill: var(--c4); }
-#root .world .medal1:not(.rest) { fill: url(#metal1); }
-#root .world .medal2:not(.rest) { fill: url(#metal2); }
-#root .world .medal3:not(.rest) { fill: url(#metal3); }
+#root .world .medal1:not(.rest) { fill: var(--metal1); }
+#root .world .medal2:not(.rest) { fill: var(--metal2); }
+#root .world .medal3:not(.rest) { fill: var(--metal3); }
 .world .rest.is-known { fill: color-mix(in srgb, var(--rest), var(--line) 55%); }
 @media (max-width: 800px) { .about .hint { display: none; } }
 
@@ -1191,3 +1192,44 @@ html:has(.sheet[open]) { overflow: hidden; }
 #root .start .all-games .of-capitals { --own: #c9a6ff; }
 #root .start .all-games .of-landmarks { --own: #ffb45c; }
 @media (hover: hover) { #root .start button.secondary:hover { background-color: color-mix(in srgb, var(--mix), #fff 9%); } }
+
+/* Right and wrong can be told apart without colours too */
+#root .choices button:is(.right, .wrong) { position: relative; }
+.choices button:is(.right, .wrong)::after { content: "✕"; position: absolute; top: -9px; right: -7px; z-index: 1; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--bad); border-radius: 50%; background: #fff; color: #b3261e; font: 800 .95rem/1 system-ui, sans-serif; }
+.choices button.right::after { content: "✓"; border-color: var(--ok); color: #1c6b38; }
+.dots li { position: relative; }
+.dots .missed { height: 4px; align-self: center; }
+.quiz .dots li.missed { height: 4px; }
+
+/* Special games have a page of their own; a card on the home page leads to it */
+.special .about-it { display: contents; text-align: left; }
+#root .special .about-it { grid-column: 1 / 3; display: grid; grid-template-columns: subgrid; align-items: center; min-height: 52px; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
+.about-it .coin { width: 56px; height: 56px; margin: -2px; }
+.about-it .badge { width: 52px; height: 52px; padding: 11px; border-radius: 14px; background: var(--detail); fill: var(--paper); }
+.about-it span { font-size: .92rem; line-height: 1.3; color: var(--muted); }
+#root .to-specials { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 420px; min-height: 72px; margin: 8px auto 0; padding: 10px 18px; border: 0; border-radius: 18px; background: var(--paper) var(--shade); box-shadow: var(--raised); text-align: left; }
+.to-specials strong { flex: 1; font-size: 1.1rem; }
+.to-specials span { color: var(--muted); }
+.to-specials::after { content: ""; width: 10px; height: 10px; border: solid var(--muted); border-width: 3px 3px 0 0; transform: rotate(45deg); }
+#root .mine.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+#root .mine.three .train { grid-column: 1 / -1; }
+#root .mine.three button:not(.train) { min-width: 0; grid-template-columns: minmax(0, 1fr); padding-inline: 12px; }
+#root .mine.three button:not(.train)::after { display: none; }
+.mine.three button:not(.train) :is(strong, span) { white-space: nowrap; }
+#root .mine.three button:not(.train) span, #root .mine.three progress { grid-column: 1; }
+@media (max-width: 560px) {
+  .mine.three { gap: 8px; }
+  #root .mine.three button:not(.train) { padding-inline: clamp(7px, 2.6vw, 12px); }
+  .mine.three button:not(.train) strong { font-size: clamp(.74rem, 3.7vw, 1rem); }
+  .mine.three button:not(.train) span { font-size: clamp(.7rem, 3.3vw, .9rem); }
+}
+#root .mine .train:disabled { opacity: .6; cursor: default; }
+
+/* Six flags to choose from: two rows that fit above the footer on a wide, low screen */
+@media (min-width: 561px) and (min-height: 620px) {
+  .choices.flags:has(button:nth-child(4)) { width: clamp(360px, calc((100dvh - 600px) * 2.25 + 90px), 720px); }
+}
+
+/* The game a question of a mixed round comes from, in its colour; special games share theirs */
+.ask .from { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; background: var(--own, var(--detail)); }
+@media (max-width: 350px) { .about-it .badge { width: 40px; height: 40px; padding: 8px; } .about-it .coin { width: 44px; height: 44px; } }

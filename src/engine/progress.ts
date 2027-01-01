@@ -8,7 +8,7 @@ const KNOWN_STREAK = 2;  // needed once a country has been missed; otherwise one
 export interface Entry {
   streak: number;  // first-try answers in a row
   misses: number;  // times not found on the first try
-  hard?: boolean;  // found on the first try on the hard level at least once
+  hard?: boolean;  // found on the first try on the hard level or the brutal one at least once
   seen?: number;   // when last asked, ms; missing in records from older versions
 }
 /** Only countries that have been asked. Each game mode has its own record. */
@@ -18,7 +18,7 @@ export type Status = 'unseen' | 'learning' | 'known';
 export function record(p: Progress, id: string, outcome: Outcome, now = Date.now(), level: Level = 'easy'): Progress {
   const e: Entry = p[id] ?? { streak: 0, misses: 0 };
   const score = outcome === 'first' ? { streak: e.streak + 1, misses: e.misses } : { streak: 0, misses: e.misses + 1 };
-  return { ...p, [id]: { ...score, seen: now, ...(e.hard || (level === 'hard' && outcome === 'first') ? { hard: true } : {}) } };
+  return { ...p, [id]: { ...score, seen: now, ...(e.hard || (level !== 'easy' && outcome === 'first') ? { hard: true } : {}) } };
 }
 
 export function statusOf(p: Progress, id: string): Status {

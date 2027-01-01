@@ -5,7 +5,7 @@ import type { Mode } from '../data/modes';
 import { parseProgress, statusOf, type AllProgress, type Progress } from './progress';
 import { begin, ENDLESS, fromQuestions, type Level, type Round } from './round';
 import { shuffle, type Rng } from './shuffle';
-import { CODE, medalCount, SMALL_AT, trophies, valueOf, type Earned, type Stats, type Tier } from './trophies';
+import { CODE, medalCount, SMALL_AT, trophies, valueOf, type Earned, type Everything, type Stats, type Tier } from './trophies';
 
 /**
  * Special games are rewards for doing well. They are listed on the trophies page, but what they are is
@@ -95,3 +95,7 @@ export function loadSpecials(): SpecialProgress {
 export function saveSpecial(s: OwnSpecial, p: Progress): void {
   try { localStorage.setItem(key(s), JSON.stringify(p)); } catch { /* no storage */ }
 }
+
+/** The special games get a place of their own once one is open, or at least half way there. */
+export const specialsInSight = (progress: Everything, stats: Stats, earned: Earned): boolean =>
+  specials.some((x) => { if (isOpen(x, earned)) return true; const { n, goal } = towards(x, progress, stats, earned); return n * 2 >= goal; });

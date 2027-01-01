@@ -247,7 +247,7 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
           <circle ref={halo} className="hover" />
           {spots.map((p) => (
             // The upper name goes above its country and the lower one below, so neighbours' names do not collide
-            <text key={p.id} className={`name ${marks[p.id] === 'bad' ? 'is-bad' : ''}`} x={p.x} y={p.y} dy={p.y === top ? '-0.7em' : '1.5em'} textAnchor={anchor(p.x)}>{countryName(p.id)}</text>
+            <text key={p.id} className={`name ${marks[p.id] === 'bad' ? 'is-bad' : ''}`} x={p.x} y={p.y} dy={p.y === top ? '-0.7em' : '1.5em'} textAnchor={anchor(p.x)}>{marks[p.id] === 'bad' ? '✕ ' : marks[p.id] ? '✓ ' : ''}{countryName(p.id)}</text>
           ))}
         </g>
       </svg>

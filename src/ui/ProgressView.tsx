@@ -13,7 +13,7 @@ import { MapView, type Mark } from './MapView';
 
 interface Props {
   /** The games that are open. */
-  open: Mode[]; mode: Mode; onMode: (m: Mode) => void; progress: Progress; onBack: () => void; onPractise: () => void }
+  open: Mode[]; mode: Mode; onMode: (m: Mode) => void; progress: Progress; onBack: () => void; onPractise: (ids: string[]) => void }
 
 export function ProgressView({ open, mode, onMode, progress, onBack, onPractise }: Props) {
   const [map, setMap] = useState<Exclude<MapId, 'us'>>('world');
@@ -26,7 +26,7 @@ export function ProgressView({ open, mode, onMode, progress, onBack, onPractise 
     for (const c of shown) m[c.id] = c.id === selected ? 'selected' : statusOf(progress, c.id);
     return m;
   }, [shown, progress, selected]);
-  const hard = difficult(progress).length;
+  const hard = difficult(progress).filter((id) => active.has(id));
   const n = (s: Status) => countCountries(progress, mode, s, region);
   const tabs: { id: typeof map; name: string }[] = [{ id: 'world', name: t.world }, ...regions.map((id) => ({ id, name: t.regions[id] }))];
 
@@ -67,7 +67,7 @@ export function ProgressView({ open, mode, onMode, progress, onBack, onPractise 
               <li className="unseen">{t.legend.unseen(n('unseen'))}</li>
             </ul>
           )}
-        <button className="primary train" disabled={!hard} onClick={onPractise}>{t.practiseHard}<small>{t.hardWaiting(hard)}</small></button>
+        <button className="primary train" disabled={hard.length === 0} onClick={() => onPractise(hard)}>{t.practiseHard}<small>{t.hardWaiting(hard.length)}</small></button>
       </footer>
     </main>
   );

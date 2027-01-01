@@ -430,7 +430,8 @@ export function autoNext(r: Round): number | null {
   if (r.phase !== 'done' || cleared(r) || (r.level === 'brutal' && r.mode !== 'find')) return null;
   // A claim was read already when it was asked
   if (r.mode === 'landmarks' && r.fresh && !isClaim(r.landmark)) return 10000;
-  if (r.outcomes[r.index] === 'missed') return 7000;
+  // Right on the second try was just learned too, and has as much to read
+  if (r.outcomes[r.index] !== 'first') return 7000;
   if (r.order) return 5000;
   if (r.mode === 'landmarks') return 4000;
   return r.fresh ? 3500 : 2000;

@@ -4,6 +4,7 @@ import { country, GREENLAND, regions, type RegionId } from '../data';
 import { askable, modes, type Mode } from '../data/modes';
 import { brutalGoal, masteryOf, statusOf, type Progress } from '../engine/progress';
 import { LENGTHS } from '../engine/settings';
+import { specials } from '../engine/specials';
 import { t } from '../i18n';
 import { ENDLESS, type Level, type Settings } from '../engine/round';
 import { TO_OPEN, type Part } from '../engine/welcome';
@@ -31,9 +32,6 @@ const WorldPicker = memo(function WorldPicker({ picked, progress, onToggle }: { 
           {/* Fades out evenly, without an edge that the eye would catch */}
           {[[0, 1], [0.45, 0.9], [0.65, 0.62], [0.8, 0.3], [0.92, 0.07], [1, 0]].map(([at, a]) => <stop key={at} offset={at} stopColor="var(--deep)" stopOpacity={a} />)}
         </radialGradient>
-        {[1, 2, 3].map((n) => (
-          <linearGradient key={n} id={`metal${n}`} x2="0.3" y2="1"><stop stopColor={`var(--metal${n})`} /><stop offset="1" stopColor={`var(--metal${n}-low)`} /></linearGradient>
-        ))}
       </defs>
       <ellipse className="deep" cx={W / 2} cy={H / 2} rx={W * 0.6} ry={H * 0.72} fill="url(#deep-sea)" />
       {paths.map((p, i) => {
@@ -100,17 +98,22 @@ interface Props {
   /** Different countries found on the hard level in this mode. */
   hardKnown: number;
   difficult: number;
+  /** In any continent: keeps the button in its place. */
+  anyDifficult: boolean;
   onDifficult: () => void;
   onProgress: () => void;
   medals: number;
   onTrophies: () => void;
+  /** How many are open. Left out before there is anything to tell. */
+  specialsOpen: number | undefined;
+  onSpecials: () => void;
   onCredits: () => void;
   sound: boolean;
   onSound: () => void;
   onLang: () => void;
 }
 
-export function Home({ parts, news, next, onOpenAll, settings: s, onChange, available, onStart, onSurprise, progress, played, known, showBrutal, hardKnown, difficult, onDifficult, onProgress, medals, onTrophies, onCredits, sound, onSound, onLang }: Props) {
+export function Home({ parts, news, next, onOpenAll, settings: s, onChange, available, onStart, onSurprise, progress, played, known, showBrutal, hardKnown, difficult, anyDifficult, onDifficult, onProgress, medals, onTrophies, specialsOpen, onSpecials, onCredits, sound, onSound, onLang }: Props) {
   const all = s.regions.length === regions.length;
   const toggle = (id: RegionId) => {
     const has = s.regions.includes(id);
@@ -263,7 +266,7 @@ export function Home({ parts, news, next, onOpenAll, settings: s, onChange, avai
 
       {wide && start}
 
-      {has('progress') || has('trophies') ? <section className={`mine${has('progress') && has('trophies') ? '' : ' one'}`}>
+      {has('progress') || has('trophies') ? <section className={`mine${has('progress') && has('trophies') ? '' : ' one'}${specialsOpen !== undefined ? ' three' : ''}`}>
         {has('progress') && <button className={arriving('progress')} onClick={onProgress}>
           <strong>{t.myProgress}</strong>
           <span>{t.countriesOf(known, total)}</span>
@@ -274,9 +277,14 @@ export function Home({ parts, news, next, onOpenAll, settings: s, onChange, avai
           <span>{t.medals(medals, MEDALS)}</span>
           <progress value={medals} max={MEDALS} aria-hidden="true" />
         </button>}
+        {has('trophies') && specialsOpen !== undefined && <button onClick={onSpecials}>
+          <strong>{t.specials}</strong>
+          <span>{t.openOf(specialsOpen, specials.length)}</span>
+          <progress value={specialsOpen} max={specials.length} aria-hidden="true" />
+        </button>}
         {/* On a phone it is on the progress page only */}
-        {difficult > 0 && !narrow && (
-          <button className="train" onClick={onDifficult}>
+        {anyDifficult && !narrow && (
+          <button className="train" disabled={difficult === 0} onClick={onDifficult}>
             <strong>{t.practiseHard}</strong>
             <span>{t.hardWaiting(difficult)}</span>
           </button>

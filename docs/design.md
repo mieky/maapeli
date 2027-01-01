@@ -23,6 +23,7 @@ What a button looks like tells what it does. Before adding a new look, use one o
 - **Chips** (any of several): outlined, filled when chosen. "Whole world" is squarer and blue, as it stands for all the others.
 - **Card** (opens a page or a sheet): paper without an outline, left-aligned, with a chevron or a word on the right.
 - **Answers** look like cards, and turn green or red. Green and red mean right and wrong, nothing else, apart from the games' own colours.
+- Colour is never the only sign: right has ✓ and wrong has ✕, and in the progress bar a miss is a thin line. Red and green look alike to many.
 
 ## Heights on a phone
 

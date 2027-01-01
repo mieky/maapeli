@@ -9,7 +9,7 @@ import { merge, pack, unpack } from '../src/move';
 import { join, together, codeIn, fromCode, sameAs, sumOf, takeIn, toCode, untouched } from '../src/transfer';
 import { chime } from '../src/ui/sound';
 import { lengthOf, melodies, occasionOf, occasions } from '../src/engine/fanfare';
-import { countries, regions, SMALL } from '../src/data';
+import { countries, country, regions, SMALL } from '../src/data';
 import fs from 'node:fs';
 import { askable, isClaim, thingsAbout, identical, lookalikes, modes, NO_CAPITAL } from '../src/data/modes';
 import { landmark, landmarks } from '../src/data/landmarks';
@@ -55,7 +55,23 @@ describe('data', () => {
   });
 });
 
+describe('zoom buttons', () => {
+  // Side by side 104 x 48 px, 14 px from the right edge and 10 from the top; a finger needs some room around a country
+  it.each([...regions, 'world', 'us'] as const)('leave every small country of %s in reach', (id) => {
+    for (const [w, h] of [[402, 475], [375, 390], [320, 400], [820, 900], [1180, 560]] as const) {
+      const own = [...layout(id, w, h).spots.values()].filter((s) => id === 'world' || id === 'us' || country(s.id).region === id);
+      // Small ones have only a ring to hit, so it must be clear of the buttons; of larger ones the middle
+      const under = own.filter((s) => { const room = s.size < 24 ? 12 : 0; return s.size < 48 && s.x > w - 118 - room && s.y < 58 + room; });
+      expect(under.map((s) => s.id), `${w}x${h}`).toEqual([]);
+    }
+  });
+});
+
 describe('progress', () => {
+  it('a right answer on the brutal level is worth at least as much as on the hard one', () => {
+    expect(masteryOf(record({}, 'FR', 'first', 1, 'brutal'), 'FR')).toBe(2);
+    expect(masteryOf(record({}, 'FR', 'first', 1, 'easy'), 'FR')).toBe(1);
+  });
   it('a country found on the first try at first sight is known', () => {
     const p = record({}, 'FI', 'first');
     expect(statusOf(p, 'FI')).toBe('known');

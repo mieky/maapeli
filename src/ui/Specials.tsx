@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { askedIn, isOpen, knownIn, specials, towards, type SpecialId, type SpecialProgress } from '../engine/specials';
-import { trophies, valueOf, type Earned, type Everything, type Stats } from '../engine/trophies';
+import { isOpen, specials, towards, type SpecialId } from '../engine/specials';
+import { type Earned, type Everything, type Stats } from '../engine/trophies';
 import { t } from '../i18n';
 
 export const SPECIAL_ICONS: Record<SpecialId, ReactNode> = {
@@ -12,15 +12,13 @@ export const SPECIAL_ICONS: Record<SpecialId, ReactNode> = {
   states: <path d="M2 3h9v7H2Zm11 0h9v11h-9ZM2 12h9v9H2Zm11 4h9v5h-9Z" />,
 };
 export const nameOf = (x: SpecialId) => (x === 'states' ? t.states : x === 'neighbours' ? t.neighbours : x === 'shapes' ? t.shapes : x === 'bigger' ? t.bigger : x === 'hello' ? t.hello : t.smallOnes);
-const SMALL_FEAT = trophies.find((x) => x.id === 'small')!;
 
-interface Props { progress: Everything; special: SpecialProgress; stats: Stats; earned: Earned; onPlay: (x: SpecialId) => void; onCode: (code: string) => SpecialId[] | null; /** What a link just opened. */ byLink: { opened: SpecialId[] | null } | null }
+interface Props { progress: Everything; stats: Stats; earned: Earned; /** Its coin if won, and what the next medal takes. */ medal: (x: SpecialId) => { coin: ReactNode; text: string }; onAbout: (x: SpecialId) => void; onPlay: (x: SpecialId) => void; onCode: (code: string) => SpecialId[] | null; /** What a link just opened. */ byLink: { opened: SpecialId[] | null } | null }
 
 /** The special games: those still locked tell how they open, but not what they are. */
-export function Specials({ progress, special, stats, earned, onPlay, onCode, byLink }: Props) {
+export function Specials({ progress, stats, earned, medal, onAbout, onPlay, onCode, byLink }: Props) {
   return (
     <section className="specials">
-      <h2>{t.specials}</h2>
       {byLink && <Told opened={byLink.opened} />}
       {specials.map((x) => {
         const text = t.special[x];
@@ -33,11 +31,13 @@ export function Specials({ progress, special, stats, earned, onPlay, onCode, byL
             </div>
           );
         }
-        const [known, total] = x !== 'small' ? [knownIn(x, special[x]), askedIn[x].length] : [valueOf(SMALL_FEAT, progress, stats, earned), SMALL_FEAT.goals[2]!];
+        const { coin, text: left } = medal(x);
         return (
           <div className="special" key={x}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">{SPECIAL_ICONS[x]}</svg>
-            <p><strong>{nameOf(x)}</strong>{text.known(known, total)}</p>
+            <button className="about-it" aria-haspopup="dialog" onClick={() => onAbout(x)}>
+              {coin ?? <svg className="badge" viewBox="0 0 24 24" aria-hidden="true">{SPECIAL_ICONS[x]}</svg>}
+              <span><strong>{nameOf(x)}</strong>{left}</span>
+            </button>
             <button className="primary" onClick={() => onPlay(x)}>{t.play}</button>
           </div>
         );
@@ -52,7 +52,7 @@ const Told = ({ opened }: { opened: SpecialId[] | null }) => (
 );
 
 /** Opens a game with a code. Out of the way until asked for, and gone once everything is open. */
-function CodeRow({ locked, onCode }: { locked: boolean; onCode: Props['onCode'] }) {
+export function CodeRow({ locked, onCode }: { locked: boolean; onCode: Props['onCode'] }) {
   const [code, setCode] = useState<string | null>(null);
   const [told, setTold] = useState<{ opened: SpecialId[] | null } | null>(null);
   const open = (e: FormEvent) => {
