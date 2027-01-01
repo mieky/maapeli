@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="flag-icons-il" viewBox="0 0 640 480">
-  <path fill="#fff" d="M0 0h640v480H0z"/>
-  <path fill="#0038b8" d="M0 45h640v75H0zm0 315h640v75H0z"/>
-  <path fill="none" stroke="#0038b8" stroke-width="16.5" d="m320 152.6 75.7 131.1H244.3zm0 174.8 75.7-131.1H244.3z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 800" preserveAspectRatio="none"><path d="M0 0h1100v800H0z" fill="#fff"/><path d="M0 75h1100v125H0zm0 525h1100v125H0z" fill="#0038b8"/><path d="M423.816 472.853h252.368L550 254.295zM550 545.705l126.184-218.558H423.816z" fill="none" stroke="#0038b8" stroke-width="27.5"/></svg>

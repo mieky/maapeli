@@ -30,4 +30,4 @@ Add `?testmode` to the address to see and hear the result pages and new trophies
 
 Pushing to `main` deploys to GitHub Pages. UI text and country names live in `src/i18n`.
 
-Landmark photos: Wikimedia Commons, credited one by one in the game and in `src/data/landmarks.json`. Flags: [flag-icons](https://github.com/lipis/flag-icons) (MIT). Map data: [Natural Earth](https://www.naturalearthdata.com/) (public domain) via [world-atlas](https://github.com/topojson/world-atlas).
+Landmark photos: Wikimedia Commons, credited one by one in the game and in `src/data/landmarks.json`. Flags: [country-flags](https://github.com/hampusborgos/country-flags) (public domain) and [flag-icons](https://github.com/lipis/flag-icons) (MIT). Map data: [Natural Earth](https://www.naturalearthdata.com/) (public domain) via [world-atlas](https://github.com/topojson/world-atlas).

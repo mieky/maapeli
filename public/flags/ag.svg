@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="flag-icons-ag" viewBox="0 0 640 480">
-  <path fill="#fff" d="M0 0h640v480H0z"/>
-  <path fill="#000001" d="M0 0h640v240H0z"/>
-  <path fill="#fcd116" d="m163.5 187.8 79.7-15.2-67.8-44.7 79.5 16.4-45.6-67.2 67.2 45.7-16.4-79.6 44.6 67.9L320 31.3l15.3 79.8 44.6-67.9-16.4 79.6L430.7 77 385 144.3l79.5-16.4-67.8 44.7 79.7 15.2z"/>
-  <path fill="#0072c6" d="M0 187.8h640v104.4H0z"/>
-  <path fill="#ce1126" d="M0 0v480h640V0L320 480z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 138 92" preserveAspectRatio="none"><path fill="#fff" d="M0 0h138v92H0z"/><path d="M0 0h138v46H0z"/><g transform="translate(69 36)"><g id="b"><path id="a" d="M-30 0L0-5.742V5.742z" fill="#fcd116"/><use xlink:href="#a" transform="rotate(22.5)"/><use xlink:href="#a" transform="rotate(45)"/></g><use xlink:href="#b" transform="rotate(67.5)"/><use xlink:href="#b" transform="rotate(135)"/></g><path fill="#0072c6" d="M0 36h138v20H0z"/><path d="M0 0v92h138V0L69 92z" fill="#ce1126"/></svg>

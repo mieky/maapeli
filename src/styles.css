@@ -224,8 +224,13 @@ h1, h2, .primary { font-family: var(--display); }
 .legend .known::before { background: var(--known); } .legend .learning::before { background: var(--learning); }
 
 /* Flags and capitals */
-.flag img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.flag { display: block; position: relative; overflow: hidden; background: var(--paper); aspect-ratio: 4 / 3; border-radius: 6px; box-shadow: 0 0 0 1px rgba(23, 50, 77, .25); -webkit-user-select: none; user-select: none; }
+.flag i { position: absolute; inset: 0; margin: auto; width: calc(100% * min(1, var(--ratio) / 1.5)); height: auto; max-height: 100%; aspect-ratio: var(--ratio); overflow: hidden; border-radius: inherit; box-shadow: 0 0 0 1px rgba(23, 50, 77, .25); }
+/* A little over the edges, or the background might shine through there when the size is not in whole pixels */
+.flag img { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); max-width: none; }
+/* Nepal: two pennants and nothing around them */
+.flag.pennant i { overflow: visible; box-shadow: none; }
+.flag.pennant img { inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 1px rgba(23, 50, 77, .5)); }
+.flag { display: block; position: relative; aspect-ratio: 3 / 2; border-radius: 6px; -webkit-user-select: none; user-select: none; }
 .board {
   flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px;
   padding: clamp(12px, 4dvh, 48px) calc(16px + env(safe-area-inset-right)) 20px calc(16px + env(safe-area-inset-left));
@@ -234,7 +239,7 @@ h1, h2, .primary { font-family: var(--display); }
 .quiz { --stage: clamp(130px, 28dvh, 280px); }
 .stage { flex: none; height: var(--stage); display: grid; align-items: center; justify-items: center; }
 .stage > .flag { height: var(--stage); }
-.unknown { height: 100%; aspect-ratio: 4 / 3; display: grid; place-items: center; border-radius: 16px; border: 3px dashed var(--line); color: var(--muted); font: 800 4rem var(--display); }
+.unknown { height: 100%; aspect-ratio: 3 / 2; display: grid; place-items: center; border-radius: 16px; border: 3px dashed var(--line); color: var(--muted); font: 800 4rem var(--display); }
 .choices { display: grid; gap: 12px; }
 /* minmax(0, …): a long name must not widen its column */
 .choices.many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -252,7 +257,8 @@ h1, h2, .primary { font-family: var(--display); }
 .choices button.dim { opacity: .5; }
 @media (hover: hover) { .choices button:not(:disabled):hover { border-color: var(--ink); } }
 .card { width: 100%; display: grid; grid-template-columns: 1fr 1.3fr 1fr; align-items: center; gap: 16px; background: var(--paper); border-radius: 16px; padding: 14px; }
-.card .flag, .card .locator { width: 100%; height: auto; max-width: 100%; max-height: calc(var(--stage) - 28px); justify-self: center; }
+.card .locator { width: 100%; height: auto; max-width: 100%; max-height: calc(var(--stage) - 28px); justify-self: center; }
+.card .flag { width: min(100%, (var(--stage) - 28px) * 1.5); justify-self: center; }
 .card strong { display: block; font-family: var(--display); font-size: 1.3rem; line-height: 1.15; }
 .card div > span { display: block; margin-top: 4px; font-size: .95rem; }
 .locator { display: block; aspect-ratio: 4 / 3; background: var(--sea); border-radius: 8px; fill: var(--unseen); stroke: var(--border-strong); stroke-width: .4; }
@@ -960,9 +966,9 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* Sizes: populations with flags, and putting all in order */
 .sizes .folk { display: grid; place-items: center; height: clamp(44px, calc((100dvh - 350px) / var(--rows)), 100px); transition: transform .7s cubic-bezier(.3, .8, .3, 1); }
 /* As wide as the flag itself, whatever its shape */
-#root .sizes .folk { min-width: 0; }
-#root .sizes .folk .flag { display: grid; justify-items: center; width: 100%; aspect-ratio: auto; overflow: visible; background: none; box-shadow: none; }
-#root .sizes .folk .flag img { position: static; width: auto; max-width: 100%; height: clamp(38px, calc((100dvh - 380px) / var(--rows)), 84px); filter: drop-shadow(0 0 1px rgba(23, 50, 77, .6)); }
+#root .sizes .folk { min-width: 0; container-type: inline-size; width: 100%; }
+#root .sizes .folk .flag { display: grid; justify-items: center; width: 100%; aspect-ratio: auto; }
+#root .sizes .folk .flag i { position: relative; width: auto; max-width: 100%; height: min(clamp(38px, calc((100dvh - 380px) / var(--rows)), 84px), 100cqw / var(--ratio)); border-radius: 3px; }
 #root .sizes.in-order button { position: relative; padding-right: 54px; }
 .place-no { position: absolute; top: 50%; right: 12px; display: grid; place-items: center; width: 34px; height: 34px; margin-top: -17px; border: 2px dashed var(--border-strong); border-radius: 50%; font-family: var(--display); font-size: 1.1rem; }
 .placed .place-no { border: 0; background: var(--ink); color: var(--on-ink); }
@@ -1087,3 +1093,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .progress header .ask { min-width: 0; }
 .progress header .ask span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 560px) { .progress header .ask span { font-size: .85rem; } }
+
+/* Long names in the narrow rows of putting in order: more room, and broken where the language allows */
+.sizes strong { hyphens: auto; -webkit-hyphens: auto; }
+@media (max-width: 560px) { #root .sizes.in-order button { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); } .sizes.in-order strong { font-size: 1.05rem; } }

@@ -1,7 +1,8 @@
 import { neighboursOf } from '../data/borders';
 import { triviaOf } from '../i18n/facts';
-import { useMemo } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import { country } from '../data';
+import ratios from '../data/flags.json';
 import { landmark } from '../data/landmarks';
 import { capitalName, countryName, landmarkFact, landmarkName, t } from '../i18n';
 import { layout, project, SHAPE_H, SHAPE_W, silhouette } from './geo';
@@ -9,10 +10,11 @@ import { layout, project, SHAPE_H, SHAPE_W, silhouette } from './geo';
 export const flagUrl = (id: string) => `${import.meta.env.BASE_URL}flags/${id.toLowerCase()}.svg`;
 /** alt must not give the answer away, so it is generic unless a name is passed. */
 export function Flag({ id, alt = t.flag }: { id: string; alt?: string }) {
-  // The wrapper keeps its size while the picture loads
+  // Each flag has its own proportions, fitted in a box that is the same for all, so that nothing moves between questions
+  const ratio = (ratios as Record<string, number>)[id]!;
   return (
-    <span className="flag">
-      <img src={flagUrl(id)} alt={alt} draggable={false} />
+    <span className={`flag${ratio < 1 ? ' pennant' : ''}`} style={{ '--ratio': ratio } as CSSProperties}>
+      <i><img src={flagUrl(id)} alt={alt} draggable={false} /></i>
     </span>
   );
 }

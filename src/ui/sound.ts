@@ -173,20 +173,42 @@ export function soundsOnTouch(button: Element): boolean {
   return true;
 }
 
-/** A soft pop for buttons: the pitch drops at once, so it is heard as a touch and not as a note. */
+/** A breath of noise, for what clicks. Made once. */
+let hiss: AudioBuffer | null = null;
+function noise(ac: AudioContext): AudioBuffer {
+  if (hiss?.sampleRate === ac.sampleRate) return hiss;
+  hiss = ac.createBuffer(1, Math.ceil(ac.sampleRate * 0.03), ac.sampleRate);
+  const data = hiss.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  return hiss;
+}
+
+/** A crisp click for buttons, as of a small switch: a snap of noise, and under it a tick too short to be a note. */
 export function playTap(button?: Element): void {
-  const from = 430 * 2 ** ((button ? tapStep(button) : 0) / 24);  // half the steps: a hint is enough
+  const pitch = 2 ** ((button ? tapStep(button) : 0) / 24);  // half the steps: a hint is enough
   play((ac, t) => {
-    const osc = ac.createOscillator();
-    const gain = ac.createGain();
-    osc.frequency.setValueAtTime(from, t);
-    osc.frequency.exponentialRampToValueAtTime(from * 0.42, t + 0.045);
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.13, t + 0.005);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.065);
-    osc.connect(gain).connect(output ?? ac.destination);
-    osc.start(t);
-    osc.stop(t + 0.08);
+    const fade = (vol: number, dur: number) => {
+      const gain = ac.createGain();
+      gain.gain.setValueAtTime(vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      gain.connect(output ?? ac.destination);
+      return gain;
+    };
+    const snap = ac.createBufferSource();
+    const band = ac.createBiquadFilter();
+    snap.buffer = noise(ac);
+    band.type = 'bandpass';
+    band.frequency.value = 3200 * pitch;
+    band.Q.value = 1.1;
+    snap.connect(band).connect(fade(0.3, 0.014));
+    snap.start(t);
+    const tick = ac.createOscillator();
+    tick.type = 'triangle';
+    tick.frequency.setValueAtTime(1750 * pitch, t);
+    tick.frequency.exponentialRampToValueAtTime(1050 * pitch, t + 0.02);
+    tick.connect(fade(0.15, 0.026));
+    tick.start(t);
+    tick.stop(t + 0.03);
   }, 0.008);  // hardly any lead: a touch must be heard at once
 }
 

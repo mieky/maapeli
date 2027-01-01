@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="flag-icons-tr" viewBox="0 0 640 480">
-  <path fill="#e30a17" d="M0 0h640v480H0z"/>
-  <circle cx="240" cy="240" r="120" fill="#fff"/>
-  <circle cx="270" cy="240" r="96" fill="#e30a17"/>
-  <path fill="#fff" d="m334 240 108.5-35.3-67 92.4V182.9l67 92.4z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="none">
+<rect width="1200" height="800" fill="#E30A17"/>
+<circle cx="425" cy="400" r="200" style="fill:#ffffff"/>
+<circle cx="475" cy="400" r="160" style="fill:#E30A17"/>
+<polygon style="fill:#ffffff" points="583.334,400 764.235,458.779 652.431,304.894 652.431,495.106 764.235,341.221"/>
 </svg>

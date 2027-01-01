@@ -1,5 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="flag-icons-ba" viewBox="0 0 640 480">
-  <path fill="#009" d="M0 0h640v480H0z"/>
-  <path fill="#fc0" d="M81.6 0h480v480z"/>
-  <path fill="#fff" d="M-4.8-51 22 31.5l-70.2-51h86.8l-70.2 51zm60 60L82 91.5l-70.2-51h86.8l-70.2 51zm60 60 26.8 82.5-70.2-51h86.8l-70.2 51zm60 60 26.8 82.5-70.2-51h86.8l-70.2 51zm60 60 26.8 82.5-70.2-51h86.8l-70.2 51zm60 60 26.8 82.5-70.2-51h86.8l-70.2 51zm60 60 26.8 82.5-70.2-51h86.8l-70.2 51zm60 60 26.8 82.5-70.2-51h86.8l-70.2 51zm60 60 26.8 82.5-70.2-51h86.8l-70.2 51z"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 8" preserveAspectRatio="none">
+<rect width="16" height="8" fill="#002395"/>
+<path d="m4.24,0h8v8z" fill="#fecb00"/>
+<g id="g">
+<path d="M2.353283,0.5248529 2.8,-0.85 3.246717,0.524853 2.077197,-0.324853H3.522803z" fill="#fff" id="s"/>
+<use xlink:href="#s" x="1" y="1"/>
+<use xlink:href="#s" x="2" y="2"/>
+</g>
+<use xlink:href="#g" x="3" y="3"/>
+<use xlink:href="#g" x="6" y="6"/>
 </svg>
