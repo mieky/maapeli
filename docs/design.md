@@ -50,6 +50,7 @@ What a button looks like tells what it does. Before adding a new look, use one o
 - **Card** (opens a page or a sheet): paper without an outline, left-aligned, with a chevron or a word on the right.
 - **Questions** are text or a picture straight on the sea, never on paper: paper is for what can be pressed.
 - **What is told after an answer** is on a card. Where there is room, a map of that part of the world fills one side of it to the edges, with the country in green; the flag, the name and the fact are in the middle of the other side.
+- **What comes again soon** is listed on the result page with a picture of each: a flag, a small map, the outline of a state, or the greeting of a language.
 - **Motion** answers what the player did, is over in about half a second and never makes anyone wait: a card fades in, its map settles, its country turns green. One such moment at a time, and none when the device asks for less motion.
 - **Answers** look like cards, and turn green or red. Green and red mean right and wrong, nothing else, so no game has them as its colour.
 - Colour is never the only sign: right has ✓ and wrong has ✕, and in the progress bar a miss is a thin line. Red and green look alike to many.

@@ -84,6 +84,16 @@ export function natureMap(id: string): { lands: string; it: string; at: [number,
   return { lands: shapes.map((s) => path(s.geo) ?? '').join(''), it: lines.length > 0 ? path(shape) ?? '' : '', at: projection(point)! };
 }
 
+/** A US state alone; null for anything else. */
+export function stateOutline(id: string): { d: string; box: string } | null {
+  const geo = stateOf.get(id);
+  if (!geo) return null;
+  const main = mainPart(geo)!;
+  const [x, y] = geoCentroid(main);
+  const path = geoPath(geoAzimuthalEqualArea().rotate([-x, -y]).fitExtent([[4, 4], [96, 76]], geoArea(main) < 0.7 * geoArea(geo) ? geo : main)).digits(1);  // Hawaii is all of its islands
+  return { d: path(geo) ?? '', box: '0 0 100 80' };
+}
+
 export type Direction = 'north' | 'south' | 'east' | 'west';
 export interface Clue { direction: Direction | null; size: 'bigger' | 'smaller' | null }
 

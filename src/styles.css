@@ -1591,3 +1591,14 @@ button > .symbol { fill: currentColor; }
 .nature-map.is-range .it { fill: var(--high); fill-opacity: .6; stroke: var(--high); }
 .nature-map.is-peak .it { fill: var(--high); stroke: var(--paper); stroke-width: 2px; }
 :root[data-theme=dark] #root .nature-map .lands { fill: color-mix(in srgb, var(--ink) 24%, var(--paper)); }
+
+/* On the result page a small map, an outline or a greeting takes the place of the flag */
+.result .retry .nature-map { flex: none; width: 64px; height: 48px; border-radius: 9px; }
+#root .nature-map.small .lands { stroke: none; }
+.nature-map.small .it { stroke-width: 2px; }
+.nature-map.small.is-river .it { stroke-width: 3px; }
+.result .retry .outline { flex: none; width: 50px; height: 40px; fill: var(--states); }
+:root[data-theme=dark] .result .retry .outline { fill: color-mix(in srgb, var(--states), #fff 45%); }
+.result .retry small { display: block; margin-top: 3px; color: var(--muted); font-size: .85rem; font-weight: 400; }
+@media (max-width: 360px) { .result .retry .nature-map { width: 42px; height: 42px; } .result .retry li:has(.nature-map) { gap: 8px; padding-inline: 7px; font-size: .88rem; } }
+.result .retry li:has(.nature-map) { hyphens: manual; -webkit-hyphens: manual; }
