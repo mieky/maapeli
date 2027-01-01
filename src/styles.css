@@ -1534,3 +1534,7 @@ button > .symbol { fill: currentColor; }
 @keyframes mark { from { opacity: 0; transform: scale(.5); } }
 @keyframes settle { from { transform: scale(1.1); } }
 @keyframes found { from { fill: var(--paper); } }
+
+/* Beside a field: the button and the edge below it are together as high as the field */
+#root .players .for-good .danger { margin-bottom: 4px; }
+#root :is(.typed, .code-row form, .adding form) > .primary { height: auto; min-height: 0; align-self: stretch; margin-block: 0 4px; }
