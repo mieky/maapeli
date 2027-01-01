@@ -77,7 +77,7 @@ export function ClaimCard({ id, claim }: { id: string; claim: string }) {
       <Flag id={id} alt="" />
       <div>
         <strong>{countryName(id)}</strong>
-        <span>{triviaOf(claim)} {moreOf(claim) && <b>{moreOf(claim)}</b>}</span>
+        <span className={moreOf(claim) && 'more'}>{moreOf(claim) || triviaOf(claim)}</span>
       </div>
       <Locator id={id} />
     </div>

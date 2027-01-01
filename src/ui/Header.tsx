@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n';
 import { regions } from '../data';
+import { moreOf } from '../i18n/facts';
 import { autoNext, cleared, clearedCount, streak, type Round } from '../engine/round';
 import { Confetti } from './Confetti';
 
@@ -32,10 +33,15 @@ export function RoundHeader({ round: r, label, title, goal, onExit }: Props) {
 
 /** Moves on by itself when its bar is full. Touching anything else stops the clock, so there is time to look around. */
 const PICTURE_WAIT = 10_000;
+/** For one letter, at the pace of a child. */
+const READING = 75;
 export function NextButton({ round: r, onNext }: { round: Round; onNext: () => void }) {
   const button = useRef<HTMLButtonElement>(null);
   const [stopped, setStopped] = useState(false);
-  const delay = autoNext(r);
+  // An explanation takes the longer to read the longer it is
+  const more = r.mode === 'landmarks' ? moreOf(r.landmark) : '';
+  const least = autoNext(r);
+  const delay = least !== null && more ? Math.max(least, 4000 + more.length * READING) : least;
   // On a slow connection the clock waits for the pictures of the answer, but not for ever
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {

@@ -34,5 +34,5 @@ export function languageName(code: string): string {
 }
 /** A claim by its id, such as FI or FI2; a country's id gives its first one. */
 export const triviaOf = (claim: string): string => trivia[t.otherLang.id === 'en' ? 'fi' : 'en'][claim.slice(0, 2)]?.[Number(claim.slice(2) || 1) - 1] ?? '';
-/** What a claim leaves open, such as which two countries it means; told once the answer is known. Empty when it says it all. */
+/** What a claim left open, such as which two countries it meant, told once the answer is known. Makes sense without the claim. Empty when there is nothing to add. */
 export const moreOf = (claim: string): string => (triviaMore as Record<string, string[]>)[claim]?.[t.otherLang.id === 'en' ? 0 : 1] ?? '';
