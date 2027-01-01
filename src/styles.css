@@ -1106,9 +1106,9 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 /* Where there is height, the parts of a quiz have air between them, and the question stands a little above the middle */
 @media (min-width: 561px) and (min-height: 620px) {
-  .quiz header { padding-top: calc(clamp(14px, 3.4dvh, 40px) + env(safe-area-inset-top)); row-gap: clamp(14px, 2.2dvh, 22px); }
-  .game:not(.quiz, .progress) header { padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: 14px; row-gap: 14px; }
-  .quiz .board { padding-block: clamp(16px, 3dvh, 32px); }
+  .quiz header { padding-top: calc(clamp(14px, 3.4dvh, 40px) + env(safe-area-inset-top)); row-gap: clamp(20px, 3.2dvh, 30px); }
+  .game:not(.quiz, .progress) header { padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: 16px; row-gap: 18px; }
+  .quiz .board { padding-block: clamp(10px, 2dvh, 32px); }
   .quiz .board::before { content: ""; flex: 1 0 0; margin-bottom: -20px; }
   .quiz .board::after { content: ""; flex: 2 0 0; margin-top: -20px; }
   /* Cards as wide as everything else */
@@ -1117,3 +1117,18 @@ html:has(.sheet[open]) { overflow: hidden; }
 }
 /* The number above the picture, not on it */
 @media (min-width: 561px) and (min-height: 620px) { #root .sizes.in-order button { padding-top: 52px; } .sizes.in-order .place-no { right: calc(50% - 17px); } }
+
+/* On phones too the progress is a thing of its own, not an underline of the question */
+@media (max-width: 560px) { .game:not(.progress) header { row-gap: 12px; } }
+@media (max-width: 560px) and (min-height: 620px) { .game:not(.progress) header { row-gap: 16px; } }
+
+/* Names under flags: whole, on two lines if need be */
+.choices.two-lines { --lines: 2; }
+.choices.three-lines { --lines: 3; }
+.choices.two-lines small { height: calc(var(--lines) * 1.15em); line-height: 1.15; white-space: normal; text-overflow: clip; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+@media (max-width: 560px) { .choices.two-lines small { margin-inline: -5px; font-size: .78rem; } }
+@media (max-width: 350px) {
+  .choices.two-lines { --lines: 3; }
+  #root .choices.flags small { margin-inline: -6px; font-size: .68rem; letter-spacing: -.01em; }
+}
+@media (max-width: 560px) { .quiz .board:has(> .sizes) { padding-bottom: 12px; } }

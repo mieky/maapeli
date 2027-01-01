@@ -183,7 +183,7 @@ function noise(ac: AudioContext): AudioBuffer {
   return hiss;
 }
 
-/** A crisp click for buttons, as of a small switch: a snap of noise, and under it a tick too short to be a note. */
+/** A soft click for buttons, as of a small switch: a snap of noise, and under it a tick too short to be a note. */
 export function playTap(button?: Element): void {
   const pitch = 2 ** ((button ? tapStep(button) : 0) / 24);  // half the steps: a hint is enough
   play((ac, t) => {
@@ -198,17 +198,17 @@ export function playTap(button?: Element): void {
     const band = ac.createBiquadFilter();
     snap.buffer = noise(ac);
     band.type = 'bandpass';
-    band.frequency.value = 3200 * pitch;
+    band.frequency.value = 2100 * pitch;
     band.Q.value = 1.1;
-    snap.connect(band).connect(fade(0.3, 0.014));
+    snap.connect(band).connect(fade(0.17, 0.014));
     snap.start(t);
     const tick = ac.createOscillator();
     tick.type = 'triangle';
-    tick.frequency.setValueAtTime(1750 * pitch, t);
-    tick.frequency.exponentialRampToValueAtTime(1050 * pitch, t + 0.02);
-    tick.connect(fade(0.15, 0.026));
+    tick.frequency.setValueAtTime(1250 * pitch, t);
+    tick.frequency.exponentialRampToValueAtTime(720 * pitch, t + 0.02);
+    tick.connect(fade(0.17, 0.032));
     tick.start(t);
-    tick.stop(t + 0.03);
+    tick.stop(t + 0.036);
   }, 0.008);  // hardly any lead: a touch must be heard at once
 }
 

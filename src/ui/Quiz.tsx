@@ -33,6 +33,10 @@ function TypedAnswer({ round: r, onPick }: { round: Round; onPick: (id: string) 
   );
 }
 
+/** Under a flag a name longer than this takes two lines. Room is there from the start, so that nothing moves. */
+const ONE_LINE = 11;
+const TWO_LINES = 24;
+
 interface Props { round: Round; goal?: Aim | undefined; onPick: (id: string) => void; onNext: () => void; onExit: () => void }
 
 /** Multiple choice for flags and capitals. `reverse` asks from the flag's or capital's name side. */
@@ -84,7 +88,7 @@ export function Quiz({ round: r, goal, onPick, onNext, onExit }: Props) {
             : outcome ? <CountryCard id={asked} /> : r.reverse ? <span className="unknown" aria-hidden="true">?</span> : <Flag id={asked} />}
         </div>
         {r.level === 'brutal' ? <TypedAnswer key={r.index} round={r} onPick={onPick} /> : (
-        <div className={`choices ${pickFlag ? 'flags' : r.options.length > 3 ? 'many' : ''}`} key={r.index}>
+        <div className={`choices ${pickFlag ? `flags${r.options.some((id) => countryName(id).length > ONE_LINE) ? ' two-lines' : ''}${r.options.some((id) => countryName(id).length > TWO_LINES) ? ' three-lines' : ''}` : r.options.length > 3 ? 'many' : ''}`} key={r.index}>
           {r.options.map((id) => (
             <button key={id} className={cls(id)} disabled={r.phase === 'done' || r.wrong.includes(id)} onClick={() => onPick(id)}>
               {pickFlag ? <Flag id={id} /> : text(id)}
