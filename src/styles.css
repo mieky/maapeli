@@ -1374,11 +1374,14 @@ button > .symbol { fill: currentColor; }
   .front .start:has(.choose) > :not(.primary, .choose) { grid-column: 1 / -1; }
   #root .front .choose, #root .front .mine button { border: 0; border-radius: 16px; background: var(--paper) var(--shade); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--detail) 28%, transparent), var(--raised); }
   #root .front .choose { align-self: stretch; margin: 0 0 4px; padding: 0 26px; font-size: 1.15rem; }
+  /* Its edge is below it like that of Play beside it, or it would look lower */
+  #root .front .choose { box-shadow: 0 4px 0 color-mix(in srgb, var(--detail) 30%, var(--paper)), 0 9px 16px -5px rgba(0, 0, 0, .3); }
   .front .mine { max-width: 600px; gap: 12px; }
   #root .front .mine button { min-height: 64px; padding: 6px 10px 9px; }
   #root .front .mine button:only-child { flex: 0 1 294px; }
   #root .front :is(.choose, .mine button):hover { background-color: color-mix(in srgb, var(--paper), var(--ink) 7%); }
   #root .front :is(.choose, .mine button):active { box-shadow: var(--sunken); }
+  #root .front .choose:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--detail) 30%, var(--paper)); }
 }
 
 /* With a keyboard the options can be picked by number. On pictures the number hangs over the corner, so as not to cover any of them */
@@ -1406,3 +1409,7 @@ button > .symbol { fill: currentColor; }
 #root .choices.flags small { position: absolute; top: calc(100% + 8px); right: 0; left: 0; margin: 0; color: var(--ink); line-height: var(--name); text-wrap: balance; }
 #root .choices.flags .right small { color: var(--ok-text, var(--ok)); }
 #root .choices.flags .wrong small { color: var(--bad-text); }
+
+/* What the next game takes: a line of text, not a box, so that it does not look like something to press */
+#root .games .to-come { padding: 2px 4px; border: 0; background: none; font-weight: 600; }
+#root .games .to-come svg { width: 26px; height: 26px; fill: #f0a500; }
