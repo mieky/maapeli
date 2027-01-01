@@ -24,12 +24,12 @@ const SITE = process.env.SITE ?? 'https://maapeli.mike.fi/';
 const BASE = new URL(SITE).pathname;
 const PAGES = {
   fi: {
-    url: SITE, image: 'share-globe.jpg', locale: 'fi_FI', name: 'Maapeli', title: 'Maapeli: opi maailman maat',
+    url: SITE, image: 'share-world.jpg', locale: 'fi_FI', name: 'Maapeli', title: 'Maapeli: opi maailman maat',
     text: 'Löydä maat kartalta, tunnista liput, pääkaupungit ja nähtävyydet, ja kerää palkintoja.',
     alt: 'Maapallo, jossa karttaneula osoittaa keltaista Suomea',
   },
   en: {
-    url: `${SITE}en/`, image: 'share-globe-en.jpg', locale: 'en_GB', name: 'Countries', title: 'Countries: learn the world',
+    url: `${SITE}en/`, image: 'share-world-en.jpg', locale: 'en_GB', name: 'Countries', title: 'Countries: learn the world',
     text: 'Find countries on the map, learn flags, capitals and landmarks, and win trophies.',
     alt: 'A globe with a pin on Finland, which is yellow',
   },
