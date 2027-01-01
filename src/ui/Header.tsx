@@ -16,13 +16,13 @@ export function RoundHeader({ round: r, label, title, goal, onExit }: Props) {
         <span>{label}</span>
         <h1>{title}</h1>
       </div>
+      {/* How many are still needed, and then the medal itself */}
+      {goal && <span className={`aim tier${goal.tier}${goal.left ? '' : ' won'}`} role="img" aria-label={goal.text} title={goal.text}>{goal.left || '✓'}</span>}
       {r.endless ? (
         <p className="tally">{t.tally(r.outcomes.filter((o) => o !== 'missed').length, streak(r))}</p>
       ) : (
         <ol className="dots" aria-label={t.questionOf(r.index + 1, r.questions.length)}>
           {r.questions.map((q, i) => <li key={`${i}${q}`} className={r.outcomes[i] ?? (i === r.index ? 'now' : '')} />)}
-          {/* At the end of the way: how many are still needed, and then the medal itself */}
-          {goal && <li key="goal" className={`aim tier${goal.tier}${goal.left ? '' : ' won'}`} role="img" aria-label={goal.text} title={goal.text}>{goal.left || '✓'}</li>}
         </ol>
       )}
     </header>
