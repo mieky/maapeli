@@ -25,11 +25,11 @@ function TypedAnswer({ round: r, onPick }: { round: Round; onPick: (id: string) 
   return (
     <form className="typed" onSubmit={submit}>
       <input
-        className={outcome && (outcome === 'missed' ? 'wrong' : 'right')} value={text} onChange={(e) => setText(e.target.value)} readOnly={!!outcome}
+        className={outcome && (outcome === 'missed' ? 'wrong' : 'right')} value={outcome && !text ? t.dontKnow : text} onChange={(e) => setText(e.target.value)} readOnly={!!outcome}
         placeholder={prompt} aria-label={prompt} autoFocus autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="go"
       />
       <button type="submit" className="primary" disabled={!!outcome || !text.trim()}>{t.answer}</button>
-      <button type="button" className="skip" disabled={!!outcome} onClick={() => onPick('')}>{t.dontKnow}</button>
+      <button type="button" className="skip" disabled={!!outcome} onClick={() => { setText(''); onPick(''); }}>{t.dontKnow}</button>
     </form>
   );
 }
