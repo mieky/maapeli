@@ -37,13 +37,16 @@ function relief(x: Trophy, secret: boolean): ReactNode {
   return <svg x="26" y="26" width="48" height="48" viewBox="0 0 24 24">{x.kind === 'feat' ? FEATS[x.feat] : x.kind === 'special' ? SPECIAL_ICONS[x.special] : x.kind === 'mode' ? ICONS[x.mode] : CUP}</svg>;
 }
 
+/** The enamel of a coin tells what it is about, the metal around it how good it is. A continent has the same colour in every game. */
+const enamel = (x: Trophy) => `enamel-${x.kind === 'region' ? x.region : x.kind === 'feat' ? x.feat : x.kind === 'special' ? x.special : x.kind === 'mode' ? `all-${x.mode}` : 'platinum'}`;
+
 /** Remembered, so that opening a sheet does not draw a page of coins again. */
 export const Coin = memo(function Coin({ trophy, tier, secret = false }: { trophy: Trophy; tier: Tier; secret?: boolean }) {
   const great = trophy.kind === 'mode' || trophy.kind === 'platinum';
   const edge = great ? { d: ROSETTE } : { d: 'M50 2a48 48 0 1 1 0 96a48 48 0 1 1 0-96Z' };
-  const r = great ? 37 : 40;
+  const r = great ? 35 : 38;
   return (
-    <svg className={`coin tier${tier}`} viewBox="0 0 100 100" aria-hidden="true">
+    <svg className={`coin tier${tier} ${tier > 0 ? enamel(trophy) : ''}`} viewBox="0 0 100 100" aria-hidden="true">
       {/* Shadows are drawn: with CSS filters Safari froze for 0.1 s whenever a sheet opened over a page of coins */}
       {tier > 0 && (
         <>
@@ -64,7 +67,7 @@ export const Coin = memo(function Coin({ trophy, tier, secret = false }: { troph
         </>
       )}
       {/* A continent may go on past the coin (Russia): it is cut along the round face, not a square */}
-      <clipPath id="coin-face"><circle cx="50" cy="50" r="40" /></clipPath>
+      <clipPath id="coin-face"><circle cx="50" cy="50" r="38" /></clipPath>
       <g className="relief" clipPath="url(#coin-face)">
         {tier > 0 && <g className="lit" transform="translate(0 1.2)">{relief(trophy, secret)}</g>}
         {relief(trophy, secret)}

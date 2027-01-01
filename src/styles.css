@@ -1010,3 +1010,20 @@ html:has(.sheet[open]) { overflow: hidden; }
 }
 @media (max-width: 560px) { .home.result:has(.gains):not(:has(.won)) { --between: clamp(12px, 2.6dvh, 22px); } }
 .result .stack > :is(.retry, .retry-line) { margin: 0 auto 2px; }
+
+/* Won coins are enamelled: the colour tells the subject, the metal of the rim and the picture the medal. Unwon ones stay dull */
+#root .coin:not(.tier0) .face { fill: var(--enamel); }
+#root .coin:not(.tier0) .relief { fill: var(--shine); }
+#root .coin:not(.tier0) .lit { fill: #000; opacity: .28; }
+.coin.tier1 { --shine: #ffc79f; }
+.coin.tier2 { --shine: #eef4f8; }
+.coin.tier3 { --shine: #ffe07a; }
+.coin.tier4 { --shine: #ffffff; }
+.enamel-europe, .enamel-rounds, .enamel-all-find { --enamel: #2763c4; }
+.enamel-asia, .enamel-bestStreak, .enamel-all-flags, .enamel-hello { --enamel: #c2333d; }
+.enamel-africa, .enamel-known, .enamel-all-landmarks, .enamel-neighbours { --enamel: #237a41; }
+.enamel-north-america, .enamel-perfect, .enamel-all-capitals, .enamel-shapes { --enamel: #7440bd; }
+.enamel-south-america, .enamel-longest, .enamel-bigger { --enamel: #b8327f; }
+.enamel-oceania, .enamel-small, .enamel-states { --enamel: #0b7f8c; }
+.enamel-comebacks { --enamel: #a8500f; }
+.enamel-platinum { --enamel: #2c2f86; }
