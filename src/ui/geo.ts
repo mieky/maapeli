@@ -142,9 +142,10 @@ function simplify(d: string): string {
   }).join('');
 }
 
-export function layout(map: MapId, width: number, height: number, pad = 14): Layout {
+/** Exact to a hundredth for a close view, which can be 40 times larger; that many points are slow to draw all at once. */
+export function layout(map: MapId, width: number, height: number, pad = 14, near = false): Layout {
   const projection = projectionFor(map, width, height, pad);
-  const path = geoPath(projection).digits(1);
+  const path = geoPath(projection).digits(near ? 2 : 1);
   const paths: Placed[] = [];
   for (const s of map === 'us' ? usShapes.features.map((f) => ({ id: String(f.id ?? ''), geo: f as Feature<Geometry> })) : shapes) {
     const d = path(s.geo);
@@ -184,7 +185,7 @@ const PIECE = 60;
 /** Points closer than this to the one before make no difference under a line this wide, px. */
 const CLOSE = 0.25;
 /** A long line in short pieces: Safari takes seconds to draw a wide line of thousands of points, but not many short ones. */
-export function inPieces(d: string): string[] {
+export function inPieces(d: string, close = CLOSE): string[] {
   const out: string[] = [];
   let piece = '';
   let n = 0;
@@ -194,7 +195,7 @@ export function inPieces(d: string): string[] {
     let [px, py] = [Infinity, Infinity];
     for (const point of ring.replace('Z', '').split('L')) {
       const [x, y] = point.split(',').map(Number) as [number, number];
-      if (Math.hypot(x - px, y - py) < CLOSE) continue;
+      if (Math.hypot(x - px, y - py) < close) continue;
       points.push(point);
       [px, py] = [x, y];
     }
@@ -209,10 +210,10 @@ export function inPieces(d: string): string[] {
   end();
   return out;
 }
-/** The outer edges of what is on a map, to be drawn as a strong line under the countries. */
-export function edges(map: MapId, width: number, height: number, pad = 14): Edge[] {
-  const path = geoPath(projectionFor(map, width, height, pad)).digits(1);
-  return (map === 'world' ? regions : [map]).map((of) => ({ of, pieces: inPieces(path(massOf(of)) ?? '') }));
+/** The outer edges of what is on a map, to be drawn as a strong line under the countries. Every point only for a close view: all of them at once are slow to draw. */
+export function edges(map: MapId, width: number, height: number, near = false): Edge[] {
+  const path = geoPath(projectionFor(map, width, height, 14)).digits(near ? 2 : 1);
+  return (map === 'world' ? regions : [map]).map((of) => ({ of, pieces: inPieces(path(massOf(of)) ?? '', near ? 0.005 : CLOSE) }));
 }
 
 /** Points closer than this to the previous one are left out of the small world map, degrees. */

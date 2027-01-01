@@ -17,6 +17,7 @@ const edgeAt = (zoom: number) => Math.min(2.6, 1.6 + 0.4 * zoom);
 const borderAt = (zoom: number) => Math.min(2, 0.55 + 0.25 * zoom);
 const SMALL = 13;          // countries smaller than this on screen get a marker, px
 const MAX_ZOOM = 40;
+const NEAR = 2.5;  // from here on the map is drawn with all its points, and until half of this on the way back
 const BACK_MS = 800;       // gliding back to the whole map
 const WORLD_RING_ZOOM = 3; // on the world map markers would cover everything before this
 
@@ -94,6 +95,7 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
   const drawn = useRef<{ map: MapId; data: Layout } | null>(null);
   const whole = useRef(true);  // the whole map is in view, or on its way there; false once the player or an answer has zoomed
   const [size, setSize] = useState<[number, number]>([0, 0]);
+  const [near, setNear] = useState(false);
 
   useLayoutEffect(() => {
     const el = wrap.current!;
@@ -105,8 +107,10 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
   }, []);
   const [w, h] = size;
   const data = useMemo(() => (w && h ? layout(map, w, h) : null), [map, w, h]);
+  // Only the shapes are drawn again from near: the view and the places stay as they are
+  const fine = useMemo(() => (data && near ? { ...data, paths: layout(map, w, h, undefined, true).paths } : data), [data, near, map, w, h]);
   // Only around what can be asked
-  const around = useMemo(() => (w && h ? edges(map, w, h).filter((e) => e.of === 'us' || [...active].some((id) => country(id).region === e.of)) : []), [map, w, h, active]);
+  const around = useMemo(() => (w && h ? edges(map, w, h, near).filter((e) => e.of === 'us' || [...active].some((id) => country(id).region === e.of)) : []), [map, w, h, near, active]);
 
   // Lines and markers keep their size on screen while zooming
   const rescale = () => {
@@ -141,7 +145,9 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
         g.current?.setAttribute('transform', e.transform.toString());
         showTip(null);  // the country under the mouse may have changed
         if (e.transform.k !== k.current) { k.current = e.transform.k; rescale(); }
-      });
+      })
+      // Not during the gesture, which would jerk
+      .on('end', () => setNear((was) => k.current > (was ? NEAR / 2 : NEAR)));
     zoomer.current = z;
     const sel = select(svg.current!);
     // No double-tap zoom: quick taps are answers
@@ -156,7 +162,7 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
     return () => { sel.interrupt(); sel.on('.zoom', null); };
   }, [data]);
 
-  useLayoutEffect(rescale, [data, active, marks, labels]);
+  useLayoutEffect(rescale, [data, around, active, marks, labels]);
 
   useEffect(() => {
     if (!zoomer.current || !data) return;
@@ -216,7 +222,7 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
   const highlight = (id: string | null) => {
     const s = id ? data?.spots.get(id) : undefined;
     const ring = s && s.size * k.current < SMALL;
-    outline.current?.setAttribute('d', (s && !ring && data?.paths.find((p) => p.id === id)?.d) || '');
+    outline.current?.setAttribute('d', (s && !ring && fine?.paths.find((p) => p.id === id)?.d) || '');
     const c = halo.current;
     if (!c) return;
     c.setAttribute('r', ring ? String((RING + 2) / k.current) : '0');
@@ -258,7 +264,7 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
     <div className="map" ref={wrap}>
       <svg ref={svg} width={w} height={h} onClick={tap} onPointerMove={hover} onPointerLeave={() => { highlight(null); showTip(null); }} role="img" aria-label={text.map}>
         <g ref={g}>
-          {data && <Shapes data={data} around={around} active={active} marks={marks} blank={blank} greenland={greenland} colours={colours} lands={lands} />}
+          {fine && <Shapes data={fine} around={around} active={active} marks={marks} blank={blank} greenland={greenland} colours={colours} lands={lands} />}
           <path ref={outline} className="hover" />
           <circle ref={halo} className="hover" />
           {spots.map((p) => (
