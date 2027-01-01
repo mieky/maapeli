@@ -1337,3 +1337,21 @@ button > .symbol { fill: currentColor; }
 /* Having a code is another matter than the games above it */
 #root .code-row:has(> :is(.link, form)) { margin-top: 14px; }
 @media (max-height: 480px) { #root .code-row:has(> :is(.link, form)) { margin-top: 0; } }
+
+/* On a large screen the front page does not end right at the edge of the window, least of all with the lone button of the first visit */
+@media (min-width: 700px) and (min-height: 600px) {
+  .home.front { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .home.front:has(.first-time) { padding-bottom: calc(34px + env(safe-area-inset-bottom)); }
+}
+
+/* The version belongs to the name above it, not to the line below */
+.front h1 small { margin-top: 2px; }
+@media (min-width: 700px) { .front h1 small { margin-top: -2px; } }
+@media (min-height: 481px) { .front > header { padding-bottom: 16px; } }
+
+/* Sheets in the middle of a large window are a little above it, as the bars of the browser on top make the exact middle look low */
+@media (min-width: 561px) and (min-height: 761px) {
+  .sheet { bottom: 7dvh; max-height: calc(93dvh - 24px); }
+  .to-next { margin-top: 10px; }
+}
+@media (max-width: 560px) and (min-height: 761px) { .to-next { margin-top: 6px; } }

@@ -9,6 +9,9 @@ import { clue } from './geo';
 import { AllRight, NextButton, RoundHeader, type Aim } from './Header';
 import { MapView, type Mark } from './MapView';
 
+/** A mouse or a trackpad is the main way to point, so the help speaks of clicking. A tablet with a mouse still has fingers first. */
+const hasMouse = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
+
 interface Props {
   /** Whether the next question comes by itself. */
   auto: boolean;
@@ -66,9 +69,9 @@ export function Game({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
   return (
     <main className={`game ${event ? 'tale' : ''}`}>
       <RoundHeader round={r} label={event ? t.inYear(event.year, event.about) : r.special ? t.states : t.findOnMap} title={event ? event.what[t.lang] : countryName(asked)} goal={goal} onExit={onExit} />
-      <MapView colours={colours} blank={r.level === 'brutal'} greenland={!r.special && r.phase !== 'retry' && r.regions.includes(GREENLAND.region) && (map === 'world' || map === GREENLAND.region)} onAside={(id) => setAside({ at: r.index, id })} map={map} active={active} marks={marks} labels={labels} focus={outcome === 'missed' ? asked : null} resetKey={r.index} onTap={tap} />
+      <MapView colours={colours} blank={r.level === 'brutal'} greenland={!r.special && r.phase !== 'retry' && r.regions.includes(GREENLAND.region) && (map === 'world' || map === GREENLAND.region)} onAside={(id) => setAside({ at: r.index, id })} map={map} active={active} marks={marks} labels={labels} focus={outcome === 'missed' ? asked : null} resetKey={r.index} done={r.phase === 'done'} onTap={tap} />
       <footer className={`is-${outcome ?? r.phase}`} aria-live="polite">
-        {r.phase === 'ask' && <p>{aside.at === r.index && t.notAsked[aside.id] ? t.notAsked[aside.id] : event ? t.askWhere : r.special ? t.askState : t.askHelp}</p>}
+        {r.phase === 'ask' && <p>{aside.at === r.index && t.notAsked[aside.id] ? t.notAsked[aside.id] : event ? t.askWhere : r.special ? t.askState(hasMouse()) : t.askHelp(hasMouse())}</p>}
         {r.phase === 'retry' && <p><strong>{t.thatIs(wrongName)}</strong> {lastWrong && (r.special === 'states' ? t.stateClue : t.clue)(clue(lastWrong, asked))}</p>}
         {outcome === 'first' && !won && <p><strong>{t.correct}</strong>{told}</p>}
         {outcome === 'second' && <p><strong>{t.correctSecond}</strong>{told}</p>}

@@ -49,6 +49,8 @@ interface Props {
   lands?: boolean;
   /** Show the name of the country under the mouse. Never in a game: it would give the answer. */
   hoverNames?: boolean;
+  /** Answered already: nothing on the map looks like it could be picked. */
+  done?: boolean;
 }
 
 const Shapes = memo(function Shapes({ data, around, active, marks, blank, greenland, colours, lands }: { data: Layout; around: Edge[]; active: Set<string>; marks: Record<string, Mark>; blank: boolean; greenland: boolean; colours?: number[] | undefined; lands: boolean }) {
@@ -83,7 +85,7 @@ function sameView(t: ZoomTransform, from: Layout, to: Layout): ZoomTransform {
   return zoomIdentity.translate(t.x - (t.k / s) * (a2.x - s * a.x), t.y - (t.k / s) * (a2.y - s * a.y)).scale(t.k / s);
 }
 
-export function MapView({ map, active, marks, blank = false, colours, greenland = false, labels = NO_LABELS, lands = false, focus, resetKey, onTap, onAside, onEmpty, hoverNames = false }: Props) {
+export function MapView({ map, active, marks, blank = false, colours, greenland = false, labels = NO_LABELS, lands = false, focus, resetKey, onTap, onAside, onEmpty, hoverNames = false, done = false }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<SVGGElement>(null);
@@ -243,13 +245,13 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
     el.style.transform = `translate(${Math.round(left)}px, ${Math.round(above < 4 ? y + 24 : above)}px)`;
   };
   const hover = (e: PointerEvent<SVGSVGElement>) => {
-    if (e.pointerType === 'touch' || blank) return;
+    if (e.pointerType === 'touch' || blank || done) return;
     const id = e.buttons ? null : hit(e)[0] ?? null;
     highlight(id);
     showTip(id, e);
   };
   // The hovered country may no longer be tappable, or its shape may have changed
-  useEffect(() => { highlight(null); showTip(null); }, [data, active]);
+  useEffect(() => { highlight(null); showTip(null); }, [data, active, done]);
 
   const step = (f: number) => {
     whole.current = false;
@@ -262,7 +264,7 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
   const anchor = (x: number) => (x < 90 ? 'start' : x > w - 90 ? 'end' : 'middle');
 
   return (
-    <div className="map" ref={wrap}>
+    <div className={`map${done ? ' done' : ''}`} ref={wrap}>
       <svg ref={svg} width={w} height={h} onClick={tap} onPointerMove={hover} onPointerLeave={() => { highlight(null); showTip(null); }} role="img" aria-label={text.map}>
         <g ref={g}>
           {fine && <Shapes data={fine} around={around} active={active} marks={marks} blank={blank} greenland={greenland} colours={colours} lands={lands} />}

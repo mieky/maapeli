@@ -131,7 +131,7 @@ export const fi = {
   clearedAll: (place: string, n: number) => `${place}: ${n} maata.`,
   findOnMap: 'Etsi kartalta',
   questionOf: (i: number, total: number) => `Kysymys ${i} / ${total}`,
-  askHelp: 'Napauta oikeaa maata. Karttaa voi lähentää kahdella sormella.',
+  askHelp: (mouse: boolean): string => (mouse ? 'Klikkaa oikeaa maata. Karttaa voi lähentää rullaamalla.' : 'Napauta oikeaa maata. Karttaa voi lähentää kahdella sormella.'),
   thatIs: (name: string) => `Tuossa on ${name}.`,
   clue: ({ direction, size }: Clue) =>
     whereTo('Oikea maa', direction, size),
@@ -281,7 +281,7 @@ export const fi = {
   bestSoFar: (tier: number, best: number, goal: number) => `${towards[tier]} tarvitaan ${goal}. Paras tuloksesi on ${best}.`,
   allTiers: 'Tämä on paras mitali. Hienoa!',
   states: 'Yhdysvaltain osavaltiot',
-  askState: 'Napauta oikeaa osavaltiota. Karttaa voi lähentää kahdella sormella.',
+  askState: (mouse: boolean): string => (mouse ? 'Klikkaa oikeaa osavaltiota. Karttaa voi lähentää rullaamalla.' : 'Napauta oikeaa osavaltiota. Karttaa voi lähentää kahdella sormella.'),
   shapes: 'Tunnista muodosta',
   bigger: 'Suurin maa',
   hello: 'Maailman kielet',
