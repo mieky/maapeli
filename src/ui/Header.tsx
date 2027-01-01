@@ -14,6 +14,18 @@ export interface Aim { tier: number; left: number; text: string }
 interface Props { round: Round; label: string; title: string; goal?: Aim | undefined; onExit: () => void }
 
 export function RoundHeader({ round: r, label, title, goal, onExit }: Props) {
+  // Esc is the same as the ✕. An open sheet takes it first
+  const exit = useRef(onExit);
+  exit.current = onExit;
+  useEffect(() => {
+    const press = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.repeat || document.querySelector('dialog[open]')) return;
+      e.preventDefault();
+      exit.current();
+    };
+    document.addEventListener('keydown', press);
+    return () => document.removeEventListener('keydown', press);
+  }, []);
   return (
     <header className="round">
       {/* Which game the question is from, where there is room; on a phone a mixed round has a dot in its colour */}

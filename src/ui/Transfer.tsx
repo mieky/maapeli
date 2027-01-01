@@ -3,7 +3,9 @@ import { t } from '../i18n';
 import { belongings, playing, players, type Player } from '../engine/players';
 import type { Stored } from '../move';
 import { Face } from './Face';
+import { reloadAfter } from './Notice';
 import { Sheet } from './Sheet';
+import { Sign } from './Sign';
 import { codeIn, fromCode, linkHere, MARK, sameAs, sumOf, takeIn, together, untouched, type News } from '../transfer';
 
 /** Two devices and the way from one to the other. */
@@ -36,7 +38,7 @@ export function TransferSheet({ onClose }: { onClose: () => void }) {
   };
   return (
     <Sheet label={t.transfer} className="transfer" onClose={onClose}>
-      <div className="who-moves"><Face player={me} /><span><strong>{me.name || t.nameless}</strong><small>{t.sum(medals, known)}</small></span></div>
+      <div className="who-moves"><Face player={me} /><span><strong>{me.name || t.nameless}</strong><small>{t.sum(medals, known).join(', ')}</small></span></div>
       <p>{t.transferText}{players().length > 1 && ` ${t.transferOthers}`}</p>
       <ol>{t.transferSteps.map((x) => <li key={x}>{x}</li>)}</ol>
       <button className="primary" onClick={copy} disabled={!link}>{state === 'copied' ? t.copied : t.copyLink}</button>
@@ -58,7 +60,7 @@ export function Arrival({ code }: { code: string }) {
   useEffect(() => { fromCode(code).then(setNews, () => setNews('broken')); }, [code]);
   if (!news) return null;
   const go = () => location.reload();
-  const line = (s: Stored) => { const { medals, known } = sumOf(s); return t.sum(medals, known); };
+  const line = (s: Stored) => { const { medals, known } = sumOf(s); return t.sum(medals, known).join(', '); };
   if (news === 'broken') {
     return (
       <main className="home result arrival">
@@ -70,13 +72,17 @@ export function Arrival({ code }: { code: string }) {
   }
   const same = sameAs(news.who);
   const to = same ?? untouched();
-  const nameOf = (name: string) => name || t.nameless;
+  const card = (p: Player, s: Stored) => {
+    const { medals, known } = sumOf(s);
+    const [won, learned] = t.sum(medals, known);
+    return <dd key={p.ids[0] ?? ''}><Face player={p} /><strong>{p.name || t.nameless}</strong><span><Sign of="medals" />{won}</span><span><Sign of="known" />{learned}</span></dd>;
+  };
   // Most likely the same player, if the name is
   const here = players();
   const twin = here.find((p) => p.name !== '' && p.name.toLowerCase() === news.who.name.toLowerCase());
-  const fresh = <button key="new" className={twin ? 'secondary' : 'primary'} onClick={() => { takeIn(news); go(); }}>{t.asNew(news.who.name)}</button>;
+  const fresh = <button key="new" className={twin ? 'secondary' : 'primary'} onClick={() => { takeIn(news); reloadAfter('brought'); }}>{t.asNew(news.who.name)}</button>;
   const joined = (p: Player, first: boolean) => (
-    <button className={first ? 'primary' : 'secondary'} key={p.ids[0]} onClick={() => { takeIn(news, p); go(); }}>
+    <button className={first ? 'primary' : 'secondary'} key={p.ids[0]} onClick={() => { takeIn(news, p); reloadAfter('joined'); }}>
       {t.joinTo(p.name)}<small>{t.inAll(line(together(p, news.things, news.who.ids)))}</small>
     </button>
   );
@@ -85,12 +91,12 @@ export function Arrival({ code }: { code: string }) {
       <h1>{t.gameName}</h1>
       <h2>{to ? t.arrival : t.arrivalWho}</h2>
       <dl>
-        <div><dt>{t.inLink}</dt><dd>{news.who.name && `${news.who.name}: `}{line(news.things)}</dd></div>
-        {(same || !to) && <div><dt>{t.onDevice}</dt>{(same ? [same] : here).map((p) => <dd key={p.ids[0]}>{nameOf(p.name)}: {line(belongings(p))}</dd>)}</div>}
+        <div><dt>{t.inLink}</dt>{card(news.who, news.things)}</div>
+        {(same || !to) && <div><dt>{t.onDevice}</dt>{(same ? [same] : here).map((p) => card(p, belongings(p)))}</div>}
       </dl>
       {(same || !to) && <p>{t.arrivalText}</p>}
       <div className="stack">
-        {!same && to && <button className="primary" onClick={() => { takeIn(news, to); go(); }}>{t.bringIn}</button>}
+        {!same && to && <button className="primary" onClick={() => { takeIn(news, to); reloadAfter('brought'); }}>{t.bringIn}</button>}
         {same && joined(same, true)}
         {!to && <>{twin && joined(twin, true)}{fresh}{here.filter((p) => p !== twin).map((p) => joined(p, false))}</>}
         <button className="secondary" onClick={go}>{t.notNow}</button>

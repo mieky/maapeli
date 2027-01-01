@@ -7,6 +7,7 @@ import { MEDALS } from '../engine/trophies';
 import type { Level } from '../engine/round';
 import type { Part } from '../engine/welcome';
 import { t, type Lang } from '../i18n';
+import { Notice } from './Notice';
 import { GameSheet, type Choices } from './GameSheet';
 import { worldPicture } from './geo';
 import { GameIcon } from './ModeSwitch';
@@ -96,6 +97,7 @@ export function Home({ onPlay, news, onOpenAll, progress, known, onProgress, med
         </div>
       </header>
 
+      <Notice />
       <section className="where"><WorldPicker progress={drawn} onPick={onPick} /></section>
 
       <div className="start">

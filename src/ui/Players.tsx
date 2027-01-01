@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { addPlayer, belongings, change, colorOf, hasPlayed, isPlaying, MAX_NAME, players, playing, removePlayer, switchTo, tidy, type Player } from '../engine/players';
 import type { Stored } from '../move';
 import { join, sumOf, together } from '../transfer';
+import { reloadAfter } from './Notice';
 import { t } from '../i18n';
 import { Face, PALETTE } from './Face';
 import { Sheet } from './Sheet';
@@ -39,7 +40,7 @@ export function PlayersSheet({ onTransfer, onClose }: { onTransfer: () => void; 
   const [, redraw] = useState(0);
   // Everything on the page belongs to the player, so it starts again
   const turnTo = (p: Player) => { switchTo(p); location.reload(); };
-  const sumLine = (s: Stored) => { const { medals, known } = sumOf(s); return t.sum(medals, known); };
+  const sumLine = (s: Stored) => { const { medals, known } = sumOf(s); return t.sum(medals, known).join(', '); };
   const line = (p: Player) => sumLine(belongings(p));
   const add = (e: FormEvent) => { e.preventDefault(); if (added && tidy(added)) turnTo(addPlayer(added)); };
   const [leaving, setLeaving] = useState<string | null>(null);
@@ -67,7 +68,7 @@ export function PlayersSheet({ onTransfer, onClose }: { onTransfer: () => void; 
             {hasPlayed(p) ? (
               <>
                 <p>{line(p)}. {t.joinText}</p>
-                <button className="secondary" onClick={() => { join(p); location.reload(); }}>{t.joinTo(name)}<small>{t.inAll(sumLine(together(me, belongings(p), p.ids)))}</small></button>
+                <button className="secondary" onClick={() => { join(p); reloadAfter('joined'); }}>{t.joinTo(name)}<small>{t.inAll(sumLine(together(me, belongings(p), p.ids)))}</small></button>
                 {/* The name has to be written: nobody's progress goes by a slip of the finger */}
                 <form className="for-good" onSubmit={(e) => { e.preventDefault(); if (sure(p)) remove(p); }}>
                   <label>{t.writeToRemove(wordFor(p))}

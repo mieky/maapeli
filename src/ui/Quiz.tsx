@@ -57,7 +57,11 @@ export function Quiz({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
         return;
       }
       const inRow = options.filter((x) => x.offsetTop === options[0]!.offsetTop).length;
-      const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: inRow, ArrowUp: -inRow }[e.key];
+      const inColumn = options.filter((x) => x.offsetLeft === options[0]!.offsetLeft).length;
+      // Names run down one column and then the next, flags along the rows
+      const down = options.length > 1 && options[1]!.offsetLeft === options[0]!.offsetLeft;
+      const [across, along] = down ? [inColumn, 1] : [1, inRow];
+      const step = { ArrowRight: across, ArrowLeft: -across, ArrowDown: along, ArrowUp: -along }[e.key];
       if (!step || options.every((x) => x.disabled)) return;
       e.preventDefault();
       const from = options.indexOf(document.activeElement as HTMLButtonElement);
