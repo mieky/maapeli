@@ -60,7 +60,7 @@ export function ProgressView({ open, progress: all, onBack, unsureIn, onStrength
         </ul>
         <div className="continents">
           {regions.map((r) => (
-            <button key={r} className={`land-${r}`} aria-pressed={region === r} onClick={() => setRegion(region === r ? null : r)}>
+            <button key={r} className={`land-${r}${n('known', r) === sizeOf(r) ? ' complete' : ''}`} aria-pressed={region === r} onClick={() => setRegion(region === r ? null : r)}>
               <strong>{t.regions[r]}</strong>
               <progress value={n('known', r)} max={sizeOf(r)} aria-hidden="true" /><span>{n('known', r)}/{sizeOf(r)}</span>
             </button>
