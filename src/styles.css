@@ -883,25 +883,26 @@ html:has(.sheet[open]) { overflow: hidden; }
 .coin.tier3 { --shine: #f3d68a; }
 .coin.tier4 { --shine: #ffffff; }
 .enamel-europe, .enamel-rounds { --enamel: #2f5c96; }
-.enamel-asia, .enamel-bestStreak, .enamel-all-flags, .enamel-hello { --enamel: #a53c45; }
-.enamel-africa, .enamel-known, .enamel-all-find, .enamel-neighbours { --enamel: #2f6b4b; }
-.enamel-north-america, .enamel-perfect, .enamel-all-capitals, .enamel-shapes { --enamel: #634a92; }
+.enamel-asia, .enamel-bestStreak, .enamel-hello { --enamel: #a53c45; }
+.enamel-africa, .enamel-known, .enamel-neighbours { --enamel: #2f6b4b; }
+.enamel-north-america, .enamel-perfect, .enamel-shapes { --enamel: #634a92; }
 .enamel-south-america, .enamel-longest, .enamel-bigger { --enamel: #94406d; }
 .enamel-oceania, .enamel-small, .enamel-states { --enamel: #22707a; }
-.enamel-comebacks, .enamel-all-landmarks { --enamel: #9c5a20; }
+.enamel-comebacks { --enamel: #9c5a20; }
 .enamel-platinum { --enamel: #2b2f66; }
 
 /* Each game has a colour of its own, the same as its great trophy: on the symbol, and all over the chosen one */
-.of-find, .picked-find { --own: #237a41; }
-.of-flags, .picked-flags { --own: #c2333d; }
-.of-capitals, .picked-capitals { --own: #7440bd; }
-.of-landmarks, .picked-landmarks { --own: #b45309; }
-:root[data-theme=dark] .of-find { --own: #7fd69b; }
-:root[data-theme=dark] .of-flags { --own: #ff9097; }
-:root[data-theme=dark] .of-capitals { --own: #c9a6ff; }
-:root[data-theme=dark] .of-landmarks { --own: #ffb066; }
+.enamel-all-find { --enamel: #23599a; } .enamel-all-flags { --enamel: #a33264; } .enamel-all-capitals { --enamel: #5f45a8; } .enamel-all-landmarks { --enamel: #9c5a20; }
+/* Green and red are left for right and wrong */
+:root { --find: #1769c2; --flags: #c2286e; --capitals: #6a45cf; --landmarks: #b8500a; --find-pale: #7db8ff; --flags-pale: #ff8fc0; --capitals-pale: #bda6ff; --landmarks-pale: #ffb066; }
+.of-find, .picked-find { --own: var(--find); --pale: var(--find-pale); }
+.of-flags, .picked-flags { --own: var(--flags); --pale: var(--flags-pale); }
+.of-capitals, .picked-capitals { --own: var(--capitals); --pale: var(--capitals-pale); }
+.of-landmarks, .picked-landmarks { --own: var(--landmarks); --pale: var(--landmarks-pale); }
 #root .switch.modes { background: var(--shade) var(--paper); color: var(--ink); padding: 5px; box-shadow: var(--raised); }
-#root .modes svg { fill: var(--own); transition: fill .2s; }
+/* On something dark the paler one */
+:root[data-theme=dark] :is(.games svg, .modes svg, .all-games i, .ask .from), [aria-pressed=true] .all-games i { --tint: var(--pale); }
+#root .modes svg { fill: var(--tint, var(--own)); transition: fill .2s; }
 #root .modes .thumb { background-color: var(--own); }
 #root .modes button[aria-pressed=true] { color: #fff; }
 #root .modes button[aria-pressed=true] svg { fill: #fff; }
@@ -1026,7 +1027,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 }
 
 /* The game a question of a mixed round comes from, in its colour; special games share theirs */
-.ask .from { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; background: var(--own, var(--detail)); }
+.ask .from { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; background: var(--tint, var(--own, var(--detail))); }
 @media (max-width: 350px) { .about-it .badge { width: 40px; height: 40px; padding: 8px; } .about-it .coin { width: 44px; height: 44px; } }
 
 /* Home page: the map, what is played, and the button to play it. The same on every screen; a wide one only has a larger map */
@@ -1055,7 +1056,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 /* A dot for each game */
 .all-games { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-.all-games i { width: 10px; height: 10px; border-radius: 50%; background: var(--own); }
+.all-games i { width: 10px; height: 10px; border-radius: 50%; background: var(--tint, var(--own)); }
 
 /* Choosing the game and the rest of the round */
 /* It may be longer than the screen: room to breathe is worth a scroll, and Play stays in sight */
@@ -1067,15 +1068,14 @@ html:has(.sheet[open]) { overflow: hidden; }
 @media (min-width: 561px) { .games { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .games > .of-mix { grid-column: 1 / -1; }
 #root .games button { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 92px; padding: 6px 2px; border: 0; border-radius: 16px; background: var(--paper) var(--shade); box-shadow: var(--raised); font-size: 1.05rem; font-weight: 700; }
-#root .games button[aria-pressed=true] { background-color: var(--picked, var(--own)); color: #fff; }
-.games .of-find { --picked: #237a41; } .games .of-flags { --picked: #c2333d; } .games .of-capitals { --picked: #7440bd; } .games .of-landmarks { --picked: #b45309; } .games .of-mix { --picked: var(--mix); } .games .all-games i { --picked: initial; }
-.games svg { width: 34px; height: 34px; fill: var(--own); }
+#root .games button[aria-pressed=true] { background-color: var(--own); color: #fff; }
+.games svg { width: 34px; height: 34px; fill: var(--tint, var(--own)); }
 .games [aria-pressed=true] svg { fill: #fff; }
 .games .all-games { grid-template-columns: repeat(4, auto); align-items: center; gap: 6px; height: 34px; }
 .games .all-games i { width: 12px; height: 12px; }
 /* Nothing to press: what is still to come, and when */
-.games .to-come { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; margin: 0; padding: 10px 16px; border: 2px dashed var(--border-strong); border-radius: 16px; color: var(--muted); font-weight: 600; line-height: 1.3; }
-.to-come b { font: 800 1.7rem/1 var(--display); }
+.games .to-come { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin: 0; padding: 9px 14px; border: 2px dashed var(--border-strong); border-radius: 14px; color: var(--muted); font-size: .92rem; line-height: 1.3; }
+.to-come svg { flex: none; width: 22px; height: 22px; fill: currentColor; }
 .choosing .chips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
 #root .choosing .chips button { grid-column: span 3; justify-content: center; margin: 0; min-height: 48px; padding: 3px 6px; line-height: 1.1; }
 .explain { margin: 10px 0 0; color: var(--muted); font-size: .92rem; line-height: 1.3; }
@@ -1121,7 +1121,6 @@ button > .symbol { fill: currentColor; }
 @media (hover: hover) and (pointer: fine) { .choose:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); } }
 @media (max-height: 480px) { .front .start:has(.choose) { grid-template-columns: 1fr auto; align-items: center; max-width: 720px; } .front .start .primary { min-height: 60px; margin: 0; } }
 #root .choosing .chips .all { margin: 0; }
-[aria-pressed=true] .of-find { --own: #6fd38f; } [aria-pressed=true] .of-flags { --own: #ff8a8f; } [aria-pressed=true] .of-capitals { --own: #c9a6ff; } [aria-pressed=true] .of-landmarks { --own: #ffb45c; }
 .front h1 small { display: block; margin: 4px 0 0 2px; line-height: 1; }
 
 /* The world on the home page: a piece for each continent, in the colour of its medals. What is known is in full colour */
@@ -1191,3 +1190,20 @@ button > .symbol { fill: currentColor; }
 .trophies > .level { width: 100%; max-width: 420px; margin: 0 auto; }
 .trophies > .level button { min-height: 44px; }
 #root .trophies > .level .thumb { background-color: var(--detail); }
+
+/* A sheet can be pulled down by its title row */
+.sheet-head { touch-action: none; }
+@media (pointer: coarse) { .sheet-head::before { content: ""; position: absolute; top: 6px; left: calc(50% - 18px); width: 36px; height: 5px; border-radius: 3px; background: var(--border-strong); opacity: .6; } }
+
+/* The tiles of the games: a hint of the game's own colour on the surface, and a second one in the picture */
+.games button { --tile: color-mix(in srgb, var(--own) 9%, #fff); }
+:root[data-theme=dark] .games button { --tile: color-mix(in srgb, var(--pale) 10%, var(--paper)); }
+:root .games button.of-mix, :root[data-theme=dark] .games button.of-mix { --tile: var(--paper); }
+.accent { fill: none; }
+.games .accent { fill: #ffc02e; }
+:root[data-theme=dark] .games .accent, .games [aria-pressed=true] .accent { fill: var(--own); }
+.games svg { width: 42px; height: 42px; }
+.games .to-come svg { width: 20px; height: 20px; fill: currentColor; }
+#root .games button { background-color: var(--tile); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--own) 28%, transparent), var(--raised); }
+#root .games button[aria-pressed=true] { background-color: var(--own); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .22), var(--raised); }
+.games .all-games i { width: 14px; height: 14px; }

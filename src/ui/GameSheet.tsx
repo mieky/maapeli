@@ -53,7 +53,7 @@ export function GameSheet({ parts, next, settings: s, onChange, showBrutal, hard
         {modes.filter(has).map((m) => (
           <button key={m} className={`of-${m}`} aria-pressed={!s.mixed && s.mode === m} onClick={() => set({ mode: m, mixed: false })}><GameIcon game={m} />{t.modes[m]}</button>
         ))}
-        {waiting && <p className="to-come"><b aria-hidden="true">?</b>{t.toNextGame(waiting.left, waiting.mode)}</p>}
+        {waiting && <p className="to-come"><Sign of="hint" />{t.toNextGame(waiting.left, waiting.mode)}</p>}
       </div>
       </section>
       {has('choices') && (

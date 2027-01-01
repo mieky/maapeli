@@ -32,15 +32,15 @@ What a button looks like tells what it does. Before adding a new look, use one o
 - Play, New round and Home have a small symbol before the word. Others have none, apart from the skull of the brutal level.
 - Yellow is never used for closing, choosing or decoration.
 - A list may repeat a small primary on its rows (Play on each special game).
-- The player's own button stays in exactly the same place from page to page. The way back from a page is the round button at the top left: ← from a page, ✕ from a round. Going back in the browser, such as by a swipe from the edge, does the same as the ←. It does not end a round or close a sheet. Every sheet has its title at the top left and a ✕ at the top right, always in sight, and no other button for closing. What is changed in a sheet is in force at once, so there is nothing to confirm.
+- The player's own button stays in exactly the same place from page to page. The way back from a page is the round button at the top left: ← from a page, ✕ from a round. Going back in the browser, such as by a swipe from the edge, does the same as the ←. It does not end a round or close a sheet. A sheet closes with its ✕, a tap outside, or a pull down by its title row, the same in all of them. Anywhere else a finger scrolls. Every sheet has its title at the top left and a ✕ at the top right, always in sight, and no other button for closing. What is changed in a sheet is in force at once, so there is nothing to confirm.
 
 ## Choices and cards
 
 - **Switch** (one of a few): a sunken track, the chosen one raised. Petrol blue, or the game's own colour when choosing a game.
-- **Tiles** (which game): a picture and a name, filled with the game's own colour when chosen. The mix has a dot in each game's colour.
+- **Tiles** (which game): a picture in two colours and a name, on a surface with a hint of the game's own colour, which fills the tile when chosen. The mix has a dot in each game's colour.
 - **Chips** (any of several): outlined, filled when chosen. "Whole world" is squarer and blue, as it stands for all the others.
 - **Card** (opens a page or a sheet): paper without an outline, left-aligned, with a chevron or a word on the right.
-- **Answers** look like cards, and turn green or red. Green and red mean right and wrong, nothing else, apart from the games' own colours and the brutal level, which is red with a skull.
+- **Answers** look like cards, and turn green or red. Green and red mean right and wrong, nothing else, so no game has them as its colour. Only the brutal level is red, with a skull.
 - Colour is never the only sign: right has ✓ and wrong has ✕, and in the progress bar a miss is a thin line. Red and green look alike to many.
 
 ## Heights on a phone
