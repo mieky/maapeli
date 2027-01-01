@@ -72,5 +72,5 @@ Nothing that can be pressed is lower than 44 px. Low screens may use 62–64 px 
 - Maps: a small one is a picture, with simplified borders, strong colours and a clear edge around each continent. A map that can be zoomed is exact. Both have the same manner: a strong line around the land and thin ones in the tone of each country inside it. In a game neighbours have different colours, not those of the continents, because green and red mean right and wrong there.
 - The special games have a puzzle piece as their common symbol, and each of them one of its own.
 - Each continent has one colour, the same on the home map and in its medals. Pale means not asked yet, full colour known.
-- Medals: the enamel tells the subject, the metal (bronze, silver, gold) how good it is.
+- Medals: the enamel tells the subject, the metal (bronze, silver, gold) how good it is. In a row, such as how well one country is known, a small medal of the metal alone follows its name.
 - Every colour is a variable with a light and a dark value, at the top of `src/styles.css`.

@@ -8,6 +8,11 @@ import { GameIcon } from './ModeSwitch';
 import { Sheet } from './Sheet';
 import { Sign } from './Sign';
 
+/** A medal small enough for a row: only the metal tells them apart. */
+const Medal = ({ tier }: { tier: number }) => (
+  <svg className={`medal tier${tier}`} viewBox="0 0 24 24" aria-hidden="true"><path d="M5 1h5l2 4 2-4h5l-4.500 9h-5Z" /><circle cx="12" cy="15.500" r="7" /></svg>
+);
+
 /** A country on the progress page: what it is like, and how well it is known in each game. */
 export function CountrySheet({ id, open, progress, onClose }: { id: string; open: Mode[]; progress: AllProgress; onClose: () => void }) {
   const capital = capitalName(id);
@@ -22,9 +27,15 @@ export function CountrySheet({ id, open, progress, onClose }: { id: string; open
       </dl>
       <p className="more"><Sign of="hint" />{moreOf(id) || triviaOf(id)}</p>
       <ul className="in-games">
-        {open.filter((m) => askable(m).some((c) => c.id === id)).map((m) => (
-          <li key={m} className={`of-${m} is-${statusOf(progress[m], id)}`}><GameIcon game={m} /><strong>{t.modes[m]}</strong><span>{t.mastery[masteryOf(progress[m], id)] || t.status[statusOf(progress[m], id)]}</span></li>
-        ))}
+        {open.filter((m) => askable(m).some((c) => c.id === id)).map((m) => {
+          const [status, tier] = [statusOf(progress[m], id), masteryOf(progress[m], id)];
+          return (
+            <li key={m} className={`of-${m}`}>
+              <GameIcon game={m} /><strong>{t.modes[m]}</strong>
+              <span className={`is-${status}`}>{t.tiers[tier] || t.status[status]}{tier > 0 && <Medal tier={tier} />}</span>
+            </li>
+          );
+        })}
       </ul>
     </Sheet>
   );

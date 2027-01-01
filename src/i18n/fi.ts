@@ -358,8 +358,6 @@ export const fi = {
   close: 'Sulje',
   newTrophy: 'Uusi palkinto!',
   newTrophies: 'Uusia palkintoja!',
-  /** Bronze, silver and gold of one country. */
-  mastery: ['', 'Osaat: pronssi', 'Osaat: hopea', 'Osaat: kulta'],
   status: { known: 'Osaat tämän!', learning: 'Harjoittelussa', unseen: 'Ei vielä kysytty' },
   legend: {
     known: (n: number) => `Osaan ${n}`,

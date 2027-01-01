@@ -1190,7 +1190,11 @@ button > .symbol { fill: currentColor; }
 .in-games svg { width: 24px; height: 24px; fill: var(--own); }
 :root[data-theme=dark] .in-games svg { fill: var(--pale); }
 .in-games span { color: var(--muted); }
-.in-games .is-known span { color: var(--ok-text); font-weight: 600; }
+.in-games span { display: flex; align-items: center; gap: 8px; }
+.in-games .is-known { color: inherit; font-weight: 600; }
+#root .in-games .medal { width: 26px; height: 26px; }
+.medal path { fill: var(--detail); }
+.medal circle { fill: var(--face); stroke: var(--rim); stroke-width: 2; }
 @media (min-width: 561px) { .sheet.country { width: 480px; margin: auto; border-radius: 24px; } }
 
 /* The settings: each by its name, with how it is now */
