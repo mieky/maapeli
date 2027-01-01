@@ -1121,8 +1121,6 @@ button > .symbol { fill: currentColor; }
 .sheet-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; margin: 0 calc(-1 * var(--side)) -18px; padding: 12px 14px 10px var(--side); background: var(--sea); }
 #root .sheet-head h2 { margin: 0; font-size: 1.35rem; }
 .sheet-foot .primary { min-height: 60px; font-size: 1.3rem; }
-.level-length { display: grid; gap: 28px; }
-@media (min-width: 561px) { .level-length { grid-template-columns: 1fr 1fr; gap: 20px; } }
 
 /* The only large button of the home page tells what it starts */
 .front .start { gap: 4px; max-width: 460px; }
@@ -1150,3 +1148,16 @@ button > .symbol { fill: currentColor; }
 .world .rest { --land: #8fa9b5; }
 :root[data-theme=dark] .world .rest { --land: #4b6678; }
 :root[data-theme=dark] .world g { --pale: color-mix(in srgb, var(--land), var(--sea) 62%); }
+
+/* How to play: apart from what is played, on a surface of its own */
+.how { display: grid; gap: 14px; padding: 16px; border-radius: 20px; background: color-mix(in srgb, var(--paper) 55%, var(--sea)); }
+.choosing .how h2 { margin: 0; }
+.how .row { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); align-items: center; gap: 6px 10px; }
+.how .row > span { font-weight: 600; }
+.how .explain { grid-column: 2; margin: 0; }
+.how .switch { background: var(--sea); }
+@media (max-width: 560px) { .how { padding: 14px 12px; } .how .row { grid-template-columns: 1fr; } .how .explain { grid-column: 1; } }
+@media (min-width: 561px) { #root .choosing .chips button:not(.all) { grid-column: span 2; } }
+.how .switch button { padding-inline: 4px; }
+.how .label { white-space: nowrap; }
+@media (max-width: 350px) { .how .switch { gap: 0; font-size: .95rem; } .how .lock { margin-left: 2px; } }

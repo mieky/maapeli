@@ -8,7 +8,7 @@ The main goal is that a page is clear and understood at a glance, by a child too
 
 The map and Play, which tells what it starts. It needs no choices: the game decides what to ask, from all the games and the continents that suit the player. Everything there is to choose about a round is in the sheet behind the link below it, and nowhere else. There is never a second large button, or one would wonder how they differ. The same on every screen; a large one only gets a larger map. My progress and Trophies are quiet links below. A choice stays until it is changed. A new game gets a tile in the sheet, not a button on the home page.
 
-The sheet may scroll. Use empty space and clear headings rather than squeezing everything onto one screen; its main button stays in sight at the bottom.
+The sheet has two parts: what is played (the game and the continents, changed often) and how (the level and the length, seldom changed), which is on a surface of its own. It may scroll. Use empty space and clear headings rather than squeezing everything onto one screen; its main button stays in sight at the bottom.
 
 There is no practice mode. On the easy level a round is half familiar, a third uncertain and the rest new, and begins and ends with something known; on the harder ones most is uncertain or new. A new round brings back what just went wrong.
 

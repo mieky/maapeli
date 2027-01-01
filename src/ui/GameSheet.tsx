@@ -44,9 +44,9 @@ export function GameSheet({ parts, next, settings: s, onChange, showBrutal, hard
   const about = { easy: t.easyText, hard: t.hardText, brutal: t.brutalText };
   const waiting = next && !modes.every(has) ? next : null;
   return (
-    <Sheet label={t.whatToPlay} className="choosing" onClose={onClose} action={<button className="primary" onClick={onStart}><Sign of="play" />{t.play}</button>}>
+    <Sheet label={t.chooseGame} className="choosing" onClose={onClose} action={<button className="primary" onClick={onStart}><Sign of="play" />{t.play}</button>}>
       <section>
-      <div className="games" role="group" aria-label={t.whatToPlay}>
+      <div className="games" role="group" aria-label={t.chooseGame}>
         {has('mix') && <button className="of-mix" aria-pressed={Boolean(s.mixed)} onClick={() => set({ mixed: true })}><GameIcon game="mix" />{t.allGames}</button>}
         {modes.filter(has).map((m) => (
           <button key={m} className={`of-${m}`} aria-pressed={!s.mixed && s.mode === m} onClick={() => set({ mode: m, mixed: false })}><GameIcon game={m} />{t.modes[m]}</button>
@@ -67,17 +67,19 @@ export function GameSheet({ parts, next, settings: s, onChange, showBrutal, hard
           </div>
           {s.auto && <p className="explain">{t.gameChoosesText}</p>}
           </section>
-          <div className="level-length">
-          <div>
-            <h2>{t.level}</h2>
-            <Switch label={t.level} value={s.level} onPick={(level) => (locked(level) ? setAsked('brutal') : set({ level }))} options={levels.map((id) => ({ id, locked: locked(id), content: <>{t[id]}{locked(id) && <Lock />}</> }))} />
-            <p className="explain" aria-live="polite">{asked === 'brutal' ? t.brutalLocked(hardKnown, brutalGoal(s.mode)) : s.mixed ? t.mixText[s.level] : about[s.level][s.mode]}</p>
-          </div>
-          <div>
-            <h2>{t.howMany}</h2>
-            <Switch label={t.howMany} value={s.length} onPick={(length) => set({ length })} options={LENGTHS.map((id) => ({ id, content: id === ENDLESS ? t.endless : id }))} />
-          </div>
-          </div>
+          {/* Seldom changed, unlike what is above */}
+          <section className="how">
+            <h2>{t.how}</h2>
+            <div className="row">
+              <span>{t.level}</span>
+              <Switch label={t.level} value={s.level} onPick={(level) => (locked(level) ? setAsked('brutal') : set({ level }))} options={levels.map((id) => ({ id, locked: locked(id), content: <>{t[id]}{locked(id) && <Lock />}</> }))} />
+              <p className="explain" aria-live="polite">{asked === 'brutal' ? t.brutalLocked(hardKnown, brutalGoal(s.mode)) : s.mixed ? t.mixText[s.level] : about[s.level][s.mode]}</p>
+            </div>
+            <div className="row">
+              <span>{t.howMany}</span>
+              <Switch label={t.howMany} value={s.length} onPick={(length) => set({ length })} options={LENGTHS.map((id) => ({ id, content: id === ENDLESS ? t.endless : id }))} />
+            </div>
+          </section>
         </>
       )}
     </Sheet>
