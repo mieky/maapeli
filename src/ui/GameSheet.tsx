@@ -71,7 +71,7 @@ export function GameSheet({ parts, next, settings: s, onChange, showBrutal, hard
             <h2>{t.how}</h2>
             <div className="row">
               <span>{t.level}</span>
-              <Switch label={t.level} value={level} onPick={(level) => (locked(level) ? setAsked('brutal') : set({ level }))} options={levels.map((id) => ({ id, locked: locked(id), content: <>{t[id]}{locked(id) && <Lock />}</> }))} />
+              <Switch label={t.level} value={level} onPick={(level) => (locked(level) ? setAsked('brutal') : set({ level }))} options={levels.map((id) => ({ id, locked: locked(id), content: <>{id === 'brutal' && !locked(id) && <Sign of="brutal" />}{t[id]}{locked(id) && <Lock />}</> }))} />
               <p className="explain" aria-live="polite">{asked === 'brutal' ? t.brutalLocked(hardKnown, brutalGoal(s.mode)) : s.mixed ? t.mixText[level] : about[level][s.mode]}</p>
             </div>
             <div className="row">

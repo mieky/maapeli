@@ -1161,3 +1161,19 @@ button > .symbol { fill: currentColor; }
 .front .level button { min-height: 44px; }
 #root .front .level .thumb { background-color: var(--detail); }
 @media (max-height: 480px) { .front .start:has(.level) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 12px; } .front .level { margin: 0; } }
+
+/* The brutal level */
+.switch .label .symbol { width: 19px; height: 19px; margin: 0 5px 0 0; vertical-align: -3px; fill: currentColor; }
+#root .switch .thumb:has(+ .label .symbol) { background-color: #b8281f; }
+:root[data-theme=dark] #root .switch .thumb:has(+ .label .symbol) { background-color: #ff8a7e; }
+
+/* The player's button stays put from page to page, whatever else the headers have */
+#root { --who-top: calc(19px + env(safe-area-inset-top)); }
+.front .tools { align-self: start; margin-top: 9px; }
+#root :is(.progress, .trophies) header .who { position: fixed; z-index: 1; top: var(--who-top); right: calc(20px + env(safe-area-inset-right)); margin-top: 0; }
+:is(.progress, .trophies) header .ask { padding-right: 48px; }
+@media (max-width: 560px) {
+  #root { --who-top: calc(8px + env(safe-area-inset-top)); }
+  .front .tools { margin-top: -2px; }
+}
+@media (max-height: 480px) { .game.progress header { padding-right: calc(72px + env(safe-area-inset-right)); } .progress header .ask { padding-right: 0; white-space: nowrap; } .progress .tabs { margin-right: calc(-58px - env(safe-area-inset-right)); } #root .progress header .ask h1 { font-size: 1.3rem; } }
