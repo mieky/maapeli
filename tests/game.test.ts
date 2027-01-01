@@ -297,6 +297,25 @@ describe('question order', () => {
     const r = answer(fromQuestions({ mode: 'find', level: 'easy', regions: ['europe'] }, ['HR']), 'FR', mulberry32(1));
     expect(r.hint.filter((id) => !europe.find((c) => c.id === id)!.easy).length).toBeGreaterThan(1);
   });
+  it.each(['europe', 'asia', 'north-america', 'oceania'] as const)('%s: larger countries first, the smallest more once the others are known', (region) => {
+    const here = countries.filter((c) => c.region === region);
+    const small = (ids: string[]) => ids.filter((id) => SMALL.has(id)).length;
+    const larger = here.filter((c) => !SMALL.has(c.id)).map((c) => c.id);
+    const right = Object.fromEntries(larger.map((id) => [id, { streak: 1, misses: 0, seen: 1 }]));
+    for (const level of ['easy', 'hard'] as const) {
+      for (let seed = 1; seed <= 20; seed++) {
+        const s = { mode: 'find' as const, level, regions: [region] };
+        const first = plan(s, {}, mulberry32(seed));
+        expect(new Set(first).size).toBe(level === 'hard' ? here.length : first.length);
+        expect(small(first.slice(0, 7))).toBe(0);
+        if (larger.length >= 14) expect(small(first.slice(0, 15))).toBeLessThanOrEqual(1);
+        // All the larger ones known: now the smallest are what is new
+        expect(small(plan(s, right, mulberry32(seed)).slice(0, 5))).toBeGreaterThanOrEqual(level === 'easy' ? 1 : Math.min(3, here.length - larger.length));
+      }
+    }
+    // Only the smallest asked for: nothing to wait for
+    expect(small(plan({ mode: 'find', level: 'hard', regions: [region], small: true }, {}, mulberry32(1)).slice(0, 5))).toBe(Math.min(5, here.length - larger.length));
+  });
   it('plans each country once', () => {
     const p = plan({ mode: 'find', level: 'hard', regions }, { FI: { streak: 0, misses: 1 }, SE: { streak: 1, misses: 0 } });
     expect(p).toHaveLength(197);
@@ -789,14 +808,28 @@ describe('aiming at a medal', () => {
   });
   it('suggests the nearest medal, in the game just played when there are equals, and nothing far away', () => {
     const p = none();
-    const near = nearest(p, stats, {}, 'flags')!;
+    const near = nearest(p, stats, {}, { mode: 'flags', regions })!;
     expect(near.trophy.mode).toBe('flags');
     expect(near.left).toBe(Math.min(...trophies.filter((x) => x.kind === 'region').map((x) => x.goals[0]!)));
     const all = Object.fromEntries(trophies.map((x) => [x.id, 3])) as Parameters<typeof nearest>[2];
-    expect(nearest(p, stats, all, 'flags')).toBeNull();
-    expect(nearest(p, stats, { ...all, 'find.europe': 2 }, 'flags')).toBeNull();
+    expect(nearest(p, stats, all, { mode: 'flags', regions })).toBeNull();
+    expect(nearest(p, stats, { ...all, 'find.europe': 2 }, { mode: 'flags', regions })).toBeNull();
     expect(46).toBeGreaterThan(NEAR);
     expect(goalOf(trophy('rounds'), p, stats, {})).toBeNull();
+  });
+  it('stays on the continent just played while it has medals left', () => {
+    const p = none();
+    const all = Object.fromEntries(trophies.map((x) => [x.id, 3])) as Parameters<typeof nearest>[2];
+    const played = { mode: 'find' as const, regions: ['north-america' as const] };
+    expect(nearest(p, stats, {}, played)!.trophy.region).toBe('north-america');
+    // Another game on the same continent before the same game elsewhere
+    const left = { ...all, 'flags.north-america': 0 as const, 'find.oceania': 0 as const };
+    expect(nearest(p, stats, left, played)!.trophy.id).toBe('flags.north-america');
+    // A medal still far away here does not send the player elsewhere
+    expect(nearest(p, stats, { ...all, 'find.north-america': 2, 'find.oceania': 0 }, played)).toBeNull();
+    // Nothing left here, or only in a game not open yet
+    expect(nearest(p, stats, { ...all, 'find.oceania': 0 }, played)!.trophy.id).toBe('find.oceania');
+    expect(nearest(p, stats, left, played, ['find'])!.trophy.id).toBe('find.oceania');
   });
 });
 

@@ -1,5 +1,5 @@
-import type { RegionId } from '../data';
-import { askable, type Mode } from '../data/modes';
+import { SMALL, type RegionId } from '../data';
+import { askable, modes, type Mode } from '../data/modes';
 import { statusOf, type Progress } from './progress';
 import { fromQuestions, type Level, type Round } from './round';
 import { nextMedal, type Everything, trophies, valueOf, type Earned, type Stats, type Tier, type Trophy } from './trophies';
@@ -18,11 +18,15 @@ export function goalOf(trophy: Trophy, progress: Everything, stats: Stats, earne
 
 /** Farther than this a medal is not suggested. */
 export const NEAR = 10;
-/** The medal with the fewest countries to go; among equals the one in the game just played. */
-export function nearest(progress: Everything, stats: Stats, earned: Earned, played: Mode): Goal | null {
-  const goals = trophies.flatMap((t) => goalOf(t, progress, stats, earned) ?? []).filter((g) => g.left <= NEAR);
-  const rank = (g: Goal) => g.left - (g.trophy.mode === played ? 0.5 : 0);
-  return goals.sort((a, b) => rank(a) - rank(b))[0] ?? null;
+/**
+ * The medal with the fewest countries to go; among equals the one in the game just played. While there are
+ * medals left on the continents just played, others are not suggested, even if those left are still far away.
+ */
+export function nearest(progress: Everything, stats: Stats, earned: Earned, played: { mode: Mode; regions: RegionId[] }, games: Mode[] = modes): Goal | null {
+  const all = trophies.flatMap((t) => goalOf(t, progress, stats, earned) ?? []).filter((g) => games.includes(g.trophy.mode));
+  const here = all.filter((g) => played.regions.includes(g.trophy.region));
+  const rank = (g: Goal) => g.left - (g.trophy.mode === played.mode ? 0.5 : 0);
+  return (here.length > 0 ? here : all).filter((g) => g.left <= NEAR).sort((a, b) => rank(a) - rank(b))[0] ?? null;
 }
 
 /** Right answers still needed before the country is known. */
@@ -32,14 +36,14 @@ const missing = (p: Progress, mode: Mode, region: RegionId) => askable(mode).fil
 const MIN_ROUND = 5;
 const MAX_ROUND = 15;
 /**
- * A round towards a medal: only countries still missing from it, the quickest and best known first, and a
+ * A round towards a medal: only countries still missing from it, the quickest and best known first and the smallest last, and a
  * couple more than needed, as some may go wrong. One that takes two right answers in a row comes twice.
  */
 export function goalRound(g: Goal, progress: Everything, level: Level, rng: Rng = Math.random): Round {
   const { mode, region } = g.trophy;
   const p = progress[mode];
   const ids = shuffle(missing(p, mode, region), rng)
-    .sort((a, b) => needs(p, a.id) - needs(p, b.id) || Number(b.easy ?? false) - Number(a.easy ?? false)).map((c) => c.id);
+    .sort((a, b) => needs(p, a.id) - needs(p, b.id) || Number(b.easy ?? false) - Number(a.easy ?? false) || Number(SMALL.has(a.id)) - Number(SMALL.has(b.id))).map((c) => c.id);
   const first: string[] = [];
   const again: string[] = [];
   const wanted = Math.min(MAX_ROUND, Math.max(MIN_ROUND, g.left + 2));

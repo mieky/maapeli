@@ -2,7 +2,7 @@ import { countries, country, regions, SMALL, type Country, type RegionId } from 
 import { landmark } from '../data/landmarks';
 import { geoDistance } from 'd3-geo';
 import { neighboursOf, unclear } from '../data/borders';
-import { APART, measure, peopleOf, smallerThan, type Measure } from '../data/sizes';
+import { APART, areaOf, measure, peopleOf, smallerThan, type Measure } from '../data/sizes';
 import { language } from '../data/hello';
 import { withShape } from '../data/shapes';
 import { states } from '../data/states';
@@ -60,34 +60,59 @@ export interface Round {
   reverse: boolean;          // flags and capitals: from the name to the flag, or from the capital to the country
 }
 
+/** The smallest countries wait until this much of the rest of their continent is known. */
+const MASTERED = 0.8;
+/** Meanwhile one of them comes after this many others. */
+const SMALL_AFTER = 7;
+/** How freely the order by size varies: 0 would always be the same, 1 and more hardly an order at all. */
+const LOOSE = 0.5;
+
 /**
  * What to ask next, the most useful first, so that every country gets its turn: new countries,
  * mixed with ones still being learned, then known ones starting from the longest unasked.
+ * New ones come roughly from the largest to the smallest of their continent, and the smallest countries
+ * only now and then until the others there are known well.
  * The easy level starts from the best-known countries. Once all of those on a continent have
  * been asked, it brings in the rest little by little.
  */
 export function plan(s: Pick<Settings, 'mode' | 'regions' | 'level' | 'small'>, progress: Progress, rng: Rng = Math.random): string[] {
-  const all = shuffle(pool({ ...s, level: 'hard' }), rng);
+  const every = pool({ ...s, level: 'hard' });
+  const size = new Map<string, number>();
+  const ready = new Set<RegionId>();
+  for (const region of s.regions) {
+    const here = every.filter((c) => c.region === region).sort((a, b) => areaOf(b.id) - areaOf(a.id));
+    here.forEach((c, i) => size.set(c.id, i / here.length + rng() * LOOSE));
+    const larger = here.filter((c) => !SMALL.has(c.id));
+    if (larger.filter((c) => statusOf(progress, c.id) === 'known').length >= larger.length * MASTERED) ready.add(region);
+  }
+  const largestFirst = [...every].sort((a, b) => size.get(a.id)! - size.get(b.id)!);
+  const waits = (c: Country) => SMALL.has(c.id) && !ready.has(c.region);
+  const all = largestFirst.filter((c) => !waits(c));
   const isNew = (c: Country) => statusOf(progress, c.id) === 'unseen';
   const basic = (c: Country) => s.level !== 'easy' || c.easy;
   const locked = new Set(all.filter((c) => basic(c) && isNew(c)).map((c) => c.region));
   const oldestFirst = (cs: Country[]) => [...cs].sort((a, b) => (progress[a.id]?.seen ?? 0) - (progress[b.id]?.seen ?? 0));
+  const known = (c: Country) => statusOf(progress, c.id) === 'known';
 
   const learning = oldestFirst(all.filter((c) => statusOf(progress, c.id) === 'learning'));
   const extra = all.filter((c) => isNew(c) && !basic(c) && !locked.has(c.region));
-  const main = [...all.filter((c) => isNew(c) && basic(c)), ...oldestFirst(all.filter((c) => statusOf(progress, c.id) === 'known'))];
+  const main = [...all.filter((c) => isNew(c) && basic(c)), ...oldestFirst(all.filter(known))];
+  // Well-known countries come before any of the smallest on the easy level
+  const waiting = largestFirst.filter(waits);
+  const small = [...oldestFirst(waiting.filter((c) => !known(c) && (basic(c) || !locked.has(c.region)))), ...oldestFirst(waiting.filter(known))];
 
   const out: string[] = [];
   const take = (...from: Country[][]) => {
     const c = from.find((list) => list.length > 0)?.shift();
     if (c) out.push(c.id);
+    if (c && small.length > 0 && out.length % (SMALL_AFTER + 1) === SMALL_AFTER) out.push(small.shift()!.id);
   };
   while (learning.length + extra.length + main.length > 0) {
     take(main, extra, learning);
     take(learning, main, extra);
     take(extra, main, learning);
   }
-  return out;
+  return [...out, ...small.map((c) => c.id)];
 }
 
 /** The countries in `first` are asked before others, if there are any. */

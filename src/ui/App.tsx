@@ -280,8 +280,7 @@ export function App() {
     );
   }
   if (isFinished(round)) {
-    const goal = round.special || !parts.includes('trophies') ? null : nearest(everything, stats, earned, round.mode);
-    const near = goal && openGames.includes(goal.trophy.mode) ? goal : null;
+    const near = round.special || !parts.includes('trophies') ? null : nearest(everything, stats, earned, round, openGames);
     const newGame = openGames.find((m) => !had.includes(m));
     return (
       <Result
