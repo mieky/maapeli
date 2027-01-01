@@ -156,7 +156,7 @@ export function Home({ news, onOpenAll, progress, known, onProgress, medals, onT
 
       <div className="start">
         {!has('find') && <p className="first-time">{t.firstTime}</p>}
-        <button className="primary" onClick={onStart}><span><Sign of="play" />{t.play}</span>{has('find') && <small>{what}</small>}</button>
+        <button className="primary" onClick={onStart}><Sign of="play" /><span>{t.play}</span>{has('find') && <small>{what}</small>}</button>
         {has('find') && <button className={`choose${arriving(...modes, 'choices', 'mix')}`} aria-haspopup="dialog" onClick={() => setChanging(true)}>{has('choices') ? t.choose : t.chooseGame}</button>}
         {bubble(...modes, 'choices', 'mix', 'progress', 'trophies')}
       </div>
