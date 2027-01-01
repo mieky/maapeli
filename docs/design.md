@@ -14,7 +14,7 @@ My progress tells of all the games together: a country counts as known when it i
 
 There are two kinds of games, and they are never mixed. The ones about whole countries make up the main path: what is known grows, new countries and continents join. Special games (shapes, island states, US states and so on) are extras on a page of their own, and never come up in a round of all games. They have the same level as the main path, easy or hard, and the game decides the rest: ten questions, known ones among new ones. A new game gets a tile in the sheet, not a button on the home page.
 
-The sheet of free play asks which game and where, in that order. It may scroll, so how many countries is chosen right above its main button, where it is always in sight. Use empty space and clear headings rather than squeezing everything onto one screen; its main button stays in sight at the bottom.
+The sheet of free play asks which game and where, in that order. It may scroll, so how many countries is chosen right above its main button, where it is always in sight. This fixed foot has the light surface of the answers in a game. Use empty space and clear headings rather than squeezing everything onto one screen; its main button stays in sight at the bottom.
 
 There is no practice mode. On the easy level a round is half familiar, a third uncertain and the rest new, and begins and ends with something known; on the harder ones most is uncertain or new. A new round brings back what just went wrong.
 

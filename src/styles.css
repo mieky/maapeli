@@ -1275,3 +1275,13 @@ button > .symbol { fill: currentColor; }
 #root .how-many .switch button { min-height: 44px; padding-inline: 6px; font-size: 1rem; }
 @media (max-width: 350px) { .how-many { gap: 8px; font-size: .88rem; } #root .how-many .switch button { min-width: 38px; padding-inline: 4px; font-size: .92rem; } }
 @media (max-height: 480px) { .choosing .sheet-foot:has(.how-many) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 14px; } .choosing .sheet-foot .primary { min-height: 54px; } }
+
+/* The fixed foot of free play has the surface of the answers in a game. Above it the next row of continents peeks out, as a sign that there are more */
+.choosing .sheet-foot { padding-top: 12px; background: var(--paper); box-shadow: 0 -4px 16px rgba(15, 40, 60, .12); }
+.choosing .sheet-foot::before { display: none; }
+#root .how-many .switch { background: var(--sea); }
+.choosing .sheet-body { gap: 16px; }
+.choosing .chips { gap: 8px; }
+#root .choosing .chips button { min-height: 44px; }
+#root .games button { min-height: 74px; }
+@media (max-width: 350px) { .choosing .sheet-foot { gap: 8px; padding: 10px var(--side) calc(10px + env(safe-area-inset-bottom)); } .choosing .sheet-foot .primary { min-height: 52px; } }
