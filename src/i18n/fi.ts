@@ -83,7 +83,7 @@ export const fi = {
   where: 'Missä?',
   level: 'Taso',
   easy: 'Helppo',
-  hard: 'Vaikea',
+  hard: 'Haastava',
   brutal: 'Armoton',
   smallOnes: 'Pienet valtiot',
   brutalOpened: (mode: string) => `Armoton taso aukesi: ${mode.toLowerCase()}!`,
