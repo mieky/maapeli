@@ -8,7 +8,7 @@ import { withShape } from '../data/shapes';
 import type { OwnSpecial } from '../data/specials';
 import { states } from '../data/states';
 import { isClaim, thingsAbout, askable, identical, lookalikes, modes, type Mode } from '../data/modes';
-import { statusOf, type Progress } from './progress';
+import { isShaky, statusOf, type Progress } from './progress';
 import { sample, shuffle, type Rng } from './shuffle';
 
 /** easy guides, hard asks to recognise, brutal to remember: a map without borders, and typed answers. */
@@ -66,6 +66,7 @@ export interface Round {
 const MASTERED = 0.8;
 /** Meanwhile one of them comes after this many others. */
 const SMALL_AFTER = 7;
+const MINUTE = 60_000;
 /** How freely the order by size varies: 0 would always be the same, 1 and more hardly an order at all. */
 const LOOSE = 0.5;
 
@@ -74,6 +75,7 @@ const LOOSE = 0.5;
  * mixed with ones still being learned, then known ones starting from the longest unasked.
  * New ones come roughly from the largest to the smallest of their continent, and the smallest countries
  * only now and then until the others there are known well.
+ * The ones missed the most come back the soonest, and go on doing so until they are surely known.
  * The easy level starts from the best-known countries. Once all of those on a continent have
  * been asked, it brings in the rest little by little.
  */
@@ -96,9 +98,13 @@ export function plan(s: Pick<Settings, 'mode' | 'regions' | 'level' | 'small'>, 
   const oldestFirst = (cs: Country[]) => [...cs].sort((a, b) => (progress[a.id]?.seen ?? 0) - (progress[b.id]?.seen ?? 0));
   const known = (c: Country) => statusOf(progress, c.id) === 'known';
 
-  const learning = oldestFirst(all.filter((c) => statusOf(progress, c.id) === 'learning'));
+  // Each miss makes the time since a country was last asked count for more
+  const latestAt = Math.max(0, ...Object.values(progress).map((e) => e.seen ?? 0));
+  const due = (c: Country) => (latestAt + MINUTE - (progress[c.id]?.seen ?? 0)) * Math.min(progress[c.id]!.misses, 5);
+  const shaky = (c: Country) => isShaky(progress, c.id);
+  const learning = all.filter((c) => statusOf(progress, c.id) === 'learning' || shaky(c)).sort((a, b) => due(b) - due(a));
   const extra = all.filter((c) => isNew(c) && !basic(c) && !locked.has(c.region));
-  const main = [...all.filter((c) => isNew(c) && basic(c)), ...oldestFirst(all.filter(known))];
+  const main = [...all.filter((c) => isNew(c) && basic(c)), ...oldestFirst(all.filter((c) => known(c) && !shaky(c)))];
   // Well-known countries come before any of the smallest on the easy level
   const waiting = largestFirst.filter(waits);
   const small = [...oldestFirst(waiting.filter((c) => !known(c) && (basic(c) || !locked.has(c.region)))), ...oldestFirst(waiting.filter(known))];

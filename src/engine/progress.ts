@@ -48,11 +48,19 @@ export const brutalOpen = (p: Progress, mode: Mode) => hardCount(p) >= brutalGoa
 const BRUTAL_SHOWN = 10;
 export const brutalShown = (all: AllProgress) => modes.some((m) => hardCount(all[m]) >= BRUTAL_SHOWN);
 
-/** Missed at some point and not yet known again; the weakest first. */
+/**
+ * Known again, but missed so often that it is not yet to be relied on: the more misses, the longer a run of
+ * right answers it takes. It counts as known all the while; it is only asked more often.
+ */
+const MOST_NEEDED = 5;
+const needed = (e: Entry) => (e.misses >= 2 ? Math.min(MOST_NEEDED, e.misses + 1) : KNOWN_STREAK);
+export const isShaky = (p: Progress, id: string): boolean => statusOf(p, id) === 'known' && p[id]!.misses >= 2 && p[id]!.streak < needed(p[id]!);
+
+/** Missed at some point and not yet sure again: the ones not known first, and the farthest from sure before others. */
 export function difficult(p: Progress): string[] {
   return Object.entries(p)
-    .filter(([id]) => statusOf(p, id) === 'learning')
-    .sort(([, a], [, b]) => a.streak - b.streak || b.misses - a.misses)
+    .filter(([id]) => statusOf(p, id) === 'learning' || isShaky(p, id))
+    .sort(([i, a], [j, b]) => Number(isShaky(p, i)) - Number(isShaky(p, j)) || (needed(b) - b.streak) - (needed(a) - a.streak) || b.misses - a.misses || (a.seen ?? 0) - (b.seen ?? 0))
     .map(([id]) => id);
 }
 

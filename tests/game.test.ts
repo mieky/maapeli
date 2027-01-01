@@ -68,6 +68,35 @@ describe('progress', () => {
     p = record(p, 'FI', 'first');
     expect(statusOf(p, 'FI')).toBe('known');
   });
+  it('one missed many times stays among the difficult until it is sure, though it counts as known', () => {
+    let p = {};
+    for (let i = 0; i < 4; i++) p = record(p, 'FI', 'missed', i);
+    const states: [string, boolean][] = [];
+    for (let i = 0; i < 5; i++) { p = record(p, 'FI', 'first', 10 + i); states.push([statusOf(p, 'FI'), difficult(p).includes('FI')]); }
+    expect(states).toEqual([['learning', true], ['known', true], ['known', true], ['known', true], ['known', false]]);
+    // Those not known come first all the same
+    expect(difficult({ SE: { streak: 2, misses: 9 }, NO: { streak: 1, misses: 1 } })).toEqual(['NO', 'SE']);
+  });
+  it('the most missed are asked more often than others', () => {
+    const europe = countries.filter((c) => c.region === 'europe').map((c) => c.id);
+    const often = (misses: number) => {
+      let asked = 0;
+      for (let seed = 1; seed <= 10; seed++) {
+        const rng = mulberry32(seed);
+        let p = Object.fromEntries(europe.map((id, i) => [id, { streak: 2, misses: 0, seen: i * 60_000 }])) as ReturnType<typeof parseProgress>;
+        p.FR = { streak: 0, misses, seen: 20 * 60_000 };
+        for (let n = 0; n < 12; n++) {
+          for (const id of startRound({ mode: 'find', level: 'hard', regions: ['europe'], length: 5 }, p, rng).questions) {
+            if (id === 'FR') asked++;
+            p = record(p, id, 'first', (100 + n * 10) * 60_000);
+          }
+        }
+      }
+      return asked / 10;
+    };
+    expect(often(5)).toBeGreaterThanOrEqual(5);
+    expect(often(1)).toBeLessThan(often(5));
+  });
   it('lists the most missed first and drops broken entries', () => {
     let p = record(record({}, 'SE', 'second'), 'NO', 'missed');
     p = record(p, 'NO', 'missed');

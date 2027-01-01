@@ -44,6 +44,8 @@ export function Quiz({ round: r, goal, onPick, onNext, onExit }: Props) {
   const flags = r.mode === 'flags';
   const outcome = r.phase === 'done' ? r.outcomes[r.index] : undefined;
   const won = cleared(r);
+  const [arranged, setArranged] = useState<{ at: number; ids: string[] } | null>(null);
+  const ready = r.phase === 'ask' && arranged?.at === r.index ? arranged.ids : null;
   const lastWrong = r.wrong[r.wrong.length - 1];
   const pickFlag = flags && r.reverse;
   const places = r.mode === 'landmarks';
@@ -71,7 +73,7 @@ export function Quiz({ round: r, goal, onPick, onNext, onExit }: Props) {
     <main className={`game quiz ${places || doors || shape || hello ? 'places' : ''}`}>
       <RoundHeader round={r} label={label} title={title} goal={goal} onExit={onExit} />
       <div className="board">
-        {sizes ? <Sizes key={r.index} round={r} done={!!outcome} cls={cls} disabled={(id) => !!outcome || r.wrong.includes(id)} onPick={onPick} /> : <>
+        {sizes ? <Sizes key={r.index} round={r} done={!!outcome} cls={cls} disabled={(id) => !!outcome || r.wrong.includes(id)} onPick={onPick} onArranged={(ids) => setArranged({ at: r.index, ids })} /> : <>
         {/* Fixed height, so the choices stay put when the card replaces the flag */}
         <div className="stage">
           {hello ? (outcome ? <HelloCard id={asked} at={right} /> : <Bubble key={asked} id={asked} say={r.level === 'easy'} />)
@@ -95,7 +97,8 @@ export function Quiz({ round: r, goal, onPick, onNext, onExit }: Props) {
         </>}
       </div>
       <footer className={`is-${outcome ?? r.phase}`} aria-live="polite">
-        {r.phase === 'ask' && <p>{r.level === 'brutal' ? t.typeHelp : r.order ? t.orderHelp : r.by === 'people' ? t.chooseHelp : sizes ? t.sizesHelp : hello ? t.helloHelp : t.chooseHelp}</p>}
+        {r.phase === 'ask' && <p>{r.level === 'brutal' ? t.typeHelp : ready ? t.orderReady : r.order ? t.orderHelp : r.by === 'people' ? t.chooseHelp : sizes ? t.sizesHelp : hello ? t.helloHelp : t.chooseHelp}</p>}
+        {ready && <button className="primary" onClick={() => onPick(ready.join(' '))}>{t.check}</button>}
         {r.phase === 'retry' && <p><strong>{wrongText}</strong> {t.oneMoreTry}</p>}
         {outcome === 'first' && !won && <p><strong>{t.correct}</strong></p>}
         {outcome === 'second' && <p><strong>{t.correctSecond}</strong></p>}

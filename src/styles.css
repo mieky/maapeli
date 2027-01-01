@@ -1097,3 +1097,23 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* Long names in the narrow rows of putting in order: more room, and broken where the language allows */
 .sizes strong { hyphens: auto; -webkit-hyphens: auto; }
 @media (max-width: 560px) { #root .sizes.in-order button { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); } .sizes.in-order strong { font-size: 1.05rem; } }
+
+/* Putting in order by dragging */
+#root .sizes.in-order button:not(:disabled) { touch-action: none; cursor: grab; }
+#root .sizes.dragging button { transition: transform .2s ease-out; }
+#root .sizes.dragging .held { z-index: 2; cursor: grabbing; transition: none; box-shadow: 0 14px 30px -8px rgba(8, 22, 34, .5); }
+.sizes.in-order img { pointer-events: none; }
+
+/* Where there is height, the parts of a quiz have air between them, and the question stands a little above the middle */
+@media (min-width: 561px) and (min-height: 620px) {
+  .quiz header { padding-top: calc(clamp(14px, 3.4dvh, 40px) + env(safe-area-inset-top)); row-gap: clamp(14px, 2.2dvh, 22px); }
+  .game:not(.quiz, .progress) header { padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: 14px; row-gap: 14px; }
+  .quiz .board { padding-block: clamp(16px, 3dvh, 32px); }
+  .quiz .board::before { content: ""; flex: 1 0 0; margin-bottom: -20px; }
+  .quiz .board::after { content: ""; flex: 2 0 0; margin-top: -20px; }
+  /* Cards as wide as everything else */
+  #root .board > .sizes { max-width: 720px; }
+  #root .board:has(> .sizes) { display: flex; }
+}
+/* The number above the picture, not on it */
+@media (min-width: 561px) and (min-height: 620px) { #root .sizes.in-order button { padding-top: 52px; } .sizes.in-order .place-no { right: calc(50% - 17px); } }
