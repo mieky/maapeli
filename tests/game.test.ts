@@ -27,7 +27,7 @@ import { mulberry32 } from '../src/engine/shuffle';
 import { nowSeen, parseSeen } from '../src/engine/seen';
 import { verdict, type Verdict } from '../src/engine/verdict';
 import { award, brutalOpen, finishRound, medalCount, MEDALS, nextMedal, partsOf, raised, trophies, type Stats } from '../src/engine/trophies';
-import { askedIn, codeInLink, isOpen, knownIn, openedWith, specialRound, specials, towards, withOpened } from '../src/engine/specials';
+import { askedIn, CODES, codeInLink, isOpen, knownIn, openedWith, specialRound, specials, towards, withOpened } from '../src/engine/specials';
 import { states } from '../src/data/states';
 import { withShape } from '../src/data/shapes';
 import { language, languages } from '../src/data/hello';
@@ -1313,6 +1313,8 @@ describe('neighbours', () => {
     const zero = { rounds: 0, perfect: 0, bestStreak: 0, comebacks: 0, longest: 0, brutal: 0 };
     expect(openedWith('')).toBeNull();
     expect(openedWith('EI OLE KOODI')).toBeNull();
+    for (const x of specials) expect(openedWith(` ${CODES[x].toLowerCase()} `)).toEqual([x]);
+    expect(openedWith('https://maapeli.mike.fi/#koodi=kompassi')).toEqual(specials);
     expect(codeInLink('Kokeile: https://maapeli.mike.fi/#koodi=abc%20d ja pelaa')).toBe('abc d');
     expect(codeInLink('https://maapeli.mike.fi/#progress=abc')).toBeNull();
     expect(codeInLink('#koodi=%')).toBeNull();

@@ -34,29 +34,20 @@ export function towards(s: SpecialId, progress: AllProgress, stats: Stats, earne
 export const isOpen = (s: SpecialId, earned: Earned): boolean => Boolean(earned[CODE + s]) || (
   s === 'small' ? medalCount(earned) >= SMALL_AT : s !== 'states' ? silvers(OPENED_BY[s], earned) >= continentsFor(s) : (earned[STATES_BY.id] ?? 0) >= SILVER);
 
-/** The codes themselves are not here, so that looking at the source does not give them away. */
-const BY_CODE: Record<number, SpecialId[]> = {
-  1313987585: ['shapes'],
-  1337626422: ['small'],
-  2046979368: ['neighbours'],
-  1618867883: ['states'],
-  2873374244: ['bigger'],
-  2052941329: ['hello'],
-  607896724: ['history'],
-  1118474610: specials,
-};
-function sumOf(text: string): number {
-  let h = 0x5eaf00d;
-  for (const b of new TextEncoder().encode(text)) h = Math.imul(h ^ b, 16777619) >>> 0;
-  return h;
-}
+/** A code opens a game at once. Once open, the game tells its code, to give to a friend. Listed in the README too. */
+export const CODES: Record<SpecialId, string> = { small: 'MURU', neighbours: 'AITA', shapes: 'VARJO', bigger: 'NORSU', states: 'TILKKU', hello: 'PAPUKAIJA', history: 'TIIMALASI' };
+const ALL = 'KOMPASSI';
 /** A link opens a game too: maapeli.mike.fi/#koodi=... */
 export const codeInLink = (text: string): string | null => {
   const found = /#(?:koodi|code)=([^\s&#]+)/i.exec(text)?.[1];
   try { return found === undefined ? null : decodeURIComponent(found); } catch { return null; }
 };
 /** What a code, or a link with one, opens; null when it is no code. */
-export const openedWith = (code: string): SpecialId[] | null => BY_CODE[sumOf((codeInLink(code) ?? code).replace(/\s/g, '').toUpperCase())] ?? null;
+export function openedWith(text: string): SpecialId[] | null {
+  const code = (codeInLink(text) ?? text).replace(/\s/g, '').toUpperCase();
+  const ids = code === ALL ? specials : specials.filter((x) => CODES[x] === code);
+  return ids.length > 0 ? ids : null;
+}
 export const withOpened = (earned: Earned, ids: SpecialId[]): Earned => ({ ...earned, ...Object.fromEntries(ids.map((x) => [CODE + x, 1 as Tier])) });
 
 export const knownIn = (s: OwnSpecial, p: Progress) => askedIn[s].filter((x) => statusOf(p, x.id) === 'known').length;

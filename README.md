@@ -15,6 +15,21 @@ A browser game for learning the countries of the world, made for kids and touch 
 - Several players on one device, each with their own progress
 - Works offline when added to the home screen; progress stays on the device, and a link carries it to another
 
+## Codes of the special games
+
+A special game opens by doing well, or at once with a code: type it on the page of the special games, or open `https://maapeli.mike.fi/#koodi=` with the code at the end.
+
+| Code | Opens |
+| --- | --- |
+| `MURU` | Small countries |
+| `AITA` | Neighbours |
+| `VARJO` | Shapes |
+| `NORSU` | The largest of a few |
+| `TILKKU` | US states |
+| `PAPUKAIJA` | Languages |
+| `TIIMALASI` | Time machine |
+| `KOMPASSI` | All of them |
+
 ## Development
 
 ```sh

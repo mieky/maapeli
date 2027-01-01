@@ -108,7 +108,7 @@ type Aim = (x: Trophy) => void;
 const IN_ONE_GO: Feat[] = ['bestStreak', 'longest'];
 
 /** One trophy up close: how it is won, what each medal takes and how far the next one is. */
-export function TrophySheet({ trophy: x, earned, value, hard = 0, onAim, onClose }: { trophy: Trophy; earned: Earned; value: number; /** Right on the hard level, towards the brutal one. */ hard?: number; onAim?: Aim | undefined; onClose: () => void }) {
+export function TrophySheet({ trophy: x, earned, value, hard = 0, onAim, onClose, children }: { trophy: Trophy; earned: Earned; value: number; /** Right on the hard level, towards the brutal one. */ hard?: number; onAim?: Aim | undefined; onClose: () => void; children?: ReactNode }) {
   const tier = earned[x.id] ?? 0;
   const next = nextMedal(x, tier);
   const how = x.kind === 'region' ? t.trophyHow[x.mode] : x.kind === 'feat' ? t.trophyHow[x.feat] : x.kind === 'special' ? t.trophyHow[x.special] : x.kind === 'mode' ? t.finishGame : t.finishAll;
@@ -135,6 +135,7 @@ export function TrophySheet({ trophy: x, earned, value, hard = 0, onAim, onClose
         </div>
       )}
       {(x.kind === 'region' || (x.kind === 'special' && !isOther(x.special)) || x.id === 'known' || x.id === 'small') && <p className="muted">{t.countryRule}</p>}
+      {children}
     </Sheet>
   );
 }

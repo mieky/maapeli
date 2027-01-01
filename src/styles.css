@@ -1573,3 +1573,10 @@ button > .symbol { fill: currentColor; }
 .about-code .symbol { width: 20px; height: 20px; }
 .sign-about .line { stroke-width: 2.2; }
 .about-code .note { --at: 60px; right: -45px; bottom: calc(100% + 4px); width: 264px; max-width: none; animation: fade .15s both; }
+
+/* The code of an open game, to give to a friend */
+.give-code { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; max-width: 360px; padding: 10px 16px; border-radius: 16px; background: var(--paper); text-align: left; }
+.home .give-code p { margin: 0; color: var(--muted); font-size: .95rem; }
+.home .give-code strong { display: block; margin: 0; color: var(--ink); font-size: 1.15rem; letter-spacing: .06em; }
+#root .give-code .secondary { flex: none; min-height: 44px; padding: 6px 14px; font-size: 1rem; }
+.trophy:has(.give-code) .coin { width: 92px; height: 92px; }

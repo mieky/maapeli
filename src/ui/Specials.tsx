@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { isOpen, specials, towards, type SpecialId } from '../engine/specials';
+import { CODES, isOpen, specials, towards, type SpecialId } from '../engine/specials';
 import { type Earned, type Everything, type Stats } from '../engine/trophies';
 import { t } from '../i18n';
 import { Sign } from './Sign';
@@ -52,6 +52,18 @@ export function Specials({ progress, stats, earned, medal, onAbout, onPlay, onCo
 const Told = ({ opened }: { opened: SpecialId[] | null }) => (
   <p className={`told ${opened ? 'done' : 'problem'}`} role="status">{!opened ? t.codeWrong : opened.length > 0 ? t.codeOpened(opened.map(nameOf)) : t.codeUsed}</p>
 );
+
+/** The code of an open game, to give to a friend. Where the link cannot be copied the code is enough. */
+export function GiveCode({ of }: { of: SpecialId }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => navigator.clipboard.writeText(`${location.origin}${location.pathname}#koodi=${CODES[of].toLowerCase()}`).then(() => setCopied(true), () => undefined);
+  return (
+    <div className="give-code">
+      <p>{t.giveCode}<strong>{CODES[of]}</strong></p>
+      {navigator.clipboard && <button className="secondary" onClick={copy}>{copied ? t.copied : t.copyLink}</button>}
+    </div>
+  );
+}
 
 /** What the codes are, in a bubble until the next tap. */
 function AboutCode() {

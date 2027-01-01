@@ -45,7 +45,7 @@ The most important rule. What a child has learned and won must survive every rel
 ## Special games
 
 - Extras that open by doing well, or with a code. Until then the page gives only a riddle and what it takes. They never come up on the main path, and platinum does not need them, so a new one takes nothing away.
-- The repository is public: it has only checksums of the codes. Never write a code itself in code, tests, documents or commits.
+- The codes are no secret: they are listed in the README, and an open game tells its own, to give to a friend. A new game gets a code of one Finnish word.
 
 ## Facts
 
