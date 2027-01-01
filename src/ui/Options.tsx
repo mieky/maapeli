@@ -27,6 +27,8 @@ const SkipIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4
 /** On to the next one. */
 const OnIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h9V4.500L21.500 12 12 19.500V14H3Z" fill="currentColor" /></svg>;
 
+const AboutIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.500 4.500h3v3h-3Zm0 4.500h3v6.500h-3Z" fill="currentColor" fillRule="evenodd" /></svg>;
+
 const OptionsIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M3 7h9m6 0h3M3 17h3m6 0h9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
@@ -73,7 +75,7 @@ export function Options({ sound, onSound, auto, onAuto, onLang, onCredits, onOpe
           <div className="pick theme"><ThemeIcon dark={dark} /><Switch label={t.look} value={dark ? 'dark' : 'light'} onPick={(to) => { changeTheme(to); setDark(to === 'dark'); }} options={[{ id: 'light', content: t.light }, { id: 'dark', content: t.dark }]} /></div>
           <div className="pick lang"><svg viewBox="0 0 24 24" aria-hidden="true">{GLOBE}</svg><Switch label={t.language} value={t.lang} onPick={onLang} options={LANGS} /></div>
           {onOpenAll && <button className="open-all" onClick={() => { setOpen(false); onOpenAll(); }}><SkipIcon />{t.openAll}</button>}
-          <button onClick={onCredits}><b aria-hidden="true">?</b>{t.about}</button>
+          <button onClick={onCredits}><AboutIcon />{t.about}<em aria-hidden="true" /></button>
         </div>
       )}
     </div>

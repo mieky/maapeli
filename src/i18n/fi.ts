@@ -145,7 +145,7 @@ export const fi = {
   capital: 'Pääkaupunki',
   landmark: 'Nähtävyys',
   claim: 'Tiesitkö?',
-  whichCountry: 'Mistä maasta on kyse?',
+  whichCountry: 'Mikä maa?',
   whereIsThis: 'Missä maassa tämä on?',
   about: 'Tietoa',
   license: 'Käyttöoikeus',

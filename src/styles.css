@@ -1210,8 +1210,9 @@ button > .symbol { fill: currentColor; }
 @media (min-width: 561px) { .sheet.country { width: 480px; margin: auto; border-radius: 24px; } }
 
 /* The settings: each by its name, with how it is now */
-.menu-box { display: grid; width: min(310px, 100vw - 40px); padding: 6px 16px; }
-#root .menu-box > button, .menu-box .pick { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 12px; min-height: 50px; padding: 0; border: 0; background: none; color: var(--ink); font-size: 1rem; font-weight: 600; text-align: left; }
+.menu-box { display: grid; width: min(310px, 100vw - 40px); padding: 4px 16px; }
+.menu-box > * + * { box-shadow: 0 -1px color-mix(in srgb, var(--muted) 22%, transparent); }
+#root .menu-box > button, .menu-box .pick { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 12px; min-height: 54px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink); font-size: 1rem; font-weight: 600; text-align: left; }
 #root .menu-box svg { width: 24px; height: 24px; color: var(--detail); fill: currentColor; }
 .menu-box .pick { grid-template-columns: 26px 1fr; }
 /* Low to look at, but as high as the row to a finger */
@@ -1219,8 +1220,11 @@ button > .symbol { fill: currentColor; }
 #root .menu-box .switch button { flex: 1 1 0; min-height: 28px; padding: 0 6px; border-radius: 9px; font-size: .92rem; }
 .menu-box .switch button::before { content: ""; position: absolute; inset: -8px 0; }
 #root .menu-box .thumb { border-radius: 9px; }
-#root .menu-box .thumb { background-color: var(--detail); }
-.menu-box b { color: var(--detail); font-weight: 800; text-align: center; }
+/* The chosen one is only raised: full colour is for what is on */
+#root .menu-box .thumb { background-color: var(--chosen); }
+#root .menu-box .switch button[aria-pressed=true] { color: var(--ink); }
+#root .menu-box .switch button:not([aria-pressed=true]) { color: var(--muted); }
+.menu-box em { width: 9px; height: 9px; margin-right: 4px; border: solid var(--muted); border-width: 2.5px 2.5px 0 0; transform: rotate(45deg); }
 /* A switch: a knob that slides to the right when on */
 .menu-box > button > i { position: relative; width: 48px; height: 28px; border-radius: 14px; background: color-mix(in srgb, var(--muted) 45%, var(--paper)); transition: background-color .2s; }
 .menu-box > button > i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(8, 22, 34, .35); transition: transform .2s; }
@@ -1278,8 +1282,9 @@ button > .symbol { fill: currentColor; }
 @media (max-height: 480px) { .choosing .sheet-foot:has(.how-many) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 14px; } .choosing .sheet-foot .primary { min-height: 54px; } }
 
 /* The fixed foot of free play has the surface of the answers in a game. Above it the next row of continents peeks out, as a sign that there are more */
-.choosing .sheet-foot { padding-top: 12px; background: var(--paper); box-shadow: 0 -4px 16px rgba(15, 40, 60, .12); }
-.choosing .sheet-foot::before { display: none; }
+.choosing .sheet-foot { margin-top: 18px; padding-top: 12px; background: var(--paper); }
+/* The sea turns into the paper, so that scrolled to the end the sheet is all one */
+.choosing .sheet-foot::before { height: 40px; background: linear-gradient(transparent, var(--paper)); }
 #root .how-many .switch { background: var(--sea); }
 .choosing .sheet-body { gap: 16px; }
 .choosing .chips { gap: 8px; }
@@ -1292,3 +1297,6 @@ button > .symbol { fill: currentColor; }
 @media (max-width: 560px) { .tale .ask { min-height: calc(1.3rem + 3 * 1.15 * clamp(1.15rem, 4.8vw, 1.7rem)); } }
 /* There is a fact to read, so it gets the whole width and the button its own row */
 @media (max-width: 560px) { #root .tale footer:has(.next) { flex-direction: column; align-items: stretch; gap: 12px; } }
+
+:root { --chosen: #ffffff; }
+:root[data-theme=dark] { --chosen: #3d5f78; }

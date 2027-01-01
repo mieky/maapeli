@@ -125,7 +125,7 @@ export const en: Strings = {
   capital: 'Capital',
   landmark: 'Landmark',
   claim: 'Did you know?',
-  whichCountry: 'Which country is it?',
+  whichCountry: 'Which country?',
   whereIsThis: 'Which country is this in?',
   about: 'About',
   license: 'License',

@@ -14,7 +14,7 @@ My progress tells of all the games together: a country counts as known when it i
 
 There are two kinds of games, and they are never mixed. The ones about whole countries make up the main path: what is known grows, new countries and continents join. Special games (shapes, island states, US states and so on) are extras on a page of their own, and never come up in a round of all games. They have the same level as the main path, easy or hard, and the game decides the rest: ten questions, known ones among new ones. A new game gets a tile in the sheet, not a button on the home page.
 
-The sheet of free play asks which game and where, in that order. It may scroll, so how many countries is chosen right above its main button, where it is always in sight. This fixed foot has the light surface of the answers in a game. Use empty space and clear headings rather than squeezing everything onto one screen; its main button stays in sight at the bottom.
+The sheet of free play asks which game and where, in that order. It may scroll, so how many countries is chosen right above its main button, where it is always in sight. This fixed foot has the light surface of the answers in a game, and the sea turns into it softly: what scrolls fades away under it, and at the end the sheet is all one. Use empty space and clear headings rather than squeezing everything onto one screen; its main button stays in sight at the bottom.
 
 There is no practice mode. On the easy level a round is half familiar, a third uncertain and the rest new, and begins and ends with something known; on the harder ones most is uncertain or new. A new round brings back what just went wrong.
 
@@ -36,7 +36,7 @@ What a button looks like tells what it does. Before adding a new look, use one o
 
 ## Choices and cards
 
-- **Settings** (sounds, going on by itself, colours, language) concern all playing. They are a list behind one button on the home page, each by its name; what is on or off has an ordinary switch, and the whole row turns it. A choice of two (light or dark, the language) shows both.
+- **Settings** (sounds, going on by itself, colours, language) concern all playing. They are a list behind one button on the home page, each by its name; what is on or off has an ordinary switch, and the whole row turns it. A choice of two (light or dark, the language) shows both, the chosen one only raised: in this list full colour is for what is on. Thin lines part the rows, and the row that opens a page has a chevron.
 - **Switch** (one of a few): a sunken track, the chosen one raised. Petrol blue, or the game's own colour when choosing a game.
 - **Tiles** (which game): a picture in two colours and a name, on a surface with a hint of the game's own colour, which fills the tile when chosen. The mix has a dot in each game's colour.
 - **Chips** (any of several): outlined, filled when chosen. "Whole world" is squarer and blue, as it stands for all the others.
@@ -61,6 +61,7 @@ Nothing that can be pressed is lower than 44 px. Low screens may use 62–64 px 
 - **Colour tells what is played, a symbol how.** Every game and special game has a colour of its own, the same on its tile, badge and medal. How it is played is petrol blue, except for the levels, which are a scale from green through orange to red. They have a hill and a mountain, or once the brutal level is open, only its skull.
 - Flat colour; light and shade only as fine edges. No wide gradients in pictures or medals.
 - Maps: a small one is a picture, with simplified borders, strong colours and a clear edge around each continent. A map that can be zoomed is exact. Both have the same manner: a strong line around the land and thin ones in the tone of each country inside it. In a game neighbours have different colours, not those of the continents, because green and red mean right and wrong there.
+- The special games have a puzzle piece as their common symbol, and each of them one of its own.
 - Each continent has one colour, the same on the home map and in its medals. Pale means not asked yet, full colour known.
 - Medals: the enamel tells the subject, the metal (bronze, silver, gold) how good it is.
 - Every colour is a variable with a light and a dark value, at the top of `src/styles.css`.

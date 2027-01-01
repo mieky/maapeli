@@ -19,7 +19,7 @@ export const WholeWorld = () => <><svg viewBox="0 0 24 24" aria-hidden="true">{G
 export const GameIcon = ({ game }: { game: Mode | 'mix' | 'specials' }) => (game === 'mix'
   ? <span className="all-games" aria-hidden="true">{modes.map((m) => <i key={m} className={`of-${m}`} />)}</span>
   : <svg viewBox="0 0 24 24" aria-hidden="true">{game === 'specials' ? PUZZLE : ICONS[game]}</svg>);
-const PUZZLE = <path d="M9 2 4 5l1 5-3 4 4 3 1 5 5-2 4 2 1-6 5-3-3-4 1-5-6 1Z" />;
+const PUZZLE = <path d="M3 7h5.700a3.300 3.300 0 1 1 5.600 0H18v4.700a3.300 3.300 0 1 1 0 5.600V22h-5a2.700 2.700 0 1 0-5 0H3Z" />;
 
 /** Which game, on the progress page: all of them, or one. Only the chosen one has its name beside the picture. */
 export function ModeSwitch({ value, onPick, open }: { value: Mode | 'mix'; onPick: (m: Mode | 'mix') => void; open: Mode[] }) {
