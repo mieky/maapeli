@@ -1377,8 +1377,8 @@ button > .symbol { fill: currentColor; }
   .front .mine { max-width: 600px; gap: 12px; }
   #root .front .mine button { min-height: 64px; padding: 6px 10px 9px; }
   #root .front .mine button:only-child { flex: 0 1 294px; }
-  #root .front :is(.choose, .mine button):hover { background-color: color-mix(in srgb, var(--paper), var(--ink) 7%); }
-  #root .front :is(.choose, .mine button):active { box-shadow: var(--sunken); }
+  #root .front .mine button:hover { background-color: color-mix(in srgb, var(--paper), var(--ink) 7%); }
+  #root .front .mine button:active { box-shadow: var(--sunken); }
   #root .front .choose:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--detail), #06202c 35%); }
   #root .front .choose:hover { background-color: color-mix(in srgb, var(--detail), #06202c 12%); }
 }
@@ -1473,4 +1473,28 @@ button > .symbol { fill: currentColor; }
 /* A long name keeps clear of the number, on two lines if need be, in a button of the same height */
 @media (hover: hover) and (pointer: fine) {
   #root .choices:not(.in-order, .flags, .sizes) button { padding: 5px 36px; line-height: 1.12; text-wrap: balance; }
+}
+
+/* Where there is room, the players hang from the face in the corner, as the settings do from their button. So does what opens from them */
+@media (min-width: 700px) and (min-height: 600px) {
+  #root .sheet:is(.players, .transfer) {
+    --ground: var(--paper); --side: 14px;
+    top: calc(var(--who-top) + 64px); right: calc(12px + env(safe-area-inset-right)); bottom: auto; left: auto;
+    width: 410px; max-height: none; margin: 0; overflow: visible; border-radius: 22px;
+    box-shadow: 0 2px 4px rgba(8, 22, 34, .18), 0 12px 28px -6px rgba(8, 22, 34, .45);
+    transform-origin: calc(100% - 26px) 0; animation-name: unfold; animation-duration: .16s;
+  }
+  #root .sheet:is(.players, .transfer)::backdrop { background: none; }
+  .sheet:is(.players, .transfer)::before { content: ""; position: absolute; top: -6px; right: 19px; width: 14px; height: 14px; border-radius: 3px 0 0; background: var(--ground); transform: rotate(45deg); }
+  .sheet:is(.players, .transfer) .sheet-body { position: relative; max-height: calc(100dvh - var(--who-top) - 64px - 20px); overflow-y: auto; overscroll-behavior: contain; border-radius: inherit; }
+  /* No title, as the settings have none: a click anywhere else closes it, and so does Esc */
+  .sheet.players .sheet-head { display: none; }
+  .sheet.players .sheet-body { padding-block: 14px 10px; }
+  .sheet.players ul { gap: 6px; }
+  .players li:not(.now) { background: none; box-shadow: none; }
+  .players li:is(.leaving, .adding) { padding: 10px 2px; }
+  #root .transfer .who-moves { background: color-mix(in srgb, var(--sea) 45%, var(--paper)); }
+}
+@media (min-width: 700px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
+  #root .players .switch-to:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
 }
