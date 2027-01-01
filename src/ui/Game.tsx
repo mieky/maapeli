@@ -4,12 +4,12 @@ import { states } from '../data/states';
 import { countryName, t } from '../i18n';
 import { cleared, answered, mapOf, target, type Round } from '../engine/round';
 import { clue } from './geo';
-import { AllRight, NextButton, RoundHeader } from './Header';
+import { AllRight, NextButton, RoundHeader, type Aim } from './Header';
 import { MapView, type Mark } from './MapView';
 
 interface Props {
   round: Round;
-  goal?: string | undefined;
+  goal?: Aim | undefined;
   onPick: (id: string) => void;
   onNext: () => void;
   onExit: () => void;

@@ -54,6 +54,7 @@ export interface Round {
   special?: 'states' | 'neighbours' | 'shapes' | 'bigger' | 'hello';  // a language by its greeting, US states, a neighbour of the country, the country by its outline, or the largest of a few
   neighbour?: string;        // neighbours and greetings: the right one among the options
   goal?: { trophy: string; tier: number };  // the medal this round aims at
+  again?: boolean;           // the questions of the last round once more
   by?: Measure;              // sizes: what is compared
   order?: boolean;           // sizes: all are put in order, the smallest first
   taste?: boolean;           // the very first round, with a photo and not a claim
@@ -321,6 +322,13 @@ function requeue(r: Round, asked: Mixed[], outcome: Outcome): Round {
 export function stop(r: Round): Round {
   const n = r.outcomes.length;
   return { ...r, questions: r.questions.slice(0, n), ...(r.mix ? { mix: r.mix.slice(0, n) } : {}), index: n };
+}
+
+const MAX_AGAIN = 15;
+/** What to ask when the same ones are wanted again. Of a long round the ones that went wrong, and then the latest. */
+export function sameAgain(r: Round): string[] {
+  const late = r.questions.map((id, i) => ({ id, missed: r.outcomes[i] !== 'first' })).reverse();
+  return [...new Set([...late.filter((x) => x.missed), ...late].map((x) => x.id))].slice(0, MAX_AGAIN);
 }
 
 /** Countries found in a row, up to the latest answer. */

@@ -244,6 +244,7 @@ export const fi = {
   worthPractising: 'Näitä kannattaa harjoitella',
   worthRemembering: (n: number): string => (n === 1 ? 'Paina tämä mieleen' : 'Paina nämä mieleen'),
   practiseThese: 'Harjoittele näitä',
+  sameAgain: 'Samat uudelleen',
   newRound: 'Uusi kierros',
   home: 'Alkuun',
   back: 'Takaisin',

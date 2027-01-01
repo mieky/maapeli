@@ -9,7 +9,7 @@ import { cleared, target, type Round } from '../engine/round';
 import { Around, ClaimCard, NeighbourCard, ShapeCard, Silhouette, CountryCard, Flag, flagUrl, LandmarkCard, Photo } from './Country';
 import { Bubble, HelloCard, helloHint } from './Hello';
 import { Sizes } from './Sizes';
-import { AllRight, NextButton, RoundHeader } from './Header';
+import { AllRight, NextButton, RoundHeader, type Aim } from './Header';
 
 /** Brutal level: no options, the answer is typed. */
 function TypedAnswer({ round: r, onPick }: { round: Round; onPick: (id: string) => void }) {
@@ -33,7 +33,7 @@ function TypedAnswer({ round: r, onPick }: { round: Round; onPick: (id: string) 
   );
 }
 
-interface Props { round: Round; goal?: string | undefined; onPick: (id: string) => void; onNext: () => void; onExit: () => void }
+interface Props { round: Round; goal?: Aim | undefined; onPick: (id: string) => void; onNext: () => void; onExit: () => void }
 
 /** Multiple choice for flags and capitals. `reverse` asks from the flag's or capital's name side. */
 export function Quiz({ round: r, goal, onPick, onNext, onExit }: Props) {

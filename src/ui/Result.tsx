@@ -8,9 +8,9 @@ import { ICONS } from './ModeSwitch';
 import type { Part } from '../engine/welcome';
 import { verdict } from '../engine/verdict';
 
-interface Props { round: Round; /** New on the home page. */ news: Part[]; /** How far the next game is. */ next?: { mode: Mode; left: number } | null; /** A game that just opened. */ newGame?: { mode: Mode; onPlay: () => void } | undefined; won: ReactNode; near?: ReactNode; onAgain: () => void; onPractise: (ids: string[]) => void; onHome: () => void }
+interface Props { round: Round; /** New on the home page. */ news: Part[]; /** How far the next game is. */ next?: { mode: Mode; left: number } | null; /** A game that just opened. */ newGame?: { mode: Mode; onPlay: () => void } | undefined; won: ReactNode; near?: ReactNode; onAgain: () => void; onPractise: (ids: string[]) => void; /** The same ones once more, when one does not feel sure yet. */ onSame?: () => void; onHome: () => void }
 
-export function Result({ round: r, news, next, newGame, won, near, onAgain, onPractise, onHome }: Props) {
+export function Result({ round: r, news, next, newGame, won, near, onAgain, onPractise, onSame, onHome }: Props) {
   const first = r.outcomes.filter((o) => o === 'first').length;
   const found = r.outcomes.filter((o) => o !== 'missed').length;
   const total = r.questions.length;
@@ -37,6 +37,7 @@ export function Result({ round: r, news, next, newGame, won, near, onAgain, onPr
         {newGame ? <button className="primary" onClick={newGame.onPlay}>{t.tryGame(t.modes[newGame.mode])}</button> : !worthRound && <button className="primary" onClick={onAgain}>{t.newRound}</button>}
         <div className="pair">
           {worthRound && <button className="secondary" onClick={onAgain}>{t.newRound}</button>}
+          {!worthRound && !newGame && onSame && <button className="secondary" onClick={onSame}>{t.sameAgain}</button>}
           <button className="secondary" onClick={onHome}>{t.home}</button>
         </div>
       </div>

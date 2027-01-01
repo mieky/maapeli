@@ -227,6 +227,7 @@ export const en: Strings = {
   worthPractising: 'Worth practising',
   worthRemembering: (n) => (n === 1 ? 'One to remember' : 'Two to remember'),
   practiseThese: 'Practise these',
+  sameAgain: 'Same again',
   newRound: 'New round',
   home: 'Home',
   back: 'Back',

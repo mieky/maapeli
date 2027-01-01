@@ -4,14 +4,16 @@ import { regions } from '../data';
 import { autoNext, cleared, clearedCount, streak, type Round } from '../engine/round';
 import { Confetti } from './Confetti';
 
-interface Props { round: Round; label: string; title: string; goal?: string | undefined; onExit: () => void }
+/** The medal this round aims at. */
+export interface Aim { tier: number; left: number; text: string }
+interface Props { round: Round; label: string; title: string; goal?: Aim | undefined; onExit: () => void }
 
 export function RoundHeader({ round: r, label, title, goal, onExit }: Props) {
   return (
     <header>
       <button className="round-btn" onClick={onExit} aria-label={t.quit}>✕</button>
       <div className="ask">
-        <span>{label}{goal && <em>{goal}</em>}</span>
+        <span>{label}</span>
         <h1>{title}</h1>
       </div>
       {r.endless ? (
@@ -19,6 +21,8 @@ export function RoundHeader({ round: r, label, title, goal, onExit }: Props) {
       ) : (
         <ol className="dots" aria-label={t.questionOf(r.index + 1, r.questions.length)}>
           {r.questions.map((q, i) => <li key={`${i}${q}`} className={r.outcomes[i] ?? (i === r.index ? 'now' : '')} />)}
+          {/* At the end of the way: how many are still needed, and then the medal itself */}
+          {goal && <li key="goal" className={`aim tier${goal.tier}${goal.left ? '' : ' won'}`} role="img" aria-label={goal.text} title={goal.text}>{goal.left || '✓'}</li>}
         </ol>
       )}
     </header>
