@@ -1,6 +1,6 @@
 import { neighboursOf } from '../data/borders';
 import { moreOf, triviaOf } from '../i18n/facts';
-import { useMemo, type CSSProperties } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { country } from '../data';
 import ratios from '../data/flags.json';
 import { landmark } from '../data/landmarks';
@@ -22,15 +22,24 @@ export function Flag({ id, alt = t.flag }: { id: string; alt?: string }) {
 const W = 180;
 const H = 135;
 
+const hasRoom = () => matchMedia('(min-width: 700px) and (min-height: 600px)').matches;
+
+/** Where the country is: the whole continent in a small picture, or where there is room a closer look at that side of it. */
 function Locator({ id, point }: { id: string; point?: [number, number] }) {
   const { paths, spots } = useMemo(() => layout(country(id).region, W, H, 4), [id]);
   const s = spots.get(id);
   const dot = point && project(country(id).region, W, H, 4, point);
+  const [near] = useState(hasRoom);
+  const [[x0, y0], [x1, y1]] = s?.box ?? [[0, 0], [W, H]];
+  const side = near ? Math.min(H, Math.max(H * 0.6, (x1 - x0) * 1.3, (y1 - y0) * 1.5)) : H;
+  const within = (mid: number, most: number) => Math.max(0, Math.min(most - side, mid - side / 2));
+  const box = near ? `${within((x0 + x1) / 2, W)} ${within((y0 + y1) / 2, H)} ${side} ${side}` : `0 0 ${W} ${H}`;
+  const k = side / H;
   return (
-    <svg className="locator" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+    <svg className="locator" viewBox={box} aria-hidden="true">
       {paths.map((p, i) => <path key={i} d={p.d} className={p.id === id ? 'here' : undefined} />)}
-      {dot && <circle className="dot" cx={dot[0]} cy={dot[1]} r="5" />}
-      {!dot && s && s.size < 9 && <circle cx={s.x} cy={s.y} r="7" />}
+      {dot && <circle className="dot" cx={dot[0]} cy={dot[1]} r={5 * k} />}
+      {!dot && s && s.size < 9 * k && <circle cx={s.x} cy={s.y} r={7 * k} />}
     </svg>
   );
 }

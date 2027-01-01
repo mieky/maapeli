@@ -48,6 +48,7 @@ What a button looks like tells what it does. Before adding a new look, use one o
 - **The one playing** is a petrol blue card among the paper ones of the other players, as petrol blue is what has been chosen.
 - **Card** (opens a page or a sheet): paper without an outline, left-aligned, with a chevron or a word on the right.
 - **Questions** are text or a picture straight on the sea, never on paper: paper is for what can be pressed.
+- **What is told after an answer** is on a card. Where there is room, a map of that part of the world fills one side of it to the edges, with the country in green; the flag, the name and the fact are in the middle of the other side.
 - **Answers** look like cards, and turn green or red. Green and red mean right and wrong, nothing else, so no game has them as its colour.
 - Colour is never the only sign: right has ✓ and wrong has ✕, and in the progress bar a miss is a thin line. Red and green look alike to many.
 
