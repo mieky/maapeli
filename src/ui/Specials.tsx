@@ -75,11 +75,13 @@ function CodeRow({ locked, onCode }: { locked: boolean; onCode: Props['onCode'] 
 }
 
 /** Told on the result page when a special game opens. */
+/** A row among what the round brought. */
 export function SpecialOpened({ id, onPlay }: { id: SpecialId; onPlay: () => void }) {
   return (
-    <div className="special-open">
-      <h2 className="opened">{t.specialOpened(nameOf(id))}</h2>
+    <li>
+      <svg className="badge" viewBox="0 0 24 24" aria-hidden="true">{SPECIAL_ICONS[id]}</svg>
+      <p><strong>{nameOf(id)}</strong>{t.newSpecial}</p>
       <button className="secondary" onClick={onPlay}>{t.tryNow}</button>
-    </div>
+    </li>
   );
 }

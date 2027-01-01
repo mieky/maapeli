@@ -1,5 +1,5 @@
 import { memo, useMemo, useState, type ReactNode } from 'react';
-import { modes } from '../data/modes';
+import { modes, type Mode } from '../data/modes';
 import { isOpen, towards, type SpecialId, type SpecialProgress } from '../engine/specials';
 import type { Goal } from '../engine/goals';
 import { medalCount, MEDALS, nextMedal, partsOf, trophies, valueOf, type Earned, type Everything, type Feat, type Stats, type Tier, type Trophy } from '../engine/trophies';
@@ -204,25 +204,39 @@ export function Trophies({ progress, stats, earned, special, onSpecial, onCode, 
 }
 
 /** Trophies won during the round, on the result page. */
-export function NewTrophies({ ids, earned, valueIn, onAim }: { ids: string[]; earned: Earned; valueIn: (x: Trophy) => number; onAim?: Aim }) {
+/** New medals. One or two are shown large; more, or with something else that opened, go in the rows of one card. */
+export function NewTrophies({ ids, earned, valueIn, onAim, opened = [] }: { ids: string[]; earned: Earned; valueIn: (x: Trophy) => number; onAim?: Aim; opened?: ReactNode[] }) {
   const [open, setOpen] = useState<Trophy | null>(null);
-  if (ids.length === 0) return null;
+  if (ids.length + opened.length === 0) return null;
+  const rows = opened.length > 0 || ids.length > 2;
+  const won = trophies.filter((x) => ids.includes(x.id));
+  const game = (x: Trophy) => x.kind === 'region' && `, ${t.modes[x.mode].toLowerCase()}`;
   return (
-    <section className="won">
+    <section className={rows ? 'gains' : 'won'}>
       <Confetti count={ids.includes('platinum') ? 140 : undefined} />
-      <h2>{ids.length === 1 ? t.newTrophy : t.newTrophies}</h2>
+      {!rows && <h2>{ids.length === 1 ? t.newTrophy : t.newTrophies}</h2>}
       <ul>
-        {trophies.filter((x) => ids.includes(x.id)).map((x, i) => (
+        {opened}
+        {won.map((x, i) => (rows ? (
+          <li key={x.id}><button className="row" aria-haspopup="dialog" onClick={() => setOpen(x)}>
+            <Coin trophy={x} tier={earned[x.id] ?? 0} />
+            <p><strong>{trophyName(x)}{game(x)}</strong>{t.newTier(earned[x.id] ?? 0)}</p>
+          </button></li>
+        ) : (
           <li key={x.id} style={{ animationDelay: `${0.25 + i * 0.18}s` }}><button aria-haspopup="dialog" onClick={() => setOpen(x)}>
             <Coin trophy={x} tier={earned[x.id] ?? 0} />
             <strong>{trophyName(x)}</strong>
-            <small>{t.tiers[earned[x.id] ?? 0]}{x.kind === 'region' && `, ${t.modes[x.mode].toLowerCase()}`}</small>
+            <small>{t.tiers[earned[x.id] ?? 0]}{game(x)}</small>
           </button></li>
-        ))}
+        )))}
       </ul>
       {open && <TrophySheet trophy={open} earned={earned} value={valueIn(open)} onAim={onAim} onClose={() => setOpen(null)} />}
     </section>
   );
+}
+/** The brutal level opened in a game: a row like the others. */
+export function LevelOpened({ mode }: { mode: Mode }) {
+  return <li><svg className="badge" viewBox="0 0 24 24" aria-hidden="true">{ICONS[mode]}</svg><p><strong>{t.modes[mode]}</strong>{t.newLevel}</p></li>;
 }
 
 /** A medal within reach, suggested on the result page. */

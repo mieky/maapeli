@@ -19,10 +19,12 @@ import { ProgressView } from './ProgressView';
 import { Result } from './Result';
 import { playCorrect, playFanfare, playHint, playMastered, playRoundEnd, playTap, playTrophy, playWrong, setSoundEnabled, soundEnabled, soundsOnTouch } from './sound';
 import { SpecialOpened } from './Specials';
-import { NearTrophy, NewTrophies, Trophies } from './Trophies';
+import { LevelOpened, NearTrophy, NewTrophies, Trophies } from './Trophies';
 import { moveAway } from '../move';
 import { applyUpdate, useUpdateReady } from './update';
 
+
+const isSpecial = (x: Mode | SpecialId): x is SpecialId => (specials as string[]).includes(x);
 
 export function App() {
   const [settings, setSettings] = useState(loadSettings);
@@ -287,9 +289,7 @@ export function App() {
         news={news}
         next={toNext(shown)}
         newGame={newGame && { mode: newGame, onPlay: play }}
-        won={<>{opened.map((o) => (o === 'small' || o === 'neighbours' || o === 'shapes' || o === 'bigger' || o === 'hello' || o === 'states'
-          ? <SpecialOpened key={o} id={o} onPlay={() => playSpecial(o)} />
-          : <h2 key={o} className="opened">{t.brutalOpened(t.modes[o])}</h2>))}<NewTrophies ids={won} earned={earned} valueIn={(x) => valueOf(x, everything, stats, earned)} onAim={aim} /></>}
+        won={opened.length + won.length > 0 && <NewTrophies ids={won} earned={earned} valueIn={(x) => valueOf(x, everything, stats, earned)} onAim={aim} opened={opened.map((o) => (isSpecial(o) ? <SpecialOpened key={o} id={o} onPlay={() => playSpecial(o)} /> : <LevelOpened key={o} mode={o} />))} />}
         near={near && <NearTrophy goal={near} onAim={aim} />}
         onAgain={round.special ? () => playSpecial(round.special!) : round.mix && round.small ? () => playSpecial('small') : round.mix && !round.taste ? surpriseMe : play}
         onPractise={(ids) => replay(round, ids)}

@@ -5,9 +5,10 @@ import { trophies, type Tier } from '../engine/trophies';
 import { t } from '../i18n';
 import { Result } from './Result';
 import { playFanfare, playRoundEnd, playTrophy } from './sound';
-import { NewTrophies } from './Trophies';
+import { SpecialOpened } from './Specials';
+import { LevelOpened, NewTrophies } from './Trophies';
 
-interface Scene { name: string; ids: string[]; tier: Tier; outcomes: Outcome[]; opened?: string; sound: () => void }
+interface Scene { name: string; ids: string[]; tier: Tier; outcomes: Outcome[]; opened?: 'states' | 'hello' | 'flags'; sound: () => void }
 
 const MIXED: Outcome[] = ['first', 'first', 'missed', 'first', 'first'];
 const PERFECT: Outcome[] = MIXED.map(() => 'first');
@@ -18,8 +19,8 @@ const SCENES: Scene[] = [
   { name: t.newTrophies, ids: ['find.asia', 'landmarks.oceania', 'rounds', 'bestStreak'], tier: 1, outcomes: MIXED, sound: playTrophy },
   { name: t.masters.flags, ids: ['flags.oceania', 'flags.all'], tier: 3, outcomes: PERFECT, sound: playTrophy },
   { name: t.tiers[4]!, ids: ['platinum'], tier: 4, outcomes: PERFECT, sound: playTrophy },
-  { name: t.brutalOpened(t.modes.flags), ids: ['known'], tier: 2, outcomes: MIXED, opened: t.brutalOpened(t.modes.flags), sound: playTrophy },
-  { name: t.specialOpened(t.states), ids: ['find.north-america'], tier: 2, outcomes: MIXED, opened: t.specialOpened(t.states), sound: playTrophy },
+  { name: t.brutalOpened(t.modes.flags), ids: ['known'], tier: 2, outcomes: MIXED, opened: 'flags', sound: playTrophy },
+  { name: t.specialOpened(t.states), ids: ['find.north-america'], tier: 2, outcomes: MIXED, opened: 'states', sound: playTrophy },
   { name: t.verdicts.flawless, ids: [], tier: 0, outcomes: PERFECT, sound: playFanfare },
   { name: t.verdicts.great, ids: [], tier: 0, outcomes: MIXED, sound: playRoundEnd },
 ];
@@ -37,8 +38,8 @@ export function TestMode() {
     return (
       <Result
         key={run} news={[]} round={played(scene.outcomes)}
-        won={<>{scene.opened && <h2>{scene.opened}</h2>}<NewTrophies ids={scene.ids} earned={Object.fromEntries(trophies.map((x) => [x.id, x.kind === 'platinum' ? scene.tier : Math.min(scene.tier, 3) as Tier]))} valueIn={(x) => x.goals[Math.min(scene.tier, x.goals.length) - 1] ?? 0} /></>}
-        onAgain={() => show(scene)} onPractise={() => show(scene)} onHome={() => setScene(null)}
+        won={scene.ids.length > 0 && <NewTrophies opened={scene.opened ? [scene.opened === 'flags' ? <LevelOpened key="o" mode="flags" /> : <SpecialOpened key="o" id={scene.opened} onPlay={() => show(scene)} />] : []} ids={scene.ids} earned={Object.fromEntries(trophies.map((x) => [x.id, x.kind === 'platinum' ? scene.tier : Math.min(scene.tier, 3) as Tier]))} valueIn={(x) => x.goals[Math.min(scene.tier, x.goals.length) - 1] ?? 0} />}
+        onAgain={() => show(scene)} onPractise={() => show(scene)} onSame={() => show(scene)} onHome={() => setScene(null)}
       />
     );
   }

@@ -325,7 +325,10 @@ export const fi = {
   statesFound: 'osavaltiota löytyi',
   specials: 'Erikoispelit',
   specialOpened: (name: string) => `Erikoispeli aukesi: ${name}!`,
-  tryNow: 'Kokeile heti',
+  tryNow: 'Kokeile',
+  newSpecial: 'Uusi erikoispeli',
+  newLevel: 'Armoton taso aukesi',
+  newTier: (tier: number): string => `Uusi ${['', 'pronssi', 'hopea', 'kulta', 'platina'][tier]}mitali`,
   /** Until it opens only a hint is given. */
   haveCode: 'Minulla on koodi',
   code: 'Koodi',
