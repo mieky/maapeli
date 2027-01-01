@@ -20,7 +20,7 @@ function getCtx(): AudioContext | null {
       ctx = new AC();
     }
     // iOS may leave it in the 'suspended' or 'interrupted' state (e.g. after a call or a lock).
-    if (ctx.state !== 'running') void ctx.resume();
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});  // without a working audio device there is just no sound
     return ctx;
   } catch { return null; }
 }

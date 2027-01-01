@@ -12,9 +12,9 @@ const RING = 9;            // marker radius on screen, px
 const LABEL = 20;          // country name on screen, px
 const TOUCH = 24;          // a tap this close to a marker counts, px
 /** The strong line around a continent, px, half of it under the countries: thin from afar, where it would cover islands and fjords, and stronger closer up. */
-const edgeAt = (zoom: number) => Math.min(2.6, 1.6 + 0.4 * zoom);
+const edgeAt = (zoom: number) => Math.min(2.3, 1.6 + 0.3 * zoom);
 /** The borders between countries likewise, px. */
-const borderAt = (zoom: number) => Math.min(2, 0.55 + 0.25 * zoom);
+const borderAt = (zoom: number) => Math.min(1.7, 0.6 + 0.2 * zoom);
 const SMALL = 13;          // countries smaller than this on screen get a marker, px
 const MAX_ZOOM = 40;
 const NEAR = 2.5;  // from here on the map is drawn with all its points, and until half of this on the way back
@@ -116,12 +116,13 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
   const rescale = () => {
     if (!g.current || !data) return;
     const z = k.current;
-    g.current.setAttribute('stroke-width', String(borderAt(z) / z));
+    const closeness = map === 'world' ? Math.max(1, z / 4) : z;  // countries are about a quarter of their size on the map of a continent
+    g.current.setAttribute('stroke-width', String(borderAt(closeness) / z));
     outline.current?.setAttribute('stroke-width', String(1.5 / z));
     halo.current?.setAttribute('stroke-width', String(1.5 / z));
     halo.current?.setAttribute('r', '0');
-    g.current.querySelectorAll('.edge').forEach((n) => n.setAttribute('stroke-width', String(edgeAt(z) / z)));
-    g.current.style.setProperty('--told', String(Math.min(3.5, 2 + 0.5 * z) / z));
+    g.current.querySelectorAll('.edge').forEach((n) => n.setAttribute('stroke-width', String(edgeAt(closeness) / z)));
+    g.current.style.setProperty('--told', String(Math.min(3.5, 2 + 0.5 * closeness) / z));
     g.current.querySelectorAll('.name').forEach((n) => {
       n.setAttribute('font-size', String(LABEL / z));
       n.setAttribute('stroke-width', String(5 / z));

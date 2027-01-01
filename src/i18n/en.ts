@@ -55,7 +55,7 @@ export const en: Strings = {
   whatToPractise: 'What to practise?',
   world: 'Whole world',
   sounds: 'Sounds',
-  auto: 'Go on by itself',
+  auto: 'Auto-continue',
   look: 'Colours',
   light: 'Light',
   dark: 'Dark',
