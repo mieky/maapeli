@@ -44,7 +44,7 @@ interface Props {
   onOpenAll: (() => void) | undefined;
 }
 
-/** What concerns all playing, and is seldom changed: a list behind one button, each thing by its name. */
+/** What concerns all playing, and is seldom changed: a list behind one button, each thing by its name. The whole row is the switch. */
 export function Options({ sound, onSound, auto, onAuto, onLang, onCredits, onOpenAll }: Props) {
   const [dark, setDark] = useState(theme() === 'dark');
   useEffect(() => onDeviceTheme(() => setDark(theme() === 'dark')), []);
@@ -58,15 +58,14 @@ export function Options({ sound, onSound, auto, onAuto, onLang, onCredits, onOpe
     document.addEventListener('keydown', escape);
     return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); };
   }, [open]);
-  const state = (on: boolean) => <span>{on ? t.on : t.off}</span>;
   return (
     <div className="menu" ref={menu}>
       <button className="round-btn options" aria-expanded={open} onClick={() => setOpen(!open)} aria-label={t.options}><OptionsIcon /></button>
       {open && (
         <div className="menu-box">
-          <button className="sound" aria-pressed={sound} onClick={onSound}><SoundIcon on={sound} />{t.sounds}{state(sound)}</button>
-          <button className="auto" aria-pressed={auto} onClick={() => onAuto(!auto)}><OnIcon />{t.auto}{state(auto)}</button>
-          <button aria-pressed={dark} onClick={() => { changeTheme(dark ? 'light' : 'dark'); setDark(!dark); }}><ThemeIcon dark={dark} />{t.dark}{state(dark)}</button>
+          <button className="sound" role="switch" aria-checked={sound} onClick={onSound}><SoundIcon on={sound} />{t.sounds}<i /></button>
+          <button className="auto" role="switch" aria-checked={auto} onClick={() => onAuto(!auto)}><OnIcon />{t.auto}<i /></button>
+          <button role="switch" aria-checked={dark} onClick={() => { changeTheme(dark ? 'light' : 'dark'); setDark(!dark); }}><ThemeIcon dark={dark} />{t.dark}<i /></button>
           <button className="lang" onClick={onLang}><b aria-hidden="true">{t.short}</b>{t.otherLang.name}</button>
           {onOpenAll && <button className="open-all" onClick={() => { setOpen(false); onOpenAll(); }}><SkipIcon />{t.openAll}</button>}
           <button onClick={onCredits}><b aria-hidden="true">?</b>{t.about}</button>

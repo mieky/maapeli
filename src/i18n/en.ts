@@ -57,8 +57,6 @@ export const en: Strings = {
   sounds: 'Sounds',
   auto: 'Go on by itself',
   dark: 'Dark colours',
-  on: 'on',
-  off: 'off',
   myProgress: 'My progress',
   strengthen: 'Strengthen',
   unsureIn: (n) => (n === 0 ? 'Nothing unsure' : n === 1 ? 'All games: 1 country' : `All games: ${n} countries`),

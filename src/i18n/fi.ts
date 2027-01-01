@@ -74,8 +74,6 @@ export const fi = {
   sounds: 'Äänet',
   auto: 'Jatka itsestään',
   dark: 'Tumma ulkoasu',
-  on: 'päällä',
-  off: 'pois',
   myProgress: 'Osaamiseni',
   strengthen: 'Vahvista',
   /** In all the games together, unlike the other numbers on the page. */
