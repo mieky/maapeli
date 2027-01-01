@@ -1,8 +1,8 @@
 import { regions } from '../data';
 import { askedIn, type OwnSpecial } from '../data/specials';
 import type { Mode } from '../data/modes';
-import { parseProgress, statusOf, type AllProgress, type Progress } from './progress';
-import { begin, ENDLESS, fromQuestions, type Level, type Round } from './round';
+import { isShaky, parseProgress, statusOf, type AllProgress, type Progress } from './progress';
+import { begin, fromQuestions, type Level, type Round } from './round';
 import { shuffle, type Rng } from './shuffle';
 import { CODE, medalCount, SMALL_AT, trophies, valueOf, type Earned, type Everything, type Stats, type Tier } from './trophies';
 
@@ -59,24 +59,41 @@ export const withOpened = (earned: Earned, ids: SpecialId[]): Earned => ({ ...ea
 
 export const knownIn = (s: OwnSpecial, p: Progress) => askedIn[s].filter((x) => statusOf(p, x.id) === 'known').length;
 
-/** Those being learned and new ones by turns, then the known ones, the longest unasked first. The easy level begins with the best known. */
-export function specialPlan(s: OwnSpecial, p: Progress, level: Level, rng: Rng = Math.random): string[] {
-  const all = shuffle(askedIn[s], rng);
-  const age = (id: string) => p[id]?.seen ?? 0;
-  const ids = (status: string) => all.filter((x) => statusOf(p, x.id) === status);
-  const learning = ids('learning').map((x) => x.id).sort((a, b) => age(a) - age(b));
-  const fresh = ids('unseen').sort((a, b) => (level === 'easy' ? Number(b.easy) - Number(a.easy) : 0)).map((x) => x.id);
-  const known = ids('known').map((x) => x.id).sort((a, b) => age(a) - age(b));
-  const mixed: string[] = [];
-  while (learning.length + fresh.length > 0) mixed.push(...learning.splice(0, 1), ...fresh.splice(0, 1));
-  return [...mixed, ...known];
-}
-export const specialRound = (s: OwnSpecial, p: Progress, level: Level, wanted: number, rng: Rng = Math.random): Round =>
-  specialFrom(s, shuffle(specialPlan(s, p, level, rng).slice(0, wanted === ENDLESS ? 15 : wanted), rng), level, rng);
+/** Questions on a round of a special game. */
+export const SPECIAL_ROUND = 10;
+/** Every how manieth question is one already known: the easy level is half familiar, the hard one mostly about what is not known yet. */
+const FAMILIAR_EVERY = { easy: 2, hard: 5 };
 
 /** These have no brutal level of their own, so it is played as hard. */
+export const specialLevel = (level: Level): 'easy' | 'hard' => (level === 'easy' ? 'easy' : 'hard');
+
+/**
+ * Known ones among those still unsure and new ones, which come by turns. What is known or unsure comes the longest unasked
+ * first, and on the easy level new ones start from the best known.
+ */
+export function specialPlan(s: OwnSpecial, p: Progress, level: Level, rng: Rng = Math.random): string[] {
+  const every = FAMILIAR_EVERY[specialLevel(level)];
+  const all = shuffle(askedIn[s], rng);
+  const sure = (id: string) => statusOf(p, id) === 'known' && !isShaky(p, id);
+  const met = all.filter((x) => p[x.id]).map((x) => x.id).sort((a, b) => (p[a]!.seen ?? 0) - (p[b]!.seen ?? 0));
+  const known = met.filter(sure);
+  const unsure = met.filter((id) => !sure(id));
+  const fresh = all.filter((x) => !p[x.id]).sort((a, b) => (level === 'easy' ? Number(b.easy) - Number(a.easy) : 0)).map((x) => x.id);
+  const out: string[] = [];
+  let asked = 0;  // of those not known
+  while (out.length < all.length) {
+    const open = asked % 2 === 0 ? [unsure, fresh] : [fresh, unsure];
+    const from = (out.length % every === 0 ? [known, ...open] : [...open, known]).find((x) => x.length > 0)!;
+    if (from !== known) asked++;
+    out.push(from.shift()!);
+  }
+  return out;
+}
+export const specialRound = (s: OwnSpecial, p: Progress, level: Level, rng: Rng = Math.random): Round =>
+  specialFrom(s, specialPlan(s, p, level, rng).slice(0, SPECIAL_ROUND), level, rng);
+
 export function specialFrom(s: OwnSpecial, ids: string[], level: Level, rng: Rng = Math.random): Round {
-  const r = fromQuestions({ mode: 'find', level: level === 'brutal' ? 'hard' : level, regions: s === 'states' ? ['north-america'] : regions }, ids, rng);
+  const r = fromQuestions({ mode: 'find', level: specialLevel(level), regions: s === 'states' ? ['north-america'] : regions }, ids, rng);
   return begin({ ...r, special: s }, rng);
 }
 

@@ -8,7 +8,7 @@ import { loadSeen, nowSeen, saveSeen } from '../engine/seen';
 import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, trophies, valueOf, type Everything, type Stats, type Trophy } from '../engine/trophies';
 import { occasionOf } from '../engine/fanfare';
 import { goalOf, goalRound, nearest } from '../engine/goals';
-import { codeInLink, isOpen, loadSpecials, openedWith, saveSpecial, specialRound, specials, specialsInSight, withOpened, type SpecialId } from '../engine/specials';
+import { codeInLink, isOpen, loadSpecials, openedWith, saveSpecial, SPECIAL_ROUND, specialLevel, specialRound, specials, specialsInSight, withOpened, type SpecialId } from '../engine/specials';
 import { allOpen, bringIn, countRight, FAMILIAR, loadShown, newest, openAll, saveShown, taste, toNext, type Part, type Shown } from '../engine/welcome';
 import { shuffle } from '../engine/shuffle';
 import { changeLang, t } from '../i18n';
@@ -236,8 +236,8 @@ export function App() {
     setFree(true);
   };
   const playSpecial = (x: SpecialId) => {
-    if (x !== 'small') begin(specialRound(x, special[x], settings.level, settings.length));
-    else begin(surprise(progress, levelOf, settings.length, regions, Math.random, true));
+    if (x !== 'small') begin(specialRound(x, special[x], settings.level));
+    else begin(surprise(progress, () => specialLevel(settings.level), SPECIAL_ROUND, regions, Math.random, true));
   };
   const specialsNear = specialsInSight(everything, stats, earned);
   const advance = () => {
@@ -258,7 +258,7 @@ export function App() {
     return <Trophies progress={everything} stats={stats} earned={earned} onSpecials={specialsNear ? () => setPage('specials') : undefined} onCode={(code) => { const opened = openWithCode(code); if (opened) { setByLink({ opened }); setPage('specials'); } return opened; }} onAim={aim} onBack={() => setPage('home')} />;
   }
   if (!round && page === 'specials') {
-    return <SpecialsPage progress={everything} stats={stats} earned={earned} onPlay={playSpecial} onCode={openWithCode} byLink={byLink} onBack={() => { setByLink(null); setPage('home'); }} />;
+    return <SpecialsPage level={parts.includes('choices') ? specialLevel(settings.level) : undefined} onLevel={(level) => change({ ...settings, level })} progress={everything} stats={stats} earned={earned} onPlay={playSpecial} onCode={openWithCode} byLink={byLink} onBack={() => { setByLink(null); setPage('home'); }} />;
   }
   if (!round && page === 'progress') {
     return <ProgressView open={openGames} mode={settings.mode} onMode={(mode) => change({ ...settings, mode })} progress={progress[settings.mode]} onBack={() => setPage('home')} onPractise={(ids) => practise(settings.mode, ids.slice(0, settings.length === ENDLESS ? 15 : settings.length))} />;

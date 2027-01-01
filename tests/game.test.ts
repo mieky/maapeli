@@ -826,11 +826,11 @@ describe('claims', () => {
       changeLang(lang);
       for (const id of Object.keys(more)) {
         expect(claimsOf(id.slice(0, 2)), id).toContain(triviaOf(id));
-        expect(moreOf(id), id).toMatch(/^\S.*\.$/);
+        expect(moreOf(id), id).toMatch(/^\S.{10,78}\.$/);
       }
       expect(moreOf('FI')).toBe('');
     }
-    expect(moreOf('IT')).toBe('Ne ovat San Marino ja Vatikaani.');
+    expect(moreOf('IT')).toBe('Maan sisällä olevat pikkuvaltiot ovat San Marino ja Vatikaani.');
   });
   it('are not repeated before everything about the country has been asked', () => {
     const rng = mulberry32(5);
@@ -940,8 +940,8 @@ describe('special games', () => {
     const rng = mulberry32(2);
     let p = {};
     let now = 0;
-    for (let i = 0; i < 12 && knownIn('states', p) < 50; i++) {
-      let r = specialRound('states', p, level, i % 2 ? 5 : ENDLESS, rng);
+    for (let i = 0; i < 40 && knownIn('states', p) < 50; i++) {
+      let r = specialRound('states', p, level, rng);
       expect(mapOf(r)).toBe('us');
       expect(new Set(r.questions).size).toBe(r.questions.length);
       while (!isFinished(r)) {
@@ -959,6 +959,17 @@ describe('special games', () => {
       }
     }
     expect(Object.keys(p).length).toBe(50);
+  });
+  it('a special game is half familiar on easy, and mostly about the unknown on hard', () => {
+    const sure = states.slice(0, 20).map((s) => s.id);
+    const p = Object.fromEntries(sure.map((id, i) => [id, { streak: 3, misses: 0, seen: i + 1 }]));
+    for (const [level, familiar] of [['easy', 5], ['hard', 2], ['brutal', 2]] as const) {
+      const r = specialRound('states', p, level, mulberry32(3));
+      expect(r.questions.length).toBe(10);
+      expect(r.questions.filter((id) => sure.includes(id)).length, level).toBe(familiar);
+      expect(sure).toContain(r.questions[0]);
+    }
+    expect(specialRound('states', {}, 'easy', mulberry32(3)).questions.length).toBe(10);
   });
   it('states open with silver from the map of North America, and stay open', () => {
     const p = Object.fromEntries(modes.map((m) => [m, {}])) as Parameters<typeof towards>[1];
@@ -1191,7 +1202,7 @@ describe('neighbours', () => {
   it.each(['easy', 'hard'] as const)('%s: exactly one option is a neighbour, and none is unclear', (level) => {
     const rng = mulberry32(9);
     for (let i = 0; i < 60; i++) {
-      let r = specialRound('neighbours', {}, level, 15, rng);
+      let r = specialRound('neighbours', {}, level, rng);
       while (!isFinished(r)) {
         const id = target(r);
         expect(new Set(r.options).size).toBe(level === 'easy' ? 3 : 6);
@@ -1233,7 +1244,7 @@ describe('shapes', () => {
     const rng = mulberry32(4);
     const ok = new Set(withShape.map((c) => c.id));
     for (let i = 0; i < 40; i++) {
-      let r = specialRound('shapes', {}, level, 15, rng);
+      let r = specialRound('shapes', {}, level, rng);
       while (!isFinished(r)) {
         const id = target(r);
         expect(new Set(r.options).size).toBe(level === 'easy' ? 3 : 6);
@@ -1259,7 +1270,7 @@ describe('the largest country', () => {
     const [least] = APART[level];
     const kinds = new Set<string>();
     for (let i = 0; i < 40; i++) {
-      let r = specialRound('bigger', {}, level, 15, rng);
+      let r = specialRound('bigger', {}, level, rng);
       while (!isFinished(r)) {
         const id = target(r);
         expect(new Set(r.options).size).toBe(level === 'easy' ? 3 : 4);
@@ -1274,7 +1285,7 @@ describe('the largest country', () => {
   it('in order: neighbours in the row differ clearly, and any other order is wrong', () => {
     const rng = mulberry32(9);
     let n = 0;
-    for (let i = 0; i < 60; i++) for (let r = specialRound('bigger', {}, 'hard', 15, rng); !isFinished(r); ) {
+    for (let i = 0; i < 60; i++) for (let r = specialRound('bigger', {}, 'hard', rng); !isFinished(r); ) {
       if (r.order) {
         n++;
         const row = inOrder(r);
@@ -1305,7 +1316,7 @@ describe('languages', () => {
   it.each(['easy', 'hard'] as const)('%s: official in exactly one of the options', (level) => {
     const rng = mulberry32(6);
     for (let i = 0; i < 60; i++) {
-      let r = specialRound('hello', {}, level, 15, rng);
+      let r = specialRound('hello', {}, level, rng);
       while (!isFinished(r)) {
         const l = language(target(r));
         expect(new Set(r.options).size).toBe(level === 'easy' ? 3 : 6);

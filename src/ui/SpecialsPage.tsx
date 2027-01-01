@@ -4,15 +4,16 @@ import { nextMedal, trophies, valueOf, type Earned, type Everything, type Stats,
 import { t } from '../i18n';
 import { Who } from './Players';
 import { Specials } from './Specials';
+import { Switch } from './Switch';
 import { Coin, TrophySheet } from './Trophies';
 
 /** The medal of each special game. That of the small countries is older than the special games. */
 const MEDAL_OF = Object.fromEntries(specials.map((x) => [x, trophies.find((y) => y.id === (x === 'small' ? 'small' : `special.${x}`))!])) as Record<SpecialId, Trophy>;
 
-interface Props { progress: Everything; stats: Stats; earned: Earned; onPlay: (x: SpecialId) => void; onCode: (code: string) => SpecialId[] | null; byLink: { opened: SpecialId[] | null } | null; onBack: () => void }
+interface Props { /** The same one as on the home page, which has it from early on. */ level: 'easy' | 'hard' | undefined; onLevel: (x: 'easy' | 'hard') => void; progress: Everything; stats: Stats; earned: Earned; onPlay: (x: SpecialId) => void; onCode: (code: string) => SpecialId[] | null; byLink: { opened: SpecialId[] | null } | null; onBack: () => void }
 
 /** The special games with their medals: everything about them in one place. */
-export function SpecialsPage({ progress, stats, earned, onPlay, onCode, byLink, onBack }: Props) {
+export function SpecialsPage({ level, onLevel, progress, stats, earned, onPlay, onCode, byLink, onBack }: Props) {
   const [about, setAbout] = useState<SpecialId | null>(null);
   const medal = (x: SpecialId) => {
     const trophy = MEDAL_OF[x];
@@ -33,6 +34,7 @@ export function SpecialsPage({ progress, stats, earned, onPlay, onCode, byLink, 
         </div>
         <Who />
       </header>
+      {level && specials.some((x) => isOpen(x, earned)) && <Switch className="level" label={t.level} value={level} onPick={(x) => { if (x !== level) onLevel(x); }} options={(['easy', 'hard'] as const).map((id) => ({ id, content: t[id] }))} />}
       <Specials progress={progress} stats={stats} earned={earned} medal={medal} onAbout={setAbout} onPlay={onPlay} onCode={onCode} byLink={byLink} />
       {about && <TrophySheet trophy={MEDAL_OF[about]} earned={earned} value={valueOf(MEDAL_OF[about], progress, stats, earned)} onAim={() => onPlay(about)} onClose={() => setAbout(null)} />}
     </main>

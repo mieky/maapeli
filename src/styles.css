@@ -1066,7 +1066,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (min-width: 561px) { .games { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .games > .of-mix { grid-column: 1 / -1; }
-#root .games button { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 92px; padding: 6px 2px; border: 0; border-radius: 16px; background: var(--paper) var(--shade); box-shadow: var(--raised); font-size: 1.05rem; font-weight: 700; }
+#root .games :is(button, .to-come) { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 92px; padding: 6px 2px; border: 0; border-radius: 16px; background: var(--paper) var(--shade); box-shadow: var(--raised); font-size: 1.05rem; font-weight: 700; }
 #root .games button[aria-pressed=true] { background-color: var(--picked, var(--own)); color: #fff; }
 .games .of-find { --picked: #237a41; } .games .of-flags { --picked: #c2333d; } .games .of-capitals { --picked: #7440bd; } .games .of-landmarks { --picked: #b45309; } .games .of-mix { --picked: var(--mix); } .games .all-games i { --picked: initial; }
 .games svg { width: 34px; height: 34px; fill: var(--own); }
@@ -1183,5 +1183,11 @@ button > .symbol { fill: currentColor; }
 :root[data-theme=dark] .sheet { --sea: #18364a; --ground: #18364a; --paper: #264e67; --line: #46708a; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 -8px 40px rgba(0, 0, 0, .5); }
 :root[data-theme=dark] .sheet::backdrop { background: rgba(3, 10, 16, .7); }
 
-/* The claim itself is plain, so that what is told only now stands out */
-#root .card.told { font-weight: 400; }
+/* What the claim left open comes in where the claim was. Its country stays */
+#root .card.told { font-weight: 600; }
+.told .more { animation: face-fade .6s .15s both; }
+
+/* The level of the special games looks the same as on the home page */
+.trophies > .level { width: 100%; max-width: 420px; margin: 0 auto; }
+.trophies > .level button { min-height: 44px; }
+#root .trophies > .level .thumb { background-color: var(--detail); }

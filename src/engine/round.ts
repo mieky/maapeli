@@ -207,7 +207,7 @@ export function surprise(progress: Record<Mode, Progress>, levelOf: (m: Mode) =>
     return free.find((x) => near.has(x));
   };
   const add = (left: string[], game: Omit<Mixed, 'id'>) => {
-    const id = (small ? undefined : fitting(game.mode, left)) ?? left.find((x) => !used.has(x)) ?? left.find((x) => x !== mix[mix.length - 1]?.id) ?? left[0];
+    const id = fitting(game.mode, left) ?? left.find((x) => !used.has(x)) ?? left.find((x) => x !== mix[mix.length - 1]?.id) ?? left[0];
     if (!id || mix.length === length) return;
     left.splice(left.indexOf(id), 1);
     used.add(id);
