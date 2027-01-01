@@ -19,7 +19,7 @@ export function Sheet({ label, closeText = t.done, className = '', onClose, chil
     <dialog className={`sheet ${className}`} aria-label={label} tabIndex={-1} ref={ref} onClose={onClose} onClick={(e) => { if (e.target === ref.current) ref.current.close(); }}>
       <div className="sheet-body">
         {children}
-        <button className="secondary" onClick={() => ref.current!.close()}>{closeText}</button>
+        <button className="secondary close" onClick={() => ref.current!.close()}>{closeText}</button>
       </div>
     </dialog>
   );

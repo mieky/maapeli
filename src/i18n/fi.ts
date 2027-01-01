@@ -16,7 +16,7 @@ const regionNames: Record<RegionId, string> = {
   europe: 'Eurooppa',
   asia: 'Aasia',
   africa: 'Afrikka',
-  'north-america': 'Pohjois- ja Väli-Amerikka',
+  'north-america': 'Pohjois-Amerikka',
   'south-america': 'Etelä-Amerikka',
   oceania: 'Oseania',
 };
@@ -344,7 +344,7 @@ export const fi = {
     bigger: { hint: 'Hiiri vai elefantti?', opens: (n: number, goal: number) => `Aukeaa pääkaupunkien hopealla kahdesta maanosasta. Nyt ${n}/${goal}.`, known: (n: number, total: number) => `Osaat ${n}/${total}` },
     hello: { hint: 'Miten sanotaan hei?', opens: (n: number, goal: number) => `Aukeaa tietovisan hopealla kahdesta maanosasta. Nyt ${n}/${goal}.`, known: (n: number, total: number) => `Osaat ${n}/${total} kieltä` },
     neighbours: { hint: 'Kuka asuu aidan takana?', opens: (n: number, goal: number) => `Aukeaa kartan hopealla kahdesta maanosasta. Nyt ${n}/${goal}.`, known: (n: number, total: number) => `Osaat ${n}/${total}` },
-    states: { hint: 'Yksi maa, monta palaa', opens: (n: number, goal: number) => `Aukeaa Pohjois- ja Väli-Amerikan kartan hopealla. Nyt ${n}/${goal} maata.`, known: (n: number, total: number) => `Osaat ${n}/${total}` },
+    states: { hint: 'Yksi maa, monta palaa', opens: (n: number, goal: number) => `Aukeaa Pohjois-Amerikan kartan hopealla. Nyt ${n}/${goal} maata.`, known: (n: number, total: number) => `Osaat ${n}/${total}` },
   },
   aim: 'Tavoittele',
   aimAtThis: 'Pelaa tätä',

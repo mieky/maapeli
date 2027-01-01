@@ -28,6 +28,6 @@ pnpm landmarks  # download the landmark photos again
 
 Add `?testmode` to the address to see and hear the result pages and new trophies without playing.
 
-Pushing to `main` deploys to GitHub Pages. UI text and country names live in `src/i18n`.
+Pushing to `main` deploys to GitHub Pages. UI text and country names live in `src/i18n`. How buttons, colours and sizes are used: [docs/design.md](docs/design.md).
 
 Landmark photos: Wikimedia Commons, credited one by one in the game and in `src/data/landmarks.json`. Flags: [country-flags](https://github.com/hampusborgos/country-flags) (public domain) and [flag-icons](https://github.com/lipis/flag-icons) (MIT). Map data: [Natural Earth](https://www.naturalearthdata.com/) (public domain) via [world-atlas](https://github.com/topojson/world-atlas).

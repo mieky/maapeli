@@ -174,7 +174,7 @@ export function Home({ parts, news, next, onOpenAll, settings: s, onChange, avai
     <div className="chips" role="group" aria-label={t.where}>
       <button className="all" aria-pressed={all} onClick={() => onChange({ ...s, regions: all ? ['europe'] : regions })}><WholeWorld /></button>
       {regions.map((r) => (
-        <button key={r} aria-pressed={!all && s.regions.includes(r)} onClick={() => toggle(r)}>{t.regions[r]}</button>
+        <button key={r} className={`in-${r}`} aria-pressed={!all && s.regions.includes(r)} onClick={() => toggle(r)}>{t.regions[r]}</button>
       ))}
       {!narrow && bubble('choices')}
     </div>
@@ -255,7 +255,7 @@ export function Home({ parts, news, next, onOpenAll, settings: s, onChange, avai
             <span>{levels.find((l) => l.id === s.level)!.name}, {s.length === ENDLESS ? t.endlessCount : t.count(n)}</span>
             <em>{t.change}</em>
           </button>
-          {changing && <Sheet label={t.change} onClose={() => setChanging(false)}><section className="where">{world}{chips}</section>{choices}</Sheet>}
+          {changing && <Sheet label={t.change} className="choosing" onClose={() => setChanging(false)}><section className="where">{world}{chips}</section>{choices}</Sheet>}
         </>
       ) : (
         <><section className="where">{world}{chips}</section>{choices}</>

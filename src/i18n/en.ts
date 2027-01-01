@@ -66,7 +66,7 @@ export const en: Strings = {
   stateNames: stateNames as Record<string, string>,
   capitals: capitalNames as Record<string, string>,
   landmarks: landmarkTexts as Record<string, string[]>,
-  regions: { europe: 'Europe', asia: 'Asia', africa: 'Africa', 'north-america': 'North and Central America', 'south-america': 'South America', oceania: 'Oceania' },
+  regions: { europe: 'Europe', asia: 'Asia', africa: 'Africa', 'north-america': 'North America', 'south-america': 'South America', oceania: 'Oceania' },
   modes: { find: 'Map', flags: 'Flags', capitals: 'Capitals', landmarks: 'Trivia' },
   gameName: 'Countries',
   short: 'EN',

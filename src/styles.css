@@ -435,7 +435,6 @@ h1, h2, .primary { font-family: var(--display); }
 
 /* Won coins: a soft shadow under the coin, and a light lower edge that makes the picture look engraved */
 .coin { overflow: visible; }
-#root .coin .lit { fill: #fff; opacity: .4; }
 
 /*
  * Three kinds of controls. Settings of the game are raised (above). Continents belong to the map:
@@ -1019,19 +1018,20 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* Won coins are enamelled: the colour tells the subject, the metal of the rim and the picture the medal. Unwon ones stay dull */
 #root .coin:not(.tier0) .face { fill: var(--enamel); }
 #root .coin:not(.tier0) .relief { fill: var(--shine); }
-#root .coin:not(.tier0) .lit { fill: #000; opacity: .28; }
-.coin.tier1 { --shine: #ffc79f; }
-.coin.tier2 { --shine: #eef4f8; }
-.coin.tier3 { --shine: #ffe07a; }
+.coin .groove { fill: none; stroke: #000; stroke-opacity: .22; stroke-width: 1; }
+.coin .glint { fill: none; stroke: #fff; stroke-opacity: .45; stroke-width: .9; }
+.coin.tier1 { --shine: #f0c3a3; }
+.coin.tier2 { --shine: #e6ecf0; }
+.coin.tier3 { --shine: #f3d68a; }
 .coin.tier4 { --shine: #ffffff; }
-.enamel-europe, .enamel-rounds { --enamel: #2763c4; }
-.enamel-asia, .enamel-bestStreak, .enamel-all-flags, .enamel-hello { --enamel: #c2333d; }
-.enamel-africa, .enamel-known, .enamel-all-find, .enamel-neighbours { --enamel: #237a41; }
-.enamel-north-america, .enamel-perfect, .enamel-all-capitals, .enamel-shapes { --enamel: #7440bd; }
-.enamel-south-america, .enamel-longest, .enamel-bigger { --enamel: #b8327f; }
-.enamel-oceania, .enamel-small, .enamel-states { --enamel: #0b7f8c; }
-.enamel-comebacks, .enamel-all-landmarks { --enamel: #b45309; }
-.enamel-platinum { --enamel: #2c2f86; }
+.enamel-europe, .enamel-rounds { --enamel: #2f5c96; }
+.enamel-asia, .enamel-bestStreak, .enamel-all-flags, .enamel-hello { --enamel: #a53c45; }
+.enamel-africa, .enamel-known, .enamel-all-find, .enamel-neighbours { --enamel: #2f6b4b; }
+.enamel-north-america, .enamel-perfect, .enamel-all-capitals, .enamel-shapes { --enamel: #634a92; }
+.enamel-south-america, .enamel-longest, .enamel-bigger { --enamel: #94406d; }
+.enamel-oceania, .enamel-small, .enamel-states { --enamel: #22707a; }
+.enamel-comebacks, .enamel-all-landmarks { --enamel: #9c5a20; }
+.enamel-platinum { --enamel: #2b2f66; }
 
 /* Each game has a colour of its own, the same as its great trophy: on the symbol, and all over the chosen one */
 .of-find, .picked-find { --own: #237a41; }
@@ -1132,3 +1132,50 @@ html:has(.sheet[open]) { overflow: hidden; }
   #root .choices.flags small { margin-inline: -6px; font-size: .68rem; letter-spacing: -.01em; }
 }
 @media (max-width: 560px) { .quiz .board:has(> .sizes) { padding-bottom: 12px; } }
+
+/* Choosing where and how to play on a phone: the continents in three full rows, and the way out always in sight */
+.choosing .sheet-body { gap: 20px; padding-bottom: 0; }
+.choosing .world { max-height: 15dvh; }
+.choosing .settings { gap: 18px; }
+.choosing .chips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 14px; }
+#root .choosing .chips button { grid-column: span 3; justify-content: center; margin: 0; padding: 3px 8px; line-height: 1.1; text-wrap: balance; }
+#root .choosing .chips :is(.in-asia, .in-africa, .in-oceania) { grid-column: span 2; }
+.choosing .chips .in-oceania { order: 1; }
+.choosing .chips :is(.in-north-america, .in-south-america) { order: 2; }
+.choosing .close { position: sticky; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 1; margin-bottom: calc(16px + env(safe-area-inset-bottom)); }
+@media (max-height: 620px) {
+  .choosing .sheet-body { gap: 14px; padding-top: 12px; }
+  .choosing .world { max-height: 13dvh; }
+  .choosing .chips { margin-top: 10px; gap: 6px; }
+  .choosing .settings { gap: 12px; }
+  .choosing .close { bottom: 12px; margin-bottom: 12px; }
+}
+@media (max-height: 580px) { .choosing .sheet-body, .choosing .settings { gap: 10px; } .choosing .world { max-height: 8dvh; } .choosing { --clear: 9px; } }
+
+/* Every sheet is closed with the same button. Yellow is for playing */
+#root .sheet .close { width: 100%; min-height: 56px; margin-top: 0; border: 0; background-color: var(--detail); color: var(--on-ink); --edge: color-mix(in srgb, var(--detail), #06202c 45%); }
+
+/* Primary, secondary and close are the same raised button in different colours (docs/design.md) */
+#root button.secondary { border-width: 2px; --edge: var(--ink); }
+#root button.secondary:not(:active, :disabled) { box-shadow: 0 4px 0 var(--edge), 0 9px 16px -5px rgba(0, 0, 0, .3); }
+#root button.secondary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+#root .choosing button.close:not(:active) { box-shadow: 0 4px 0 var(--edge), 0 2px 0 var(--clear, 14px) var(--sea); }
+#root .choosing button.close:active { box-shadow: 0 1px 0 var(--edge), 0 0 0 var(--clear, 14px) var(--sea); }
+#root .players .danger { --edge: var(--bad-text); }
+.sheet-body { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+
+/* Heights on a phone: 44 for small choices, 56 for buttons and switches, 72 for what has two lines or a picture */
+@media (max-width: 560px) {
+  #root .home > .start :is(.primary, .secondary), #root .near .secondary, #root .progress .train { min-height: 56px; }
+  #root .tabs button, #root .special .primary, #root .code-row :is(.primary, input), #root .gains .secondary { min-height: 44px; }
+  #root .choices:not(.flags) button { min-height: 56px; }
+  #root .choices:not(.flags) { gap: 10px; }
+}
+@media (max-width: 560px) and (min-height: 620px) {
+  #root .home > .summary, #root .home > .mine button:not(.train) { min-height: 72px; }
+  #root .home > .mine button:not(.train) { padding-block: 6px 8px; }
+  #root :is(.home, .progress) .modes { min-height: 72px; }
+  #root :is(.home, .progress) .modes button { min-height: 62px; }
+}
+/* Practising the difficult ones is a card among the others */
+#root .mine .train { background-color: var(--paper); background-image: var(--shade); color: inherit; }

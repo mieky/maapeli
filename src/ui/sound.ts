@@ -183,32 +183,31 @@ function noise(ac: AudioContext): AudioBuffer {
   return hiss;
 }
 
-/** A soft click for buttons, as of a small switch: a snap of noise, and under it a tick too short to be a note. */
+/** A barely noticeable click for buttons: it swells for a moment rather than strikes, and is over before it is a note. */
 export function playTap(button?: Element): void {
   const pitch = 2 ** ((button ? tapStep(button) : 0) / 24);  // half the steps: a hint is enough
   play((ac, t) => {
-    const fade = (vol: number, dur: number) => {
+    const swell = (vol: number, rise: number, dur: number) => {
       const gain = ac.createGain();
-      gain.gain.setValueAtTime(vol, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + rise);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       gain.connect(output ?? ac.destination);
       return gain;
     };
     const snap = ac.createBufferSource();
-    const band = ac.createBiquadFilter();
+    const soft = ac.createBiquadFilter();
     snap.buffer = noise(ac);
-    band.type = 'bandpass';
-    band.frequency.value = 2100 * pitch;
-    band.Q.value = 1.1;
-    snap.connect(band).connect(fade(0.17, 0.014));
+    soft.type = 'lowpass';
+    soft.frequency.value = 1500 * pitch;
+    snap.connect(soft).connect(swell(0.05, 0.002, 0.014));
     snap.start(t);
     const tick = ac.createOscillator();
-    tick.type = 'triangle';
-    tick.frequency.setValueAtTime(1250 * pitch, t);
-    tick.frequency.exponentialRampToValueAtTime(720 * pitch, t + 0.02);
-    tick.connect(fade(0.17, 0.032));
+    tick.frequency.setValueAtTime(980 * pitch, t);
+    tick.frequency.exponentialRampToValueAtTime(640 * pitch, t + 0.02);
+    tick.connect(swell(0.06, 0.003, 0.03));
     tick.start(t);
-    tick.stop(t + 0.036);
+    tick.stop(t + 0.034);
   }, 0.008);  // hardly any lead: a touch must be heard at once
 }
 

@@ -44,7 +44,7 @@ const enamel = (x: Trophy) => `enamel-${x.kind === 'region' ? x.region : x.kind 
 export const Coin = memo(function Coin({ trophy, tier, secret = false }: { trophy: Trophy; tier: Tier; secret?: boolean }) {
   const great = trophy.kind === 'mode' || trophy.kind === 'platinum';
   const edge = great ? { d: ROSETTE } : { d: 'M50 2a48 48 0 1 1 0 96a48 48 0 1 1 0-96Z' };
-  const r = great ? 35 : 38;
+  const r = great ? 35 : 41;
   return (
     <svg className={`coin tier${tier} ${tier > 0 ? enamel(trophy) : ''}`} viewBox="0 0 100 100" aria-hidden="true">
       {/* Shadows are drawn: with CSS filters Safari froze for 0.1 s whenever a sheet opened over a page of coins */}
@@ -56,20 +56,19 @@ export const Coin = memo(function Coin({ trophy, tier, secret = false }: { troph
       )}
       <path className="rim" {...edge} />
       <circle className="face" cx="50" cy="50" r={r} />
-      {/* Light from above, as on the buttons: the rim is raised and the face sunken. Only on won coins */}
+      {/* Flat enamel in a slightly rounded rim: fine lines of light and shade where they meet, no washes of colour */}
       {tier > 0 && (
         <>
-          <linearGradient id="coin-up" x2="0" y2="1"><stop stopColor="#fff" stopOpacity=".38" /><stop offset=".5" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopOpacity="0" /><stop offset="1" stopOpacity=".22" /></linearGradient>
-          <linearGradient id="coin-down" x2="0" y2="1"><stop stopOpacity=".16" /><stop offset=".45" stopOpacity="0" /><stop offset=".45" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#fff" stopOpacity=".3" /></linearGradient>
+          <linearGradient id="coin-up" x2="0" y2="1"><stop stopColor="#fff" stopOpacity=".2" /><stop offset="1" stopOpacity=".12" /></linearGradient>
           <path {...edge} fill="url(#coin-up)" />
           <circle className="face" cx="50" cy="50" r={r} />
-          <circle cx="50" cy="50" r={r} fill="url(#coin-down)" />
+          <circle className="groove" cx="50" cy="50" r={r} />
+          <circle className="glint" cx="50" cy="50" r={r + 1.1} />
         </>
       )}
       {/* A continent may go on past the coin (Russia): it is cut along the round face, not a square */}
       <clipPath id="coin-face"><circle cx="50" cy="50" r="38" /></clipPath>
       <g className="relief" clipPath="url(#coin-face)">
-        {tier > 0 && <g className="lit" transform="translate(0 1.2)">{relief(trophy, secret)}</g>}
         {relief(trophy, secret)}
       </g>
     </svg>
