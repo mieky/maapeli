@@ -38,6 +38,7 @@ The most important rule. What a child has learned and won must survive every rel
 - Easy has the best-known countries first, three options and a second try. Hard has every country and one try. Brutal has typed answers and a map in one colour, and opens in every game at once when half of the countries of all the games have been right on hard: a level is a choice above the games. Its award is not needed for platinum.
 - Trivia about a country comes only after the country has been met on the map or by its flag.
 - Wrong options should teach: countries nearby, flags that look alike, other small countries among the small ones. An option must never be right as well, or a matter of opinion.
+- A slip of the finger is no answer: on the map, a country found earlier on the same round does not count as a wrong pick, unless it may be asked again.
 - After an answer there is one short fact, and time to read it.
 - The game does not hurry: what goes wrong comes back later, and the clock to the next question stops at a touch.
 

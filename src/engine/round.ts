@@ -512,3 +512,10 @@ export function autoNext(r: Round): number | null {
   if (r.mode === 'landmarks') return 4000;
   return r.fresh ? 3500 : 2000;
 }
+
+/**
+ * Found earlier on this round, where every country is asked only once: a tap on it again is a slip of the finger, not an answer.
+ * When the same one may come again, in an endless round or in history, it is an answer like any other.
+ */
+export const foundAlready = (r: Round, id: string): boolean =>
+  !r.endless && r.special !== 'history' && id !== target(r) && r.questions.some((q, i) => q === id && i < r.index && r.outcomes[i] !== 'missed');

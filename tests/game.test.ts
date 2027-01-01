@@ -19,7 +19,7 @@ import { landmark, landmarks } from '../src/data/landmarks';
 import { en } from '../src/i18n/en';
 import { fi } from '../src/i18n/fi';
 import { changeLang, pickLang, capitalName, countryName, landmarkFact, landmarkName } from '../src/i18n';
-import { answer, inOrder, answered, autoNext, cleared, clearedCount, fromMix, plan, strengthen, surprise, unsure, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, startWith, target, reach } from '../src/engine/round';
+import { foundAlready, answer, inOrder, answered, autoNext, cleared, clearedCount, fromMix, plan, strengthen, surprise, unsure, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, startWith, target, reach, type Round } from '../src/engine/round';
 import { type Progress, difficult, masteryOf, parseProgress, record, statusOf, countCountries, together as asOne } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
 import { meaning } from '../src/engine/spelling';
@@ -1589,5 +1589,16 @@ describe('a new round', () => {
         expect(n('known')).toBeGreaterThanOrEqual(7);
       } else expect(n('known')).toBeLessThan(n('unsure') + n('new'));
     }
+  });
+});
+
+describe('a country found earlier on the round', () => {
+  const at = (more: Partial<Round>) => ({ ...fromQuestions({ mode: 'find', level: 'hard', regions }, ['NO', 'DK', 'SE'], mulberry32(1)), index: 2, outcomes: ['first', 'missed'], ...more }) as Round;
+  it('is no answer to another question', () => {
+    expect(['NO', 'DK', 'SE', 'FI'].map((id) => foundAlready(at({}), id))).toEqual([true, false, false, false]);
+  });
+  it('is one where it may be asked again', () => {
+    expect(foundAlready(at({ endless: true }), 'NO')).toBe(false);
+    expect(foundAlready(at({ questions: ['NO', 'DK', 'NO'] }), 'NO')).toBe(false);
   });
 });
