@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { country, regions } from '../data';
 import { modes, type Mode } from '../data/modes';
-import { cleared, answer, fromQuestions, surprise, ENDLESS, isFinished, next, plan, startRound, startWith, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
+import { AGAIN, reach, cleared, answer, fromQuestions, surprise, ENDLESS, isFinished, next, startRound, startWith, stop, streak, target, type Outcome, type Round, type Settings } from '../engine/round';
 import { loadSettings, saveSettings } from '../engine/settings';
 import { brutalOpen, brutalShown, countCountries, hardCount, loadAll, record, saveProgress, statusOf } from '../engine/progress';
 import { loadSeen, nowSeen, saveSeen } from '../engine/seen';
@@ -139,7 +139,7 @@ export function App() {
     // Ready to be tried right away
     const game = modes.find((m) => more.parts.includes(m) && !parts.includes(m));
     if (game) change({ ...settings, mode: game, mixed: false });
-    else if (more.parts.includes('mix') && !parts.includes('mix')) change({ ...settings, mixed: true });
+    else if (more.parts.includes('mix') && !parts.includes('mix')) change({ ...settings, mixed: true, auto: true });
     const best = award(earned, everything, after);
     playFanfare(occasionOf(r.outcomes, all.map((id) => ({ id, tier: best[id] ?? 0 })), Boolean(game) || opened.length > 0));
     setRound(r);
@@ -214,19 +214,21 @@ export function App() {
   };
   // Unless the player has picked a single game
   const mixed = parts.includes('mix') && settings.mixed !== false;
+  const auto = settings.auto ?? mixed;
+  const where = auto ? reach(progress) : settings.regions;
   /** A round with the choices of the home page. What went wrong in the one before comes first, but does not fill it. */
   const play = (before?: Round) => {
     if (openGames.length === 0) { begin(taste()); return; }
     const missed = before?.questions.flatMap((id, i) => (before.outcomes[i] === 'first' ? [] : [before.mix?.[i] ?? { id, mode: before.mode, level: before.level }])) ?? [];
     if (mixed) {
-      begin(surprise(progress, levelOf, settings.length, settings.regions, Math.random, false, extrasFor(earned, special, settings.level, settings.regions), missed));
+      begin(surprise(progress, levelOf, settings.length, auto ? regions : where, Math.random, false, extrasFor(earned, special, settings.level, where), missed, where));
       return;
     }
-    const again = missed.filter((x) => x.mode === settings.mode && !x.special).slice(0, Math.ceil((settings.length || 15) * 0.6)).map((x) => x.id);
+    const again = missed.filter((x) => x.mode === settings.mode && !x.special).slice(0, Math.ceil((settings.length || 15) * AGAIN)).map((x) => x.id);
     // At first, countries that most know: a beginning should feel like one can do this
     const familiar = !allOpen(shown) && settings.level === 'easy' ? [...FAMILIAR].filter((id) => !progress[settings.mode][id]) : [];
     const first = new Set([...again, ...familiar]);
-    begin(startRound(settings, progress[settings.mode], Math.random, first.size > 0 ? first : undefined));
+    begin(startRound({ ...settings, regions: where }, progress[settings.mode], Math.random, first.size > 0 ? first : undefined));
   };
   const playSpecial = (x: SpecialId) => {
     if (x !== 'small') begin(specialRound(x, special[x], settings.level, settings.length));
@@ -261,10 +263,9 @@ export function App() {
         parts={parts}
         news={news}
         next={toNext(shown)}
-        onOpenAll={allOpen(shown) ? undefined : () => { if (window.confirm(t.confirmOpenAll)) { setHad([]); keepShown(openAll(shown)); change({ ...settings, mixed: true }); } }}
-        settings={{ ...settings, mixed }}
+        onOpenAll={allOpen(shown) ? undefined : () => { if (window.confirm(t.confirmOpenAll)) { setHad([]); keepShown(openAll(shown)); change({ ...settings, mixed: true, auto: true }); } }}
+        settings={{ ...settings, mixed, auto }}
         onChange={change}
-        available={plan(settings, progress[settings.mode]).length}
         onStart={() => play()}
         progress={progress[settings.mode]}
         known={countCountries(progress[settings.mode], settings.mode, 'known')}

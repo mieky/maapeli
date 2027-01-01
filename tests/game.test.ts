@@ -16,7 +16,7 @@ import { landmark, landmarks } from '../src/data/landmarks';
 import { en } from '../src/i18n/en';
 import { fi } from '../src/i18n/fi';
 import { changeLang, pickLang, capitalName, countryName, landmarkFact, landmarkName } from '../src/i18n';
-import { answer, inOrder, answered, autoNext, cleared, clearedCount, fromMix, plan, surprise, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, startWith, target } from '../src/engine/round';
+import { answer, inOrder, answered, autoNext, cleared, clearedCount, fromMix, plan, surprise, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, startWith, target, reach } from '../src/engine/round';
 import { brutalOpen, brutalShown, difficult, masteryOf, parseProgress, record, statusOf } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
 import { meaning } from '../src/engine/spelling';
@@ -1430,8 +1430,37 @@ describe('a new round', () => {
     const again = [{ id: 'MT', mode: 'flags' as const, level: 'hard' as const }, { id: 'AL', mode: 'capitals' as const, level: 'hard' as const }];
     for (let seed = 1; seed <= 20; seed++) {
       const r = surprise(none, () => 'hard', 15, regions, mulberry32(seed), false, {}, again);
-      expect(r.mix!.slice(0, 4).filter((q) => again.some((x) => x.id === q.id && x.mode === q.mode))).toHaveLength(2);
+      expect(r.mix!.slice(1, 3).filter((q) => again.some((x) => x.id === q.id && x.mode === q.mode))).toHaveLength(2);
       expect(r.mix).toHaveLength(15);
+    }
+  });
+  const knows = (ids: string[], more = {}) => Object.fromEntries(ids.map((id) => [id, { streak: 3, misses: 0, seen: at, ...more }]));
+  const easyOf = (...where: string[]) => countries.filter((c) => where.includes(c.region) && c.easy).map((c) => c.id);
+  it('opens one continent at a time, the best-known one next', () => {
+    const none = { find: {}, flags: {}, capitals: {}, landmarks: {} };
+    expect(reach(none)).toEqual(['europe']);
+    expect(reach({ ...none, find: knows(easyOf('europe')), flags: knows(easyOf('africa').slice(0, 3)) })).toEqual(['europe', 'africa']);
+    expect(reach({ ...none, find: knows(countries.map((c) => c.id)) })).toEqual(regions);
+  });
+  it('of all games is gentle on the easy level and demanding on the hard one', () => {
+    const familiar = knows(easyOf('europe'));
+    const unsure = Object.fromEntries(['JP', 'CN', 'IN', 'BR', 'EG', 'CA'].map((id) => [id, { streak: 0, misses: 1, seen: at }]));
+    const all = { ...familiar, ...unsure };
+    const progress = { find: all, flags: all, capitals: all, landmarks: all };
+    const fresh = reach(progress);
+    for (const level of ['easy', 'hard'] as const) for (let seed = 1; seed <= 20; seed++) {
+      const r = surprise(progress, () => level, 15, regions, mulberry32(seed), false, {}, [], fresh);
+      const kinds = r.mix!.map((q) => (q.id in unsure ? 'unsure' : q.id in familiar ? 'known' : 'new'));
+      const n = (k: string) => kinds.filter((x) => x === k).length;
+      for (const q of r.mix!) if (!(q.id in all)) {
+        expect(fresh).toContain(countries.find((c) => c.id === q.id)!.region);
+        expect(['find', 'flags']).toContain(q.mode);
+      }
+      if (level === 'easy') {
+        expect([kinds[0], kinds.at(-1)]).toEqual(['known', 'known']);
+        expect(n('new')).toBeLessThanOrEqual(3);
+        expect(n('known')).toBeGreaterThanOrEqual(7);
+      } else expect(n('known')).toBeLessThan(n('unsure') + n('new'));
     }
   });
 });
