@@ -887,7 +887,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* Choosing where and how to play on a phone: the continents in three full rows, and the way out always in sight */
 
 /* Primary, secondary and close are the same raised button in different colours (docs/design.md) */
-#root button.secondary { border-width: 2px; --edge: var(--ink); }
+/* Quieter than the primary one beside it: an edge in a shade of its own ground, not in the colour of text */
+#root button.secondary { --edge: color-mix(in srgb, var(--ink) 32%, var(--paper)); border: 1.5px solid var(--edge); }
 #root button.secondary:not(:active, :disabled) { box-shadow: 0 4px 0 var(--edge), 0 9px 16px -5px rgba(0, 0, 0, .3); }
 #root button.secondary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
 #root .players .danger { --edge: var(--bad-text); }

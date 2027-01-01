@@ -25,7 +25,7 @@ What a button looks like tells what it does. Before adding a new look, use one o
 | Role | Look | Use | Examples |
 | --- | --- | --- | --- |
 | **Primary** | Yellow, raised | Takes the game forward. One on a screen, the thing most players want next. | Play, Next, Check, New round |
-| **Secondary** | Paper with a dark outline, raised | Another way on, next to the primary one. | Home |
+| **Secondary** | Paper with a fine edge in a shade of its own, raised. Never as strong as the primary one | Another way on, next to the primary one. | Home |
 | **Danger** | As secondary, in red | Removes something for good. Always asks first. | Remove |
 | **Quiet** | Text only, petrol blue | Rarely needed, or cancels. | I have a code, Cancel |
 
