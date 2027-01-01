@@ -8,15 +8,14 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 /**
- * Calendar version from the commits: 26.12.5 is the fifth one of December 2026.
- * Months are Finnish ones wherever this is built. Needs the whole history (fetch-depth: 0 in CI).
+ * Calendar version from the commits: 27.5 is the fifth one of 2027.
+ * Years are Finnish ones wherever this is built. Needs the whole history (fetch-depth: 0 in CI).
  */
 const [version, commit] = (() => {
   try {
     const git = (args: string) => execSync(`git ${args}`, { env: { ...process.env, TZ: 'Europe/Helsinki' }, maxBuffer: 1 << 26 }).toString().trim();
-    const months = git('log --format=%cd --date=format-local:%Y-%m').split('\n');
-    const [y, m] = months[0]!.split('-').map(Number) as [number, number];
-    return [`${y % 100}.${m}.${months.filter((x) => x === months[0]).length}`, git('rev-parse --short HEAD')];
+    const years = git('log --format=%cd --date=format-local:%y').split('\n');
+    return [`${years[0]}.${years.filter((x) => x === years[0]).length}`, git('rev-parse --short HEAD')];
   } catch { return ['dev', '']; }
 })();
 

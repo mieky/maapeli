@@ -12,7 +12,7 @@ What has been decided so far, and why, for whoever changes the game next, human 
 
 - Code, comments, commits and documents are in English. The game is in Finnish first, and in English too: `src/i18n/fi.ts` defines the strings and the type of `en.ts`. Write Finnish as it is spoken to a child, not as a translation.
 - Small releases, often. A push to `main` is a release: GitHub Actions tests, builds and publishes it. Run `pnpm exec tsc --noEmit`, `pnpm exec vitest run` and `pnpm build` first, and look at the change in a browser.
-- The version is `YY.M.N`, where N counts the commits of the month. Nothing to edit by hand.
+- The version is `YY.N`, where N counts the commits of the year. Nothing to edit by hand.
 - Prefer removing to adding. No component library, no state library; a new dependency needs a good reason.
 
 ## Never lose progress

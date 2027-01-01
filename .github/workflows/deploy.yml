@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # the version number counts the commits of the month
+          fetch-depth: 0  # the version number counts the commits of the year
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v4
         with:
