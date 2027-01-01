@@ -32,7 +32,7 @@ What a button looks like tells what it does. Before adding a new look, use one o
 - Play, New round and Home have a small symbol before the word. Others have none, apart from the skull of the brutal level.
 - Yellow is never used for closing, choosing or decoration.
 - A list may repeat a small primary on its rows (Play on each special game).
-- The player's own button stays in exactly the same place from page to page. The way back from a page is the round button at the top left: ← from a page, ✕ from a round. Going back in the browser, such as by a swipe from the edge, does the same as the ←. It does not end a round or close a sheet. A sheet closes with its ✕, a tap outside, or a pull down by its title row, the same in all of them. Anywhere else a finger scrolls. Every sheet has its title at the top left and a ✕ at the top right, always in sight, and no other button for closing. What is changed in a sheet is in force at once, so there is nothing to confirm.
+- The player's own button stays in exactly the same place from page to page. The way back from a page is the round ← at the top left. A round is stopped and not gone back from, so its ✕ is at the top right, as in a sheet; on the left is the symbol of the game, where there is room. Going back in the browser, such as by a swipe from the edge, does the same as the ←. It does not end a round or close a sheet. A sheet closes with its ✕, a tap outside, or a pull down by its title row, the same in all of them. Anywhere else a finger scrolls. Every sheet has its title at the top left and a ✕ at the top right, always in sight, and no other button for closing. What is changed in a sheet is in force at once, so there is nothing to confirm.
 
 ## Choices and cards
 

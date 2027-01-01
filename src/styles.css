@@ -1388,3 +1388,21 @@ button > .symbol { fill: currentColor; }
   .choices:not(.in-order) button::before { content: counter(option); position: absolute; top: 50%; left: 16px; transform: translateY(-50%); color: inherit; font-size: .9rem; font-weight: 600; line-height: 1; opacity: .55; }
   .choices:is(.flags, .sizes):not(.in-order) button::before { top: -8px; left: -7px; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--paper); box-shadow: 0 1px 3px rgba(0, 0, 0, .3); color: var(--muted); font-size: .85rem; opacity: 1; transform: none; }
 }
+
+/* A round: what is played on the left, and stopping it on the right */
+#root .round { grid-template-columns: minmax(0, 1fr) auto; }
+#root .round:has(.aim) { grid-template-columns: minmax(0, 1fr) auto auto; }
+.round .badge { display: none; }
+@media (min-width: 561px) and (min-height: 481px) {
+  #root .round { grid-template-columns: auto minmax(0, 1fr) auto; }
+  #root .round:has(.aim) { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+  .round .badge { display: block; width: 52px; height: 52px; padding: 11px; border-radius: 14px; background: var(--own); fill: #fff; }
+  .round .from { display: none; }
+}
+
+/* The name of a flag is under its card: inside it, it would never be in the middle of what the flag leaves */
+#root .choices.flags:has(small) { --name: 1.25em; padding-bottom: calc(var(--lines, 1) * var(--name) + 8px); }
+#root .choices.flags:has(small) button { position: relative; }
+#root .choices.flags small { position: absolute; top: calc(100% + 8px); right: 0; left: 0; margin: 0; color: var(--ink); line-height: var(--name); text-wrap: balance; }
+#root .choices.flags .right small { color: var(--ok-text, var(--ok)); }
+#root .choices.flags .wrong small { color: var(--bad-text); }
