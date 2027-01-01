@@ -18,7 +18,7 @@ import { en } from '../src/i18n/en';
 import { fi } from '../src/i18n/fi';
 import { changeLang, pickLang, capitalName, countryName, landmarkFact, landmarkName } from '../src/i18n';
 import { answer, inOrder, answered, autoNext, cleared, clearedCount, fromMix, plan, strengthen, surprise, unsure, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, startWith, target, reach } from '../src/engine/round';
-import { brutalOpen, brutalShown, difficult, masteryOf, parseProgress, record, statusOf, countCountries, together as asOne } from '../src/engine/progress';
+import { brutalOpen, difficult, masteryOf, parseProgress, record, statusOf, countCountries, together as asOne } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
 import { meaning } from '../src/engine/spelling';
 import { mulberry32 } from '../src/engine/shuffle';
@@ -690,12 +690,9 @@ describe('small countries', () => {
     expect(r.questions.every((id) => SMALL.has(id))).toBe(true);
     expect(r.mix!.some((q) => q.mode === 'landmarks')).toBe(false);
   });
-  it('are no longer chosen in the settings, and brutal shows up after ten countries on hard', () => {
+  it('are no longer chosen in the settings', () => {
     // Once chosen on the home page, now a special game: an old choice must not stay on unseen
     expect(parseSettings({ small: true })).toEqual(defaults);
-    const hard = (n: number) => Object.fromEntries(countries.slice(0, n).map((c) => [c.id, { streak: 1, misses: 0, hard: true }]));
-    expect(brutalShown({ find: {}, flags: hard(9), capitals: {}, landmarks: {} })).toBe(false);
-    expect(brutalShown({ find: {}, flags: hard(10), capitals: {}, landmarks: {} })).toBe(true);
   });
 });
 

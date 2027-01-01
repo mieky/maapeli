@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
-interface Option<T> { id: T; content: ReactNode; locked?: boolean }
+interface Option<T> { id: T; content: ReactNode }
 interface Props<T> { options: Option<T>[]; value: T; onPick: (id: T) => void; label?: string; className?: string }
 
 const SLIDE: KeyframeAnimationOptions = { duration: 240, easing: 'cubic-bezier(.3, .8, .3, 1)' };
@@ -46,7 +46,7 @@ export function Switch<T extends string | number>({ options, value, onPick, labe
   return (
     <div className={`switch ${className}`} role="group" aria-label={label} ref={root}>
       {options.map((o) => (
-        <button key={o.id} aria-pressed={o.id === value} aria-disabled={o.locked || undefined} onClick={() => pick(o.id)}>
+        <button key={o.id} aria-pressed={o.id === value} onClick={() => pick(o.id)}>
           {o.id === value && <i className="thumb" />}
           <span className="label">{o.content}</span>
         </button>

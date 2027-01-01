@@ -3,7 +3,7 @@ import { regions, type RegionId } from '../data';
 import { modes, type Mode } from '../data/modes';
 import { AGAIN, reach, cleared, answer, surprise, isFinished, next, startRound, startWith, stop, streak, strengthen, target, unsure, type Outcome, type Round, type Settings } from '../engine/round';
 import { loadSettings, saveSettings } from '../engine/settings';
-import { brutalOpen, brutalShown, countCountries, hardCount, loadAll, record, saveProgress, statusOf, together } from '../engine/progress';
+import { brutalOpen, countCountries, loadAll, record, saveProgress, statusOf, together } from '../engine/progress';
 import { loadSeen, nowSeen, saveSeen } from '../engine/seen';
 import { award, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, trophies, valueOf, type Everything, type Stats, type Trophy } from '../engine/trophies';
 import { occasionOf } from '../engine/fanfare';
@@ -273,8 +273,6 @@ export function App() {
         brutalIn={openGames.filter((m) => brutalOpen(progress[m], m))}
         progress={known}
         known={countCountries(known, 'find', 'known')}
-        showBrutal={brutalShown(progress)}
-        hardKnown={hardCount(progress[settings.mode])}
         onProgress={() => openPage('progress')}
         medals={medalCount(earned)}
         onCredits={() => openPage('credits')}

@@ -1,7 +1,6 @@
 import { round } from './round';
 import type { Feat } from '../engine/trophies';
 import type { Clue } from '../ui/geo';
-import type { Mode } from '../data/modes';
 import capitalNames from './capitals.en.json';
 import countryNames from './countries.en.json';
 import landmarkTexts from './landmarks.en.json';
@@ -9,24 +8,6 @@ import stateNames from './states.en.json';
 import type { Strings } from './fi';
 
 const number = (n: number, decimals = 0) => n.toLocaleString('en-GB', { maximumFractionDigits: decimals });
-const easyTexts: Record<Mode, string> = {
-  find: 'Best-known countries first, two tries and a hint',
-  flags: 'Best-known countries first, three options',
-  capitals: 'Best-known countries first, three options',
-  landmarks: 'Photos and claims, best-known countries first',
-};
-const hardTexts: Record<Mode, string> = {
-  find: 'All countries, one try',
-  flags: 'All countries, flags that look alike',
-  capitals: 'All countries, six options',
-  landmarks: 'All countries, six options',
-};
-const brutalTexts: Record<Mode, string> = {
-  find: 'A map in one colour, one try',
-  flags: 'Type the country yourself',
-  capitals: 'Type the answer yourself',
-  landmarks: 'Type the country yourself',
-};
 const feats: Record<Feat, { name: string; text: string }> = {
   rounds: { name: 'Keen player', text: 'Play rounds to the end' },
   perfect: { name: 'Flawless', text: 'All right on the first try' },
@@ -81,15 +62,10 @@ export const en: Strings = {
   strengthen: 'Strengthen',
   unsureIn: (n) => (n === 0 ? 'Nothing unsure' : n === 1 ? 'All games: 1 country' : `All games: ${n} countries`),
   where: 'Where?',
-  how: 'How to play?',
   level: 'Level',
   easy: 'Easy',
-  easyText: easyTexts,
   hard: 'Hard',
-  hardText: hardTexts,
   brutal: 'Brutal',
-  brutalText: brutalTexts,
-  brutalLocked: (n, goal) => `Opens when you know ${goal} countries on hard. Now ${n}.`,
   smallOnes: 'Small countries',
   brutalOpened: (mode) => `Brutal level is now open: ${mode.toLowerCase()}!`,
   greenland: 'Greenland is part of Denmark, so it is not asked. Try another place.',
@@ -98,13 +74,12 @@ export const en: Strings = {
   typeCapital: 'Type the capital',
   answer: 'Answer',
   dontKnow: 'I don’t know',
-  howMany: 'Countries',
+  howMany: 'How many countries?',
   count: (n) => `${n} ${n === 1 ? 'country' : 'countries'}`,
   allGames: 'All games',
   allMixed: 'All games mixed',
   freePlay: 'Free play',
   chooseGame: 'Choose a game',
-  mixText: { easy: 'Mostly familiar, now and then something new', hard: 'Mostly uncertain and new ones', brutal: 'Mostly uncertain and new ones' },
   newOnHome: 'New on the home page',
   firstTime: ['Off to see the world!', 'Learn countries, flags and capitals'],
   newGame: 'A new game is open!',

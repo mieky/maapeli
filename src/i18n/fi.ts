@@ -25,18 +25,6 @@ const directions: Record<Direction, string> = { north: 'pohjoisempana', south: '
 const inGame: Record<Mode, string> = { find: 'Kartassa', flags: 'Lipuissa', capitals: 'Pääkaupungeissa', landmarks: 'Tietovisassa' };
 const modeNames: Record<Mode, string> = { find: 'Kartta', flags: 'Liput', capitals: 'Pääkaupungit', landmarks: 'Tietovisa' };
 const number = (n: number, decimals = 0) => n.toLocaleString('fi-FI', { maximumFractionDigits: decimals });
-const easyTexts: Record<Mode, string> = {
-  find: 'Tutuimmat maat ensin, kaksi yritystä ja vihje',
-  flags: 'Tutuimmat maat ensin, kolme vaihtoehtoa',
-  capitals: 'Tutuimmat maat ensin, kolme vaihtoehtoa',
-  landmarks: 'Kuvia ja väitteitä, tutuimmat maat ensin',
-};
-const hardTexts: Record<Mode, string> = {
-  find: 'Kaikki maat, yksi yritys',
-  flags: 'Kaikki maat, samannäköisiä lippuja',
-  capitals: 'Kaikki maat, kuusi vaihtoehtoa',
-  landmarks: 'Kaikki maat, kuusi vaihtoehtoa',
-};
 
 const feats: Record<Feat, { name: string; text: string }> = {
   rounds: { name: 'Ahkera pelaaja', text: 'Pelaa kierroksia loppuun' },
@@ -48,12 +36,6 @@ const feats: Record<Feat, { name: string; text: string }> = {
   small: { name: 'Kääpiövaltioiden tuntija', text: 'Opi pienimpiä valtioita' },
 };
 
-const brutalTexts: Record<Mode, string> = {
-  find: 'Yksivärinen kartta, yksi yritys',
-  flags: 'Kirjoita maan nimi itse',
-  capitals: 'Kirjoita vastaus itse',
-  landmarks: 'Kirjoita maan nimi itse',
-};
 /** Also right when typed. */
 const otherNames: { countries: Record<string, string[]>; capitals: Record<string, string[]> } = {
   countries: {
@@ -98,15 +80,10 @@ export const fi = {
   /** In all the games together, unlike the other numbers on the page. */
   unsureIn: (n: number) => (n === 0 ? 'Ei epävarmoja' : n === 1 ? 'Kaikki pelit: 1 maa' : `Kaikki pelit: ${n} maata`),
   where: 'Missä?',
-  how: 'Miten pelataan?',
   level: 'Taso',
   easy: 'Helppo',
-  easyText: easyTexts,
   hard: 'Vaikea',
-  hardText: hardTexts,
   brutal: 'Armoton',
-  brutalText: brutalTexts,
-  brutalLocked: (n: number, goal: number) => `Aukeaa, kun osaat vaikealla ${goal} maata. Nyt ${n}.`,
   smallOnes: 'Pienet valtiot',
   brutalOpened: (mode: string) => `Armoton taso aukesi: ${mode.toLowerCase()}!`,
   greenland: 'Grönlanti kuuluu Tanskaan, joten sitä ei kysytä. Kokeile toista kohtaa.',
@@ -115,13 +92,12 @@ export const fi = {
   typeCapital: 'Kirjoita pääkaupunki',
   answer: 'Vastaa',
   dontKnow: 'En tiedä',
-  howMany: 'Maita',
+  howMany: 'Kuinka monta maata?',
   count: (n: number) => `${n} maata`,
   allGames: 'Kaikki pelit',
   allMixed: 'Kaikkia pelejä sekaisin',
   freePlay: 'Vapaa peli',
   chooseGame: 'Valitse peli',
-  mixText: { easy: 'Enimmäkseen tuttuja ja välillä jotain uutta', hard: 'Enimmäkseen epävarmoja ja uusia', brutal: 'Enimmäkseen epävarmoja ja uusia' },
   newOnHome: 'Uutta alkusivulla',
   firstTime: ['Lähdetään maailmalle!', 'Opi maat, liput ja pääkaupungit'],
   newGame: 'Uusi peli aukesi!',

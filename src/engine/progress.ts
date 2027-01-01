@@ -49,12 +49,8 @@ export function countCountries(p: Progress, mode: Mode, status: Status, region?:
 
 /** The brutal level opens in a game mode after this many different countries on the hard level. */
 export const brutalGoal = (mode: Mode) => (mode === 'landmarks' ? 25 : 50);
-export const hardCount = (p: Progress) => Object.values(p).filter((e) => e.hard).length;
+const hardCount = (p: Progress) => Object.values(p).filter((e) => e.hard).length;
 export const brutalOpen = (p: Progress, mode: Mode) => hardCount(p) >= brutalGoal(mode);
-
-/** Brutal is not even mentioned before the player has got going on the hard level in some game. */
-const BRUTAL_SHOWN = 10;
-export const brutalShown = (all: AllProgress) => modes.some((m) => hardCount(all[m]) >= BRUTAL_SHOWN);
 
 /**
  * Known again, but missed so often that it is not yet to be relied on: the more misses, the longer a run of
