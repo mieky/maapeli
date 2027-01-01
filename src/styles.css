@@ -1027,3 +1027,22 @@ html:has(.sheet[open]) { overflow: hidden; }
 .enamel-oceania, .enamel-small, .enamel-states { --enamel: #0b7f8c; }
 .enamel-comebacks { --enamel: #a8500f; }
 .enamel-platinum { --enamel: #2c2f86; }
+
+/* On a computer each game has a colour of its own, the same as its great trophy: on the symbol, and all over the chosen one */
+@media (min-width: 1000px) {
+  .of-find, .picked-find { --own: #2763c4; }
+  .of-flags, .picked-flags { --own: #c2333d; }
+  .of-capitals, .picked-capitals { --own: #7440bd; }
+  .of-landmarks, .picked-landmarks { --own: #237a41; }
+  :root[data-theme=dark] .of-find { --own: #8ab4ff; }
+  :root[data-theme=dark] .of-flags { --own: #ff9097; }
+  :root[data-theme=dark] .of-capitals { --own: #c9a6ff; }
+  :root[data-theme=dark] .of-landmarks { --own: #7fd69b; }
+  #root .switch.modes { background: var(--shade) var(--paper); color: var(--ink); padding: 5px; box-shadow: var(--raised); }
+  #root .modes svg { fill: var(--own); transition: fill .2s; }
+  #root .modes .thumb { background-color: var(--own); }
+  #root .modes button[aria-pressed=true] { color: #fff; }
+  #root .modes button[aria-pressed=true] svg { fill: #fff; }
+  #root .modes button[aria-disabled=true] { color: var(--muted); }
+  #root .modes button:not([aria-pressed=true]):hover { background-color: color-mix(in srgb, var(--ink) 8%, transparent); }
+}
