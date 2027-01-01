@@ -12,6 +12,7 @@ import { codeInLink, isOpen, loadSpecials, openedWith, saveSpecial, specialRound
 import { allOpen, bringIn, countRight, FAMILIAR, loadShown, openAll, saveShown, taste, toNext, type Part, type Shown } from '../engine/welcome';
 import { shuffle } from '../engine/shuffle';
 import { changeLang, t } from '../i18n';
+import { useBack } from './back';
 import { Credits } from './Credits';
 import { Game } from './Game';
 import { Home } from './Home';
@@ -246,6 +247,7 @@ export function App() {
     if (round && round.outcomes.length > 0 && !round.taste) finish(stop(round));
     else setRound(null);
   };
+  useBack(!round && page !== 'home', () => { setByLink(null); setPage('home'); });
 
   if (!round && page === 'credits') return <Credits onBack={() => setPage('home')} />;
   if (!round && page === 'trophies') {
