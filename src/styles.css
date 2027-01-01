@@ -1205,7 +1205,7 @@ button > .symbol { fill: currentColor; }
 .menu-box .switch button::before { content: ""; position: absolute; inset: -8px 0; }
 #root .menu-box .thumb { border-radius: 9px; }
 /* What is not a setting: space instead of a line */
-.menu-box .apart { display: grid; margin-top: 8px; }
+.menu-box .apart { display: grid; margin-top: 23px; }
 /* Close together, as no line parts them. To a finger they reach 6 px further, up from the first and down from the last */
 #root .menu-box .apart button:not(.switch *) { position: relative; min-height: 38px; }
 .menu-box .apart button::before { content: ""; position: absolute; inset: 0; }
@@ -1222,7 +1222,7 @@ button > .symbol { fill: currentColor; }
 .menu-box > [aria-checked=true] > i { background: var(--detail); }
 .menu-box > [aria-checked=true] > i::after { transform: translateX(20px); }
 @media (prefers-reduced-motion: reduce) { .menu-box > button > i, .menu-box > button > i::after { transition: none; } }
-@media (max-height: 480px) { .menu-box { top: calc(100% + 2px); padding-block: 0; } #root .menu-box button:not(.switch *) { min-height: 44px; } .menu-box .apart { margin-top: 0; } .menu-box .pick { min-height: 44px; } }
+@media (max-height: 480px) { .menu-box { top: calc(100% + 2px); padding-block: 0; } #root .menu-box button:not(.switch *) { min-height: 44px; } .menu-box .apart { margin-top: 10px; } .menu-box .pick { min-height: 44px; } }
 
 /* The map of a game in the manner of the home map: a strong line around the land, thin ones in the tone of each country inside it, and the rest of the world quiet */
 .map .edge { --edge: #4f7486; pointer-events: none; }
