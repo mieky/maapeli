@@ -6,11 +6,12 @@ import { country, GREENLAND } from '../data';
 import { place } from '../data/states';
 import type { Outcome } from '../engine/round';
 import { countryName, t as text } from '../i18n';
-import { layout, type Layout, type MapId } from './geo';
+import { edges, layout, type Edge, type Layout, type MapId } from './geo';
 
 const RING = 9;            // marker radius on screen, px
 const LABEL = 20;          // country name on screen, px
 const TOUCH = 24;          // a tap this close to a marker counts, px
+const EDGE = 4;            // the strong line around a continent, px; half of it is under the countries
 const SMALL = 13;          // countries smaller than this on screen get a marker, px
 const MAX_ZOOM = 40;
 const BACK_MS = 800;       // gliding back to the whole map
@@ -46,12 +47,13 @@ interface Props {
   hoverNames?: boolean;
 }
 
-const Shapes = memo(function Shapes({ data, active, marks, blank, greenland, colours, lands }: { data: Layout; active: Set<string>; marks: Record<string, Mark>; blank: boolean; greenland: boolean; colours?: number[] | undefined; lands: boolean }) {
+const Shapes = memo(function Shapes({ data, around, active, marks, blank, greenland, colours, lands }: { data: Layout; around: Edge[]; active: Set<string>; marks: Record<string, Mark>; blank: boolean; greenland: boolean; colours?: number[] | undefined; lands: boolean }) {
   const shade = (c: number) => `c${colours?.[c] ?? c}`;
   const cls = (id: string) => (lands && id === GREENLAND.id ? `m-unseen land-${GREENLAND.region}` : marks[id] ? `m-${marks[id]}${lands ? ` land-${country(id).region}` : ''}` : id === GREENLAND.id ? (!greenland ? 'off' : blank ? 'blank' : shade(GREENLAND.color))
     : active.has(id) ? (blank ? 'blank' : shade(place(id).color)) : 'off');
   return (
     <>
+      {around.map((e) => <g key={e.of} className={`edge${lands ? ` land-${e.of}` : ''}`}>{e.pieces.map((d, i) => <path key={i} d={d} />)}</g>)}
       {data.paths.map((p, i) => <path key={i} d={p.d} data-id={p.id || undefined} className={cls(p.id)} />)}
       {[...data.spots.values()].filter((s) => (!blank && active.has(s.id)) || marks[s.id]).map((s) => (
         <circle key={s.id} cx={s.x} cy={s.y} data-spot={s.id} className={`ring ${cls(s.id)}`} />
@@ -96,6 +98,8 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
   }, []);
   const [w, h] = size;
   const data = useMemo(() => (w && h ? layout(map, w, h) : null), [map, w, h]);
+  // Only around what can be asked
+  const around = useMemo(() => (w && h ? edges(map, w, h).filter((e) => e.of === 'us' || [...active].some((id) => country(id).region === e.of)) : []), [map, w, h, active]);
 
   // Lines and markers keep their size on screen while zooming
   const rescale = () => {
@@ -105,6 +109,7 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
     outline.current?.setAttribute('stroke-width', String(1.5 / z));
     halo.current?.setAttribute('stroke-width', String(1.5 / z));
     halo.current?.setAttribute('r', '0');
+    g.current.querySelectorAll('.edge').forEach((n) => n.setAttribute('stroke-width', String(EDGE / z)));
     g.current.querySelectorAll('.name').forEach((n) => {
       n.setAttribute('font-size', String(LABEL / z));
       n.setAttribute('stroke-width', String(5 / z));
@@ -245,7 +250,7 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
     <div className="map" ref={wrap}>
       <svg ref={svg} width={w} height={h} onClick={tap} onPointerMove={hover} onPointerLeave={() => { highlight(null); showTip(null); }} role="img" aria-label={text.map}>
         <g ref={g}>
-          {data && <Shapes data={data} active={active} marks={marks} blank={blank} greenland={greenland} colours={colours} lands={lands} />}
+          {data && <Shapes data={data} around={around} active={active} marks={marks} blank={blank} greenland={greenland} colours={colours} lands={lands} />}
           <path ref={outline} className="hover" />
           <circle ref={halo} className="hover" />
           {spots.map((p) => (

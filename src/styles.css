@@ -1228,3 +1228,12 @@ button > .symbol { fill: currentColor; }
 .menu-box > [aria-checked=true] > i::after { transform: translateX(20px); }
 @media (prefers-reduced-motion: reduce) { .menu-box > button > i, .menu-box > button > i::after { transition: none; } }
 @media (max-height: 480px) { .menu-box { top: calc(100% + 4px); padding-block: 2px; } #root .menu-box > button { min-height: 44px; } .menu-box .pick { min-height: 44px; } }
+
+/* The map of a game in the manner of the home map: a strong line around the land, thin ones in the tone of each country inside it, and the rest of the world quiet */
+.map .edge { --edge: #4f7486; pointer-events: none; }
+.map .edge path { fill: none; stroke: var(--edge); stroke-linecap: round; }
+:root[data-theme=dark] .map .edge { --edge: #8fb0c0; }
+.map path.c0 { stroke: color-mix(in srgb, var(--c0), #17324d 45%); } .map path.c1 { stroke: color-mix(in srgb, var(--c1), #17324d 45%); } .map path.c2 { stroke: color-mix(in srgb, var(--c2), #17324d 45%); }
+.map path.c3 { stroke: color-mix(in srgb, var(--c3), #17324d 45%); } .map path.c4 { stroke: color-mix(in srgb, var(--c4), #17324d 45%); }
+.map .off { stroke: color-mix(in srgb, var(--off), var(--deep) 45%); }
+.map .edge[class*=land-] { --edge: color-mix(in srgb, var(--land), #0b2238 25%); }

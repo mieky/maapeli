@@ -166,6 +166,55 @@ export function layout(map: MapId, width: number, height: number, pad = 14): Lay
   return { paths, spots };
 }
 
+type Shape = TopoPolygon | MultiPolygon;
+const isShape = (g: { type?: string | null }): g is Shape => /Polygon$/.test(g.type ?? '');
+const masses = new Map<MapId, Geometry>();
+/** A continent, or the United States, without the borders inside it. */
+function massOf(of: RegionId | 'us'): Geometry {
+  const ready = masses.get(of);
+  if (ready) return ready;
+  const ids = new Set([...countries.filter((c) => c.region === of).map((c) => c.id), ...(GREENLAND.region === of ? [GREENLAND.id] : [])]);
+  const mass = of === 'us' ? merge(usTopo, usTopo.objects.states.geometries.filter(isShape))
+    : merge(topo, topo.objects.countries.geometries.filter((g): g is Shape => ids.has(String(g.id)) && isShape(g)));
+  masses.set(of, mass);
+  return mass;
+}
+export interface Edge { of: RegionId | 'us'; pieces: string[] }
+const PIECE = 60;
+/** Points closer than this to the one before make no difference under a line this wide, px. */
+const CLOSE = 0.25;
+/** A long line in short pieces: Safari takes seconds to draw a wide line of thousands of points, but not many short ones. */
+export function inPieces(d: string): string[] {
+  const out: string[] = [];
+  let piece = '';
+  let n = 0;
+  const end = () => { if (piece) out.push(piece); piece = ''; n = 0; };
+  for (const ring of d.split('M').slice(1)) {
+    const points: string[] = [];
+    let [px, py] = [Infinity, Infinity];
+    for (const point of ring.replace('Z', '').split('L')) {
+      const [x, y] = point.split(',').map(Number) as [number, number];
+      if (Math.hypot(x - px, y - py) < CLOSE) continue;
+      points.push(point);
+      [px, py] = [x, y];
+    }
+    if (points.length > 1) points.push(points[0]!);  // closed
+    for (let i = 0; i < points.length - 1; i += PIECE) {
+      const part = points.slice(i, i + PIECE + 1);
+      piece += `M${part.join('L')}`;
+      n += part.length;
+      if (n >= PIECE) end();
+    }
+  }
+  end();
+  return out;
+}
+/** The outer edges of what is on a map, to be drawn as a strong line under the countries. */
+export function edges(map: MapId, width: number, height: number, pad = 14): Edge[] {
+  const path = geoPath(projectionFor(map, width, height, pad)).digits(1);
+  return (map === 'world' ? regions : [map]).map((of) => ({ of, pieces: inPieces(path(massOf(of)) ?? '') }));
+}
+
 /** Points closer than this to the previous one are left out of the small world map, degrees. */
 const COARSE = 1.1;
 /** The same world with rounder borders. Neighbours share their borders in the data, so no gaps appear between them. */

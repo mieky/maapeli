@@ -1,3 +1,4 @@
+import { inPieces } from '../src/ui/geo';
 import { parseUnfinished } from '../src/engine/unfinished';
 import { recolour } from '../src/engine/colours';
 import { allOpen, bringIn, countRight, FAMILIAR, newest, openAll, parseShown, taste, TO_OPEN, toNext, type Part, type Shown } from '../src/engine/welcome';
@@ -744,6 +745,18 @@ describe('answers on the map', () => {
     const r = play('easy');
     const mix = (['find', 'flags', 'find', 'find'] as const).map((mode, i) => ({ id: r.questions[i]!, mode, level: 'easy' as const }));
     expect(answered({ ...r, mix })).toEqual({ FI: 'first', NO: 'missed' });
+  });
+});
+
+describe('the strong line of a map', () => {
+  it('is cut in short pieces that still meet', () => {
+    const ring = Array.from({ length: 200 }, (_, i) => `${i},${i % 7}`);
+    const pieces = inPieces(`M${ring.join('L')}ZM1,1L1,1L2,1L2,2ZM5,5L6,5L6,6Z`);
+    expect(Math.max(...pieces.map((x) => x.split(/[ML]/).length))).toBeLessThan(140);
+    const long = pieces.slice(0, 4).map((x) => x.split('M')[1]!.split('L'));
+    long.forEach((x, i) => { if (i) expect(x[0]).toBe(long[i - 1]!.at(-1)); });
+    expect(long.at(-1)!.at(-1)).toBe(ring[0]);
+    expect(pieces.at(-1)).toContain('M1,1L2,1L2,2L1,1');
   });
 });
 
