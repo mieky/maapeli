@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { countryName, t } from '../i18n';
 import { isLanguage, language } from '../data/hello';
 import { languageName } from '../i18n/facts';
@@ -7,6 +7,7 @@ import type { Mode } from '../data/modes';
 import { countries } from '../data';
 import { Flag } from './Country';
 import { ICONS } from './ModeSwitch';
+import { useKeys } from './keys';
 import { Sign } from './Sign';
 import type { Part } from '../engine/welcome';
 import { verdict } from '../engine/verdict';
@@ -24,6 +25,10 @@ export function Result({ round: r, news, next, newGame, won, near, onAgain, onHo
   const total = r.questions.length;
   // An endless round may ask the same country several times. What happened in history would be too long to list
   const retry = r.special === 'history' ? [] : [...new Set(r.questions.filter((_, i) => r.outcomes[i] !== 'first'))];
+  const onward = newGame?.onPlay ?? onAgain;
+  // Enter also brought this page, so one more in haste must not skip it
+  const [since] = useState(() => performance.now());
+  useKeys({ Escape: onHome, Enter: () => { if (performance.now() - since > 600) onward(); } });
   return (
     <main className="home result">
       <h1>{t.verdicts[verdict(r)]}</h1>
@@ -46,7 +51,7 @@ export function Result({ round: r, news, next, newGame, won, near, onAgain, onHo
         </section>
       ))}
       <div className="leave">
-        <button className="primary" onClick={newGame?.onPlay ?? onAgain}>{newGame ? <><Sign of="play" />{(r.taste ? t.playGame : t.tryGame)(t.modes[newGame.mode])}</> : <><Sign of="again" />{t.newRound}</>}</button>
+        <button className="primary" onClick={onward}>{newGame ? <><Sign of="play" />{(r.taste ? t.playGame : t.tryGame)(t.modes[newGame.mode])}</> : <><Sign of="again" />{t.newRound}</>}</button>
         <button className="secondary" onClick={onHome}><Sign of="home" />{t.home}</button>
       </div>
     </main>

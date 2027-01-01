@@ -6,6 +6,7 @@ import { happening } from '../data/history';
 import { moreOf } from '../i18n/facts';
 import { autoNext, cleared, clearedCount, streak, target, type Round } from '../engine/round';
 import { Confetti } from './Confetti';
+import { useKeys } from './keys';
 import { ICONS } from './ModeSwitch';
 import { SPECIAL_ICONS } from './Specials';
 
@@ -14,18 +15,7 @@ export interface Aim { tier: number; left: number; text: string }
 interface Props { round: Round; label: string; title: string; goal?: Aim | undefined; onExit: () => void }
 
 export function RoundHeader({ round: r, label, title, goal, onExit }: Props) {
-  // Esc is the same as the ✕. An open sheet takes it first
-  const exit = useRef(onExit);
-  exit.current = onExit;
-  useEffect(() => {
-    const press = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.repeat || document.querySelector('dialog[open]')) return;
-      e.preventDefault();
-      exit.current();
-    };
-    document.addEventListener('keydown', press);
-    return () => document.removeEventListener('keydown', press);
-  }, []);
+  useKeys({ Escape: onExit });  // the same as the ✕
   return (
     <header className="round">
       {/* Which game the question is from, where there is room; on a phone a mixed round has a dot in its colour */}
