@@ -241,6 +241,8 @@ describe('flags and capitals', () => {
   });
   it('old settings without a mode open the map game', () => {
     expect(parseSettings({ regions: ['asia'], level: 'hard', length: 5 }).mode).toBe('find');
+    expect(parseSettings({ mode: 'flags', mixed: true })).toMatchObject({ mode: 'flags', mixed: true });
+    expect(parseSettings({ mode: 'flags' }).mixed).toBeUndefined();
     expect(modes).toHaveLength(4);
   });
 });
@@ -1410,5 +1412,26 @@ describe('a new player', () => {
     }
     const long = startRound({ mode: 'find', level: 'easy', regions: ['oceania'], length: ENDLESS }, {}, mulberry32(1), FAMILIAR);
     expect(long.questions.slice(0, 4).every((id) => FAMILIAR.has(id))).toBe(true);
+  });
+});
+
+describe('a new round', () => {
+  const at = Date.UTC(2027, 0, 1);
+  it('asks uncertain countries every other time, as long as there are any', () => {
+    const unsure = ['FI', 'SE', 'PL', 'IT', 'GR', 'PT'];
+    const progress = Object.fromEntries(unsure.map((id) => [id, { streak: 0, misses: 2, seen: at }]));
+    for (let seed = 1; seed <= 20; seed++) {
+      const ids = plan({ mode: 'flags', regions: ['europe'], level: 'easy' }, progress, mulberry32(seed)).slice(0, 10);
+      expect(ids.filter((id) => unsure.includes(id)).length).toBe(5);
+    }
+  });
+  it('of all games asks first what just went wrong, in the same game', () => {
+    const none = { find: {}, flags: {}, capitals: {}, landmarks: {} };
+    const again = [{ id: 'MT', mode: 'flags' as const, level: 'hard' as const }, { id: 'AL', mode: 'capitals' as const, level: 'hard' as const }];
+    for (let seed = 1; seed <= 20; seed++) {
+      const r = surprise(none, () => 'hard', 15, regions, mulberry32(seed), false, {}, again);
+      expect(r.mix!.slice(0, 4).filter((q) => again.some((x) => x.id === q.id && x.mode === q.mode))).toHaveLength(2);
+      expect(r.mix).toHaveLength(15);
+    }
   });
 });

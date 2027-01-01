@@ -14,7 +14,7 @@ import { sample, shuffle, type Rng } from './shuffle';
 /** easy guides, hard asks to recognise, brutal to remember: a map without borders, and typed answers. */
 export type Level = 'easy' | 'hard' | 'brutal';
 export const LEVELS: Level[] = ['easy', 'hard', 'brutal'];
-export interface Settings { mode: Mode; regions: RegionId[]; level: Level; length: number; small?: boolean }  // small: only the smallest countries, in the special game
+export interface Settings { mode: Mode; regions: RegionId[]; level: Level; length: number; small?: boolean; /** All games in one round, which is the default once open; `mode` is then the one chosen before. */ mixed?: boolean; }  // small: only the smallest countries, in the special game
 
 export const HINT_SIZE = 4;
 /** Round length meaning "until the player stops". */
@@ -71,8 +71,8 @@ const MINUTE = 60_000;
 const LOOSE = 0.5;
 
 /**
- * What to ask next, the most useful first, so that every country gets its turn: new countries,
- * mixed with ones still being learned, then known ones starting from the longest unasked.
+ * What to ask next, the most useful first, so that every country gets its turn: every other one is still
+ * being learned, the others are new, and then known ones starting from the longest unasked.
  * New ones come roughly from the largest to the smallest of their continent, and the smallest countries
  * only now and then until the others there are known well.
  * The ones missed the most come back the soonest, and go on doing so until they are surely known.
@@ -116,8 +116,9 @@ export function plan(s: Pick<Settings, 'mode' | 'regions' | 'level' | 'small'>, 
     if (c && small.length > 0 && out.length % (SMALL_AFTER + 1) === SMALL_AFTER) out.push(small.shift()!.id);
   };
   while (learning.length + extra.length + main.length > 0) {
-    take(main, extra, learning);
     take(learning, main, extra);
+    take(main, extra, learning);
+    take(learning, extra, main);
     take(extra, main, learning);
   }
   return [...out, ...small.map((c) => c.id)];
@@ -151,11 +152,16 @@ const LONG_MIX = 150;
  * another game only when there are too few of them. A small continent may give fewer questions than wanted.
  * With the smallest countries the trivia game is left out: hardly any of them has a landmark.
  * `extras`: special games the player has opened, with what to ask in each, the most useful first.
+ * `again`: what went wrong a moment ago, asked before anything else in the same game.
  */
-export function surprise(progress: Record<Mode, Progress>, levelOf: (m: Mode) => Level, wanted: number, where: RegionId[] = regions, rng: Rng = Math.random, small = false, extras: Partial<Record<OwnSpecial, string[]>> = {}): Round {
+export function surprise(progress: Record<Mode, Progress>, levelOf: (m: Mode) => Level, wanted: number, where: RegionId[] = regions, rng: Rng = Math.random, small = false, extras: Partial<Record<OwnSpecial, string[]>> = {}, again: Mixed[] = []): Round {
   const games = small ? modes.filter((m) => m !== 'landmarks') : modes;
   const length = wanted === ENDLESS ? LONG_MIX : wanted;
   const plans = Object.fromEntries(games.map((m) => [m, plan({ mode: m, small, regions: where, level: levelOf(m) }, progress[m], rng)])) as Record<Mode, string[]>;
+  for (const { id, mode, special } of again) {
+    const list = special ? extras[special] : plans[mode];
+    if (list?.includes(id)) list.unshift(...list.splice(list.indexOf(id), 1));
+  }
   const more = shuffle(Object.keys(extras) as OwnSpecial[], rng);
   const used = new Set<string>();
   const mix: Mixed[] = [];

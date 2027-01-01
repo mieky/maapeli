@@ -112,8 +112,6 @@ h1, h2, .primary { font-family: var(--display); }
 .modes button { flex: 1 1 0; min-height: 72px; }
 .modes .label { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
 .modes svg { width: 28px; height: 28px; fill: currentColor; }
-
-.where { display: grid; gap: 12px; }
 .world { display: block; width: calc(100% + 2 * var(--side)); margin: 0 calc(-1 * var(--side)); stroke: var(--sea); stroke-width: .6; }
 .world path { cursor: pointer; }
 .world .rest { fill: var(--rest); }
@@ -121,21 +119,6 @@ h1, h2, .primary { font-family: var(--display); }
 .chips button { min-height: 44px; padding: 6px 16px; border: 0; border-radius: 22px; background: var(--paper); font-size: 1rem; font-weight: 600; }
 .chips .all { background: var(--all); }
 .chips button[aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
-
-.settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 20px; }
-.settings p { margin-top: 8px; color: var(--muted); font-size: .95rem; }
-
-.mine { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px 20px; }
-.mine button { display: grid; grid-template-columns: 1fr auto auto; align-items: center; align-content: center; gap: 8px 10px; min-height: 60px; padding: 10px 18px; border: 0; border-radius: 18px; background: var(--paper); text-align: left; }
-.mine button::after { content: ""; grid-area: 1 / 3; width: 10px; height: 10px; border: solid var(--muted); border-width: 3px 3px 0 0; transform: rotate(45deg); }
-.mine .train { background: var(--all); }
-.mine .train::after { border-color: currentColor; }
-.mine span { color: var(--muted); font-size: .95rem; }
-.mine .train span { color: inherit; }
-.mine progress { grid-column: 1 / -1; -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border: 0; border-radius: 4px; overflow: hidden; background: var(--sea); }
-.mine progress::-webkit-progress-bar { background: var(--sea); }
-.mine progress::-webkit-progress-value { background: var(--known); }
-.mine progress::-moz-progress-bar { background: var(--known); }
 
 .credits { padding-bottom: calc(30px + env(safe-area-inset-bottom)); }
 .credits header { justify-content: flex-start; gap: 14px; }
@@ -147,18 +130,9 @@ h1, h2, .primary { font-family: var(--display); }
 .credits a { color: inherit; text-underline-offset: 3px; }
 
 /* The same bar as at the bottom of a round */
-.start {
-  position: sticky; bottom: 0; z-index: 1; margin: auto calc(50% - 50vw) 0; background: var(--paper);
-  padding: 14px max(20px, calc(50vw - 360px)) calc(18px + env(safe-area-inset-bottom));
-}
-.start { display: flex; gap: 10px; }
-.start .primary { flex: 1 1 auto; min-height: 60px; padding-inline: 12px; font-size: 1.3rem; }
-.start .secondary { flex: 0 1 auto; padding-inline: 16px; border-width: 2px; }
 
 .result { max-width: 560px; justify-content: center; text-align: center; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
 .score { font-size: 1.3rem; }
-.names { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.names li { background: var(--paper); border-radius: 10px; padding: 6px 14px; font-weight: 600; }
 .stack { display: grid; gap: 14px; margin: 12px auto 0; width: 100%; max-width: 420px; }
 
 /* Game: the map fills whatever the bars leave */
@@ -296,16 +270,8 @@ h1, h2, .primary { font-family: var(--display); }
 
 /* iPad on its side and computers: the map on the left, choices on the right */
 @media (min-width: 1000px) {
-  .home:not(.result) { max-width: 1500px; min-height: min(100dvh, 1100px); display: grid; grid-template-columns: 1fr clamp(340px, 35.7%, 400px); grid-template-rows: auto auto auto auto 1fr auto; column-gap: 40px; }
-  .home:not(.result) header { grid-column: 1 / -1; }
   /* The map fills the height; the continents below it end on the same line as the group on the right */
-  .where { grid-column: 1; grid-row: 2 / 6; display: flex; flex-direction: column; }
-  .where .world { flex: 1 1 0; min-height: 220px; }
-  .modes, .settings, .mine, .start { grid-column: 2; }
-  .settings { grid-template-columns: 1fr; }
-  .settings { align-self: start; }
-  .mine { align-self: end; }
-  .start { position: static; margin: 4px 0 16px; padding: 0; background: none; }
+  .modes { grid-column: 2; }
 }
 
 /* Trophies: struck coins, dull until earned */
@@ -394,9 +360,9 @@ h1, h2, .primary { font-family: var(--display); }
 @keyframes fill { from { transform: scaleX(0); } }
 
 /* Depth, the same everywhere. The id only makes this win over each button's own background */
-#root :is(.round-btn, .secondary, .thumb, .mine button, .choices button, .zoom button) { background-image: var(--shade); box-shadow: var(--raised); }
-#root :is(.round-btn, .secondary, .mine button, .choices button, .zoom button):active:not(:disabled) { box-shadow: var(--sunken); }
-#root :is(.switch, .mine progress, .typed input) { box-shadow: var(--sunken); }
+#root :is(.round-btn, .secondary, .thumb, .choices button, .zoom button) { background-image: var(--shade); box-shadow: var(--raised); }
+#root :is(.round-btn, .secondary, .choices button, .zoom button):active:not(:disabled) { box-shadow: var(--sunken); }
+#root :is(.switch, .typed input) { box-shadow: var(--sunken); }
 /* These have a border: the light edge would end up inside it */
 #root :is(.choices button, .secondary) { background-origin: border-box; }
 #root :is(.choices button, .secondary):not(:active) { box-shadow: var(--drop); }
@@ -461,38 +427,16 @@ h1, h2, .primary { font-family: var(--display); }
 }
 #root .modes .thumb { background-color: var(--game-pick); }
 #root .modes button[aria-pressed=true] { color: #33215c; }
-#root .settings .thumb { background-color: var(--detail); }
 
 /* Phones: one row tells where and how to play, and opens the choices in a sheet */
-.summary { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 14px; min-height: 64px; padding: 10px 18px; border: 0; border-radius: 18px; background: var(--paper); text-align: left; }
-.summary strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.25; }
-.summary span { grid-row: 2; color: var(--muted); font-size: .95rem; }
-.summary em { grid-area: 1 / 2 / 3 / 3; font-style: normal; font-weight: 700; color: var(--detail); }
-#root .summary { background-image: var(--shade); box-shadow: var(--raised); }
-#root .summary:active { box-shadow: var(--sunken); }
 .sheet { width: 100%; max-width: none; max-height: calc(100dvh - 24px); margin: auto 0 0; padding: 0; border: 0; border-radius: 24px 24px 0 0; overflow-y: auto; overscroll-behavior: contain; background: var(--sea); color: inherit; outline: none; will-change: transform; animation: rise .3s cubic-bezier(.2, .8, .2, 1) backwards paused; }
 .sheet.drawn { animation-play-state: running; }
 .sheet::backdrop { background: rgba(8, 22, 34, .55); }
 .sheet-body { display: grid; gap: 16px; padding: 18px var(--side) calc(16px + env(safe-area-inset-bottom)); }
 .sheet .world { width: 100%; height: auto; max-height: 18dvh; margin: 0; }
-.sheet .settings { gap: 16px; }
 html:has(.sheet[open]) { overflow: hidden; }
 @keyframes rise { from { transform: translateY(100%); } }
 @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
-@media (max-width: 560px), (min-width: 1000px) {
-  .mine { grid-template-columns: 1fr 1fr; gap: 12px; }
-  .mine button:not(.train) { grid-template-columns: 1fr auto; gap: 4px 8px; padding: 10px 14px; }
-  .mine button:not(.train)::after { grid-area: 1 / 2; }
-  .mine button:not(.train) span { grid-column: 1 / -1; }
-  .mine .train { grid-column: 1 / -1; min-height: 52px; }
-}
-@media (max-width: 560px) {
-  .home:not(.result, .trophies, .credits) { gap: 12px; padding-top: calc(8px + env(safe-area-inset-top)); }
-  /* The map takes all the height that is left, which also keeps the buttons near the thumb */
-  .home > .where { position: relative; flex: 1 0 21dvh; margin-inline: calc(-1 * var(--side)); }
-  .home > .where .world { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
-  .start { padding-block: 10px calc(14px + env(safe-area-inset-bottom)); }
-}
 
 /* Progress page: all continents in sight, as a mouse cannot swipe a row. Only low touch screens keep the one row. */
 @media (min-height: 601px), (pointer: fine) {
@@ -508,29 +452,21 @@ html:has(.sheet[open]) { overflow: hidden; }
 }
 .home:is(.trophies, .credits) header::after { content: ""; position: absolute; inset: 100% 0 auto; height: 14px; background: linear-gradient(var(--sea), transparent); pointer-events: none; }
 
-.explain { display: grid; }
-.explain p { grid-area: 1 / 1; }
-.explain .room { visibility: hidden; }
-
 /* Name of the country under the mouse on the progress map */
 .tip { position: absolute; top: 0; left: 0; padding: 4px 12px; border-radius: 10px; background: var(--ink); color: var(--on-ink); font-size: .95rem; font-weight: 700; white-space: nowrap; pointer-events: none; box-shadow: var(--drop); }
 
 /* With height to spare it is shared above and below the choices, which puts them level with the map */
-@media (min-width: 1000px) and (min-height: 820px) {
-  .home:not(.result) { grid-template-rows: auto 1fr auto auto 1fr auto; }
-  .home > .modes { align-self: end; margin-bottom: clamp(0px, (100dvh - 820px) * .3, 40px); }  /* apart from its details */
-}
 
 /* A light touch under the mouse. Not on touch screens, where it would stick after a tap. */
 @media (hover: hover) and (pointer: fine) {
   button { transition: background-color .15s, border-color .15s, color .15s, filter .15s; }
-  #root :is(.round-btn, .secondary, .summary, .mine button:not(.train), .zoom button, .choices button:not(:disabled)):hover { background-color: color-mix(in srgb, var(--paper), var(--ink) 9%); }
+  #root :is(.round-btn, .secondary, .zoom button, .choices button:not(:disabled)):hover { background-color: color-mix(in srgb, var(--paper), var(--ink) 9%); }
   #root .tools .round-btn:hover { background-color: color-mix(in srgb, var(--ink) 9%, transparent); }
   #root .switch button:not([aria-pressed=true]):hover { background-color: color-mix(in srgb, var(--ink) 9%, transparent); }
   #root .modes button:not([aria-pressed=true]):hover { background-color: rgba(255, 255, 255, .13); }
   #root :is(.chips, .tabs) button:not([aria-pressed=true], .all):hover { background-color: color-mix(in srgb, var(--ink) 7%, transparent); }
   #root :is(.chips, .tabs) .all:not([aria-pressed=true]):hover { background-color: color-mix(in srgb, var(--all) 75%, transparent); }
-  #root :is(.primary, .mine .train):not(:disabled):hover { filter: brightness(1.06); }
+  #root :is(.primary):not(:disabled):hover { filter: brightness(1.06); }
 }
 
 /* By day the sea is deeper behind a map, so that pale countries stand out. At night the contrast is there already. */
@@ -541,8 +477,7 @@ html:has(.sheet[open]) { overflow: hidden; }
   --deep: #a6d0e0;
   .world path { stroke: #f4fafb; stroke-width: .5; }
   .map { background: linear-gradient(var(--sea), var(--deep) 36px); }
-}
-.home > .modes { position: relative; z-index: 1; }  /* above the soft edge of the deep sea */
+}  /* above the soft edge of the deep sea */
 
 /* The home map fills in as the player learns: the metals are those of the trophies. Colours not yet earned are paler. */
 :root { --metal1: #c08a68; --metal2: #9fadb8; --metal3: #e2b64a; }
@@ -559,15 +494,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 @media (max-width: 800px) { .about .hint { display: none; } }
 
 /* The number of countries applies to the mix too, so it says so */
-.start .secondary { padding-block: 6px; line-height: 1.2; }
-.start .primary { line-height: 1.15; }
 /* As wide as its longest text, so that nothing moves when the length changes */
-.start .secondary { min-width: 132px; }
-.start small { display: block; margin-top: 1px; color: var(--muted); font-size: .8rem; font-weight: 600; white-space: nowrap; }
-.start .primary small { color: inherit; font-size: .9rem; }
 /* The same height and edge as the yellow button next to it */
-#root .start button.secondary:not(:active) { box-shadow: 0 4px 0 var(--ink), 0 9px 16px -5px rgba(0, 0, 0, .3); }
-#root .start button.secondary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
 
 /* A trophy up close. A sheet on phones, a card in the middle elsewhere */
 .trophy .sheet-body { justify-items: center; text-align: center; gap: 14px; }
@@ -598,19 +526,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .world circle { stroke: var(--ink); stroke-width: 1; pointer-events: none; }
 
 /* Phones with the browser's bars showing: everything a little lower, so that the whole page is in sight */
-@media (max-width: 560px) and (max-height: 720px) {
-  .home:not(.result, .trophies, .credits) { gap: 10px; }
-  .home > .modes button { min-height: 60px; padding-block: 5px; }
-  .home > .summary { padding-block: 7px; }
-  .home > .mine { gap: 10px; }
-  .home > .mine button:not(.train) { padding-block: 7px 9px; gap: 2px 8px; }
-  .home > .mine .train { min-height: 44px; padding-block: 4px; }
-  .home > .start { padding-block: 8px calc(10px + env(safe-area-inset-bottom)); }
-  .home > .start :is(.primary, .secondary) { min-height: 52px; padding-block: 4px; }
-  .home > .start .primary { padding-inline: 8px; font-size: clamp(1.05rem, 5vw, 1.2rem); }
-  .home > .start .secondary { padding-inline: 12px; }
-}
-@media (max-width: 350px) { .home:not(.trophies, .credits, .result) h1 { font-size: 1.8rem; } }
+@media (max-width: 350px) { .front h1 { font-size: 1.8rem; } }
 
 /* Always there, so that it can be found; dimmed when there is nothing to practise */
 .progress footer .train { min-width: 164px; }
@@ -670,7 +586,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 .near strong { display: block; }
 .near .secondary { min-height: 46px; padding: 6px 12px; font-size: .95rem; }
 @media (max-width: 350px) { .near { grid-template-columns: 1fr auto; } .near .coin { display: none; } }
-.near + .stack { margin-top: 0; }
 .aim { display: grid; place-items: center; width: 44px; height: 44px; border: 4px solid var(--rim); border-radius: 50%; background: var(--paper); color: var(--ink); font: 800 1.15rem/1 var(--display); }
 .aim.won { background: var(--face); color: #2b1c08; animation: aim-won .5s ease-out; }
 @keyframes aim-won { 40% { transform: scale(1.25); } }
@@ -743,7 +658,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 .face svg { width: 62%; height: 62%; fill: currentColor; }
 .transfer label { display: grid; gap: 8px; margin-top: 6px; }
 .arrival p.muted { font-size: .92rem; color: var(--muted); }
-@media (max-width: 360px) { #root .mine { grid-template-columns: repeat(2, minmax(0, 1fr)); } #root .mine button { min-width: 0; padding-inline: 12px; } }
 
 /* The player's face comes in once, after the first game */
 .who.arriving .face { animation: face-in .9s .5s cubic-bezier(.2, .8, .3, 1.2) both; }
@@ -812,7 +726,7 @@ html:has(.sheet[open]) { overflow: hidden; }
   .game.progress header { row-gap: 10px; }
   .progress .modes button { min-height: 60px; padding-block: 5px; }
 }
-@media (max-width: 350px) { .home:not(.trophies, .credits, .result) h1:lang(en) { font-size: 1.5rem; } }
+@media (max-width: 350px) { .front h1:lang(en) { font-size: 1.5rem; } }
 @media (max-width: 360px) { #root .progress footer .train { min-width: 0; padding-inline: 10px; font-size: .95rem; } .progress footer { gap: 10px; } }
 
 /* Players: what belongs to one is on their card, a new one is the last on the list, and only leaving is a big button */
@@ -860,21 +774,13 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 /* Phones: air between the title row, the games and the continents. The games are at the same height on both pages */
 @media (min-height: 481px) and (max-width: 560px) {
-  .home:not(.result, .trophies, .credits) > header { margin-bottom: 6px; }
   .game.progress header { row-gap: 14px; }
   .progress .modes { margin-top: 4px; }
-}
-@media (min-height: 481px) and (max-width: 560px) and (max-height: 720px) {
-  .home:not(.result, .trophies, .credits) > header { margin-bottom: 8px; }
 }
 
 .coin text { font-family: var(--display); font-size: 52px; font-weight: 800; }
 
 /* The result page: each heading keeps close to what it is about, and everything fits a phone */
-.result .retry { display: grid; gap: 10px; justify-items: center; }
-.result .retry > * { margin: 0; }
-.result .pair { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
-.result .pair > button { width: 100%; padding-inline: 8px; }
 @media (max-width: 560px) {
   .home.result { gap: 14px; }
   .home.result > * { margin-block: 0; }
@@ -891,8 +797,6 @@ html:has(.sheet[open]) { overflow: hidden; }
   .home.result:not(:has(.won)) { --between: clamp(18px, 5.2dvh, 44px); }
   .home.result .score { margin-top: calc(6px - var(--between)); }
   .home.result:not(:has(.won)) > h1 { font-size: 2.4rem; }
-  .home.result:not(:has(.won)) .retry { gap: 12px; }
-  .home.result:not(:has(.won)) .stack { gap: 14px; }
 }
 @media (max-width: 350px) { .home.result:not(:has(.won)) > h1 { font-size: 1.75rem; } }
 
@@ -954,12 +858,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 }
 
 /* The home page grows as a new player gets going */
-.mine.one button { grid-column: 1 / -1; }
-.first-time { margin: 0; text-align: center; font-size: 1.1rem; font-weight: 700; }
-@media (min-width: 1000px) { .first-time { grid-column: 2; margin-top: 8px; text-align: left; } }
-.home > .mine .arriving, .start .arriving, .home > .summary.arriving { animation: arrive .5s .25s cubic-bezier(.2, 1.3, .4, 1) both; }
 @keyframes arrive { from { opacity: 0; transform: scale(.85); } }
-@media (prefers-reduced-motion: reduce) { .home > .mine .arriving, .start .arriving { animation: face-fade .5s both; } }
 .news { display: grid; gap: 3px; margin: 0; line-height: 1.3; text-wrap: balance; }
 .news em { color: var(--muted); font-size: .9rem; font-style: normal; }
 
@@ -980,16 +879,10 @@ html:has(.sheet[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .sizes .folk { transition: none; } }
 
 /* The next game, still to open */
-.mystery { display: grid; place-items: center; width: 28px; height: 28px; border: 2px dashed currentColor; border-radius: 50%; font-family: var(--display); font-size: 1.05rem; line-height: 1; }
 #root .tools .round-btn.open-all { padding: 6px; background: #ffc93c content-box; color: #17304a; }
 #root .tools .open-all svg { width: 21px; height: 21px; }
 .news svg { justify-self: center; width: 52px; height: 52px; padding: 11px; border-radius: 16px; background: var(--game, #6a3fc8); fill: #fff; animation: arrive .5s .15s cubic-bezier(.2, 1.3, .4, 1) both; }
 .news:has(svg) em { color: inherit; font-size: 1.1rem; font-weight: 700; }
-#root .modes button[aria-disabled=true] { flex-grow: .8; color: #fff; opacity: 1; }
-#root .modes button[aria-disabled=true] .label { opacity: .85; }
-.first-time { text-wrap: balance; }
-@media (max-width: 560px) and (max-height: 700px) {
-}
 @media (max-width: 560px) and (max-height: 600px) { .result:has(:is(.won, .gains) li) .news svg { display: none; } }
 /* Way out on the left, the medal on the right, and the progress on a row of its own. In a quiz all of it is as wide as the question */
 .game:not(.progress) header:has(.aim) { grid-template-columns: auto 1fr auto; }
@@ -1007,14 +900,12 @@ html:has(.sheet[open]) { overflow: hidden; }
 .gains .coin { width: 48px; height: 48px; }
 .gains .badge { width: 46px; height: 46px; padding: 10px; border-radius: 14px; background: #6a3fc8; color: #fff; fill: #fff; }
 .gains .secondary { min-height: 44px; padding: 6px 14px; font-size: 1rem; }
-.retry-line { max-width: 420px; margin-inline: auto; line-height: 1.4; text-wrap: balance; }
 @media (prefers-reduced-motion: reduce) { .gains ul { animation: none; } }
 @media (max-height: 700px) {
   .gains ul:has(li:nth-child(4)) :is(.row, li:not(:has(.row))) { min-height: 54px; padding: 4px 0; }
   .gains ul:has(li:nth-child(4)) .coin { width: 40px; height: 40px; justify-self: center; }
 }
 @media (max-width: 560px) { .home.result:has(.gains):not(:has(.won)) { --between: clamp(12px, 2.6dvh, 22px); } }
-.result .stack > :is(.retry, .retry-line) { margin: 0 auto 2px; }
 
 /* Won coins are enamelled: the colour tells the subject, the metal of the rim and the picture the medal. Unwon ones stay dull */
 #root .coin:not(.tier0) .face { fill: var(--enamel); }
@@ -1048,29 +939,16 @@ html:has(.sheet[open]) { overflow: hidden; }
 #root .modes .thumb { background-color: var(--own); }
 #root .modes button[aria-pressed=true] { color: #fff; }
 #root .modes button[aria-pressed=true] svg { fill: #fff; }
-#root .modes button[aria-disabled=true] { color: var(--muted); }
 #root .modes button:not([aria-pressed=true]):hover { background-color: color-mix(in srgb, var(--ink) 8%, transparent); }
 
 /* Bubbles over the page, so that nothing moves: what the next game takes, and what is new, next to it */
 .note { position: absolute; z-index: 5; right: 0; width: max-content; max-width: min(100%, 320px); margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--paper); color: var(--ink); font-size: 1rem; line-height: 1.35; text-align: center; text-wrap: balance; box-shadow: 0 1px 3px rgba(23, 50, 77, .18), 0 10px 26px -6px rgba(23, 50, 77, .38); animation: fade .15s both; }
 .note::before { content: ""; position: absolute; right: var(--at, 30px); width: 14px; height: 14px; border-radius: 3px; background: inherit; transform: rotate(45deg); }
-.switch .note { top: calc(100% + 12px); }
-.switch .note::before { top: -6px; }
-.switch:not(.asked) .note { left: 0; margin-inline: auto; }
-.switch:not(.asked) .note::before { display: none; }
 .note.above { bottom: calc(100% + 12px); animation: fade .3s .6s both; }
 .note.above::before { bottom: -6px; }
-.mine, .chips { position: relative; }
-.where > .note.above { bottom: 12px; right: var(--side); max-width: min(320px, 100% - 2 * var(--side)); }
+.chips { position: relative; }
 .chips .note.above { left: 0; margin-inline: auto; }
-.chips .note.above::before, .mine .note.above::before { right: calc(50% - 7px); }
-.mine .note.above { left: 0; margin-inline: auto; }
-.mine:not(.one) .at-progress { left: 0; right: auto; margin: 0; }
-.mine:not(.one) .at-trophies { left: auto; margin: 0; }
-.mine:not(.one) .at-progress::before { right: auto; left: 60px; }
-.mine:not(.one) .at-trophies::before { right: 60px; }
-.start .note.above { right: max(20px, calc(50vw - 360px)); max-width: min(320px, 100% - 40px); }
-@media (min-width: 1000px) { .start { position: relative; } .start .note.above { right: 0; } }
+.chips .note.above::before { right: calc(50% - 7px); }
 @keyframes fade { from { opacity: 0; } }
 
 /* What is new on the home page is a matter of its own: barely raised, so that it does not look like a button */
@@ -1079,13 +957,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 :root[data-theme=dark] .note { background: color-mix(in srgb, var(--paper), var(--ink) 20%); }
 
 /* What is mixed: a dot in the colour of each game. How many is on the button beside it */
-.all-games { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
-.all-games i { width: 10px; height: 10px; border-radius: 50%; background: var(--own); }
 
 /* How far one is, in a colour that belongs to no game and no button */
-.mine progress { --bar: color-mix(in srgb, var(--ink) 72%, var(--sea)); }
-.mine progress::-webkit-progress-value { background: var(--bar); }
-.mine progress::-moz-progress-bar { background: var(--bar); }
 
 /* The whole world is a shortcut for all the continents, so it does not look like one of them */
 #root :is(.chips, .tabs) .all { display: inline-flex; align-items: center; gap: 7px; margin-right: 6px; border-radius: 13px; background: var(--all); border-color: transparent; }
@@ -1135,23 +1008,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 @media (max-width: 560px) { .quiz .board:has(> .sizes) { padding-bottom: 12px; } }
 
 /* Choosing where and how to play on a phone: the continents in three full rows, and the way out always in sight */
-.choosing .sheet-body { gap: 20px; padding-bottom: 0; }
-.choosing .world { max-height: 15dvh; }
-.choosing .settings { gap: 18px; }
-.choosing .chips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 14px; }
-#root .choosing .chips button { grid-column: span 3; justify-content: center; margin: 0; padding: 3px 8px; line-height: 1.1; text-wrap: balance; }
-#root .choosing .chips :is(.in-asia, .in-africa, .in-oceania) { grid-column: span 2; }
-.choosing .chips .in-oceania { order: 1; }
-.choosing .chips :is(.in-north-america, .in-south-america) { order: 2; }
-.choosing .close { position: sticky; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 1; margin-bottom: calc(16px + env(safe-area-inset-bottom)); }
-@media (max-height: 620px) {
-  .choosing .sheet-body { gap: 14px; padding-top: 12px; }
-  .choosing .world { max-height: 13dvh; }
-  .choosing .chips { margin-top: 10px; gap: 6px; }
-  .choosing .settings { gap: 12px; }
-  .choosing .close { bottom: 12px; margin-bottom: 12px; }
-}
-@media (max-height: 580px) { .choosing .sheet-body, .choosing .settings { gap: 10px; } .choosing .world { max-height: 8dvh; } .choosing { --clear: 9px; } }
 
 /* Every sheet is closed with the same button. Yellow is for playing */
 #root .sheet .close { width: 100%; min-height: 56px; margin-top: 0; border: 0; background-color: var(--detail); color: var(--on-ink); --edge: color-mix(in srgb, var(--detail), #06202c 45%); }
@@ -1160,38 +1016,25 @@ html:has(.sheet[open]) { overflow: hidden; }
 #root button.secondary { border-width: 2px; --edge: var(--ink); }
 #root button.secondary:not(:active, :disabled) { box-shadow: 0 4px 0 var(--edge), 0 9px 16px -5px rgba(0, 0, 0, .3); }
 #root button.secondary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
-#root .choosing button.close:not(:active) { box-shadow: 0 4px 0 var(--edge), 0 2px 0 var(--clear, 14px) var(--sea); }
-#root .choosing button.close:active { box-shadow: 0 1px 0 var(--edge), 0 0 0 var(--clear, 14px) var(--sea); }
 #root .players .danger { --edge: var(--bad-text); }
 .sheet-body { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
 
 /* Heights on a phone: 44 for small choices, 56 for buttons and switches, 72 for what has two lines or a picture */
 @media (max-width: 560px) {
-  #root .home > .start :is(.primary, .secondary), #root .near .secondary, #root .progress .train { min-height: 56px; }
+  #root .near .secondary, #root .progress .train { min-height: 56px; }
   #root .tabs button, #root .special .primary, #root .code-row :is(.primary, input), #root .gains .secondary { min-height: 44px; }
   #root .choices:not(.flags) button { min-height: 56px; }
   #root .choices:not(.flags) { gap: 10px; }
 }
 @media (max-width: 560px) and (min-height: 620px) {
-  #root .home > .summary, #root .home > .mine button:not(.train) { min-height: 72px; }
-  #root .home > .mine button:not(.train) { padding-block: 6px 8px; }
   #root :is(.home, .progress) .modes { min-height: 72px; }
   #root :is(.home, .progress) .modes button { min-height: 62px; }
 }
 /* Practising the difficult ones is a card among the others */
-#root .mine .train { background-color: var(--paper); background-image: var(--shade); color: inherit; }
 
 /* The mix is a game of its own, so it has a colour of its own, on which the colours of all the others show */
 :root { --mix: #2c4378; --mix-edge: #17264d; }
 :root[data-theme=dark] { --mix: #40599c; --mix-edge: #263767; }
-#root .start button.secondary { --edge: var(--mix-edge); border: 0; background-color: var(--mix); background-image: linear-gradient(rgba(255, 255, 255, .14), rgba(255, 255, 255, 0) 60%); color: #fff; }
-#root .start button.secondary:not(:active, :disabled) { box-shadow: 0 4px 0 var(--edge), 0 9px 16px -5px rgba(0, 0, 0, .3); }
-#root .start button.secondary:active:not(:disabled) { box-shadow: 0 1px 0 var(--edge); }
-#root .start .all-games .of-find { --own: #6fd38f; }
-#root .start .all-games .of-flags { --own: #ff8a8f; }
-#root .start .all-games .of-capitals { --own: #c9a6ff; }
-#root .start .all-games .of-landmarks { --own: #ffb45c; }
-@media (hover: hover) { #root .start button.secondary:hover { background-color: color-mix(in srgb, var(--mix), #fff 9%); } }
 
 /* Right and wrong can be told apart without colours too */
 #root .choices button:is(.right, .wrong) { position: relative; }
@@ -1211,19 +1054,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 .to-specials strong { flex: 1; font-size: 1.1rem; }
 .to-specials span { color: var(--muted); }
 .to-specials::after { content: ""; width: 10px; height: 10px; border: solid var(--muted); border-width: 3px 3px 0 0; transform: rotate(45deg); }
-#root .mine.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-#root .mine.three .train { grid-column: 1 / -1; }
-#root .mine.three button:not(.train) { min-width: 0; grid-template-columns: minmax(0, 1fr); padding-inline: 12px; }
-#root .mine.three button:not(.train)::after { display: none; }
-.mine.three button:not(.train) :is(strong, span) { white-space: nowrap; }
-#root .mine.three button:not(.train) span, #root .mine.three progress { grid-column: 1; }
-@media (max-width: 560px) {
-  .mine.three { gap: 8px; }
-  #root .mine.three button:not(.train) { padding-inline: clamp(7px, 2.6vw, 12px); }
-  .mine.three button:not(.train) strong { font-size: clamp(.74rem, 3.7vw, 1rem); }
-  .mine.three button:not(.train) span { font-size: clamp(.7rem, 3.3vw, .9rem); }
-}
-#root .mine .train:disabled { opacity: .6; cursor: default; }
 
 /* Six flags to choose from: two rows that fit above the footer on a wide, low screen */
 @media (min-width: 561px) and (min-height: 620px) {
@@ -1233,3 +1063,95 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* The game a question of a mixed round comes from, in its colour; special games share theirs */
 .ask .from { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; background: var(--own, var(--detail)); }
 @media (max-width: 350px) { .about-it .badge { width: 40px; height: 40px; padding: 8px; } .about-it .coin { width: 44px; height: 44px; } }
+
+/* Home page: the map, what is played, and the button to play it. The same on every screen; a wide one only has a larger map */
+.home.front { max-width: none; height: 100dvh; min-height: 420px; gap: 12px; padding: calc(10px + env(safe-area-inset-top)) var(--side) calc(8px + env(safe-area-inset-bottom)); }
+.front > header { flex: none; position: relative; z-index: 3; }
+.front .where { position: relative; flex: 1 1 0; min-height: 0; margin-inline: calc(-1 * var(--side)); }
+.front .world { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
+.front .start { position: relative; display: grid; gap: 14px; width: 100%; max-width: 720px; margin-inline: auto; }
+.front .start .primary { min-height: 60px; font-size: 1.35rem; }
+.first-time { align-self: center; margin: 0; text-align: center; font-size: 1.1rem; font-weight: 700; text-wrap: balance; }
+#root .game-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 76px; padding: 10px 18px 10px 12px; border: 0; border-radius: 20px; background: var(--paper) var(--shade); box-shadow: var(--raised); text-align: left; }
+#root .game-card:active { box-shadow: var(--sunken); }
+.game-card .sign { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 15px; background: var(--own); }
+.game-card .sign svg { width: 30px; height: 30px; fill: #fff; }
+.game-card strong { display: block; font-size: 1.2rem; line-height: 1.2; }
+.game-card small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 2px; color: var(--muted); font-size: .95rem; font-weight: 500; line-height: 1.3; }
+.game-card em { color: var(--detail); font-style: normal; font-weight: 700; }
+.of-mix { --own: var(--mix); } .of-specials { --own: var(--detail); }
+.front .mine { position: relative; display: flex; justify-content: center; gap: 8px; width: 100%; max-width: 720px; min-height: 48px; margin-inline: auto; }
+#root .front .mine button { flex: 1 1 0; display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 9px; min-height: 48px; padding: 2px 6px; border: 0; border-radius: 14px; background: none; text-align: left; line-height: 1.2; }
+.mine .symbol { grid-row: span 2; width: 24px; height: 24px; fill: var(--detail); }
+.mine span { color: var(--muted); font-size: .88rem; }
+@media (min-width: 700px) { .front .start:has(.game-card) { grid-template-columns: minmax(0, 1fr) 230px; } .front .start .primary { min-height: 76px; } }
+@media (max-height: 480px) { .home.front { gap: 6px; min-height: 0; } .front .start .primary, #root .game-card { min-height: 56px; } .game-card .sign { width: 40px; height: 40px; } .front .mine, #root .front .mine button { min-height: 44px; } }
+@media (hover: hover) and (pointer: fine) { #root .game-card:hover { background-color: color-mix(in srgb, var(--paper), var(--ink) 9%); } #root .front .mine button:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); } }
+.front .arriving { animation: arrive .5s .25s cubic-bezier(.2, 1.3, .4, 1) both; }
+@media (prefers-reduced-motion: reduce) { .front .arriving { animation: face-fade .5s both; } }
+.front .note { right: 0; left: 0; margin-inline: auto; }
+.front .note::before { right: calc(50% - 7px); }
+.front :is(.at-progress, .at-trophies)::before { display: none; }
+
+/* A dot for each game */
+.all-games { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.all-games i { width: 10px; height: 10px; border-radius: 50%; background: var(--own); }
+.game-card .of-find, [aria-pressed=true] .of-find { --own: #6fd38f; } .game-card .of-flags, [aria-pressed=true] .of-flags { --own: #ff8a8f; } .game-card .of-capitals, [aria-pressed=true] .of-capitals { --own: #c9a6ff; } .game-card .of-landmarks, [aria-pressed=true] .of-landmarks { --own: #ffb45c; }
+
+/* Choosing the game and the rest of the round */
+/* It may be longer than the screen: room to breathe is worth a scroll, and Play stays in sight */
+.choosing .sheet-body { gap: 28px; padding-block: 0; }
+@media (min-width: 561px) { .sheet.choosing { width: 620px; margin: auto; border-radius: 24px; } }
+.choosing h2 { margin: 0 0 12px; font-size: 1.1rem; }
+.games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 561px) { .games { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+#root .games button { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 92px; padding: 6px 2px; border: 0; border-radius: 16px; background: var(--paper) var(--shade); box-shadow: var(--raised); font-size: 1.05rem; font-weight: 700; }
+#root .games button[aria-pressed=true] { background-color: var(--picked, var(--own)); color: #fff; }
+.games .of-find { --picked: #237a41; } .games .of-flags { --picked: #c2333d; } .games .of-capitals { --picked: #7440bd; } .games .of-landmarks { --picked: #b45309; } .games .of-mix { --picked: var(--mix); } .games .all-games i { --picked: initial; }
+.game-card.of-find .sign { --own: #237a41; } .game-card.of-flags .sign { --own: #c2333d; } .game-card.of-capitals .sign { --own: #7440bd; } .game-card.of-landmarks .sign { --own: #b45309; }
+.games svg { width: 34px; height: 34px; fill: var(--own); }
+.games [aria-pressed=true] svg { fill: #fff; }
+.games .all-games { grid-template-columns: repeat(4, auto); align-items: center; gap: 6px; height: 34px; }
+.games .all-games i { width: 12px; height: 12px; }
+#root .games .to-come { border: 2px dashed var(--border-strong); background: none; box-shadow: none; color: var(--muted); }
+.to-come b { font: 800 1.7rem/34px var(--display); }
+.answer { margin: 12px 0 0; text-align: center; font-weight: 600; }
+.choosing .chips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+#root .choosing .chips button { grid-column: span 3; justify-content: center; margin: 0; min-height: 48px; padding: 3px 6px; line-height: 1.1; }
+#root .choosing .chips :is(.in-asia, .in-africa, .in-oceania) { grid-column: span 2; }
+.choosing .chips .in-oceania { order: 1; }
+.choosing .chips :is(.in-north-america, .in-south-america) { order: 2; }
+.explain { margin: 10px 0 0; color: var(--muted); font-size: .92rem; line-height: 1.3; }
+#root .choosing .switch .thumb { background-color: var(--detail); }
+.sheet-foot { position: sticky; bottom: 0; z-index: 1; display: grid; margin-inline: calc(-1 * var(--side)); padding: 10px var(--side) calc(18px + env(safe-area-inset-bottom)); background: var(--sea); }
+.sheet-foot::before { content: ""; position: absolute; inset: auto 0 100%; height: 22px; background: linear-gradient(transparent, var(--sea)); pointer-events: none; }
+
+/* Symbols of the main actions */
+button > .symbol { fill: currentColor; }
+:is(.primary, .secondary) > .symbol { width: 1.05em; height: 1.05em; margin-right: .45em; vertical-align: -.14em; }
+
+/* The result: what comes again with its flag, and the ways on at the lower edge, where the thumb is */
+.home.result { min-height: 100dvh; }
+.result .leave { display: grid; grid-template-columns: 1.6fr 1fr; gap: 12px; width: 100%; margin-top: auto; }
+.result .leave button { padding-inline: 8px; }
+.home.result > h1 { margin-top: auto; }
+.result .retry { width: 100%; max-width: 420px; margin-inline: auto; }
+.result .retry h2 { margin: 0 0 10px; }
+.result .retry ul { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.result .retry li { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 10px; border-radius: 14px; background: var(--paper); font-weight: 600; font-size: .95rem; line-height: 1.15; text-align: left; hyphens: auto; -webkit-hyphens: auto; }
+.result .retry li:only-child { grid-column: 1 / -1; justify-self: center; padding-inline: 16px; }
+.result .retry .flag { flex: none; width: 42px; }
+.result .retry p { margin: 8px 0 0; color: var(--muted); }
+.retry-line { max-width: 420px; margin: 0 auto; line-height: 1.4; text-wrap: balance; }
+@media (max-width: 350px) {
+  #root .game-card { column-gap: 10px; padding-right: 12px; }
+  .game-card .sign { width: 46px; height: 46px; }
+  .game-card small { font-size: .85rem; -webkit-line-clamp: 3; }
+  .result .leave { grid-template-columns: 1.3fr 1fr; gap: 8px; }
+  #root .result .leave button { padding-inline: 4px; font-size: 1rem; white-space: nowrap; }
+}
+.sheet-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; margin: 0 calc(-1 * var(--side)) -18px; padding: 12px 14px 10px var(--side); background: var(--sea); }
+#root .sheet-head h2 { margin: 0; font-size: 1.35rem; }
+.sheet-foot .primary { min-height: 60px; font-size: 1.3rem; }
+.level-length { display: grid; gap: 28px; }
+@media (min-width: 561px) { .level-length { grid-template-columns: 1fr 1fr; gap: 20px; } }

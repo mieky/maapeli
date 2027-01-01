@@ -1,25 +1,38 @@
 # Design rules
 
+## Clarity comes first
+
+The main goal is that a page is clear and understood at a glance, by a child too. When there are too many controls on a screen, making them smaller or tighter is not the answer. Put them in order of importance, then remove some, or think the structure of the views over again.
+
+## Home page
+
+The map, one card that tells what is played, and Play. Everything there is to choose about a round is in the sheet behind the card, and nowhere else. The same on every screen; a large one only gets a larger map. My progress and Trophies are quiet links below. The mix is chosen until the player picks a single game. A new game gets a tile in the sheet, not a button on the home page.
+
+The sheet may scroll. Use empty space and clear headings rather than squeezing everything onto one screen; its main button stays in sight at the bottom.
+
+There is no practice mode: every round asks the uncertain countries the most, and a new round starts with what just went wrong.
+
 What a button looks like tells what it does. Before adding a new look, use one of these.
 
 ## Actions
 
 | Role | Look | Use | Examples |
 | --- | --- | --- | --- |
-| **Primary** | Yellow, raised | Takes the game forward. One on a screen, the thing most players want next. | Play, Next, Check, Practise |
-| **Secondary** | Paper with a dark outline, raised | Another way on, next to the primary one. | New round, Home |
-| **Mix** | Dark blue with a dot in each game's colour, raised | Starts a round of all games. Nothing else has this look. | Mix it up |
+| **Primary** | Yellow, raised | Takes the game forward. One on a screen, the thing most players want next. | Play, Next, Check, New round |
+| **Secondary** | Paper with a dark outline, raised | Another way on, next to the primary one. | Home |
 | **Close** | Petrol blue, raised, full width, last in the sheet | Leaves a sheet. Same in every sheet, whether it says Done or Close. | Done, Close |
 | **Danger** | As secondary, in red | Removes something for good. Always asks first. | Remove |
 | **Quiet** | Text only, petrol blue | Rarely needed, or cancels. | I have a code, Cancel |
 
+- Play, New round and Home have a small symbol before the word. Others have none.
 - Yellow is never used for closing, choosing or decoration.
 - A list may repeat a small primary on its rows (Play on each special game).
-- The way back from a page is the round button at the top left: ← from a page, ✕ from a round.
+- The way back from a page is the round button at the top left: ← from a page, ✕ from a round. A sheet with a primary of its own is closed with a ✕ at the top right instead of a second big button.
 
 ## Choices and cards
 
 - **Switch** (one of a few): a sunken track, the chosen one raised. Petrol blue, or the game's own colour when choosing a game.
+- **Tiles** (which game): a picture and a name, filled with the game's own colour when chosen. The mix has a dot in each game's colour.
 - **Chips** (any of several): outlined, filled when chosen. "Whole world" is squarer and blue, as it stands for all the others.
 - **Card** (opens a page or a sheet): paper without an outline, left-aligned, with a chevron or a word on the right.
 - **Answers** look like cards, and turn green or red. Green and red mean right and wrong, nothing else, apart from the games' own colours.

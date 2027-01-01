@@ -15,16 +15,18 @@ export const GLOBE = <path d="M12 1.500a10.500 10.500 0 1 0 0 21 10.500 10.500 0
 /** All the continents at once: a shortcut, and not one among them. */
 export const WholeWorld = () => <><svg viewBox="0 0 24 24" aria-hidden="true">{GLOBE}</svg>{t.world}</>;
 
-/** Which game: the same on the home and progress pages. `next` is the place of a game that is still to open. */
-export function ModeSwitch({ value, onPick, open = modes, next, note, asked = false }: { value: Mode; onPick: (m: Mode) => void; open?: Mode[]; next?: { got: string; onAsk: () => void } | undefined; note?: ReactNode; /** The note is about the game still to open, and points at it. */ asked?: boolean }) {
+/** The sign of a game: of the mix a dot for each, of the special games a piece of a puzzle. */
+export const GameIcon = ({ game }: { game: Mode | 'mix' | 'specials' }) => (game === 'mix'
+  ? <span className="all-games" aria-hidden="true">{modes.map((m) => <i key={m} className={`of-${m}`} />)}</span>
+  : <svg viewBox="0 0 24 24" aria-hidden="true">{game === 'specials' ? PUZZLE : ICONS[game]}</svg>);
+const PUZZLE = <path d="M9 2 4 5l1 5-3 4 4 3 1 5 5-2 4 2 1-6 5-3-3-4 1-5-6 1Z" />;
+
+/** Which game, on the progress page. */
+export function ModeSwitch({ value, onPick, open }: { value: Mode; onPick: (m: Mode) => void; open: Mode[] }) {
   return (
     <Switch
-      className={`modes picked-${value}${asked ? ' asked' : ''}`} label={t.whatToPractise} value={value as Mode | 'next'} onPick={(id) => (id === 'next' ? next?.onAsk() : onPick(id))}
-      note={note}
-      options={[
-        ...modes.filter((id) => open.includes(id)).map((id) => ({ id: id as Mode | 'next', content: <><svg className={`of-${id}`} viewBox="0 0 24 24" aria-hidden="true">{ICONS[id]}</svg>{t.modes[id]}</> })),
-        ...(next ? [{ id: 'next' as const, locked: true, content: <><b className="mystery" aria-label={t.nextGame}>?</b>{next.got}</> }] : []),
-      ]}
+      className={`modes picked-${value}`} label={t.whatToPractise} value={value} onPick={onPick}
+      options={modes.filter((id) => open.includes(id)).map((id) => ({ id, content: <><svg className={`of-${id}`} viewBox="0 0 24 24" aria-hidden="true">{ICONS[id]}</svg>{t.modes[id]}</> }))}
     />
   );
 }

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
 interface Option<T> { id: T; content: ReactNode; locked?: boolean }
-interface Props<T> { options: Option<T>[]; value: T; onPick: (id: T) => void; label?: string; className?: string; /** Said below, over the page, so that nothing moves. */ note?: ReactNode }
+interface Props<T> { options: Option<T>[]; value: T; onPick: (id: T) => void; label?: string; className?: string }
 
 const SLIDE: KeyframeAnimationOptions = { duration: 240, easing: 'cubic-bezier(.3, .8, .3, 1)' };
 
@@ -11,7 +11,7 @@ const SLIDE: KeyframeAnimationOptions = { duration: 240, easing: 'cubic-bezier(.
  * are on screen at the moment of the tap, so quick taps do not make it jump. Only transforms
  * are animated: they need no new layout and keep running even while the page is being drawn.
  */
-export function Switch<T extends string | number>({ options, value, onPick, label, className = '', note }: Props<T>) {
+export function Switch<T extends string | number>({ options, value, onPick, label, className = '' }: Props<T>) {
   const root = useRef<HTMLDivElement>(null);
   const before = useRef<{ thumb: DOMRect; labels: DOMRect[] } | null>(null);
   const labels = () => [...root.current!.querySelectorAll<HTMLElement>('.label')];
@@ -51,7 +51,6 @@ export function Switch<T extends string | number>({ options, value, onPick, labe
           <span className="label">{o.content}</span>
         </button>
       ))}
-      {note && <p className="note" role="status">{note}</p>}
     </div>
   );
 }
