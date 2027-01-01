@@ -56,13 +56,8 @@ const ThemeIcon = ({ dark }: { dark: boolean }) => (
   </svg>
 );
 
-/** A padlock standing open. */
-const OpenIcon = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <rect x="4" y="10.500" width="16" height="11" rx="2.500" fill="currentColor" />
-    <path d="M8 10V6.500a4 4 0 0 1 7.700-1.500" fill="none" stroke="currentColor" strokeWidth="2.500" strokeLinecap="round" />
-  </svg>
-);
+/** Past the beginning, as on a player. */
+const SkipIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.500v15l8-7.500Zm8.500 0v15l8-7.500ZM19 4.500h2.500v15H19Z" fill="currentColor" /></svg>;
 
 const OptionsIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -135,7 +130,7 @@ export function Home({ onPlay, news, onOpenAll, progress, known, onProgress, med
   const tools = (
     <>
       {/* Only for as long as there is something to open */}
-      {onOpenAll && <button className="round-btn open-all" onClick={() => { setOptions(false); onOpenAll(); }} aria-label={t.openAll} title={t.openAll}><OpenIcon /></button>}
+      {onOpenAll && <button className="round-btn open-all" onClick={() => { setOptions(false); onOpenAll(); }} aria-label={t.openAll} title={t.openAll}><SkipIcon /></button>}
       <button className="round-btn lang" onClick={onLang} aria-label={t.otherLang.name}>{t.short}</button>
       <button className="round-btn" onClick={() => look(shown === 'dark' ? 'light' : 'dark')} aria-label={shown === 'dark' ? t.toLight : t.toDark}><ThemeIcon dark={shown === 'dark'} /></button>
       <button className="round-btn sound" onClick={onSound} aria-label={sound ? t.soundOn : t.soundOff} aria-pressed={sound}><SoundIcon on={sound} /></button>
@@ -160,7 +155,7 @@ export function Home({ onPlay, news, onOpenAll, progress, known, onProgress, med
       <section className="where"><WorldPicker progress={drawn} onPick={onPick} /></section>
 
       <div className="start">
-        {!has('find') && <p className="first-time">{t.firstTime}</p>}
+        {!has('find') && <p className="first-time"><strong>{t.firstTime[0]}</strong>{t.firstTime[1]}</p>}
         {has('choices') && <Switch className={`level${arriving('choices')}`} label={t.level} value={levels.includes(s.level) ? s.level : 'hard'} onPick={(level) => onChange({ ...s, level })} options={levels.map((id) => ({ id, content: <>{id === 'brutal' && <Sign of="brutal" />}{t[id]}</> }))} />}
         <button className="primary" onClick={onPlay}><Sign of="play" /><span>{t.play}</span>{has('find') && <small>{what}</small>}</button>
         {has('find') && <button className={`choose${arriving(...modes, 'choices', 'mix')}`} aria-haspopup="dialog" onClick={() => setChanging(true)}>{t.freePlay}</button>}
