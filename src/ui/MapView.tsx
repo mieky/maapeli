@@ -36,9 +36,10 @@ interface Props {
   onTap: (ids: string[]) => void;
   /** A tap on the sea, or on a country that is not in use. */
   onEmpty?: () => void;
-  /** Draw Greenland in colour like the countries around it, and call this when it is tapped. */
+  /** Draw Greenland in colour like the countries around it. */
   greenland?: boolean;
-  onGreenland?: () => void;
+  /** A tap on a place that is not asked. */
+  onAside?: (id: string) => void;
   /** Each country in the colour of its continent, the fuller the better it is known. */
   lands?: boolean;
   /** Show the name of the country under the mouse. Never in a game: it would give the answer. */
@@ -72,7 +73,7 @@ function sameView(t: ZoomTransform, from: Layout, to: Layout): ZoomTransform {
   return zoomIdentity.translate(t.x - (t.k / s) * (a2.x - s * a.x), t.y - (t.k / s) * (a2.y - s * a.y)).scale(t.k / s);
 }
 
-export function MapView({ map, active, marks, blank = false, colours, greenland = false, labels = NO_LABELS, lands = false, focus, resetKey, onTap, onGreenland, onEmpty, hoverNames = false }: Props) {
+export function MapView({ map, active, marks, blank = false, colours, greenland = false, labels = NO_LABELS, lands = false, focus, resetKey, onTap, onAside, onEmpty, hoverNames = false }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<SVGGElement>(null);
@@ -193,7 +194,7 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
   const tap = (e: MouseEvent<SVGSVGElement>) => {
     const ids = hit(e);
     if (ids.length) onTap(ids);
-    else if ((e.target as Element).getAttribute('data-id') === GREENLAND.id) onGreenland?.();
+    else if (onAside) onAside((e.target as Element).getAttribute('data-id') ?? '');
     else onEmpty?.();
   };
 

@@ -87,7 +87,8 @@ export const fi = {
   brutal: 'Armoton',
   smallOnes: 'Pienet valtiot',
   brutalOpened: (mode: string) => `Armoton taso aukesi: ${mode.toLowerCase()}!`,
-  greenland: 'Grönlanti kuuluu Tanskaan, joten sitä ei kysytä. Kokeile toista kohtaa.',
+  /** Places on the map that are no countries of the game. */
+  notAsked: { GL: 'Grönlanti kuuluu Tanskaan, joten sitä ei kysytä. Kokeile toista kohtaa.', EH: 'Länsi-Saharan asemasta kiistellään, joten sitä ei kysytä. Kokeile toista kohtaa.' } as Record<string, string>,
   typeHelp: 'Pienet kirjoitusvirheet eivät haittaa.',
   typeCountry: 'Kirjoita maa',
   typeCapital: 'Kirjoita pääkaupunki',

@@ -22,7 +22,7 @@ let latest: number[] | undefined;  // the colours of the last map
 
 export function Game({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
   const asked = target(r);
-  const [greenlandAt, setGreenlandAt] = useState(-1);  // question where Greenland was tapped
+  const [aside, setAside] = useState({ at: -1, id: '' });  // the question where a place that is not asked was tapped
   const [colours] = useState(() => recolour(latest));  // the same for as long as this map is played on
   useEffect(() => { latest = colours; }, [colours]);
   const map = mapOf(r);
@@ -63,9 +63,9 @@ export function Game({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
   return (
     <main className="game">
       <RoundHeader round={r} label={r.special ? t.states : t.findOnMap} title={countryName(asked)} goal={goal} onExit={onExit} />
-      <MapView colours={colours} blank={r.level === 'brutal'} greenland={!r.special && r.phase !== 'retry' && r.regions.includes(GREENLAND.region) && (map === 'world' || map === GREENLAND.region)} onGreenland={() => setGreenlandAt(r.index)} map={map} active={active} marks={marks} labels={labels} focus={outcome === 'missed' ? asked : null} resetKey={r.index} onTap={tap} />
+      <MapView colours={colours} blank={r.level === 'brutal'} greenland={!r.special && r.phase !== 'retry' && r.regions.includes(GREENLAND.region) && (map === 'world' || map === GREENLAND.region)} onAside={(id) => setAside({ at: r.index, id })} map={map} active={active} marks={marks} labels={labels} focus={outcome === 'missed' ? asked : null} resetKey={r.index} onTap={tap} />
       <footer className={`is-${outcome ?? r.phase}`} aria-live="polite">
-        {r.phase === 'ask' && <p>{greenlandAt === r.index ? t.greenland : r.special ? t.askState : t.askHelp}</p>}
+        {r.phase === 'ask' && <p>{aside.at === r.index && t.notAsked[aside.id] ? t.notAsked[aside.id] : r.special ? t.askState : t.askHelp}</p>}
         {r.phase === 'retry' && <p><strong>{t.thatIs(wrongName)}</strong> {lastWrong && (r.special ? t.stateClue : t.clue)(clue(lastWrong, asked))}</p>}
         {outcome === 'first' && !won && <p><strong>{t.correct}</strong></p>}
         {outcome === 'second' && <p><strong>{t.correctSecond}</strong></p>}

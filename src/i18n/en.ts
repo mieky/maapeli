@@ -69,7 +69,8 @@ export const en: Strings = {
   brutal: 'Brutal',
   smallOnes: 'Small countries',
   brutalOpened: (mode) => `Brutal level is now open: ${mode.toLowerCase()}!`,
-  greenland: 'Greenland is part of Denmark, so it is not asked. Try another place.',
+  /** Places on the map that are no countries of the game. */
+  notAsked: { GL: 'Greenland is part of Denmark, so it is not asked. Try another place.', EH: 'The status of Western Sahara is disputed, so it is not asked. Try another place.' },
   typeHelp: 'Small typing mistakes are fine.',
   typeCountry: 'Type the country',
   typeCapital: 'Type the capital',
