@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { isOpen, specials, towards, type SpecialId } from '../engine/specials';
 import { type Earned, type Everything, type Stats } from '../engine/trophies';
 import { t } from '../i18n';
@@ -53,10 +53,28 @@ const Told = ({ opened }: { opened: SpecialId[] | null }) => (
   <p className={`told ${opened ? 'done' : 'problem'}`} role="status">{!opened ? t.codeWrong : opened.length > 0 ? t.codeOpened(opened.map(nameOf)) : t.codeUsed}</p>
 );
 
+/** What the codes are, in a bubble until the next tap. */
+function AboutCode() {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === 'Escape' : !box.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('keydown', away);
+    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', away); };
+  }, [open]);
+  return (
+    <span className="about-code" ref={box}>
+      <button className="link" aria-label={t.whatCode} aria-expanded={open} onClick={() => setOpen(!open)}><Sign of="about" /></button>
+      {open && <p className="note above" role="status">{t.aboutCode}</p>}
+    </span>
+  );
+}
+
 /** Opens a game with a code. Out of the way until asked for, and gone once everything is open. */
 export function CodeRow({ locked, onCode }: { locked: boolean; onCode: Props['onCode'] }) {
   const [code, setCode] = useState<string | null>(null);
-  const [about, setAbout] = useState(false);
   const [told, setTold] = useState<{ opened: SpecialId[] | null } | null>(null);
   const open = (e: FormEvent) => {
     e.preventDefault();
@@ -75,10 +93,9 @@ export function CodeRow({ locked, onCode }: { locked: boolean; onCode: Props['on
       ) : locked && (
         <div className="ask-code">
           <button className="link" onClick={() => { setTold(null); setCode(''); }}>{t.haveCode}</button>
-          <button className="link" aria-label={t.whatCode} aria-expanded={about} onClick={() => setAbout(!about)}><Sign of="about" /></button>
+          <AboutCode />
         </div>
       )}
-      {about && locked && <p className="about-code" role="status">{t.aboutCode}</p>}
     </div>
   );
 }

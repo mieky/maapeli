@@ -1562,9 +1562,10 @@ button > .symbol { fill: currentColor; }
   #root .sheet:is(.players, .transfer) { border-radius: 20px; }
 }
 
-/* The codes: what they are is told on request. */
+/* The codes: what they are is told on request, in a bubble with its tip at the symbol. */
 .ask-code { display: flex; align-items: center; }
-#root .ask-code [aria-expanded] { display: grid; place-items: center; width: 44px; }
-.ask-code .symbol { width: 20px; height: 20px; }
-.about-code { margin: 0; max-width: 24rem; text-align: center; text-wrap: balance; color: var(--detail); }
+.about-code { position: relative; }
+#root .about-code .link { display: grid; place-items: center; width: 44px; }
+.about-code .symbol { width: 20px; height: 20px; }
 .sign-about .line { stroke-width: 2.2; }
+.about-code .note { --at: 60px; right: -45px; bottom: calc(100% + 4px); width: 264px; max-width: none; animation: fade .15s both; }
