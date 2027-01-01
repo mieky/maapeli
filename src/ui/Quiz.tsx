@@ -46,17 +46,28 @@ export function Quiz({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
   // The answer often shows the flag: fetched already while the question is being thought about
   const answerFlag = r.mode !== 'flags' && !isLanguage(asked) ? asked : null;
   useEffect(() => { if (answerFlag) new Image().src = flagUrl(answerFlag); }, [answerFlag]);
-  // On a keyboard the options are 1, 2, 3 and so on, and Enter goes on. When they are put in order, numbers mean places instead
-  const keys = !r.order;
+  // On a keyboard the options are 1, 2, 3 and so on, or arrows and Enter. When they are put in order, numbers mean places instead
+  const numbered = !r.order;
   useEffect(() => {
-    if (!keys) return;
     const press = (e: KeyboardEvent) => {
-      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !/^[1-9]$/.test(e.key) || e.target instanceof HTMLInputElement) return;
-      document.querySelectorAll<HTMLButtonElement>('.choices button')[Number(e.key) - 1]?.click();
+      if (e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return;
+      const options = [...document.querySelectorAll<HTMLButtonElement>('.choices button')];
+      if (/^[1-9]$/.test(e.key)) {
+        if (numbered && !e.repeat) options[Number(e.key) - 1]?.click();
+        return;
+      }
+      const inRow = options.filter((x) => x.offsetTop === options[0]!.offsetTop).length;
+      const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: inRow, ArrowUp: -inRow }[e.key];
+      if (!step || options.every((x) => x.disabled)) return;
+      e.preventDefault();
+      const from = options.indexOf(document.activeElement as HTMLButtonElement);
+      let to = from < 0 ? (step > 0 ? 0 : options.length - 1) : from + step;
+      while (options[to]?.disabled) to += from < 0 ? Math.sign(step) : step;
+      options[to]?.focus();
     };
     document.addEventListener('keydown', press);
     return () => document.removeEventListener('keydown', press);
-  }, [keys]);
+  }, [numbered]);
   const flags = r.mode === 'flags';
   const outcome = r.phase === 'done' ? r.outcomes[r.index] : undefined;
   const won = cleared(r);

@@ -58,9 +58,13 @@ export function NextButton({ round: r, auto, onNext }: { round: Round; auto: boo
     const stop = (e: Event) => { if (!button.current?.contains(e.target as Node)) setStopped(true); };
     document.addEventListener('pointerdown', stop, true);
     document.addEventListener('wheel', stop, { capture: true, passive: true });
+    // The button has the focus, but a click beside it takes that away
+    const enter = (e: KeyboardEvent) => { if (e.key === 'Enter' && !e.repeat && document.activeElement === document.body) button.current?.click(); };
+    document.addEventListener('keydown', enter);
     return () => {
       document.removeEventListener('pointerdown', stop, true);
       document.removeEventListener('wheel', stop, true);
+      document.removeEventListener('keydown', enter);
     };
   }, []);
   return (
@@ -83,7 +87,7 @@ export function AllRight({ round: r, onNext, onExit }: { round: Round; onNext: (
       <Confetti count={90} />
       <p><strong>{t.allRight}</strong> {t.clearedAll(place, clearedCount(r, what))}</p>
       <div>
-        <button className="primary" onClick={onNext}>{t.goOn}</button>
+        <button className="primary" onClick={onNext} autoFocus>{t.goOn}</button>
         <button className="secondary" onClick={onExit}>{t.quit}</button>
       </div>
     </div>

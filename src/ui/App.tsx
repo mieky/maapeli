@@ -30,6 +30,8 @@ import { applyUpdate, useUpdateReady } from './update';
 const ROUND = 10;
 const FIRST_ROUNDS = 5;
 
+/** The result page follows with a fanfare of its own, so the last answer gets only its chime, never two tunes in a row. */
+const last = (r: Round) => !r.endless && r.index + 1 >= r.questions.length;
 const isSpecial = (x: 'brutal' | SpecialId): x is SpecialId => (specials as string[]).includes(x);
 
 export function App() {
@@ -149,7 +151,8 @@ export function App() {
     const game = modes.find((m) => more.parts.includes(m) && !parts.includes(m));
     if (game) change({ ...settings, mode: game, mixed: false });
     const best = award(earned, everything, after);
-    playFanfare(occasionOf(r.outcomes, all.map((id) => ({ id, tier: best[id] ?? 0 })), Boolean(game) || opened.length > 0));
+    // Stopped right at what was just celebrated: once is enough, unless there is something more
+    if (!(round && cleared(round)) || all.length > 0 || game || opened.length > 0) playFanfare(occasionOf(r.outcomes, all.map((id) => ({ id, tier: best[id] ?? 0 })), Boolean(game) || opened.length > 0));
     setRound(r);
   };
 
@@ -165,7 +168,7 @@ export function App() {
       r = { ...r, fresh: !old[id]?.streak };
       const p = record(old, id, outcome, Date.now(), r.level);
       if (outcome === 'missed') playWrong();
-      else if (statusOf(old, id) === 'learning' && statusOf(p, id) === 'known') playMastered();
+      else if (!last(r) && statusOf(old, id) === 'learning' && statusOf(p, id) === 'known') playMastered();
       else playCorrect(streak(r));
       setSpecial({ ...special, [r.special!]: p });
       saveSpecial(r.special!, p);
@@ -183,7 +186,7 @@ export function App() {
       const clear = cleared(r);
       if (clear) playFanfare(clear === 'all' ? 'flawlessLong' : 'flawless');
       else if (outcome === 'missed') playWrong();
-      else if (mastered) playMastered();
+      else if (mastered && !last(r)) playMastered();
       else playCorrect(streak(r));
       const all = { ...progress, [r.mode]: p };
       setProgress(all);
