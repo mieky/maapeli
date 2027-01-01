@@ -1206,6 +1206,11 @@ button > .symbol { fill: currentColor; }
 #root .menu-box .thumb { border-radius: 9px; }
 /* What is not a setting: space instead of a line */
 .menu-box .apart { display: grid; margin-top: 8px; }
+/* Close together, as no line parts them. To a finger they reach 6 px further, up from the first and down from the last */
+#root .menu-box .apart button:not(.switch *) { position: relative; min-height: 38px; }
+.menu-box .apart button::before { content: ""; position: absolute; inset: 0; }
+.menu-box .apart button:first-child::before { top: -6px; }
+.menu-box .apart button:last-child::before { bottom: -6px; }
 /* The chosen one is only raised: full colour is for what is on */
 #root .menu-box .thumb { background-color: var(--chosen); }
 #root .menu-box .switch button[aria-pressed=true] { color: var(--ink); }
