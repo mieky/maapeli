@@ -125,6 +125,8 @@ export function Home({ onPlay, news, onOpenAll, progress, known, onProgress, med
   const [onPick] = useState(() => (id: RegionId) => act.current(id));  // always the same, or memo would not help
   const game = next?.mode;  // the newest one, until all are open
   const what = has('mix') || !game ? t.allMixed : t.modes[game];
+  // What is new to play is told on the button that plays it
+  const newGame = news.length === 1 ? news.find((x) => x === 'mix' || x === game) : undefined;
   const levels: Level[] = ['easy', 'hard', ...(brutalIn.length > 0 ? ['brutal' as const] : [])];
   // Each picture shows how things are now; its label tells what a tap does
   const tools = (
@@ -157,10 +159,10 @@ export function Home({ onPlay, news, onOpenAll, progress, known, onProgress, med
       <div className="start">
         {!has('find') && <p className="first-time"><strong>{t.firstTime[0]}</strong>{t.firstTime[1]}</p>}
         {has('choices') && <Switch className={`level${arriving('choices')}`} label={t.level} value={levels.includes(s.level) ? s.level : 'hard'} onPick={(level) => onChange({ ...s, level })} options={levels.map((id) => ({ id, content: <>{id === 'brutal' && <Sign of="brutal" />}{t[id]}</> }))} />}
-        <button className="primary" onClick={onPlay}><Sign of="play" /><span>{t.play}</span>{has('find') && <small>{what}</small>}</button>
+        <button className="primary" onClick={onPlay}><Sign of="play" /><span>{t.play}</span>{has('find') && <small>{newGame ? t.newParts[newGame].join(' ') : what}</small>}</button>
         {/* Only once there is something to choose from */}
         {(has('choices') || modes.filter(has).length > 1) && <button className={`choose${arriving(...modes, 'choices', 'mix')}`} aria-haspopup="dialog" onClick={() => setChanging(true)}>{t.freePlay}</button>}
-        {bubble(...modes, 'choices', 'mix', 'progress', 'trophies')}
+        {bubble('choices', 'progress', 'trophies')}
       </div>
 
       {/* Quiet: seldom needed in order to play */}
