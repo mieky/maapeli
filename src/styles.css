@@ -1134,7 +1134,7 @@ button > .symbol { fill: currentColor; }
 .knowing { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
 #root .knowing header { display: grid; grid-template-columns: auto minmax(0, 1fr) 44px; align-items: center; gap: 12px 14px; padding: calc(12px + env(safe-area-inset-top)) 20px 12px; }
 .knowing .ask span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
-#root .knowing .ask h1 { font-size: clamp(1.15rem, 5.6vw, 1.7rem); white-space: nowrap; }
+#root .knowing .ask h1 { font-size: clamp(1rem, 5.3vw, 1.7rem); white-space: nowrap; }
 #root .knowing header .who { position: fixed; z-index: 1; top: var(--who-top); right: calc(20px + env(safe-area-inset-right)); margin-top: 0; }
 #root .knowing .modes { grid-column: 1 / -1; }
 .lands { position: relative; display: flex; min-height: 0; }
