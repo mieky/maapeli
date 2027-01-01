@@ -1330,8 +1330,8 @@ button > .symbol { fill: currentColor; }
   .choosing .sheet-foot { gap: 15px; margin-top: 6px; padding-top: 16px; }
 }
 
-/* A round without an end is another kind of round than a longer one: when chosen it is yellow, like Play */
-#root .how-many .switch .thumb:has(+ .label .sign-endless) { background-color: var(--sun); }
+/* A round without an end is another kind of round than a longer one: when chosen it is amber, a shade darker than Play */
+#root .how-many .switch .thumb:has(+ .label .sign-endless) { background-color: #ee9a1c; }
 #root .how-many .switch button[aria-pressed=true] .label:has(.sign-endless) { color: #17324d; }
 
 /* Having a code is another matter than the games above it */
@@ -1340,7 +1340,7 @@ button > .symbol { fill: currentColor; }
 
 /* On a large screen the front page does not end right at the edge of the window, least of all with the lone button of the first visit */
 @media (min-width: 700px) and (min-height: 600px) {
-  .home.front { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .home.front { gap: 18px; padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
   .home.front:has(.first-time) { padding-bottom: calc(34px + env(safe-area-inset-bottom)); }
 }
 
@@ -1366,4 +1366,17 @@ button > .symbol { fill: currentColor; }
 @media (min-width: 700px) and (min-height: 760px) {
   .stage .card.place strong { font-size: 1.5rem; }
   .stage .card.place div:not(.locator) > span { font-size: 1.1rem; line-height: 1.35; }
+}
+
+/* Where there is room, all that can be pressed on the front page looks like it: free play beside Play, and the pages in tiles of their own */
+@media (min-width: 700px) and (min-height: 600px) {
+  .front .start:has(.choose) { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; max-width: 600px; }
+  .front .start:has(.choose) > :not(.primary, .choose) { grid-column: 1 / -1; }
+  #root .front .choose, #root .front .mine button { border: 0; border-radius: 16px; background: var(--paper) var(--shade); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--detail) 28%, transparent), var(--raised); }
+  #root .front .choose { align-self: stretch; margin: 0 0 4px; padding: 0 26px; font-size: 1.15rem; }
+  .front .mine { max-width: 600px; gap: 12px; }
+  #root .front .mine button { min-height: 64px; padding: 6px 10px 9px; }
+  #root .front .mine button:only-child { flex: 0 1 294px; }
+  #root .front :is(.choose, .mine button):hover { background-color: color-mix(in srgb, var(--paper), var(--ink) 7%); }
+  #root .front :is(.choose, .mine button):active { box-shadow: var(--sunken); }
 }

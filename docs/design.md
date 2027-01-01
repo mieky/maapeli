@@ -6,9 +6,9 @@ The main goal is that a page is clear and understood at a glance, by a child too
 
 ## Home page
 
-The map, the level and Play. The level is the only choice: the game decides what to ask, from all the games and the continents that suit the player, ten countries at a time. This is the main path, and Play always means it. There is never a second large button, or one would wonder how they differ. The same on every screen; a large one only gets a larger map. My progress, Trophies and Special games are quiet links below.
+The map, the level and Play. The level is the only choice: the game decides what to ask, from all the games and the continents that suit the player, ten countries at a time. This is the main path, and Play always means it. There is never a second large button, or one would wonder how they differ. A large screen gets a larger map, and room to show everything that can be pressed as paper: free play is a smaller button beside Play, and My progress, Trophies and Special games are tiles below. On a phone they are quiet links.
 
-Free play is behind the link below Play, which is there only once there is something to choose from. There the player chooses the game, the continents and the number of countries. A tap on a continent on the map opens it with that continent chosen. Its choices stay until they are changed, but never change what Play does. The level is not among them: it is shared by all playing, and chosen on the home page (and on that of the special games).
+Free play is behind the link below Play, or the button beside it, which is there only once there is something to choose from. There the player chooses the game, the continents and the number of countries. A tap on a continent on the map opens it with that continent chosen. Its choices stay until they are changed, but never change what Play does. The level is not among them: it is shared by all playing, and chosen on the home page (and on that of the special games).
 
 My progress tells of all the games together: a country counts as known when it is known in any of them, so a new game never takes anything away. One game can be looked at alone. The map has the colours of the home map, each continent below it is a card with how much of it is known, and a tap on a country opens it in a sheet. Its large button is Strengthen, which takes what is unsure in the chosen game and continent, or in all of them, ten countries at most. What goes wrong comes back until it is right.
 
@@ -60,7 +60,7 @@ Nothing that can be pressed is lower than 44 px. Low screens may use 62–64 px 
 
 ## Colour and surface
 
-- **Colour tells what is played, a symbol how.** Every game and special game has a colour of its own, the same on its tile, badge and medal. How it is played is petrol blue, except for the levels, which are a scale from green through orange to red. Endless, when chosen, is yellow like Play, as it is no number of countries. They have a hill and a mountain, or once the brutal level is open, only its skull.
+- **Colour tells what is played, a symbol how.** Every game and special game has a colour of its own, the same on its tile, badge and medal. How it is played is petrol blue, except for the levels, which are a scale from green through orange to red. Endless, when chosen, is amber, as it is no number of countries. They have a hill and a mountain, or once the brutal level is open, only its skull.
 - Flat colour; light and shade only as fine edges. No wide gradients in pictures or medals.
 - Maps: a small one is a picture, with simplified borders, strong colours and a clear edge around each continent. A map that can be zoomed is exact. Both have the same manner: a strong line around the land and thin ones in the tone of each country inside it. In a game neighbours have different colours, not those of the continents, because green and red mean right and wrong there.
 - The special games have a puzzle piece as their common symbol, and each of them one of its own.
