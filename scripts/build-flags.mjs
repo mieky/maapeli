@@ -17,10 +17,32 @@ const own = {
   PE: svg(3, 2, '<path fill="#d91023" d="M0 0h3v2H0z"/><path fill="#fff" d="M1 0h1v2H1z"/>'),
   CR: svg(10, 6, '<path fill="#002b7f" d="M0 0h10v6H0z"/><path fill="#fff" d="M0 1h10v4H0z"/><path fill="#ce1126" d="M0 2h10v2H0z"/>'),
 };
+/**
+ * Rectangles of one colour drawn one after another become one shape. Where two of them overlap, as in the crosses of the
+ * Nordic flags, a phone would otherwise draw a hairline along the edge of the later one.
+ */
+function joined(text) {
+  const box = (rect) => {
+    const at = Object.fromEntries([...rect.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v]));
+    const { fill, width: w, height: h, x = '0', y = '0', ...rest } = at;
+    return fill && Object.keys(rest).length === 0 && [w, h, x, y].every((n) => /^-?[\d.]+$/.test(n)) ? { fill: fill.toLowerCase(), d: `M${x} ${y}h${w}v${h}H${x}z` } : null;
+  };
+  return text.replace(/<rect[^>]*\/>(?:\s*<rect[^>]*\/>)+/g, (run) => {
+    const out = [];
+    for (const rect of run.match(/<rect[^>]*\/>/g)) {
+      const b = box(rect);
+      const last = out.at(-1);
+      if (b && last?.fill === b.fill) last.d += b.d;
+      else out.push(b ? { ...b, rect } : { rect });
+      if (b && last?.fill === b.fill) last.rect = `<path fill="${b.fill}" d="${last.d}"/>`;
+    }
+    return out.map((o) => o.rect).join('\n');
+  });
+}
 const ratios = {};
 for (const { id } of countries) {
   const file = `${id.toLowerCase()}.svg`;
-  const text = own[id] ?? fs.readFileSync(`node_modules/svg-country-flags/svg/${file}`, 'utf8');
+  const text = joined(own[id] ?? fs.readFileSync(`node_modules/svg-country-flags/svg/${file}`, 'utf8'));
   const [, , w, h] = /viewBox="([^"]+)"/.exec(text)[1].trim().split(/[\s,]+/).map(Number);
   ratios[id] = Math.round((w / h) * 1000) / 1000;
   // Fills its box exactly: a rounding error would leave a hairline at an edge
