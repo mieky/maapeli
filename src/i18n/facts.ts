@@ -18,7 +18,7 @@ const nameOf = (lang: string, type: 'language' | 'currency', code: string): stri
 export function factsOf(id: string): string[] {
   const f = facts[id];
   if (!f) return [];
-  const lang = t.otherLang.id === 'en' ? 'fi' : 'en';
+  const { lang } = t;
   const languages = f.languages.map((c) => (c === 'ber' ? t.berber : nameOf(lang, 'language', c))).filter((n): n is string => !!n);
   const money = nameOf(lang, 'currency', f.money)?.replace(/ (BCEAO|BEAC)$/, '').replace('Swazimaan', 'Eswatinin');
   return [
@@ -29,10 +29,10 @@ export function factsOf(id: string): string[] {
 }
 /** With a capital letter, as a name on its own. */
 export function languageName(code: string): string {
-  const n = code === 'ber' ? t.berber : nameOf(t.otherLang.id === 'en' ? 'fi' : 'en', 'language', code) ?? code;
+  const n = code === 'ber' ? t.berber : nameOf(t.lang, 'language', code) ?? code;
   return n[0]!.toUpperCase() + n.slice(1);
 }
 /** A claim by its id, such as FI or FI2; a country's id gives its first one. */
-export const triviaOf = (claim: string): string => trivia[t.otherLang.id === 'en' ? 'fi' : 'en'][claim.slice(0, 2)]?.[Number(claim.slice(2) || 1) - 1] ?? '';
+export const triviaOf = (claim: string): string => trivia[t.lang][claim.slice(0, 2)]?.[Number(claim.slice(2) || 1) - 1] ?? '';
 /** What a claim left open, such as which two countries it meant, told once the answer is known. Makes sense without the claim. Empty when there is nothing to add. */
-export const moreOf = (claim: string): string => (triviaMore as Record<string, string[]>)[claim]?.[t.otherLang.id === 'en' ? 0 : 1] ?? '';
+export const moreOf = (claim: string): string => (triviaMore as Record<string, string[]>)[claim]?.[t.lang === 'fi' ? 0 : 1] ?? '';

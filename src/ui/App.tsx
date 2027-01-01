@@ -283,7 +283,7 @@ export function App() {
         onTrophies={() => openPage('trophies')}
         specialsOpen={specials.filter((x) => isOpen(x, earned)).length}
         onSpecials={specialsNear ? () => openPage('specials') : undefined}
-        onLang={() => { changeLang(t.otherLang.id); redraw((n) => n + 1); }}
+        onLang={(to) => { changeLang(to); redraw((n) => n + 1); }}
         sound={sound}
         onSound={() => { setSoundEnabled(!sound); setSound(!sound); if (!sound) playTap(); }}
       />

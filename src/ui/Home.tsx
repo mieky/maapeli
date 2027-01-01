@@ -6,7 +6,7 @@ import { specials } from '../engine/specials';
 import { MEDALS } from '../engine/trophies';
 import type { Level } from '../engine/round';
 import type { Part } from '../engine/welcome';
-import { t } from '../i18n';
+import { t, type Lang } from '../i18n';
 import { GameSheet, type Choices } from './GameSheet';
 import { worldPicture } from './geo';
 import { GameIcon } from './ModeSwitch';
@@ -57,7 +57,7 @@ interface Props extends Choices {
   onCredits: () => void;
   sound: boolean;
   onSound: () => void;
-  onLang: () => void;
+  onLang: (to: Lang) => void;
 }
 
 /** The map, and one button to play, for which only the level is chosen. Free play with all its choices is behind the link below it. */

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { t } from '../i18n';
+import { t, type Lang } from '../i18n';
+import { GLOBE } from './ModeSwitch';
+import { Switch } from './Switch';
 import { changeTheme, onDeviceTheme, theme } from './theme';
 
 /** Drawn in the text colour like the other symbols; an emoji looks different on every device. */
@@ -32,13 +34,16 @@ const OptionsIcon = () => (
   </svg>
 );
 
+/** Each in its own language, for whoever cannot read the other. */
+const LANGS: { id: Lang; content: string }[] = [{ id: 'fi', content: 'Suomi' }, { id: 'en', content: 'English' }];
+
 interface Props {
   sound: boolean;
   onSound: () => void;
   /** Whether the next question comes by itself. */
   auto: boolean;
   onAuto: (on: boolean) => void;
-  onLang: () => void;
+  onLang: (to: Lang) => void;
   onCredits: () => void;
   /** Only for as long as there is something to open. */
   onOpenAll: (() => void) | undefined;
@@ -65,8 +70,8 @@ export function Options({ sound, onSound, auto, onAuto, onLang, onCredits, onOpe
         <div className="menu-box">
           <button className="sound" role="switch" aria-checked={sound} onClick={onSound}><SoundIcon on={sound} />{t.sounds}<i /></button>
           <button className="auto" role="switch" aria-checked={auto} onClick={() => onAuto(!auto)}><OnIcon />{t.auto}<i /></button>
-          <button role="switch" aria-checked={dark} onClick={() => { changeTheme(dark ? 'light' : 'dark'); setDark(!dark); }}><ThemeIcon dark={dark} />{t.dark}<i /></button>
-          <button className="lang" onClick={onLang}><b aria-hidden="true">{t.short}</b>{t.otherLang.name}</button>
+          <div className="pick theme"><ThemeIcon dark={dark} /><Switch label={t.look} value={dark ? 'dark' : 'light'} onPick={(to) => { changeTheme(to); setDark(to === 'dark'); }} options={[{ id: 'light', content: t.light }, { id: 'dark', content: t.dark }]} /></div>
+          <div className="pick lang"><svg viewBox="0 0 24 24" aria-hidden="true">{GLOBE}</svg><Switch label={t.language} value={t.lang} onPick={onLang} options={LANGS} /></div>
           {onOpenAll && <button className="open-all" onClick={() => { setOpen(false); onOpenAll(); }}><SkipIcon />{t.openAll}</button>}
           <button onClick={onCredits}><b aria-hidden="true">?</b>{t.about}</button>
         </div>

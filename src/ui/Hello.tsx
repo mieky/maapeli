@@ -5,7 +5,7 @@ import { countryName, t } from '../i18n';
 import { languageName } from '../i18n/facts';
 import { layout } from './geo';
 
-const lang = () => (t.otherLang.id === 'en' ? 'fi' : 'en');
+const lang = () => t.lang;
 
 /** The language on the easy level, unless its name gives the country away (Greek, Greece): then the continent. */
 export function helloHint(id: string, at: string): string {
