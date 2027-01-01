@@ -30,4 +30,10 @@ Add `?testmode` to the address to see and hear the result pages and new trophies
 
 Pushing to `main` deploys to GitHub Pages. UI text and country names live in `src/i18n`. How buttons, colours and sizes are used: [docs/design.md](docs/design.md).
 
+## License
+
+© Mike Arvela, [PolyForm Noncommercial 1.0.0](LICENSE). Play, share and change it freely at home, at school and for other noncommercial purposes, and keep the license and the `Required Notice` line with every copy. Selling it or other commercial use is not allowed.
+
+The license does not cover what others have made, which stays under its own terms:
+
 Landmark photos: Wikimedia Commons, credited one by one in the game and in `src/data/landmarks.json`. Flags: [country-flags](https://github.com/hampusborgos/country-flags) (public domain) and [flag-icons](https://github.com/lipis/flag-icons) (MIT). Map data: [Natural Earth](https://www.naturalearthdata.com/) (public domain) via [world-atlas](https://github.com/topojson/world-atlas).

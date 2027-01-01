@@ -148,6 +148,8 @@ export const fi = {
   whichCountry: 'Mistä maasta on kyse?',
   whereIsThis: 'Missä maassa tämä on?',
   about: 'Tietoa',
+  license: 'Käyttöoikeus',
+  licenseText: 'Peliä saa pelata ja jakaa vapaasti kotona ja koulussa. Kaupallinen käyttö on kielletty. Kuvilla, lipuilla ja kartoilla on omat lisenssinsä, jotka on kerrottu alla.',
   options: 'Asetukset',
   people: (n: number) => (n >= 1e9 ? `${number(n / 1e9, 2)} miljardia asukasta` : n >= 1e6 ? `${number(n / 1e6, n < 1e7 ? 1 : 0)} miljoonaa asukasta` : `${number(n < 1e4 ? round(n, 2) : round(n, 3))} asukasta`),
   area: (n: number) => `${number(n < 10 ? n : round(n, 3), n < 10 ? 1 : 0)} km²`,

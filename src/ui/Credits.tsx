@@ -22,6 +22,10 @@ export function Credits({ onBack }: { onBack: () => void }) {
         <p>{t.privacyText}</p>
       </section>
       <section>
+        <h2>{t.license}</h2>
+        <p>© Mike Arvela. {t.licenseText} <Link href="https://polyformproject.org/licenses/noncommercial/1.0.0/">PolyForm Noncommercial 1.0.0</Link></p>
+      </section>
+      <section>
         <h2>{t.sources}</h2>
         <ul>
           <li>{t.modes.flags}: <Link href="https://github.com/hampusborgos/country-flags">country-flags</Link>, <Link href="https://github.com/lipis/flag-icons">flag-icons</Link> (MIT)</li>

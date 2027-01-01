@@ -128,6 +128,8 @@ export const en: Strings = {
   whichCountry: 'Which country is it?',
   whereIsThis: 'Which country is this in?',
   about: 'About',
+  license: 'License',
+  licenseText: 'Free to play and share at home and at school. Commercial use is not allowed. Photos, flags and maps have licenses of their own, given below.',
   options: 'Settings',
   people: (n) => (n >= 1e9 ? `${number(n / 1e9, 2)} billion people` : n >= 1e6 ? `${number(n / 1e6, n < 1e7 ? 1 : 0)} million people` : `${number(n < 1e4 ? round(n, 2) : round(n, 3))} people`),
   area: (n) => `${number(n < 10 ? n : round(n, 3), n < 10 ? 1 : 0)} km²`,
