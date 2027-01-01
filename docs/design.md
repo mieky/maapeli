@@ -22,14 +22,13 @@ What a button looks like tells what it does. Before adding a new look, use one o
 | --- | --- | --- | --- |
 | **Primary** | Yellow, raised | Takes the game forward. One on a screen, the thing most players want next. | Play, Next, Check, New round |
 | **Secondary** | Paper with a dark outline, raised | Another way on, next to the primary one. | Home |
-| **Close** | Petrol blue, raised, full width, last in the sheet | Leaves a sheet. Same in every sheet, whether it says Done or Close. | Done, Close |
 | **Danger** | As secondary, in red | Removes something for good. Always asks first. | Remove |
 | **Quiet** | Text only, petrol blue | Rarely needed, or cancels. | I have a code, Cancel |
 
 - Play, New round and Home have a small symbol before the word. Others have none.
 - Yellow is never used for closing, choosing or decoration.
 - A list may repeat a small primary on its rows (Play on each special game).
-- The way back from a page is the round button at the top left: ← from a page, ✕ from a round. A sheet with a primary of its own is closed with a ✕ at the top right instead of a second big button.
+- The way back from a page is the round button at the top left: ← from a page, ✕ from a round. Every sheet has its title at the top left and a ✕ at the top right, always in sight, and no other button for closing. What is changed in a sheet is in force at once, so there is nothing to confirm.
 
 ## Choices and cards
 

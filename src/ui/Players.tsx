@@ -48,7 +48,6 @@ export function PlayersSheet({ onTransfer, onClose }: { onTransfer: () => void; 
   const remove = (p: Player) => { removePlayer(p); setLeaving(null); };
   return (
     <Sheet label={t.players} className="players" onClose={onClose}>
-      <h2>{t.players}</h2>
       <ul>
         <li className="now">
           <Face player={{ ...me, name }} />

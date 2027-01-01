@@ -484,7 +484,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* A trophy up close. A sheet on phones, a card in the middle elsewhere */
 .trophy .sheet-body { justify-items: center; text-align: center; gap: 14px; }
 .trophy .coin { width: 168px; height: 168px; }
-.home .trophy h2 { margin: 0; font-size: 1.6rem; line-height: 1.15; }
 .trophy .muted { color: var(--muted); font-size: .92rem; }
 .trophy .got { font-weight: 700; font-size: 1.15rem; }
 .trophy p { max-width: 36ch; text-wrap: balance; }
@@ -500,10 +499,9 @@ html:has(.sheet[open]) { overflow: hidden; }
 :is(.to-next, .special) progress::-webkit-progress-bar { background: var(--line); }
 :is(.to-next, .special) progress::-webkit-progress-value { background: var(--known); }
 :is(.to-next, .special) progress::-moz-progress-bar { background: var(--known); }
-.trophy .secondary { width: 100%; max-width: 360px; margin-top: 14px; }
-:root[data-theme=dark] .sheet.trophy { background: #16303f; }
-@media (min-width: 561px) { .sheet.trophy { width: 440px; margin: auto; border-radius: 24px; } .trophy .sheet-body { padding-block: 28px; } }
-@media (max-height: 760px) { .trophy .coin { width: 120px; height: 120px; } .trophy .sheet-body { gap: 10px; } .goals li { padding: 6px 0; } .trophy .secondary { margin-top: 8px; } .trophy:has(.goals li:nth-child(5)) .coin { width: 96px; height: 96px; } .goals:has(li:nth-child(5)) li { padding: 3px 0; } }
+:root[data-theme=dark] .sheet.trophy { --ground: #16303f; }
+@media (min-width: 561px) { .sheet.trophy { width: 440px; margin: auto; border-radius: 24px; } }
+@media (max-height: 760px) { .trophy .coin { width: 120px; height: 120px; } .trophy .sheet-body { gap: 10px; } .goals li { padding: 6px 0; } .trophy:has(.goals li:nth-child(5)) .coin { width: 96px; height: 96px; } .goals:has(li:nth-child(5)) li { padding: 3px 0; } }
 @media (hover: hover) and (pointer: fine) { :is(.trophies, .won) li > button:hover { background-color: color-mix(in srgb, var(--ink) 7%, transparent); } }
 
 /* Small countries: not a continent but a special challenge, so it looks like one. Opens with medals, hence the gold */
@@ -573,8 +571,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 .aim.won { background: var(--face); color: #2b1c08; animation: aim-won .5s ease-out; }
 @keyframes aim-won { 40% { transform: scale(1.25); } }
 @media (prefers-reduced-motion: reduce) { .aim.won { animation: none; } }
-.trophy .primary { width: 100%; max-width: 360px; margin-top: 6px; }
-.trophy .primary + .secondary { margin-top: 0; }
 
 /* Special games: a surprise until they open */
 .specials { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -594,7 +590,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 .send { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .send svg { width: 24px; height: 24px; }
 .transfer .sheet-body { gap: 12px; }
-.sheet.transfer h2 { margin: 0; font-size: 1.6rem; line-height: 1.15; }
 .transfer ol { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; }
 .transfer .muted { margin-top: 6px; color: var(--muted); font-size: .92rem; }
 .transfer input { width: 100%; min-height: 48px; padding: 8px 14px; border: 2px solid var(--border-strong); border-radius: 14px; background: var(--paper); color: inherit; font: inherit; }
@@ -608,7 +603,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* Players */
 .face { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #17324d; font: 800 1.1rem/1 var(--display); }
 .players .sheet-body { gap: 12px; }
-.sheet.players h2 { margin: 0; font-size: 1.6rem; line-height: 1.15; }
 .sheet.players ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .players li { display: flex; align-items: center; min-height: 60px; border-radius: 16px; background: var(--paper); }
 .players li.now { flex-wrap: wrap; padding: 10px 14px 6px; gap: 4px 12px; box-shadow: inset 0 0 0 2px var(--detail); }
@@ -667,7 +661,7 @@ html:has(.sheet[open]) { overflow: hidden; }
   .game.progress header { grid-template-columns: auto auto 1fr auto; }
   .progress header .who { grid-area: 1 / 4; }
 }
-.sheet { --side: 20px; }
+.sheet { --side: 20px; --ground: var(--sea); background: var(--ground); }
 @media (min-width: 1000px) { .home.trophies header { padding-inline: max(20px, 50vw - 730px); } }
 @media (max-width: 560px) { .home.trophies header { padding-top: calc(7px + env(safe-area-inset-top)); } }
 @media (max-width: 360px) {
@@ -677,21 +671,11 @@ html:has(.sheet[open]) { overflow: hidden; }
 #root .trophies header .who { margin-left: auto; }
 
 /* The whole trophy is seen at once on a phone, also between the bars of Safari: buttons side by side, a smaller medal */
-@media (max-height: 760px) {
-  .trophy .sheet-body:has(> .primary) { grid-template-columns: 1.4fr 1fr; }
-  .trophy .sheet-body:has(> .primary) > :not(.primary, .secondary) { grid-column: 1 / -1; }
-  .trophy .sheet-body > .primary { width: 100%; margin-top: 8px; }
-}
 @media (max-height: 600px) {
   #root .trophy .coin { width: 68px; height: 68px; }
-  .trophy .sheet-body { gap: 6px; padding-top: 12px; }
-  .home .trophy h2 { font-size: 1.35rem; }
+  .trophy .sheet-body { gap: 6px; }
   .goals li { padding: 3px 0; }
   .trophy .muted { font-size: .85rem; line-height: 1.3; }
-}
-@media (max-height: 760px) {
-  .trophy .sheet-body { padding-block: 14px calc(12px + env(safe-area-inset-bottom)); }
-  #root .trophy .sheet-body:has(> .primary) > :is(.primary, .secondary) { align-self: stretch; height: auto; min-height: 56px; margin: 6px 0 0; }
 }
 :is(.arrival .stack, .leaving) button small { display: block; font-family: var(--body, system-ui, sans-serif); font-size: .88rem; font-weight: 500; }
 .arrival h1 + h2 { margin-bottom: 0; }
@@ -992,15 +976,14 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 /* Choosing where and how to play on a phone: the continents in three full rows, and the way out always in sight */
 
-/* Every sheet is closed with the same button. Yellow is for playing */
-#root .sheet .close { width: 100%; min-height: 56px; margin-top: 0; border: 0; background-color: var(--detail); color: var(--on-ink); --edge: color-mix(in srgb, var(--detail), #06202c 45%); }
 
 /* Primary, secondary and close are the same raised button in different colours (docs/design.md) */
 #root button.secondary { border-width: 2px; --edge: var(--ink); }
 #root button.secondary:not(:active, :disabled) { box-shadow: 0 4px 0 var(--edge), 0 9px 16px -5px rgba(0, 0, 0, .3); }
 #root button.secondary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
 #root .players .danger { --edge: var(--bad-text); }
-.sheet-body { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+.sheet-body { padding-block: 0 calc(20px + env(safe-area-inset-bottom)); }
+.sheet-body:has(> .sheet-foot) { padding-bottom: 0; }
 
 /* Heights on a phone: 44 for small choices, 56 for buttons and switches, 72 for what has two lines or a picture */
 @media (max-width: 560px) {
@@ -1075,7 +1058,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 /* Choosing the game and the rest of the round */
 /* It may be longer than the screen: room to breathe is worth a scroll, and Play stays in sight */
-.choosing .sheet-body { gap: 28px; padding-block: 0; }
+.choosing .sheet-body { gap: 28px; }
+.choosing .sheet-head { margin-bottom: -18px; }
 @media (min-width: 561px) { .sheet.choosing { width: 620px; margin: auto; border-radius: 24px; } }
 .choosing h2 { margin: 0 0 12px; font-size: 1.1rem; }
 .games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -1095,8 +1079,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 #root .choosing .chips button { grid-column: span 3; justify-content: center; margin: 0; min-height: 48px; padding: 3px 6px; line-height: 1.1; }
 .explain { margin: 10px 0 0; color: var(--muted); font-size: .92rem; line-height: 1.3; }
 #root .choosing .switch .thumb { background-color: var(--detail); }
-.sheet-foot { position: sticky; bottom: 0; z-index: 1; display: grid; margin-inline: calc(-1 * var(--side)); padding: 10px var(--side) calc(18px + env(safe-area-inset-bottom)); background: var(--sea); }
-.sheet-foot::before { content: ""; position: absolute; inset: auto 0 100%; height: 22px; background: linear-gradient(transparent, var(--sea)); pointer-events: none; }
+.sheet-foot { justify-self: stretch; position: sticky; bottom: 0; z-index: 1; display: grid; margin-inline: calc(-1 * var(--side)); padding: 10px var(--side) calc(18px + env(safe-area-inset-bottom)); background: var(--ground); }
+.sheet-foot::before { content: ""; position: absolute; inset: auto 0 100%; height: 22px; background: linear-gradient(transparent, var(--ground)); pointer-events: none; }
 
 /* Symbols of the main actions */
 button > .symbol { fill: currentColor; }
@@ -1119,7 +1103,7 @@ button > .symbol { fill: currentColor; }
   .result .leave { grid-template-columns: 1.3fr 1fr; gap: 8px; }
   #root .result .leave button { padding-inline: 4px; font-size: 1rem; white-space: nowrap; }
 }
-.sheet-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; margin: 0 calc(-1 * var(--side)) -18px; padding: 12px 14px 10px var(--side); background: var(--sea); }
+.sheet-head { position: sticky; top: 0; z-index: 2; justify-self: stretch; text-align: left; display: flex; align-items: center; justify-content: space-between; margin: 0 calc(-1 * var(--side)) 0; padding: 12px 14px 10px var(--side); background: var(--ground); }
 #root .sheet-head h2 { margin: 0; font-size: 1.35rem; }
 .sheet-foot .primary { min-height: 60px; font-size: 1.3rem; }
 
@@ -1172,3 +1156,4 @@ button > .symbol { fill: currentColor; }
   #root .mine:has(button:nth-of-type(3)) svg { grid-row: auto; margin-bottom: 3px; }
   .mine:has(button:nth-of-type(3)) strong { font-size: clamp(.82rem, 4.1vw, 1rem); }
 }
+@media (min-height: 601px) and (max-height: 700px) { .trophy .coin { width: 92px; height: 92px; } .trophy .sheet-body { gap: 8px; } }

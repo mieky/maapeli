@@ -100,7 +100,6 @@ export const en: Strings = {
   dontKnow: 'I don’t know',
   howMany: 'Countries',
   count: (n) => `${n} ${n === 1 ? 'country' : 'countries'}`,
-  done: 'Done',
   allGames: 'All games',
   allMixed: 'All games mixed',
   choose: 'Choose a game or a continent',

@@ -109,12 +109,9 @@ export function TrophySheet({ trophy: x, earned, value, onAim, onClose }: { trop
   const next = nextMedal(x, tier);
   const how = x.kind === 'region' ? t.trophyHow[x.mode] : x.kind === 'feat' ? t.trophyHow[x.feat] : x.kind === 'special' ? t.trophyHow[x.special] : x.kind === 'mode' ? t.finishGame : t.finishAll;
   return (
-    <Sheet label={trophyName(x)} closeText={t.close} className="trophy" onClose={onClose}>
+    <Sheet label={trophyName(x)} className="trophy" onClose={onClose} action={next && (x.kind === 'region' || x.kind === 'special') && onAim && <button className="primary" onClick={() => onAim(x)}>{t.aimAtThis}</button>}>
       <Coin trophy={x} tier={tier} />
-      <div>
-        <h2>{trophyName(x)}</h2>
-        {x.kind === 'region' && <p className="muted">{t.modes[x.mode]}</p>}
-      </div>
+      {x.kind === 'region' && <p className="muted">{t.modes[x.mode]}</p>}
       <p className="got">{t.gotTrophy[tier]}</p>
       <p>{how}</p>
       <ol className="goals">
@@ -133,7 +130,6 @@ export function TrophySheet({ trophy: x, earned, value, onAim, onClose }: { trop
         </div>
       )}
       {(x.kind === 'region' || (x.kind === 'special' && x.special !== 'states' && x.special !== 'hello') || x.id === 'known' || x.id === 'small') && <p className="muted">{t.countryRule}</p>}
-      {next && (x.kind === 'region' || x.kind === 'special') && onAim && <button className="primary" onClick={() => onAim(x)}>{t.aimAtThis}</button>}
     </Sheet>
   );
 }

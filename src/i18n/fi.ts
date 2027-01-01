@@ -116,7 +116,6 @@ export const fi = {
   dontKnow: 'En tiedä',
   howMany: 'Maita',
   count: (n: number) => `${n} maata`,
-  done: 'Valmis',
   allGames: 'Kaikki pelit',
   allMixed: 'Kaikkia pelejä sekaisin',
   choose: 'Valitse peli tai maanosa',

@@ -35,8 +35,7 @@ export function TransferSheet({ onClose }: { onClose: () => void }) {
     if (code) location.hash = MARK + code;  // the same way as by opening the link
   };
   return (
-    <Sheet label={t.transfer} closeText={t.close} className="transfer" onClose={onClose}>
-      <h2>{t.transfer}</h2>
+    <Sheet label={t.transfer} className="transfer" onClose={onClose}>
       <div className="who-moves"><Face player={me} /><span><strong>{me.name || t.nameless}</strong><small>{t.sum(medals, known)}</small></span></div>
       <p>{t.transferText}{players().length > 1 && ` ${t.transferOthers}`}</p>
       <ol>{t.transferSteps.map((x) => <li key={x}>{x}</li>)}</ol>
