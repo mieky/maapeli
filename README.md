@@ -28,7 +28,7 @@ pnpm landmarks  # download the landmark photos again
 
 Add `?testmode` to the address to see and hear the result pages and new trophies without playing.
 
-Pushing to `main` deploys to GitHub Pages. UI text and country names live in `src/i18n`. How buttons, colours and sizes are used: [docs/design.md](docs/design.md).
+Pushing to `main` deploys to GitHub Pages. UI text and country names live in `src/i18n`. How buttons, colours and sizes are used: [docs/design.md](docs/design.md). What has been decided and why: [AGENTS.md](AGENTS.md).
 
 ## License
 
