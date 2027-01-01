@@ -47,11 +47,6 @@ export function countCountries(p: Progress, mode: Mode, status: Status, region?:
   return askable(mode).filter((c) => (!region || c.region === region) && statusOf(p, c.id) === status).length;
 }
 
-/** The brutal level opens in a game mode after this many different countries on the hard level. */
-export const brutalGoal = (mode: Mode) => (mode === 'landmarks' ? 25 : 50);
-const hardCount = (p: Progress) => Object.values(p).filter((e) => e.hard).length;
-export const brutalOpen = (p: Progress, mode: Mode) => hardCount(p) >= brutalGoal(mode);
-
 /**
  * Known again, but missed so often that it is not yet to be relied on: the more misses, the longer a run of
  * right answers it takes. It counts as known all the while; it is only asked more often.
@@ -91,3 +86,13 @@ function loadProgress(mode: Mode): Progress {
 export function saveProgress(mode: Mode, p: Progress): void {
   try { localStorage.setItem(key(mode), JSON.stringify(p)); } catch { /* no storage */ }
 }
+
+const hardCount = (p: Progress) => Object.values(p).filter((e) => e.hard).length;
+/** Right on the hard level at least once, all games together. */
+export const hardInAll = (all: AllProgress) => modes.reduce((n, m) => n + hardCount(all[m]), 0);
+/** The brutal level opens in every game at once when half of everything has been right on the hard level. */
+export const BRUTAL_AT = Math.ceil(modes.reduce((n, m) => n + askable(m).length, 0) / 2);
+/** Before January 2027 it opened in one game at a time, with fewer countries. Whoever had it, or nearly so, keeps it. */
+const RULE_CHANGED = Date.UTC(2027, 0, 8);
+const hadBrutal = (all: AllProgress) => modes.some((m) => Object.values(all[m]).filter((e) => e.hard && (e.seen ?? 0) < RULE_CHANGED).length >= (m === 'landmarks' ? 25 : 50));
+export const earnsBrutal = (all: AllProgress) => hardInAll(all) >= BRUTAL_AT || hadBrutal(all);

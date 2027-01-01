@@ -1313,3 +1313,5 @@ button > .symbol { fill: currentColor; }
 .players li.now input { background: rgba(255, 255, 255, .14); }
 #root .players li.now :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (max-width: 350px) { .sheet.players .colors button { margin-inline: 2px; } .players .colors button::after { inset-inline: -3px; } }
+#root .gains .of-brutal { --own: #b8281f; }
+.gains .badge .sign, .gains .badge svg { width: 100%; height: 100%; margin: 0; }

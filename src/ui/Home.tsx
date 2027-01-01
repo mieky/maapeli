@@ -62,7 +62,7 @@ interface Props extends Choices {
 
 /** The map, and one button to play, for which only the level is chosen. Free play with all its choices is behind the link below it. */
 export function Home({ onPlay, news, onOpenAll, progress, known, onProgress, medals, onTrophies, specialsOpen, onSpecials, onCredits, sound, onSound, onLang, ...choices }: Props) {
-  const { parts, settings: s, onChange, brutalIn, next } = choices;
+  const { parts, settings: s, onChange, brutal, next } = choices;
   const has = (x: Part) => parts.includes(x);
   const arriving = (...at: Part[]) => (news.some((x) => at.includes(x)) ? ' arriving' : '');
   // What is new is told in a bubble next to it, until the next tap. Many at once were asked for, and need no telling
@@ -85,7 +85,7 @@ export function Home({ onPlay, news, onOpenAll, progress, known, onProgress, med
   const what = has('mix') || !game ? t.allMixed : t.modes[game];
   // What is new to play is told on the button that plays it
   const newGame = news.length === 1 ? news.find((x) => x === 'mix' || x === game) : undefined;
-  const levels: Level[] = ['easy', 'hard', ...(brutalIn.length > 0 ? ['brutal' as const] : [])];
+  const levels: Level[] = ['easy', 'hard', ...(brutal ? ['brutal' as const] : [])];
   return (
     <main className="home front">
       <header>

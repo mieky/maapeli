@@ -9,7 +9,7 @@ import { occasionOf } from '../engine/fanfare';
 import { SpecialOpened } from './Specials';
 import { LevelOpened, NewTrophies } from './Trophies';
 
-interface Scene { name: string; ids: string[]; tier: Tier; outcomes: Outcome[]; opened?: 'states' | 'hello' | 'flags' }
+interface Scene { name: string; ids: string[]; tier: Tier; outcomes: Outcome[]; opened?: 'states' | 'hello' | 'brutal' }
 
 const MIXED: Outcome[] = ['first', 'first', 'missed', 'first', 'first'];
 const PERFECT: Outcome[] = MIXED.map(() => 'first');
@@ -21,7 +21,7 @@ const SCENES: Scene[] = [
   { name: t.newTrophies, ids: ['find.asia', 'landmarks.oceania', 'rounds', 'bestStreak'], tier: 1, outcomes: MIXED },
   { name: t.masters.flags, ids: ['flags.oceania', 'flags.all'], tier: 3, outcomes: PERFECT },
   { name: t.tiers[4]!, ids: ['platinum'], tier: 4, outcomes: PERFECT },
-  { name: t.brutalOpened(t.modes.flags), ids: ['known'], tier: 2, outcomes: MIXED, opened: 'flags' },
+  { name: t.newLevel, ids: ['known'], tier: 2, outcomes: MIXED, opened: 'brutal' },
   { name: t.specialOpened(t.states), ids: ['find.north-america'], tier: 2, outcomes: MIXED, opened: 'states' },
   { name: t.verdicts.flawless, ids: [], tier: 0, outcomes: PERFECT },
   { name: t.verdicts.great, ids: [], tier: 0, outcomes: MIXED },
@@ -42,7 +42,7 @@ export function TestMode() {
     return (
       <Result
         key={run} news={[]} round={played(scene.outcomes)}
-        won={scene.ids.length > 0 && <NewTrophies opened={scene.opened ? [scene.opened === 'flags' ? <LevelOpened key="o" mode="flags" /> : <SpecialOpened key="o" id={scene.opened} onPlay={() => show(scene)} />] : []} ids={scene.ids} earned={Object.fromEntries(trophies.map((x) => [x.id, x.kind === 'platinum' ? scene.tier : Math.min(scene.tier, 3) as Tier]))} valueIn={(x) => x.goals[Math.min(scene.tier, x.goals.length) - 1] ?? 0} />}
+        won={scene.ids.length > 0 && <NewTrophies opened={scene.opened ? [scene.opened === 'brutal' ? <LevelOpened key="o" /> : <SpecialOpened key="o" id={scene.opened} onPlay={() => show(scene)} />] : []} ids={scene.ids} earned={Object.fromEntries(trophies.map((x) => [x.id, x.kind === 'platinum' ? scene.tier : Math.min(scene.tier, 3) as Tier]))} valueIn={(x) => x.goals[Math.min(scene.tier, x.goals.length) - 1] ?? 0} />}
         onAgain={() => show(scene)} onHome={() => setScene(null)}
       />
     );

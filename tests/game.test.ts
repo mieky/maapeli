@@ -20,13 +20,13 @@ import { en } from '../src/i18n/en';
 import { fi } from '../src/i18n/fi';
 import { changeLang, pickLang, capitalName, countryName, landmarkFact, landmarkName } from '../src/i18n';
 import { answer, inOrder, answered, autoNext, cleared, clearedCount, fromMix, plan, strengthen, surprise, unsure, ENDLESS, isFinished, stop, fromQuestions, mapOf, next, pool, startRound, startWith, target, reach } from '../src/engine/round';
-import { brutalOpen, difficult, masteryOf, parseProgress, record, statusOf, countCountries, together as asOne } from '../src/engine/progress';
+import { type Progress, difficult, masteryOf, parseProgress, record, statusOf, countCountries, together as asOne } from '../src/engine/progress';
 import { parseSettings, defaults } from '../src/engine/settings';
 import { meaning } from '../src/engine/spelling';
 import { mulberry32 } from '../src/engine/shuffle';
 import { nowSeen, parseSeen } from '../src/engine/seen';
 import { verdict, type Verdict } from '../src/engine/verdict';
-import { award, finishRound, medalCount, MEDALS, nextMedal, partsOf, raised, trophies, type Stats } from '../src/engine/trophies';
+import { award, brutalOpen, finishRound, medalCount, MEDALS, nextMedal, partsOf, raised, trophies, type Stats } from '../src/engine/trophies';
 import { askedIn, codeInLink, isOpen, knownIn, openedWith, specialRound, specials, towards, withOpened } from '../src/engine/specials';
 import { states } from '../src/data/states';
 import { withShape } from '../src/data/shapes';
@@ -401,14 +401,28 @@ describe('brutal', () => {
     }
     expect(parseSettings({ level: 'brutal' }).level).toBe('brutal');
   });
-  it('opens after fifty different countries on the hard level, for good', () => {
+  const none = { rounds: 0, perfect: 0, bestStreak: 0, comebacks: 0, longest: 0, brutal: 0 };
+  const LATER = Date.UTC(2027, 5, 1);
+  const right = (level: 'easy' | 'hard', ids: string[], at: number) => ids.reduce((acc, id) => record(acc, id, 'first', at, level), {} as Progress);
+  const opens = (p: Partial<Record<(typeof modes)[number], Progress>>, earned = {}, stats = none) =>
+    brutalOpen(award(earned, { find: {}, flags: {}, capitals: {}, landmarks: {}, shapes: {}, neighbours: {}, bigger: {}, states: {}, hello: {}, history: {}, ...p } as never, stats));
+  const all = (m: (typeof modes)[number], level: 'easy' | 'hard') => right(level, askable(m).map((c) => c.id), LATER);
+  it('opens in every game at once when half of everything has been right on the hard level, for good', () => {
+    const find = all('find', 'hard'), flags = all('flags', 'hard');
+    expect(opens({ find, flags })).toBe(true);
+    expect(opens({ find })).toBe(false);
+    expect(opens(Object.fromEntries(modes.map((m) => [m, all(m, 'easy')])))).toBe(false);
+    expect(opens({}, { 'code.brutal': 1 })).toBe(true);
+    expect(medalCount({ 'code.brutal': 1 })).toBe(0);
+  });
+  it('stays with those who had it in one game by the earlier rule', () => {
     const ids = countries.slice(0, 50).map((c) => c.id);
-    const play = (level: 'easy' | 'hard', list: string[], p = {}) => list.reduce((acc, id) => record(acc, id, 'first', 1, level), p);
-    expect(brutalOpen(play('easy', ids), 'find')).toBe(false);
-    expect(brutalOpen(play('hard', [...ids.slice(0, 49), ...ids.slice(0, 49)]), 'find')).toBe(false);
-    const open = play('hard', ids);
-    expect(brutalOpen(open, 'find')).toBe(true);
-    expect(brutalOpen(parseProgress(JSON.parse(JSON.stringify(record(open, ids[0]!, 'missed', 2, 'hard')))), 'find')).toBe(true);
+    const before = Date.UTC(2026, 11, 1);
+    expect(opens({ find: right('hard', ids, before) })).toBe(true);
+    expect(opens({ find: Object.fromEntries(ids.map((id) => [id, { streak: 0, misses: 1, hard: true }])) })).toBe(true);  // from before times were kept
+    expect(opens({ find: right('hard', ids.slice(1), before) })).toBe(false);
+    expect(opens({ find: right('hard', ids, LATER) })).toBe(false);
+    expect(opens({}, {}, { ...none, brutal: 1 })).toBe(true);
   });
   it('accepts every name as written and without accents', () => {
     for (const c of countries) {

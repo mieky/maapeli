@@ -22,8 +22,8 @@ export interface Choices {
   next: { mode: Mode; left: number } | null;
   settings: Settings;
   onChange: (s: Settings) => void;
-  /** The games where brutal is open. */
-  brutalIn: Mode[];
+  /** The brutal level is open. */
+  brutal: boolean;
   onStart: () => void;
 }
 

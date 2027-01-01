@@ -1,7 +1,7 @@
 import { regions, SMALL, type RegionId } from '../data';
 import { askable, modes, type Mode } from '../data/modes';
 import { askedIn, ownSpecials, type OwnSpecial } from '../data/specials';
-import { countCountries, statusOf, type AllProgress, type Progress } from './progress';
+import { countCountries, earnsBrutal, statusOf, type AllProgress, type Progress } from './progress';
 import type { Round } from './round';
 
 /** Counted over all rounds; country knowledge comes from the progress record. */
@@ -86,9 +86,14 @@ export type Earned = Record<string, Tier>;
 export const CODE = 'code.';
 const openedByCode = (e: Record<string, unknown>): Earned => Object.fromEntries(Object.keys(e).filter((k) => k.startsWith(CODE) && e[k]).map((k) => [k, 1]));
 
+/** The brutal level is kept the same way once it has opened. */
+const BRUTAL = `${CODE}brutal`;
+export const brutalOpen = (e: Earned) => Boolean(e[BRUTAL]);
+
 /** Tiers only ever go up: a trophy stays even if a country is later forgotten. */
 export function award(earned: Earned, progress: Everything, stats: Stats): Earned {
   const out: Earned = openedByCode(earned);
+  if (stats.brutal > 0 || earnsBrutal(progress)) out[BRUTAL] = 1;
   for (const t of trophies) {
     const v = valueOf(t, progress, stats, out);
     out[t.id] = Math.max(earned[t.id] ?? 0, tierAt(t, t.goals.filter((g) => v >= g).length)) as Tier;

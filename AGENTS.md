@@ -35,7 +35,7 @@ The most important rule. What a child has learned and won must survive every rel
 
 - A country is known after a right answer on the first try. If it has ever gone wrong, it takes two in a row.
 - Every new player starts with one game. The others, free play, progress and trophies come one at a time, so there is never much to take in at once.
-- Easy has the best-known countries first, three options and a second try. Hard has every country and one try. Brutal has typed answers and a map in one colour, and opens by playing on hard. Its award is not needed for platinum.
+- Easy has the best-known countries first, three options and a second try. Hard has every country and one try. Brutal has typed answers and a map in one colour, and opens in every game at once when half of the countries of all the games have been right on hard: a level is a choice above the games. Its award is not needed for platinum.
 - Trivia about a country comes only after the country has been met on the map or by its flag.
 - Wrong options should teach: countries nearby, flags that look alike, other small countries among the small ones. An option must never be right as well, or a matter of opinion.
 - After an answer there is one short fact, and time to read it.

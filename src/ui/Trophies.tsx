@@ -1,10 +1,11 @@
 import { Sign } from './Sign';
 import { isOther } from '../data/specials';
 import { memo, useMemo, useState, type ReactNode } from 'react';
-import { modes, type Mode } from '../data/modes';
+import { modes } from '../data/modes';
 import { type SpecialId } from '../engine/specials';
 import type { Goal } from '../engine/goals';
-import { medalCount, MEDALS, nextMedal, partsOf, trophies, valueOf, type Earned, type Everything, type Feat, type Stats, type Tier, type Trophy } from '../engine/trophies';
+import { BRUTAL_AT, hardInAll } from '../engine/progress';
+import { brutalOpen, medalCount, MEDALS, nextMedal, partsOf, trophies, valueOf, type Earned, type Everything, type Feat, type Stats, type Tier, type Trophy } from '../engine/trophies';
 import { t } from '../i18n';
 import { Confetti } from './Confetti';
 import { continentOutline } from './geo';
@@ -107,7 +108,7 @@ type Aim = (x: Trophy) => void;
 const IN_ONE_GO: Feat[] = ['bestStreak', 'longest'];
 
 /** One trophy up close: how it is won, what each medal takes and how far the next one is. */
-export function TrophySheet({ trophy: x, earned, value, onAim, onClose }: { trophy: Trophy; earned: Earned; value: number; onAim?: Aim | undefined; onClose: () => void }) {
+export function TrophySheet({ trophy: x, earned, value, hard = 0, onAim, onClose }: { trophy: Trophy; earned: Earned; value: number; /** Right on the hard level, towards the brutal one. */ hard?: number; onAim?: Aim | undefined; onClose: () => void }) {
   const tier = earned[x.id] ?? 0;
   const next = nextMedal(x, tier);
   const how = x.kind === 'region' ? t.trophyHow[x.mode] : x.kind === 'feat' ? t.trophyHow[x.feat] : x.kind === 'special' ? t.trophyHow[x.special] : x.kind === 'mode' ? t.finishGame : t.finishAll;
@@ -117,6 +118,7 @@ export function TrophySheet({ trophy: x, earned, value, onAim, onClose }: { trop
       {x.kind === 'region' && <p className="muted">{t.modes[x.mode]}</p>}
       <p className="got">{t.gotTrophy[tier]}</p>
       <p>{how}</p>
+      {x.id === 'brutal' && !brutalOpen(earned) && <p><strong>{t.toBrutal(hard, BRUTAL_AT)}</strong></p>}
       <ol className="goals">
         {rowsOf(x, tier, earned).map((r) => (
           <li key={r.name} className={`tier${r.tier} ${r.won ? 'won-tier' : ''}`}>
@@ -181,7 +183,7 @@ export function Trophies({ progress, stats, earned, onSpecials, onCode, onAim, o
       </header>
       {list}
       {onSpecials ? <button className="to-specials" onClick={onSpecials}><strong>{t.specials}</strong><span>{t.medalsHere(medalCount(Object.fromEntries(OF_SPECIALS.map((x) => [x.id, earned[x.id] ?? 0]))))}</span></button> : <CodeRow locked onCode={onCode} />}
-      {open && <TrophySheet trophy={open} earned={earned} value={valueOf(open, progress, stats, earned)} onAim={onAim} onClose={() => setOpen(null)} />}
+      {open && <TrophySheet trophy={open} earned={earned} hard={hardInAll(progress)} value={valueOf(open, progress, stats, earned)} onAim={onAim} onClose={() => setOpen(null)} />}
     </main>
   );
 }
@@ -217,10 +219,8 @@ export function NewTrophies({ ids, earned, valueIn, onAim, opened = [] }: { ids:
     </section>
   );
 }
-/** The brutal level opened in a game: a row like the others. */
-export function LevelOpened({ mode }: { mode: Mode }) {
-  return <li><svg className={`badge of-${mode}`} viewBox="0 0 24 24" aria-hidden="true">{ICONS[mode]}</svg><p><strong>{t.modes[mode]}</strong>{t.newLevel}</p></li>;
-}
+/** The brutal level opened: a row like the others. */
+export const LevelOpened = () => <li className="of-brutal"><span className="badge"><Sign of="brutal" /></span><p><strong>{t.brutal}</strong>{t.newLevel}</p></li>;
 
 /** A medal within reach, suggested on the result page. */
 export function NearTrophy({ goal: { trophy, tier, left }, onAim }: { goal: Goal; onAim: Aim }) {
