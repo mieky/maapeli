@@ -5,7 +5,8 @@
 .menu-box {
   position: absolute;
   z-index: 5;
-  top: calc(100% + 12px);
+  /* The tip is right under the line of the header: on the header, in the same colour, it would not be seen */
+  top: calc(100% + 24px);
   right: 8px;
   border-radius: 20px;
   background: var(--paper);
@@ -93,7 +94,7 @@
   .menu-box > button > i, .menu-box > button > i::after, .two::before, .two b { transition: none; }
 }
 @media (max-height: 480px) {
-  .menu-box { top: calc(100% + 2px); padding-block: 0; }
+  .menu-box { top: calc(100% + 18px); padding-block: 0; }
   .menu-box .apart { margin-top: 2px; padding-top: 2px; }
 }
 @media (hover: hover) and (pointer: fine) {
@@ -104,6 +105,6 @@
 }
 @media (min-width: 700px) and (min-height: 600px) {
   /* The settings and the players open in the same place: as high, as far to the right, with the same corners. Only the tip is under the button of each */
-  .home > header .menu-box { position: fixed; top: calc(var(--who-top) + 64px); right: calc(12px + env(safe-area-inset-right)); border-radius: 20px; }
+  .home > header .menu-box { position: fixed; top: calc(var(--who-top) + 72px); right: calc(12px + env(safe-area-inset-right)); border-radius: 20px; }
 }
 @keyframes unfold { from { opacity: 0; transform: scale(.85); } }
