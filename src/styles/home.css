@@ -26,7 +26,7 @@
 #root .credits { gap: 30px; }
 /* Why the game was made comes first, and large; who made it in between, and then what has to be said */
 .credits .lead { display: flex; align-items: center; gap: 18px; }
-.credits .lead img { flex: none; width: 72px; }
+.credits .lead img { flex: none; width: 92px; }
 .credits .lead p { margin: 0; font: 700 clamp(1.2rem, 4.6vw, 1.6rem)/1.3 var(--display); letter-spacing: -.01em; text-wrap: pretty; }
 .credits dl { display: grid; gap: 8px; margin: 0; padding-block: 18px; border-block: var(--rule); }
 .credits dl > div { display: grid; grid-template-columns: 5em 1fr; gap: 2px 12px; align-items: baseline; }
@@ -46,7 +46,7 @@
 .credits details > :last-child { margin-bottom: 20px; }
 @media (min-width: 700px) {
   .credits .lead { gap: 26px; }
-  .credits .lead img { width: 104px; }
+  .credits .lead img { width: 136px; }
   .credits dl { grid-template-columns: repeat(3, 1fr); gap: 20px; }
   .credits dl > div { grid-template-columns: 1fr; }
   .credits .side-by-side { grid-template-columns: 1fr 1fr; }

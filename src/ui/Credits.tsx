@@ -9,7 +9,7 @@ export function Credits({ onBack }: { onBack: () => void }) {
     <main className="home credits">
       <PageHeader title={t.about} onBack={onBack} />
       <section className="lead" aria-label={t.story}>
-        <img src="/icons/globe.svg" alt="" />
+        <img src="/icons/globert.svg" alt="" />
         <p>{t.storyText}</p>
       </section>
       <section>
