@@ -113,15 +113,14 @@ export const fi = {
   tryGame: (name: string) => `Kokeile: ${name}`,
   toNextGame: (left: number, mode: Mode): string => (left > 0 ? `Vielä ${left} oikein ${inGame[mode]}, niin jotain uutta aukeaa.` : 'Pelaa kierros loppuun, niin jotain uutta aukeaa.'),
   openAll: 'Ohita alku',
-  confirmOpenAll: 'Ohitetaanko alku? Kaikki neljä peliä ja omat valinnat tulevat heti käyttöön. Erikoispelit avautuvat yhä pelaamalla.',
+  confirmOpenAll: 'Ohitetaanko alku? Kaikki neljä peliä ja Vapaa peli tulevat heti käyttöön. Erikoispelit avautuvat yhä pelaamalla.',
   /** What the choices are called on the result page: the name of their button says nothing there. */
-  ownChoices: 'Omat valinnat',
   newParts: {
     find: ['Kartta:', 'löydä maat kartalta.'],
     flags: ['Liput:', 'tunnista maiden liput.'],
     landmarks: ['Tietovisa:', 'tunnista maa kuvasta tai väitteestä.'],
     capitals: ['Pääkaupungit:', 'yhdistä maat ja pääkaupungit.'],
-    choices: ['Uutta:', 'nyt voit valita tason. Vapaassa pelissä valitset myös maanosan.'],
+    choices: ['Uutta:', 'nyt voit valita tason. Vapaassa pelissä valitset myös pelin ja maanosat.'],
     progress: ['Osaamiseni', 'näyttää kartalla, mitkä maat jo osaat.'],
     trophies: ['Palkinnot', 'kerää mitalisi talteen.'],
     mix: ['Kaikki pelit', 'tulevat nyt sekaisin samalla kierroksella.'],
