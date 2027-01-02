@@ -30,7 +30,6 @@
 @media (min-width: 561px) and (min-height: 481px) {
   #root :is(.trophies, .credits, .knowing) > header .ask h1 { font-size: 1.8rem; }
 }
-/* The picture of the page is the same as on its link. On the narrowest screens the name needs the room */
-#root header > .section-icon { flex: none; width: 30px; height: 30px; margin-right: -4px; }
-@media (min-width: 561px) and (min-height: 481px) { #root header > .section-icon { width: 36px; height: 36px; } }
-@media (max-width: 359px) { #root header > .section-icon { display: none; } }
+/* The picture of the page is the same as on its link. It comes after the name, so that the names of all pages start from the same place */
+#root header .ask h1:has(.section-icon) { display: flex; align-items: center; gap: 10px; }
+#root header .section-icon { flex: none; width: 1.15em; height: 1.15em; margin-block: -.1em; }

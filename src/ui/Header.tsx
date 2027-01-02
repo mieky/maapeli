@@ -23,8 +23,7 @@ export const PageHeader = ({ icon, count, title, onBack, children }: { icon?: Se
   return (
     <header>
       <button className="round-btn" onClick={onBack} aria-label={t.back}><Sign of="back" /></button>
-      {icon && <SectionIcon of={icon} />}
-      <div className="ask"><h1>{title}</h1>{count && <Count>{count}</Count>}</div>
+      <div className="ask"><h1>{title}{icon && <SectionIcon of={icon} />}</h1>{count && <Count>{count}</Count>}</div>
       {children}
     </header>
   );
