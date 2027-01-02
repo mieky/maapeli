@@ -26,7 +26,7 @@ export function Credits({ onBack }: { onBack: () => void }) {
         </section>
         <section>
           <h2>{t.license}</h2>
-          <p>© Mike Arvela. {t.licenseText} <Link href="https://polyformproject.org/licenses/noncommercial/1.0.0/">PolyForm Noncommercial 1.0.0</Link></p>
+          <p>© Mike Arvela. {t.licenseText} <Link href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</Link></p>
           <p>{t.sourceCode} <Link href="https://github.com/mieky/maapeli">GitHub</Link></p>
         </section>
       </div>
