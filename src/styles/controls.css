@@ -167,7 +167,11 @@ button > .symbol { fill: currentColor; }
 
 /* The level: a quiet track on the sea next to the button that plays. Only the chosen one has a colour and its symbol, three would be too much */
 #root .level.switch { background: color-mix(in srgb, var(--ink) 9%, transparent); border-radius: 999px; box-shadow: none; }
-#root .level button { min-height: 36px; padding-block: 0; border-radius: 999px; font-size: .95rem; }
+#root .level button { min-height: 36px; padding-block: 0; border-radius: 999px; font-size: .95rem; white-space: nowrap; }
+@media (max-width: 350px) {
+  #root .level button { padding-inline: 5px; font-size: .9rem; }
+  #root .level .mood { margin-right: 5px; }
+}
 /* Low to look at, but a finger hits more than what is seen */
 .level button::after { content: ""; position: absolute; inset: -6px 0; }
 #root .level button[aria-pressed=true] { color: #fff; }

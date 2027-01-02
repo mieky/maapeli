@@ -7,7 +7,7 @@ A browser game for learning the countries of the world, made for kids and touch 
 - Four games: find the country on the map, recognise its flag, know its capital, and trivia: tell the country from a photo of a landmark or a claim (sources in `scripts/trivia-sources.json`)
 - "Mix it up": all games in one round
 - One continent at a time or the whole world
-- Easy level (starts from the best-known countries and widens gradually, a hint and a second try), medium level (all 197 countries, one try) and challenging level (a map in one colour, typed answers; opens by playing on medium)
+- Easy level (starts from the best-known countries and widens gradually, a hint and a second try), “just right” level (all 197 countries, one try) and challenging level (a map in one colour, typed answers; opens by playing on “just right”)
 - Moves on by itself after an answer; touching the screen stops the clock
 - Trophies from bronze to gold for each continent and for playing, one for finishing each game, and platinum for everything
 - Special games that open by doing well: the smallest countries, neighbours, countries by their shape, the largest of a few, the US states, languages, a time machine that asks where something in history happened (sources in `scripts/history-sources.json`), rivers, lakes and mountains (sources in `scripts/nature-sources.json`), and islands and areas (sources in `scripts/island-sources.json`)
