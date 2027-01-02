@@ -10,6 +10,18 @@ import { Sheet } from './Sheet';
 import { Sign } from './Sign';
 import { Switch } from './Switch';
 
+/** A continent without any air around it, so that all of them start from the same edge. */
+function Shape({ of }: { of: RegionId }) {
+  const d = continentOutline(of);
+  const n = (d.match(/-?[\d.]+/g) ?? []).map(Number);
+  // Far-off islands outside the picture (64 x 60) do not count
+  const edges = (from: 0 | 1, size: number) => { const at = n.filter((_, i) => i % 2 === from); return [Math.max(0, Math.min(...at)), Math.min(size, Math.max(...at))] as const; };
+  const [[left, right], [top, bottom]] = [edges(0, 64), edges(1, 60)];
+  // Alaska may go over the edge, or the rest would be in the middle
+  const start = of === 'north-america' ? left + 12 : left;
+  return <svg viewBox={`${start} ${top} ${right - start} ${bottom - top}`} aria-hidden="true"><path d={d} /></svg>;
+}
+
 /** From the whole world a tap picks just that region, which is what one usually wants. None is the same as all. */
 function toggleRegion(s: Settings, id: RegionId): Settings {
   const all = s.regions.length === regions.length;
@@ -54,7 +66,7 @@ export function GameSheet({ parts, next, settings: s, onChange, onStart, onClose
           <h2>{t.where}</h2>
           <div className="chips" role="group" aria-label={t.where}>
             <button className="all" aria-pressed={all} onClick={() => set({ regions })}><WholeWorld /></button>
-            {regions.map((r) => <button key={r} aria-pressed={!all && s.regions.includes(r)} onClick={() => onChange(toggleRegion(s, r))}><svg viewBox="0 0 64 60" aria-hidden="true"><path d={continentOutline(r)} /></svg><span>{t.regions[r]}</span></button>)}
+            {regions.map((r) => <button key={r} aria-pressed={!all && s.regions.includes(r)} onClick={() => onChange(toggleRegion(s, r))}><Shape of={r} /><span>{t.regions[r]}</span></button>)}
           </div>
         </section>
       )}

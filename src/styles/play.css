@@ -123,10 +123,10 @@
   color: var(--on-ink);
 }
 #root .chips .all { grid-column: 1 / -1; }
-/* The shape of the continent, only hinted at behind its name */
+/* The shape of the continent at the left edge, only hinted at behind the name. It may go over the edges, as long as it can be told */
 #root .chips button:not(.all) { position: relative; overflow: hidden; }
-.chips button:not(.all) svg { position: absolute; top: 50%; left: -6px; width: 64px; height: 60px; translate: 0 -50%; fill: var(--detail); opacity: .2; -webkit-mask: linear-gradient(90deg, #000 45%, transparent); mask: linear-gradient(90deg, #000 45%, transparent); }
-.chips button[aria-pressed=true]:not(.all) svg { fill: currentColor; opacity: .28; }
+#root .chips button:not(.all) svg { position: absolute; top: 50%; left: 7px; width: auto; height: 58px; max-width: 72px; translate: 0 -50%; overflow: visible; fill: var(--detail); opacity: .17; }
+#root .chips button[aria-pressed=true]:not(.all) svg { fill: currentColor; opacity: .22; }
 .chips button:not(.all) span { position: relative; }
 .chips .all svg { width: 18px; height: 18px; fill: currentColor; }
 @media (min-width: 561px) {
