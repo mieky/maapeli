@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { t, type Lang } from '../i18n';
 import { useAway } from './keys';
 import { GLOBE } from './ModeSwitch';
-import { Switch } from './Switch';
 import { changeTheme, onDeviceTheme, theme } from './theme';
 
 /** Drawn in the text colour like the other symbols; an emoji looks different on every device. */
@@ -37,7 +36,8 @@ const OptionsIcon = () => (
   </svg>
 );
 
-const LANGS: { id: Lang; content: string; name: string }[] = [{ id: 'fi', content: 'FI', name: 'Suomi' }, { id: 'en', content: 'EN', name: 'English' }];
+/** One of two, both in sight. Only a picture: the whole row turns it to the other. */
+const Two = ({ second, children: [a, b] }: { second: boolean; children: [ReactNode, ReactNode] }) => <span className={`two${second ? ' second' : ''}`} aria-hidden="true"><b>{a}</b><b>{b}</b></span>;
 
 interface Props {
   sound: boolean;
@@ -65,8 +65,8 @@ export function Options({ sound, onSound, auto, onAuto, onLang, onCredits, onOpe
         <div className="menu-box">
           <button className="sound" role="switch" aria-checked={sound} onClick={onSound}><SoundIcon on={sound} />{t.sounds}<i /></button>
           <button className="auto" role="switch" aria-checked={auto} onClick={() => onAuto(!auto)}><OnIcon />{t.auto}<i /></button>
-          <div className="pick theme"><ThemeIcon dark={dark} />{t.look}<Switch label={t.look} value={dark ? 'dark' : 'light'} onPick={(to) => { changeTheme(to); setDark(to === 'dark'); }} options={[{ id: 'light', content: <ThemeIcon dark={false} />, name: t.light }, { id: 'dark', content: <ThemeIcon dark />, name: t.dark }]} /></div>
-          <div className="pick lang"><svg viewBox="0 0 24 24" aria-hidden="true">{GLOBE}</svg>{t.language}<Switch label={t.language} value={t.lang} onPick={onLang} options={LANGS} /></div>
+          <button className="theme" aria-label={`${t.look}: ${dark ? t.dark : t.light}`} onClick={() => { changeTheme(dark ? 'light' : 'dark'); setDark(!dark); }}><ThemeIcon dark={dark} />{t.look}<Two second={dark}><ThemeIcon dark={false} /><ThemeIcon dark /></Two></button>
+          <button className="lang" aria-label={`${t.language}: ${t.lang === 'fi' ? 'Suomi' : 'English'}`} onClick={() => onLang(t.lang === 'fi' ? 'en' : 'fi')}><svg viewBox="0 0 24 24" aria-hidden="true">{GLOBE}</svg>{t.language}<Two second={t.lang === 'en'}>{'FI'}{'EN'}</Two></button>
           {/* These are not settings, so they are a little apart */}
           <div className="apart">
           {onOpenAll && <button className="open-all" onClick={() => { setOpen(false); onOpenAll(); }}><SkipIcon />{t.openAll}</button>}

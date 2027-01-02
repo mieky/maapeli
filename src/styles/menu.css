@@ -7,15 +7,15 @@
   z-index: 5;
   top: calc(100% + 12px);
   right: 8px;
-  border-radius: 22px;
+  border-radius: 20px;
   background: var(--paper);
   box-shadow: 0 2px 4px rgba(8, 22, 34, .18), 0 12px 28px -6px rgba(8, 22, 34, .45);
   transform-origin: calc(100% - 16px) 0;
   animation: unfold .16s ease-out;
   --at: 14px;
   display: grid;
-  width: min(310px, 100vw - 40px);
-  padding: 8px 18px;
+  width: min(272px, 100vw - 40px);
+  padding: 6px 16px;
 }
 .home > header:has(.menu-box) { position: relative; z-index: 3; }
 @media (prefers-reduced-motion: reduce) {
@@ -37,12 +37,12 @@
   background: inherit;
   transform: rotate(45deg);
 }
-#root .menu-box button:not(.switch *), .menu-box .pick {
+#root .menu-box button {
   display: grid;
   grid-template-columns: 26px 1fr auto;
   align-items: center;
-  gap: 12px;
-  min-height: 50px;
+  gap: 10px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -52,26 +52,25 @@
   font-weight: 600;
   text-align: left;
 }
-#root .menu-box svg { width: 24px; height: 24px; color: var(--detail); fill: currentColor; }
+#root .menu-box svg { width: 22px; height: 22px; color: var(--detail); fill: currentColor; }
 
-/* As quiet as the level on the home page, and the chosen one in the colour of what is on. Low to look at, but as high as the row to a finger */
-#root .menu-box .switch { padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 9%, transparent); box-shadow: none; }
-#root .menu-box .switch button { display: grid; place-items: center; flex: none; width: 46px; min-height: 32px; padding: 0; border-radius: 999px; font-size: .95rem; }
-.menu-box .switch button::before { content: ""; position: absolute; inset: -9px 0; }
-#root .menu-box .switch svg { display: block; width: 19px; height: 19px; color: inherit; }
-#root .menu-box .thumb { border-radius: 999px; background: var(--detail); box-shadow: none; }
-#root .menu-box .switch button:not([aria-pressed=true]) { color: var(--muted); }
+/* One of two: as quiet as the level on the home page, and the chosen one in the colour of what is on */
+.two { position: relative; display: grid; grid-template-columns: 38px 38px; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.two::before { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 38px; border-radius: 999px; background: var(--detail); transition: transform .2s; }
+.two.second::before { transform: translateX(38px); }
+.two b { position: relative; display: grid; place-items: center; height: 26px; color: var(--muted); font-size: .88rem; font-weight: 700; transition: color .2s; }
+.two:not(.second) b:first-child, .two.second b:last-child { color: var(--on-detail); }
+#root .menu-box .two svg { width: 17px; height: 17px; color: inherit; }
 
 /* What is not a setting is parted by a line */
-.menu-box .apart { display: grid; margin-top: 8px; padding-top: 4px; border-top: 1px solid color-mix(in srgb, var(--muted) 22%, transparent); }
-#root .menu-box .apart button { min-height: 46px; }
+.menu-box .apart { display: grid; margin-top: 5px; padding-top: 5px; border-top: 1px solid color-mix(in srgb, var(--muted) 22%, transparent); }
 .menu-box em { width: 9px; height: 9px; margin-right: 4px; border: solid var(--muted); border-width: 2.5px 2.5px 0 0; transform: rotate(45deg); }
 
 /* A switch: a knob that slides to the right when on */
 .menu-box > button > i {
   position: relative;
-  width: 48px;
-  height: 28px;
+  width: 46px;
+  height: 27px;
   border-radius: 14px;
   background: color-mix(in srgb, var(--muted) 45%, var(--paper));
   transition: background-color .2s;
@@ -81,32 +80,30 @@
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 22px;
-  height: 22px;
+  width: 21px;
+  height: 21px;
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 1px 3px rgba(8, 22, 34, .35);
   transition: transform .2s;
 }
 .menu-box > [aria-checked=true] > i { background: var(--detail); }
-.menu-box > [aria-checked=true] > i::after { transform: translateX(20px); }
+.menu-box > [aria-checked=true] > i::after { transform: translateX(19px); }
 @media (prefers-reduced-motion: reduce) {
-  .menu-box > button > i, .menu-box > button > i::after { transition: none; }
+  .menu-box > button > i, .menu-box > button > i::after, .two::before, .two b { transition: none; }
 }
 @media (max-height: 480px) {
   .menu-box { top: calc(100% + 2px); padding-block: 0; }
-  #root .menu-box button:not(.switch *) { min-height: 44px; }
   .menu-box .apart { margin-top: 2px; padding-top: 2px; }
-  .menu-box .pick { min-height: 44px; }
 }
 @media (hover: hover) and (pointer: fine) {
   /* The rows of the settings answer to a mouse */
-  #root .menu-box button:not(.switch *) { position: relative; }
-  .menu-box button:not(.switch *)::before { content: ""; position: absolute; inset: 3px -9px; border-radius: 10px; }
-  .menu-box button:not(.switch *):hover::before { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  #root .menu-box button { position: relative; }
+  .menu-box button::before { content: ""; position: absolute; inset: 3px -9px; border-radius: 10px; }
+  .menu-box button:hover::before { background: color-mix(in srgb, var(--ink) 7%, transparent); }
 }
 @media (min-width: 700px) and (min-height: 600px) {
   /* The settings and the players open in the same place: as high, as far to the right, with the same corners. Only the tip is under the button of each */
-  .home > header .menu-box { position: fixed; top: calc(var(--who-top) + 64px); right: calc(12px + env(safe-area-inset-right)); border-radius: 22px; }
+  .home > header .menu-box { position: fixed; top: calc(var(--who-top) + 64px); right: calc(12px + env(safe-area-inset-right)); border-radius: 20px; }
 }
 @keyframes unfold { from { opacity: 0; transform: scale(.85); } }
