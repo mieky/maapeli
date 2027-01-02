@@ -41,9 +41,9 @@ export function ProgressView({ open, progress: all, onBack, unsureIn, onStrength
     <main className="game knowing">
       {/* What the number is about follows both choices */}
       <PageHeader label={`${gameName}, ${region ? t.regions[region] : t.world.toLowerCase()}`} title={t.iKnow(n('known'), shown.length)} onBack={onBack}>
-        {open.length > 1 && <ModeSwitch open={open} value={game} onPick={setGame} />}
         <Who />
       </PageHeader>
+      {open.length > 1 && <ModeSwitch open={open} value={game} onPick={setGame} />}
       <div className="lands">
         <MapView map={region ?? 'world'} active={active} marks={marks} focus={null} resetKey={0} lands hoverNames areas onTap={([id]) => setSelected(id ?? null)} />
         {region && <button className="secondary whole" aria-label={t.world} onClick={() => setRegion(null)}><WholeWorld /></button>}

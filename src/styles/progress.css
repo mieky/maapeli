@@ -1,5 +1,8 @@
-/* What is known: the map on top in the colours of the home map, the continents below it, and one button. On wide and low screens side by side */
-.knowing { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+/* What is known: the map on top in the colours of the home map, the continents below it, and one button. On wide and low screens side by side, the games above the continents */
+.knowing { display: grid; grid-template: "top" auto "games" auto "map" minmax(0, 1fr) "below" auto / minmax(0, 1fr); }
+.knowing > header { grid-area: top; }
+.knowing > .lands { grid-area: map; }
+.knowing > .below { grid-area: below; }
 #root .knowing header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) 44px;
@@ -9,7 +12,7 @@
 }
 .knowing .ask span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
 #root .knowing .ask h1 { font-size: clamp(1rem, 5.3vw, 1.7rem); white-space: nowrap; }
-#root .knowing .modes { grid-column: 1 / -1; }
+#root .knowing .modes { grid-area: games; width: auto; margin: 0 20px 12px; }
 .lands { position: relative; display: flex; min-height: 0; }
 @media (max-width: 560px) {
   /* On a phone the fingers zoom, and the buttons would cover half of Asia */
@@ -91,14 +94,14 @@
   #root .below .primary { max-width: 420px; justify-self: center; }
 }
 @media (min-width: 1000px), (max-height: 480px) {
-  .knowing { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(300px, 32%, 400px); }
-  #root .knowing header { grid-column: 1 / -1; grid-template-columns: auto minmax(max-content, 1fr) minmax(0, 440px) 44px; }
-  #root .knowing .modes { grid-column: 3; }
+  .knowing { grid-template: "top top" auto "map games" auto "map below" minmax(0, 1fr) / minmax(0, 1fr) clamp(300px, 32%, 400px); }
   .below { align-content: center; padding-right: calc(20px + env(safe-area-inset-right)); overflow-y: auto; }
   .continents { grid-template-columns: 1fr; }
 }
 @media (max-height: 480px) {
+  .knowing { grid-template: "top games" auto "map below" minmax(0, 1fr) / minmax(0, 1fr) clamp(300px, 46%, 400px); }
   #root .knowing header { padding-block: 8px; }
+  #root .knowing .modes { align-self: center; margin: 0 76px 0 0; }
   .below { gap: 8px; padding-block: 0 10px; }
   .continents { grid-template-columns: 1fr 1fr; gap: 6px; }
   #root .continents button { min-height: 44px; padding: 4px 10px; font-size: .85rem; }
