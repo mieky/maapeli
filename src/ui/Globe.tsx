@@ -68,7 +68,7 @@ export function Globe() {
     let timer = 0;
     let frame = 0;
     const eyes = svg.current!.querySelectorAll('.eye');
-    const blink = (again: boolean) => {
+    const blink = () => {
       const start = performance.now();
       const step = (time: number) => {
         // A globe that turns has its eyes drawn by the turning
@@ -77,13 +77,11 @@ export function Globe() {
         const lid = lids[Math.round(2 * Math.sin(done * Math.PI))]!;
         eyes.forEach((x, i) => x.setAttribute('d', lid[i]!));
         if (done < 1) frame = requestAnimationFrame(step);
-        else if (again) timer = window.setTimeout(() => blink(false), 110);
         else next();
       };
       frame = requestAnimationFrame(step);
     };
-    // Now and then twice in a row, as living things do
-    const next = () => { timer = window.setTimeout(() => blink(Math.random() < .25), untilBlink()); };
+    const next = () => { timer = window.setTimeout(blink, untilBlink()); };
     next();
     return () => { clearTimeout(timer); cancelAnimationFrame(frame); };
   }, []);
