@@ -171,7 +171,10 @@ button > .symbol { fill: currentColor; }
 #root .level button[aria-pressed=true] { color: #fff; }
 #root .level button[aria-pressed=false] { color: var(--muted); }
 #root .level button[aria-pressed=false] .mood { display: none; }
-.level .mood { width: 24px; height: 24px; margin: -4px 7px -4px -4px; border-radius: 50%; vertical-align: -3px; }
+.level .mood { width: 21px; height: 21px; margin: -4px 7px -4px -3px; vertical-align: -1px; }
+.mood { fill: currentColor; }
+.mood mask > :not(:first-child) { fill: #000; }
+#root .mood mask .line { fill: none; stroke: #000; stroke-width: 2.1; stroke-linecap: round; }
 #root .level .thumb { border-radius: 999px; background: var(--level-easy); box-shadow: var(--drop); }
 #root .level .thumb:has(+ .label .mood-hard) { background: var(--level-hard); }
 #root .level .thumb:has(+ .label .mood-brutal) { background: var(--level-brutal); }

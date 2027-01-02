@@ -9,12 +9,12 @@ import type { Part } from '../engine/welcome';
 import { t, type Lang } from '../i18n';
 import { Notice } from './Notice';
 import { GameSheet, type Choices } from './GameSheet';
-import { Globe, Mood } from './Globe';
+import { Globe } from './Globe';
 import { worldPicture } from './geo';
 import { GameIcon } from './ModeSwitch';
 import { Options } from './Options';
 import { Who } from './Players';
-import { Sign } from './Sign';
+import { Mood, Sign } from './Sign';
 import { Switch } from './Switch';
 import { tint } from './theme';
 

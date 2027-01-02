@@ -156,7 +156,6 @@
   #root .result .leave button { padding-inline: 4px; font-size: 1rem; white-space: nowrap; }
 }
 #root .gains .of-brutal { --own: #b8281f; }
-.gains .of-brutal .badge { padding: 6px; }
 .gains .badge .sign, .gains .badge svg { width: 100%; height: 100%; margin: 0; }
 @media (min-height: 700px) {
   /* What is told next on the page of results is a matter of its own */

@@ -1,4 +1,4 @@
-import { SIGNS } from './Sign';
+import { Mood, SIGNS } from './Sign';
 import { isOther } from '../data/specials';
 import { memo, useMemo, useState, type ReactNode } from 'react';
 import { modes } from '../data/modes';
@@ -10,7 +10,6 @@ import { t } from '../i18n';
 import { Confetti } from './Confetti';
 import { continentOutline } from './geo';
 import { GLOBE, ICONS } from './ModeSwitch';
-import { Mood } from './Globe';
 import { PageHeader } from './Header';
 import { Sheet } from './Sheet';
 import { Who } from './Players';

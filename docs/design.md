@@ -29,7 +29,7 @@ What a button looks like tells what it does. Before adding a new look, use one o
 | **Danger** | As secondary, in red | Removes something for good. Always asks first. | Remove |
 | **Quiet** | Text only, petrol blue | Rarely needed, or cancels. | I have a code, Cancel |
 
-- Play, New round and Home have a small symbol before the word. Others have none, apart from the levels: there the globe is happy, thinking, or eager with its mouth open. It never looks angry or frightening. The medal of the brutal level has a skull.
+- Play, New round and Home have a small symbol before the word. Others have none, apart from the levels: a face that is happy, grins, or has its mouth open in wonder. It never looks angry or frightening, and is in one colour so as not to be taken for the globe of the game. The medal of the brutal level has a skull.
 - That the game is saved only on this device is told in the same bubble under the player's face: when some 50 things are known, and after that for every hundred more, counted from the last time it was read or the link was copied. Never together with something new. It stays until answered, as it is seldom told and a stray tap would close it unread; playing can go on beside it. What is new on the home page is told right by the button it is about, until the next tap.
 - A small ⓘ beside a quiet button tells in a sentence or two what it is about, in the same bubble that tells what is new on the home page: over the page, so that nothing moves, until the next tap. Only where the words of the button do not tell enough, such as the codes.
 - Yellow is never used for closing, choosing or decoration.
