@@ -1,4 +1,2 @@
-allowBuilds:
-  esbuild: true
 minimumReleaseAgeExclude:
   - "@fontsource-variable/bricolage-grotesque@6.0.3"

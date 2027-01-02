@@ -18,7 +18,7 @@ export function useKeys(keys: { Escape?: () => void; Enter?: () => void }): void
 }
 
 /** Closes what is open in this box on a tap outside it, or on Esc, which leads back to the button that opened it. */
-export function useAway(box: RefObject<HTMLElement>, open: boolean, close: () => void): void {
+export function useAway(box: RefObject<HTMLElement | null>, open: boolean, close: () => void): void {
   useEffect(() => {
     if (!open) return;
     const outside = (e: Event) => { if (!box.current?.contains(e.target as Node)) close(); };
