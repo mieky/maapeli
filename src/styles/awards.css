@@ -47,6 +47,10 @@
   color: #2b1c08;
 }
 .goals .won-tier i { background: var(--face); }
+.told-more { display: grid; place-items: center; width: 100%; max-width: 360px; }
+.told-more > * { grid-area: 1 / 1; width: 100%; }
+.told-more > p { justify-self: center; width: auto; }
+.told-more > [hidden] { display: block; visibility: hidden; }
 .to-next { width: 100%; max-width: 360px; display: grid; justify-items: center; gap: 8px; }
 @media (min-width: 561px) {
   .sheet.trophy { width: 440px; margin: auto; border-radius: 24px; }

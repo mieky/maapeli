@@ -156,8 +156,13 @@ export function TrophySheet({ trophy: x, earned, value, hard = 0, onAim, onClose
           {game && <button className="link" aria-expanded={more === 'code'} onClick={toggle('code')}>{t.giveCode}</button>}
         </div>
       )}
-      {more === 'rule' && <p className="muted">{t.countryRule}</p>}
-      {more === 'code' && game && <GiveCode of={game} />}
+      {/* In the same place, as high as the higher one: going from one to the other moves nothing */}
+      {more && (
+        <div className="told-more">
+          {ofCountries && <p className="muted" hidden={more !== 'rule'}>{t.countryRule}</p>}
+          {game && <div hidden={more !== 'code'}><GiveCode of={game} /></div>}
+        </div>
+      )}
     </Sheet>
   );
 }
