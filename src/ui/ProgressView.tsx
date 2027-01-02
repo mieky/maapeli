@@ -25,6 +25,7 @@ export function ProgressView({ open, progress: all, onBack, unsureIn, onStrength
   const [region, setRegion] = useState<RegionId | null>(null);
   const [game, setGame] = useState<Mode | 'mix'>('mix');
   const [selected, setSelected] = useState<string | null>(null);
+  const [onlyMap, setOnlyMap] = useState(false);
   const mode = game === 'mix' ? 'find' : game;  // which countries there are: on the map all of them
   const progress = useMemo(() => (game === 'mix' ? together(all, open) : all[game]), [all, open.join(), game]);
   const shown = useMemo(() => askable(mode).filter((c) => !region || c.region === region), [mode, region]);
@@ -38,7 +39,7 @@ export function ProgressView({ open, progress: all, onBack, unsureIn, onStrength
   const sizeOf = (r: RegionId) => askable(mode).filter((c) => c.region === r).length;
 
   return (
-    <main className="game knowing">
+    <main className={`game knowing${onlyMap ? ' only-map' : ''}`}>
       {/* What the number is about follows both choices */}
       <PageHeader label={`${gameName}, ${region ? t.regions[region] : t.world.toLowerCase()}`} title={t.iKnow(n('known'), shown.length)} onBack={onBack}>
         <Who />
@@ -47,6 +48,7 @@ export function ProgressView({ open, progress: all, onBack, unsureIn, onStrength
       <div className="lands">
         <MapView map={region ?? 'world'} active={active} marks={marks} focus={null} resetKey={0} lands hoverNames areas onTap={([id]) => setSelected(id ?? null)} />
         {region && <button className="secondary whole" aria-label={t.world} onClick={() => setRegion(null)}><WholeWorld /></button>}
+        <button className="fold" aria-expanded={!onlyMap} aria-label={onlyMap ? t.showList : t.onlyMap} onClick={() => setOnlyMap(!onlyMap)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
       </div>
       <div className="below">
         <ul className={`legend${region ? ` land-${region}` : ''}`}>

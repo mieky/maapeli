@@ -16,6 +16,8 @@ const TOUCH = 24;          // a tap this close to a marker counts, px
 const edgeAt = (zoom: number) => Math.min(2.3, 1.6 + 0.3 * zoom);
 /** The borders between countries likewise, px. */
 const borderAt = (zoom: number) => Math.min(1.7, 0.6 + 0.2 * zoom);
+/** On the map of what is known the lines grow with the map, as on the home page: px on a map a thousand wide, and the most. */
+const LANDS = { edge: [3.5, 4.2], border: [0.9, 1.2] } as const;
 const SMALL = 13;          // countries smaller than this on screen get a marker, px
 const TINY = 6000;  // an outline longer than this is of a large place, easy to hit as it is
 const REACH = 20;  // the line around a small place, px
@@ -127,11 +129,12 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
     if (!g.current || !data) return;
     const z = k.current;
     const closeness = map === 'world' ? Math.max(1, z / 4) : z;  // countries are about a quarter of their size on the map of a continent
-    g.current.setAttribute('stroke-width', String(borderAt(closeness) / z));
+    const grown = ([each, most]: readonly [number, number]) => (lands ? Math.min(most, (each * Math.min(w, 2 * h)) / 1000) : 0);
+    g.current.setAttribute('stroke-width', String(Math.max(borderAt(closeness), grown(LANDS.border)) / z));
     outline.current?.setAttribute('stroke-width', String(1.5 / z));
     halo.current?.setAttribute('stroke-width', String(1.5 / z));
     halo.current?.setAttribute('r', '0');
-    g.current.querySelectorAll('.edge').forEach((n) => n.setAttribute('stroke-width', String(edgeAt(closeness) / z)));
+    g.current.querySelectorAll('.edge').forEach((n) => n.setAttribute('stroke-width', String(Math.max(edgeAt(closeness), grown(LANDS.edge)) / z)));
     g.current.querySelectorAll('.reach').forEach((n) => n.setAttribute('stroke-width', String(REACH / z)));
     g.current.style.setProperty('--told', String(Math.min(3.5, 2 + 0.5 * closeness) / z));
     g.current.querySelectorAll('.name').forEach((n) => {

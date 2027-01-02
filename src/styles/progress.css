@@ -111,6 +111,42 @@
   #root .below .primary { min-height: 52px; }
 }
 
+/* A tab at the edge of the map hides the list beside or below it, and brings it back */
+#root .fold {
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  left: calc(50% - 32px);
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px 14px 0 0;
+  background: var(--paper);
+  box-shadow: 0 -2px 8px -2px rgba(8, 22, 34, .3);
+}
+.fold::after { content: ""; position: absolute; inset: -14px -6px 0; }
+.fold svg { width: 20px; height: 20px; fill: none; stroke: var(--detail); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; rotate: 90deg; }
+.fold[aria-expanded=false] svg { rotate: -90deg; }
+.only-map > .below { display: none; }
+.only-map { grid-template: "top" auto "games" auto "map" minmax(0, 1fr) / minmax(0, 1fr); }
+.only-map .fold { bottom: env(safe-area-inset-bottom); }
+@media (min-width: 1000px), (max-height: 480px) {
+  #root .fold { inset: calc(50% - 32px) 0 auto auto; width: 30px; height: 64px; border-radius: 14px 0 0 14px; box-shadow: -2px 0 8px -2px rgba(8, 22, 34, .3); }
+  .fold::after { inset: -6px 0 -6px -14px; }
+  .fold svg { rotate: 0deg; }
+  .fold[aria-expanded=false] svg { rotate: 180deg; }
+  #root .only-map .fold { right: env(safe-area-inset-right); }
+  .only-map { grid-template: "top" auto "map" minmax(0, 1fr) / minmax(0, 1fr); }
+  #root .only-map > .modes { display: none; }
+}
+@media (max-height: 480px) {
+  .only-map { grid-template: "top games" auto "map map" minmax(0, 1fr) / minmax(0, 1fr) clamp(300px, 46%, 400px); }
+  #root .only-map > .modes { display: flex; }
+}
+
 /* A country: what it is like, and how well it is known in each game */
 .country p { margin: 0; line-height: 1.4; }
 .country ul { margin: 0; padding: 0; list-style: none; }

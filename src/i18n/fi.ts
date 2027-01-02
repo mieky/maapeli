@@ -231,6 +231,8 @@ export const fi = {
   next: 'Seuraava',
   results: 'Tulokset',
   map: 'Kartta',
+  onlyMap: 'Näytä vain kartta',
+  showList: 'Näytä maanosat',
   zoomIn: 'Lähennä',
   zoomOut: 'Loitonna',
   verdicts: {

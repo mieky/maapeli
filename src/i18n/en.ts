@@ -211,6 +211,8 @@ export const en: Strings = {
   next: 'Next',
   results: 'Results',
   map: 'Map',
+  onlyMap: 'Show only the map',
+  showList: 'Show the continents',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   verdicts: {
