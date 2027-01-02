@@ -2,6 +2,7 @@ import { geoArea, geoOrthographic, geoPath, type GeoPermissibleObjects } from 'd
 import { useEffect, useRef } from 'react';
 import drawn from '../data/globe.json';
 import { t } from '../i18n';
+import { calm } from './motion';
 import { playCheer } from './sound';
 
 /** The happy globe of the icon as a ball: the same drawing (public/icons/favicon.svg) as places on it, and some land on the far side too. */
@@ -20,6 +21,15 @@ const ball = geoOrthographic().translate([0, 0]).scale(13.2).clipAngle(90).preci
 const at = (turn: number) => { const path = geoPath(ball.rotate([turn, 0])); return parts.map((x) => path(x.shape) ?? ''); };
 const facing = at(0);
 
+/** The eyes are arcs: in a blink they sink to a line and rise again. */
+const BLINK = 190;
+const lids = [1, .55, .1].map((open) => {
+  const path = geoPath(ball.rotate([0, 0]));
+  return drawn.eye.map((p) => path({ type: 'LineString', coordinates: p.map(([x, y]) => [x!, y! * open]) }) ?? '');
+});
+/** Seldom enough to be a small surprise. */
+const untilBlink = () => 7000 + Math.random() * 11000;
+
 const gently = (x: number) => (x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
 const atOnce = (x: number) => 1 - (1 - x) ** 3;
 
@@ -32,7 +42,7 @@ export function Globe() {
   const now = useRef({ turn: 0, goal: 0, frame: 0 });
   function turnAround(ms: number, ease: (x: number) => number, wait = 0, onDone?: () => void) {
     const s = now.current;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (calm()) return;
     cancelAnimationFrame(s.frame);
     const from = s.turn;
     s.goal += 360;
@@ -52,6 +62,30 @@ export function Globe() {
     const s = now.current;
     if (!greeted) turnAround(1300, gently, 250, () => { greeted = true; });
     return () => { cancelAnimationFrame(s.frame); s.turn = s.goal = 0; };
+  }, []);
+  useEffect(() => {
+    if (calm()) return;
+    let timer = 0;
+    let frame = 0;
+    const eyes = svg.current!.querySelectorAll('.eye');
+    const blink = (again: boolean) => {
+      const start = performance.now();
+      const step = (time: number) => {
+        // A globe that turns has its eyes drawn by the turning
+        if (now.current.goal) return next();
+        const done = Math.min(1, Math.max(0, (time - start) / BLINK));
+        const lid = lids[Math.round(2 * Math.sin(done * Math.PI))]!;
+        eyes.forEach((x, i) => x.setAttribute('d', lid[i]!));
+        if (done < 1) frame = requestAnimationFrame(step);
+        else if (again) timer = window.setTimeout(() => blink(false), 110);
+        else next();
+      };
+      frame = requestAnimationFrame(step);
+    };
+    // Now and then twice in a row, as living things do
+    const next = () => { timer = window.setTimeout(() => blink(Math.random() < .25), untilBlink()); };
+    next();
+    return () => { clearTimeout(timer); cancelAnimationFrame(frame); };
   }, []);
   function onTap() {
     greeted = true;
