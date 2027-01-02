@@ -1,6 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { select } from 'd3-selection';
+import { calm } from './motion';
 import 'd3-transition';
 import { zoom, zoomIdentity, zoomTransform, type ZoomBehavior, type ZoomTransform } from 'd3-zoom';
 import { country, GREENLAND } from '../data';
@@ -25,6 +26,8 @@ const REACH = 20;  // the line around a small place, px
 const MAX_ZOOM = 40;
 const NEAR = 2.5;  // from here on the map is drawn with all its points, and until half of this on the way back
 const BACK_MS = 800;       // gliding back to the whole map
+const MOVE_MS = [700, 2000] as const; // to the right answer, by how far it is
+const LOOK_MS = 350;       // at a wrong pick before a long way
 const WORLD_RING_ZOOM = 3; // on the world map markers would cover everything before this
 
 export type Mark = `was-${Outcome}` | 'ok' | 'bad' | 'reveal' | 'known' | 'learning' | 'unseen' | 'selected';
@@ -204,7 +207,11 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
     whole.current = false;
     // Large countries are already in view
     const t = scale < 1.3 ? zoomIdentity : zoomIdentity.translate(w / 2, h / 2).scale(scale).translate(-cx, -cy);
-    select(svg.current!).transition().duration(700).call(zoomer.current.transform, t);
+    // A long way takes longer, so that one sees where it goes, and starts with a look at what was picked
+    const seen = (v: ZoomTransform): [number, number, number] => [...v.invert([w / 2, h / 2]), Math.max(w, h) / v.k];
+    const way = zoomer.current.interpolate()(seen(zoomTransform(svg.current!)), seen(t)) as { duration?: number };
+    const ms = calm() ? 0 : Math.min(MOVE_MS[1], Math.max(MOVE_MS[0], (way.duration ?? 0) * 1.2));
+    select(svg.current!).transition().delay(ms > 1000 ? LOOK_MS : 0).duration(ms).call(zoomer.current.transform, t);
   }, [focus, labels, data]);
 
   /** Active countries at a screen point, the most likely one first. */
