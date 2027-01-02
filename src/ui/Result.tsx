@@ -47,7 +47,7 @@ export function Result({ round: r, news, next, newGame, won, near, onAgain, onHo
       {won}
       {/* The first round was a taste of every game, so the one to begin with is nothing new */}
       {/* Only the name: what it is for is told on the home page, next to it */}
-      {news.length > 0 && <p className="news">{newGame ? <><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[newGame.mode]}</svg><em>{r.taste ? t.firstGame : t.newGame}</em></> : <em>{t.newOnHome}</em>}{news.map((x) => <strong key={x}>{x === 'choices' ? t.ownChoices : t.newParts[x][0].replace(':', '')}</strong>)}</p>}
+      {news.length > 0 && <p className={`news${newGame ? ` of-${newGame.mode}` : ''}`}>{newGame ? <><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[newGame.mode]}</svg><em>{r.taste ? t.firstGame : t.newGame}</em></> : <em>{t.newOnHome}</em>}{news.map((x) => <strong key={x}>{x === 'choices' ? t.ownChoices : t.newParts[x][0].replace(':', '')}</strong>)}</p>}
       {/* One thing to look forward to at a time */}
       {news.length === 0 && (next && next.left > 0 ? <p className="news">{t.toNextGame(next.left, next.mode)}</p> : !won && near)}
       {/* They come first in a new round. With medals on the page the names take just a line */}
