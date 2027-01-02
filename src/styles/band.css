@@ -19,9 +19,9 @@
   background: var(--paper);
 }
 /* Paper on paper would hardly be seen: the way back is in the colour of the page below */
-#root :is(.trophies, .credits, .knowing) > header .round-btn:not(.who) { background: var(--sea); box-shadow: none; }
+#root :is(.trophies, .credits, .knowing) > header .round-btn:not(.who) { background-color: var(--sea); }
 @media (hover: hover) and (pointer: fine) {
-  #root :is(.trophies, .credits, .knowing) > header .round-btn:not(.who):hover { background: color-mix(in srgb, var(--sea), var(--ink) 9%); }
+  #root :is(.trophies, .credits, .knowing) > header .round-btn:not(.who):hover { background-color: color-mix(in srgb, var(--sea), var(--ink) 9%); }
 }
 /* The name of the page, and under it how much there is, as on the link that led here */
 #root :is(.trophies, .credits, .knowing) > header .ask { min-width: 0; }
