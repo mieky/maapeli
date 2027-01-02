@@ -32,7 +32,7 @@ const feats: Record<Feat, { name: string; text: string }> = {
   bestStreak: { name: 'Putki päällä', text: 'Oikeita vastauksia peräkkäin' },
   comebacks: { name: 'Sisukas', text: 'Opi maa, joka meni väärin' },
   longest: { name: 'Kestävyys', text: 'Vastaa moneen Loputtomassa pelissä' },
-  brutal: { name: 'Peloton', text: 'Vastaa oikein Armottomalla' },
+  brutal: { name: 'Peloton', text: 'Vastaa oikein Haastavalla' },
   known: { name: 'Maailman tuntija', text: 'Osaa maita kaikissa peleissä' },
   small: { name: 'Pienet valtiot', text: 'Opi pienimpiä valtioita' },
 };
@@ -85,8 +85,8 @@ export const fi = {
   where: 'Missä?',
   level: 'Taso',
   easy: 'Helppo',
-  hard: 'Haastava',
-  brutal: 'Armoton',
+  hard: 'Sopiva',
+  brutal: 'Haastava',
   smallOnes: 'Pienet valtiot',
   /** Places on the map that are no countries of the game. */
   belongsTo: 'Valtio',
@@ -271,7 +271,7 @@ export const fi = {
     bestStreak: 'Vastaa oikein monta kertaa peräkkäin saman kierroksen aikana. Toisella yrityksellä löytynyt maa käy myös.',
     comebacks: 'Opi maa, joka meni ensin väärin: vastaa siihen oikein kahdesti peräkkäin.',
     longest: 'Valitse Vapaassa pelissä maiden määräksi loputon (∞) ja vastaa niin moneen kysymykseen kuin jaksat.',
-    brutal: 'Vastaa oikein ensimmäisellä yrityksellä Armottomalla tasolla. Taso aukeaa kaikkiin peleihin kerralla.',
+    brutal: 'Vastaa oikein ensimmäisellä yrityksellä Haastavalla tasolla. Taso aukeaa kaikkiin peleihin kerralla.',
     known: 'Opi maita kaikissa peleissä. Sama maa lasketaan jokaisessa pelissä erikseen.',
     small: 'Opi maailman 25 pienintä valtiota kaikissa neljässä pelissä.',
   } as Record<Mode | Feat | 'shapes' | 'neighbours' | 'bigger' | 'hello' | 'history' | 'states' | 'nature' | 'islands', string>,
@@ -339,7 +339,7 @@ export const fi = {
   specialOpened: (name: string) => `Erikoispeli aukesi: ${name}!`,
   tryNow: 'Kokeile',
   newSpecial: 'Uusi erikoispeli',
-  toBrutal: (n: number, goal: number) => `Aukeaa, kun osaat Haastavalla puolet kaikkien pelien maista: ${n}/${goal}`,
+  toBrutal: (n: number, goal: number) => `Aukeaa, kun osaat Sopivalla tasolla puolet kaikkien pelien maista: ${n}/${goal}`,
   newLevel: 'Uusi taso aukesi kaikkiin peleihin',
   newTier: (tier: number): string => `Uusi ${['', 'pronssi', 'hopea', 'kulta', 'platina'][tier]}mitali`,
   /** Until it opens only a hint is given. */
