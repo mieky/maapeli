@@ -41,7 +41,7 @@ export function ProgressView({ open, progress: all, onBack, unsureIn, onStrength
   return (
     <main className={`game knowing${onlyMap ? ' only-map' : ''}`}>
       {/* What the number is about follows both choices */}
-      <PageHeader title={t.myProgress} count={[t.countriesOf(n('known'), shown.length), region && t.regions[region], game !== 'mix' && t.modes[game]].filter(Boolean).join(', ')} onBack={onBack}>
+      <PageHeader icon="progress" title={t.myProgress} count={[t.countriesOf(n('known'), shown.length), region && t.regions[region], game !== 'mix' && t.modes[game]].filter(Boolean).join(', ')} onBack={onBack}>
         <Who />
       </PageHeader>
       {open.length > 1 && <ModeSwitch open={open} value={game} onPick={setGame} />}

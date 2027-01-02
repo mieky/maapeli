@@ -1,3 +1,4 @@
+import { SectionIcon, type Section } from './SectionIcon';
 import { Sign } from './Sign';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { t } from '../i18n';
@@ -17,11 +18,12 @@ export function Count({ children }: { children: string }) {
 }
 
 /** The top of a page with a way back: its name, and how much there is, as on the link that led to it. */
-export const PageHeader = ({ count, title, onBack, children }: { count?: string; title: string; onBack: () => void; children?: ReactNode }) => {
+export const PageHeader = ({ icon, count, title, onBack, children }: { icon?: Section; count?: string; title: string; onBack: () => void; children?: ReactNode }) => {
   useEffect(() => { tint(); return tint; }, []);
   return (
     <header>
       <button className="round-btn" onClick={onBack} aria-label={t.back}><Sign of="back" /></button>
+      {icon && <SectionIcon of={icon} />}
       <div className="ask"><h1>{title}</h1>{count && <Count>{count}</Count>}</div>
       {children}
     </header>

@@ -63,7 +63,6 @@
   .goals:has(li:nth-child(5)) li { padding: 3px 0; }
 }
 @media (max-width: 360px) {
-  .home.trophies header { gap: 8px; }
 }
 @media (max-height: 600px) {
   /* The whole trophy is seen at once on a phone, also between the bars of Safari: buttons side by side, a smaller medal */

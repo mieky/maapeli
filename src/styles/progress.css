@@ -4,11 +4,11 @@
 .knowing > .lands { grid-area: map; }
 .knowing > .below { grid-area: below; }
 #root .knowing header {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 44px;
+  display: flex;
   align-items: center;
-  gap: 12px 14px;
+  gap: 14px;
 }
+.knowing > header .ask { flex: 1; }
 #root .knowing .modes { grid-area: games; width: auto; margin: 12px 20px; }
 .lands { position: relative; display: flex; min-height: 0; }
 @media (max-width: 560px) {

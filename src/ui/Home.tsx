@@ -12,7 +12,7 @@ import { GameSheet, type Choices } from './GameSheet';
 import { Globe } from './Globe';
 import { worldPicture } from './geo';
 import { Count } from './Header';
-import { GameIcon } from './ModeSwitch';
+import { SectionIcon } from './SectionIcon';
 import { Options } from './Options';
 import { Who } from './Players';
 import { Mood, Sign } from './Sign';
@@ -117,9 +117,9 @@ export function Home({ onPlay, news, onOpenAll, progress, known, onProgress, med
 
       {/* Quiet: seldom needed in order to play */}
       {mine.some(Boolean) && <nav className="mine" style={{ '--on': ((fresh === 'trophies' && has('progress') ? 1 : 0) + 0.5) / mine.filter(Boolean).length } as CSSProperties}>
-        {has('progress') && <button className={arriving('progress')} onClick={onProgress}><Sign of="known" /><strong>{t.myProgress}</strong><Count>{t.countriesOf(known, askable('find').length)}</Count></button>}
-        {has('trophies') && <button className={arriving('trophies')} onClick={onTrophies}><Sign of="medals" /><strong>{t.trophies}</strong><Count>{t.medals(medals, MEDALS)}</Count></button>}
-        {onSpecials && <button onClick={onSpecials}><GameIcon game="specials" /><strong>{t.specials}</strong><Count>{t.openOf(specialsOpen, specials.length)}</Count></button>}
+        {has('progress') && <button className={arriving('progress')} onClick={onProgress}><SectionIcon of="progress" /><strong>{t.myProgress}</strong><Count>{t.countriesOf(known, askable('find').length)}</Count></button>}
+        {has('trophies') && <button className={arriving('trophies')} onClick={onTrophies}><SectionIcon of="trophies" /><strong>{t.trophies}</strong><Count>{t.medals(medals, MEDALS)}</Count></button>}
+        {onSpecials && <button onClick={onSpecials}><SectionIcon of="specials" /><strong>{t.specials}</strong><Count>{t.openOf(specialsOpen, specials.length)}</Count></button>}
         {bubble('progress', 'trophies')}
       </nav>}
       {changing && <GameSheet {...choices} onClose={() => setChanging(false)} />}
