@@ -1,8 +1,10 @@
 import { Sign } from './Sign';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { addPlayer, belongings, change, colorOf, hasPlayed, isPlaying, MAX_NAME, players, playing, removePlayer, switchTo, tidy, type Player } from '../engine/players';
-import { join, together } from '../transfer';
+import { markKept, shouldRemind } from '../engine/kept';
+import { join, sumOf, together } from '../transfer';
+import { useAway } from './keys';
 import { reloadAfter } from './Notice';
 import { t } from '../i18n';
 import { Face, nameOr, PALETTE, sumLine } from './Face';
@@ -16,7 +18,7 @@ let faceless = false;
  * Whose turn it is, in the same corner of every page; opens the players.
  * A name is not the first thing to ask, so on the home page this appears once something has been played.
  */
-export function Who({ played }: { played?: boolean }) {
+export function Who({ played, remind = false }: { played?: boolean; /** Nothing else is being told, so there is room for the reminder. */ remind?: boolean }) {
   const shown = played !== false || players().length > 1;
   const [arriving] = useState(faceless && shown);
   const [open, setOpen] = useState<'players' | 'transfer' | null>(null);
@@ -25,9 +27,23 @@ export function Who({ played }: { played?: boolean }) {
   return (
     <>
       <button className={`round-btn who${arriving ? ' arriving' : ''}`} aria-haspopup="dialog" aria-label={`${t.whoPlays} ${nameOr(playing())}`} onClick={() => setOpen('players')}><Face player={playing()} /></button>
+      {remind && <OnlyHere onKeep={() => setOpen('transfer')} />}
       {/* Outside the page, whose looks are not for the sheet: it is the same on all of them */}
       {open && createPortal(open === 'players' ? <PlayersSheet onTransfer={() => setOpen('transfer')} onClose={() => setOpen(null)} /> : <TransferSheet onClose={() => setOpen(null)} />, document.getElementById('root')!)}
     </>
+  );
+}
+
+/** Told once in a while, until the next tap: the game is saved only on this device. A tap on it leads to the link. */
+function OnlyHere({ onKeep }: { onKeep: () => void }) {
+  const [told, setTold] = useState(() => { const { ids } = playing(); const { known } = sumOf(belongings(playing())); return shouldRemind(ids[0]!, known) ? { id: ids[0]!, known } : null; });
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (told) markKept(told.id, told.known); }, [told]);
+  useAway(box, told !== null, () => setTold(null));
+  return told && (
+    <div className="note only-here" role="status" ref={box}>
+      <button onClick={() => { setTold(null); onKeep(); }}>{t.onlyHere[0]} <strong>{t.onlyHere[1]}</strong></button>
+    </div>
   );
 }
 

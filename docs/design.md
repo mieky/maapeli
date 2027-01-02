@@ -30,6 +30,7 @@ What a button looks like tells what it does. Before adding a new look, use one o
 | **Quiet** | Text only, petrol blue | Rarely needed, or cancels. | I have a code, Cancel |
 
 - Play, New round and Home have a small symbol before the word. Others have none, apart from the skull of the brutal level.
+- That the game is saved only on this device is told in the same bubble under the player's face: when some 50 things are known, and after that for every hundred more, counted from the last time it was told or the link was copied. Never together with something new. A tap on it opens the link.
 - A small ⓘ beside a quiet button tells in a sentence or two what it is about, in the same bubble that tells what is new on the home page: over the page, so that nothing moves, until the next tap. Only where the words of the button do not tell enough, such as the codes.
 - Yellow is never used for closing, choosing or decoration.
 - A list may repeat a small primary on its rows (Play on each special game).

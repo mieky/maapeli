@@ -4,6 +4,7 @@
 import { isClaim, modes } from './data/modes';
 import { recordOf } from './data/specials';
 import { parseProgress, statusOf, type Game, type Progress } from './engine/progress';
+import { markKept } from './engine/kept';
 import { mulberry32 } from './engine/shuffle';
 import { json, PREFIX } from './engine/storage';
 import { addPlayer, belongings, change, keepCopy, playing, players, putAside, removePlayer, switchTo, type Player } from './engine/players';
@@ -128,6 +129,7 @@ export function takeIn({ things, who }: News, to?: Player): void {
   putAside(p, together(p, things, who.ids));
   if (to) change(to, { ids: who.ids, ...(to.name === '' ? { name: who.name, ...(who.color !== undefined ? { color: who.color } : {}) } : {}) });
   switchTo(p);
+  markKept(p.ids[0]!, sumOf(belongings(p)).known);  // the other device still has it
 }
 
 /** Two players on this device become one, the one playing. The other goes only once everything is safely joined. */

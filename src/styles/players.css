@@ -121,6 +121,13 @@
 /* The player is in the same corner of every page, the face in line with what is below it */
 #root .round-btn.who { background: none; box-shadow: none; margin-right: -6px; }
 #root .tools:has(.who) { margin-right: 0; }
+
+/* The reminder that the game is only on this device, under the player's face */
+.front .tools { position: relative; }
+.front .note.only-here { --at: 11px; z-index: 6; top: calc(100% + 10px); right: 0; left: auto; width: 250px; max-width: none; margin: 0; padding: 0; animation: fade .3s .6s both; }
+.front .note.only-here::before { top: -6px; right: var(--at); }
+.only-here button { position: relative; width: 100%; min-height: 48px; padding: 12px 16px; border: 0; background: none; font: inherit; }
+.only-here strong { display: block; margin-top: 4px; color: var(--detail); }
 #root .trophies header .who {
   margin-left: auto;
   position: fixed;

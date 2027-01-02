@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n';
 import { belongings, playing, players, type Player } from '../engine/players';
+import { markKept } from '../engine/kept';
 import type { Stored } from '../move';
 import { Face, nameOr, sumLine } from './Face';
 import { reloadAfter } from './Notice';
@@ -27,6 +28,7 @@ export function TransferSheet({ onClose }: { onClose: () => void }) {
   useEffect(() => { void linkHere().then(setLink); }, []);
   useEffect(() => { if (state === 'by-hand') field.current?.select(); }, [state]);
   const copy = () => {
+    markKept(me.ids[0]!, sumOf(belongings(me)).known);
     if (!navigator.clipboard) { setState('by-hand'); return; }
     navigator.clipboard.writeText(link).then(() => setState('copied'), () => setState('by-hand'));
   };
