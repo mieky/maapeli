@@ -91,6 +91,7 @@ export function Home({ onPlay, news, onOpenAll, progress, known, onProgress, med
   return (
     <main className="home front">
       <header>
+        <img className="logo" src="/icons/icon.svg" alt="" />
         <h1>{t.gameName} <small title={__COMMIT__} aria-label={`${t.version} ${__VERSION__}`}>v{__VERSION__}</small></h1>
         <div className="tools">
           <Options sound={sound} onSound={onSound} auto={s.auto !== false} onAuto={(auto) => onChange({ ...s, auto })} onLang={onLang} onCredits={onCredits} onOpenAll={onOpenAll} />

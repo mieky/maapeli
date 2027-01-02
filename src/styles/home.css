@@ -126,8 +126,20 @@
   padding: calc(10px + env(safe-area-inset-top)) var(--side) calc(8px + env(safe-area-inset-bottom));
 }
 
-/* Under the name of the game a fine line in the colours of the continents, in the order they are on the map */
-.front > header { flex: none; position: relative; z-index: 3; padding-bottom: 12px; }
+/* The top is a band of paper from edge to edge, like the coloured one of a round. Under it a fine line in the colours of the continents, in the order they are on the map */
+.front > header { flex: none; position: relative; z-index: 3; padding-bottom: 14px; }
+.front > header::before, .front > header::after { content: ""; position: absolute; inset-inline: calc(-1 * var(--side)); }
+.front > header::before { z-index: -1; top: -200px; bottom: 0; background: var(--paper); }
+.front > header::after {
+  bottom: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #7c5bc0 16.6%, #c9568f 0 33.3%, #3b74c4 0 50%, #37945f 0 66.6%, #cf5258 0 83.3%, #1f8c96 0);
+}
+.front .logo { width: 48px; height: 48px; margin-right: 12px; border-radius: 11px; }
+.front > header h1 { margin-right: auto; }
+@media (max-width: 350px) {
+  .front .logo { display: none; }
+}
 .front .where { position: relative; flex: 1 1 0; min-height: 0; margin-inline: calc(-1 * var(--side)); }
 .front .world { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
 
@@ -266,14 +278,6 @@
 @media (max-width: 560px) {
   .front .tools { margin-top: -2px; }
 }
-.front > header::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 4px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #7c5bc0 16.6%, #c9568f 0 33.3%, #3b74c4 0 50%, #37945f 0 66.6%, #cf5258 0 83.3%, #1f8c96 0);
-}
 @media (max-height: 480px) {
   .front > header { padding-bottom: 8px; }
   .front > header::after { height: 3px; }
@@ -290,9 +294,6 @@
 }
 @media (min-width: 700px) {
   .front h1 small { margin-top: -2px; }
-}
-@media (min-height: 481px) {
-  .front > header { padding-bottom: 16px; }
 }
 @media (min-width: 700px) and (min-height: 600px) {
   /* Where there is room, all that can be pressed on the front page looks like it: free play beside Play, and the pages in tiles of their own */
