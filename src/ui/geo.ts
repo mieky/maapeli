@@ -139,6 +139,15 @@ function projectionFor(map: MapId, width: number, height: number, pad: number): 
 /** Where a place falls on a map made with the same measures by layout(). */
 export const project = (map: MapId, width: number, height: number, pad: number, point: [number, number]) => projectionFor(map, width, height, pad)(point);
 
+type Shape = TopoPolygon | MultiPolygon;
+const isShape = (g: { type?: string | null }): g is Shape => /Polygon$/.test(g.type ?? '');
+/** The countries of a continent, as they are in the data. */
+function piecesOf(region: RegionId, from = topo, greenland = true): Shape[] {
+  const ids = new Set(countries.filter((c) => c.region === region).map((c) => c.id));
+  if (greenland && GREENLAND.region === region) ids.add(GREENLAND.id);
+  return from.objects.countries.geometries.filter((g): g is Shape => ids.has(String(g.id)) && isShape(g));
+}
+
 const outlines = new Map<RegionId, string>();
 /**
  * A continent as one small, simplified shape for the trophies, 64 x 60. Computed once: the full
@@ -149,9 +158,7 @@ export function continentOutline(region: RegionId): string {
   if (ready !== undefined) return ready;
   const path = geoPath(projectionFor(region, 64, 60, 2)).digits(1);
   // Without the borders between countries, which cannot be seen at this size
-  const ids = new Set(countries.filter((c) => c.region === region).map((c) => c.id));
-  const parts = topo.objects.countries.geometries.filter((g): g is TopoPolygon | MultiPolygon => ids.has(String(g.id)) && /Polygon$/.test(g.type ?? ''));
-  const d = simplify(path(merge(topo, parts)) ?? '');
+  const d = simplify(path(merge(topo, piecesOf(region, topo, false))) ?? '');
   outlines.set(region, d);
   return d;
 }
@@ -194,16 +201,12 @@ export function layout(map: MapId, width: number, height: number, pad = 14, near
   return { paths, spots };
 }
 
-type Shape = TopoPolygon | MultiPolygon;
-const isShape = (g: { type?: string | null }): g is Shape => /Polygon$/.test(g.type ?? '');
 const masses = new Map<MapId, Geometry>();
 /** A continent, or the United States, without the borders inside it. */
 function massOf(of: RegionId | 'us'): Geometry {
   const ready = masses.get(of);
   if (ready) return ready;
-  const ids = new Set([...countries.filter((c) => c.region === of).map((c) => c.id), ...(GREENLAND.region === of ? [GREENLAND.id] : [])]);
-  const mass = of === 'us' ? merge(usTopo, usTopo.objects.states.geometries.filter(isShape))
-    : merge(topo, topo.objects.countries.geometries.filter((g): g is Shape => ids.has(String(g.id)) && isShape(g)));
+  const mass = of === 'us' ? merge(usTopo, usTopo.objects.states.geometries.filter(isShape)) : merge(topo, piecesOf(of));
   masses.set(of, mass);
   return mass;
 }
@@ -269,8 +272,7 @@ export function worldPicture(width: number, height: number, pad: number): Contin
   // An island that has shrunk to a line or a dot
   const clean = (d: string | null) => (d ?? '').split('M').filter((ring) => new Set(ring.replace('Z', '').split('L')).size > 3).map((ring) => `M${ring}`).join('');
   return regions.map((region) => {
-    const ids = new Set([...countries.filter((c) => c.region === region).map((c) => c.id), ...(GREENLAND.region === region ? [GREENLAND.id] : [])]);
-    const parts = simple.objects.countries.geometries.filter((g): g is TopoPolygon | MultiPolygon => ids.has(String(g.id)) && /Polygon$/.test(g.type ?? ''));
+    const parts = piecesOf(region, simple);
     return { region, outline: clean(path(merge(simple, parts))), countries: parts.map((g) => ({ id: String(g.id), d: clean(path(feature(simple, g))) })) };
   });
 }

@@ -10,7 +10,7 @@ import { Sign } from './Sign';
 import { Switch } from './Switch';
 
 /** From the whole world a tap picks just that region, which is what one usually wants. None is the same as all. */
-export function toggleRegion(s: Settings, id: RegionId): Settings {
+function toggleRegion(s: Settings, id: RegionId): Settings {
   const all = s.regions.length === regions.length;
   const picked = all ? [id] : s.regions.includes(id) ? s.regions.filter((r) => r !== id) : [...s.regions, id];
   return { ...s, regions: picked.length ? regions.filter((r) => picked.includes(r)) : regions };

@@ -39,8 +39,6 @@ interface Props {
   resetKey: number;
   /** Everything under the finger: a small country's marker and the country beneath it. */
   onTap: (ids: string[]) => void;
-  /** A tap on the sea, or on a country that is not in use. */
-  onEmpty?: () => void;
   /** Draw Greenland in colour like the countries around it. */
   greenland?: boolean;
   /** A tap on a place that is not asked. */
@@ -88,7 +86,7 @@ function sameView(t: ZoomTransform, from: Layout, to: Layout): ZoomTransform {
   return zoomIdentity.translate(t.x - (t.k / s) * (a2.x - s * a.x), t.y - (t.k / s) * (a2.y - s * a.y)).scale(t.k / s);
 }
 
-export function MapView({ map, active, marks, blank = false, colours, greenland = false, labels = NO_LABELS, lands = false, focus, resetKey, onTap, onAside, onEmpty, hoverNames = false, done = false }: Props) {
+export function MapView({ map, active, marks, blank = false, colours, greenland = false, labels = NO_LABELS, lands = false, focus, resetKey, onTap, onAside, hoverNames = false, done = false }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<SVGGElement>(null);
@@ -219,8 +217,7 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
   const tap = (e: MouseEvent<SVGSVGElement>) => {
     const ids = hit(e);
     if (ids.length) onTap(ids);
-    else if (onAside) onAside((e.target as Element).getAttribute('data-id') ?? '');
-    else onEmpty?.();
+    else onAside?.((e.target as Element).getAttribute('data-id') ?? '');
   };
 
   // Drawn on top of the map so that neighbours do not cover the outline.

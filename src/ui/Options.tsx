@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { t, type Lang } from '../i18n';
+import { useAway } from './keys';
 import { GLOBE } from './ModeSwitch';
 import { Switch } from './Switch';
 import { changeTheme, onDeviceTheme, theme } from './theme';
@@ -57,14 +58,7 @@ export function Options({ sound, onSound, auto, onAuto, onLang, onCredits, onOpe
   useEffect(() => onDeviceTheme(() => setDark(theme() === 'dark')), []);
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const outside = (e: Event) => { if (!menu.current?.contains(e.target as Node)) setOpen(false); };
-    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); menu.current?.querySelector('button')?.focus(); } };
-    document.addEventListener('pointerdown', outside);
-    document.addEventListener('keydown', escape);
-    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); };
-  }, [open]);
+  useAway(menu, open, () => setOpen(false));
   return (
     <div className="menu" ref={menu}>
       <button className="round-btn options" aria-expanded={open} onClick={() => setOpen(!open)} aria-label={t.options}><OptionsIcon /></button>

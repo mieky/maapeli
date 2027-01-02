@@ -1,6 +1,7 @@
 import { Sign } from './Sign';
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { t } from '../i18n';
+import { calm } from './motion';
 import { playTap } from './sound';
 
 interface Props { label: string; className?: string; onClose: () => void; /** The button the sheet is for, always in sight at the lower edge. */ action?: ReactNode; children: ReactNode }
@@ -36,7 +37,7 @@ function pullable(d: HTMLDialogElement): () => void {
     const now = d.style.transform;
     from = null;
     d.style.transform = '';
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = calm();
     if (away) playTap(d.querySelector('.sheet-head button') ?? undefined);
     if (still) { if (away) d.close(); return; }
     const going = d.animate([{ transform: now }, { transform: away ? `translateY(${innerHeight}px)` : 'none' }], { duration: 200, easing: 'ease-out', fill: away ? 'forwards' : 'none' });

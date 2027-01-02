@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { CODES, isOpen, specials, towards, type SpecialId } from '../engine/specials';
 import { type Earned, type Everything, type Stats } from '../engine/trophies';
 import { t } from '../i18n';
+import { useAway } from './keys';
 import { Sign } from './Sign';
 
 export const SPECIAL_ICONS: Record<SpecialId, ReactNode> = {
@@ -14,7 +15,7 @@ export const SPECIAL_ICONS: Record<SpecialId, ReactNode> = {
   nature: <path fillRule="evenodd" d="M9 2 1 15h22l-5.500-8-2.800 3.500ZM9 6l2 3.200-2 1.600-2-1.600ZM2 17.500c2.500-1.500 4-1.500 6.500 0s4.500 1.500 7 0 4-1.500 6.500 0V21c-2.500-1.500-4-1.500-6.500 0s-4.500 1.500-7 0-4-1.500-6.500 0Z" />,
   states: <path d="M2 3h9v7H2Zm11 0h9v11h-9ZM2 12h9v9H2Zm11 4h9v5h-9Z" />,
 };
-export const nameOf = (x: SpecialId) => (x === 'states' ? t.states : x === 'neighbours' ? t.neighbours : x === 'shapes' ? t.shapes : x === 'bigger' ? t.bigger : x === 'hello' ? t.hello : x === 'history' ? t.history : x === 'nature' ? t.nature : t.smallOnes);
+export const nameOf = (x: SpecialId) => (x === 'small' ? t.smallOnes : t[x]);
 
 interface Props { progress: Everything; stats: Stats; earned: Earned; /** A small medal if won, and what the next medal takes. */ medal: (x: SpecialId) => { won: ReactNode; text: string }; onAbout: (x: SpecialId) => void; onPlay: (x: SpecialId) => void; onCode: (code: string) => SpecialId[] | null; /** What a link just opened. */ byLink: { opened: SpecialId[] | null } | null }
 
@@ -70,13 +71,7 @@ export function GiveCode({ of }: { of: SpecialId }) {
 function AboutCode() {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === 'Escape' : !box.current?.contains(e.target as Node)) setOpen(false); };
-    document.addEventListener('pointerdown', away);
-    document.addEventListener('keydown', away);
-    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', away); };
-  }, [open]);
+  useAway(box, open, () => setOpen(false));
   return (
     <span className="about-code" ref={box}>
       <button className="link" aria-label={t.whatCode} aria-expanded={open} onClick={() => setOpen(!open)}><Sign of="about" /></button>
@@ -113,8 +108,7 @@ export function CodeRow({ locked, onCode }: { locked: boolean; onCode: Props['on
   );
 }
 
-/** Told on the result page when a special game opens. */
-/** A row among what the round brought. */
+/** A special game opened: a row among what the round brought. */
 export function SpecialOpened({ id, onPlay }: { id: SpecialId; onPlay: () => void }) {
   return (
     <li>

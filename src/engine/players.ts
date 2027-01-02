@@ -14,7 +14,7 @@ const OWN = /^maapeli\.(progress\.\w+|stats|trophies|landmarks|settings|shown)$/
 const SHOWN = `${PREFIX}shown`;
 export const MAX_NAME = 20;
 /** How many colours there are to choose from. */
-export const COLORS = 8;
+const COLORS = 8;
 /** By chance, but one that nobody else here has. */
 function freeColor(all: Player[]): number {
   const free = Array.from({ length: COLORS }, (_, i) => i).filter((i) => !all.some((p, k) => (p.color ?? k % COLORS) === i));

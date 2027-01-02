@@ -2,11 +2,10 @@ import { Sign } from './Sign';
 import { useEffect, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { addPlayer, belongings, change, colorOf, hasPlayed, isPlaying, MAX_NAME, players, playing, removePlayer, switchTo, tidy, type Player } from '../engine/players';
-import type { Stored } from '../move';
-import { join, sumOf, together } from '../transfer';
+import { join, together } from '../transfer';
 import { reloadAfter } from './Notice';
 import { t } from '../i18n';
-import { Face, PALETTE } from './Face';
+import { Face, nameOr, PALETTE, sumLine } from './Face';
 import { Sheet } from './Sheet';
 import { DevicesIcon, TransferSheet } from './Transfer';
 
@@ -25,7 +24,7 @@ export function Who({ played }: { played?: boolean }) {
   if (!shown) return null;
   return (
     <>
-      <button className={`round-btn who${arriving ? ' arriving' : ''}`} aria-haspopup="dialog" aria-label={`${t.whoPlays} ${playing().name || t.nameless}`} onClick={() => setOpen('players')}><Face player={playing()} /></button>
+      <button className={`round-btn who${arriving ? ' arriving' : ''}`} aria-haspopup="dialog" aria-label={`${t.whoPlays} ${nameOr(playing())}`} onClick={() => setOpen('players')}><Face player={playing()} /></button>
       {/* Outside the page, whose looks are not for the sheet: it is the same on all of them */}
       {open && createPortal(open === 'players' ? <PlayersSheet onTransfer={() => setOpen('transfer')} onClose={() => setOpen(null)} /> : <TransferSheet onClose={() => setOpen(null)} />, document.getElementById('root')!)}
     </>
@@ -33,14 +32,13 @@ export function Who({ played }: { played?: boolean }) {
 }
 
 /** The name of the one playing, a change of player, and new players. */
-export function PlayersSheet({ onTransfer, onClose }: { onTransfer: () => void; onClose: () => void }) {
+function PlayersSheet({ onTransfer, onClose }: { onTransfer: () => void; onClose: () => void }) {
   const me = playing();
   const [name, setName] = useState(me.name);
   const [added, setAdded] = useState<string | null>(null);
   const [, redraw] = useState(0);
   // Everything on the page belongs to the player, so it starts again
   const turnTo = (p: Player) => { switchTo(p); location.reload(); };
-  const sumLine = (s: Stored) => { const { medals, known } = sumOf(s); return t.sum(medals, known).join(', '); };
   const line = (p: Player) => sumLine(belongings(p));
   const add = (e: FormEvent) => { e.preventDefault(); if (added && tidy(added)) turnTo(addPlayer(added)); };
   const [leaving, setLeaving] = useState<string | null>(null);
@@ -63,8 +61,8 @@ export function PlayersSheet({ onTransfer, onClose }: { onTransfer: () => void; 
           <button className="row-link send" onClick={onTransfer}><DevicesIcon /><span>{t.transfer}</span></button>
         </li>
         {players().filter((p) => !isPlaying(p)).map((p) => (leaving === p.ids[0] ? (
-          <li key={p.ids[0]} className="leaving" role="group" aria-label={t.confirmRemove(p.name || t.nameless)}>
-            <strong>{t.confirmRemove(p.name || t.nameless)}</strong>
+          <li key={p.ids[0]} className="leaving" role="group" aria-label={t.confirmRemove(nameOr(p))}>
+            <strong>{t.confirmRemove(nameOr(p))}</strong>
             {hasPlayed(p) ? (
               <>
                 <p>{line(p)}. {t.joinText}</p>
@@ -82,8 +80,8 @@ export function PlayersSheet({ onTransfer, onClose }: { onTransfer: () => void; 
           </li>
         ) : (
           <li key={p.ids[0]}>
-            <button className="switch-to" onClick={() => turnTo(p)}><Face player={p} /><span><strong>{p.name || t.nameless}</strong><small>{line(p)}</small></span></button>
-            <button className="remove" aria-label={t.removePlayer(p.name || t.nameless)} onClick={() => { setTyped(''); setLeaving(p.ids[0]!); }}><Sign of="remove" /></button>
+            <button className="switch-to" onClick={() => turnTo(p)}><Face player={p} /><span><strong>{nameOr(p)}</strong><small>{line(p)}</small></span></button>
+            <button className="remove" aria-label={t.removePlayer(nameOr(p))} onClick={() => { setTyped(''); setLeaving(p.ids[0]!); }}><Sign of="remove" /></button>
           </li>
         )))}
         {added === null ? (

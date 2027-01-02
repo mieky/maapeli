@@ -19,7 +19,6 @@
   --game-text: #ffffff;      /* what is written on it */
   --game-pick: #f6f0ff;      /* and the chosen one */
   --detail: #1f6f8b;         /* how it is played: level and length */
-  --rest: #eef3ee;           /* continents not chosen */
   --off: #dfe5e1;
   --border: #ffffff;         /* country borders */
   --border-strong: #7f9fae;
@@ -57,7 +56,6 @@
   --game-text: #f4eeff;
   --game-pick: #dccdff;
   --detail: #8ac6dc;
-  --rest: #274153;
   --off: #274153;
   --border: #0f2433;
   --border-strong: #0f2433;
@@ -117,8 +115,6 @@ h1, h2, .primary { font-family: var(--display); }
 .credits ul { margin: 0; padding-left: 1.2em; font-size: .95rem; overflow-wrap: anywhere; }
 .credits li { margin-top: 6px; }
 .credits a { color: inherit; text-underline-offset: 3px; }
-
-/* The same bar as at the bottom of a round */
 
 .result { max-width: 560px; justify-content: center; text-align: center; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
 .score { font-size: 1.3rem; }
@@ -353,10 +349,6 @@ h1, h2, .primary { font-family: var(--display); }
 #root .primary { background-image: linear-gradient(rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 60%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 4px 0 var(--sun-edge), 0 9px 16px -5px rgba(0, 0, 0, .3); }
 #root .primary:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 1px 0 var(--sun-edge); }
 
-/* Progress page: the game is chosen like on the home page, the continent with pills below it */
-
-/* ...and exactly in the same place: the paddings, gaps and columns here repeat those of .home */
-
 /* Won coins: a soft shadow under the coin, and a light lower edge that makes the picture look engraved */
 .coin { overflow: visible; }
 
@@ -372,17 +364,8 @@ h1, h2, .primary { font-family: var(--display); }
   #root .tools .round-btn:hover { color: var(--ink); }
 }
 
-/* A colour for each kind of choice: the game violet, its details blue, continents green, playing yellow */
-#root .switch.modes {
-  background: linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 60%) var(--game); color: var(--game-text);
-  padding: 5px 5px 2px;  /* with the 3px edge below, the rim looks equally thick all around */
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 3px 0 var(--game-edge), 0 9px 16px -5px rgba(0, 0, 0, .3);
-}
-#root .modes .thumb { background-color: var(--game-pick); }
-#root .modes button[aria-pressed=true] { color: #33215c; }
-
 /* Phones: one row tells where and how to play, and opens the choices in a sheet */
-.sheet { width: 100%; max-width: none; max-height: calc(100dvh - 24px); margin: auto 0 0; padding: 0; border: 0; border-radius: 24px 24px 0 0; overflow-y: auto; overscroll-behavior: contain; background: var(--sea); color: inherit; outline: none; will-change: transform; animation: rise .3s cubic-bezier(.2, .8, .2, 1) backwards paused; }
+.sheet { width: 100%; max-width: none; max-height: calc(100dvh - 24px); margin: auto 0 0; padding: 0; border: 0; border-radius: 24px 24px 0 0; overflow-y: auto; overscroll-behavior: contain; color: inherit; outline: none; will-change: transform; animation: rise .3s cubic-bezier(.2, .8, .2, 1) backwards paused; }
 .sheet.drawn { animation-play-state: running; }
 .sheet::backdrop { background: rgba(8, 22, 34, .55); }
 .sheet-body { display: grid; gap: 16px; padding: 18px var(--side) calc(16px + env(safe-area-inset-bottom)); }
@@ -390,8 +373,6 @@ h1, h2, .primary { font-family: var(--display); }
 html:has(.sheet[open]) { overflow: hidden; }
 @keyframes rise { from { transform: translateY(100%); } }
 @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
-
-/* Progress page: all continents in sight, as a mouse cannot swipe a row. Only low touch screens keep the one row. */
 
 /* Long pages: the way back and the title stay in sight */
 .home:is(.trophies, .credits) { padding-top: 0; }
@@ -403,8 +384,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 /* Name of the country under the mouse on the progress map */
 .tip { position: absolute; top: 0; left: 0; padding: 4px 12px; border-radius: 10px; background: var(--ink); color: var(--on-ink); font-size: .95rem; font-weight: 700; white-space: nowrap; pointer-events: none; box-shadow: var(--drop); }
-
-/* With height to spare it is shared above and below the choices, which puts them level with the map */
 
 /* A light touch under the mouse. Not on touch screens, where it would stick after a tap. */
 @media (hover: hover) and (pointer: fine) {
@@ -428,10 +407,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* The home map fills in as the player learns: the metals are those of the trophies. Colours not yet earned are paler. */
 @media (max-width: 800px) { .about .hint { display: none; } }
 
-/* The number of countries applies to the mix too, so it says so */
-/* As wide as its longest text, so that nothing moves when the length changes */
-/* The same height and edge as the yellow button next to it */
-
 /* A trophy up close. A sheet on phones, a card in the middle elsewhere */
 .trophy .sheet-body { justify-items: center; text-align: center; gap: 14px; }
 .trophy .coin { width: 168px; height: 168px; }
@@ -453,22 +428,16 @@ html:has(.sheet[open]) { overflow: hidden; }
 @media (max-height: 760px) { .trophy .coin { width: 120px; height: 120px; } .trophy .sheet-body { gap: 10px; } .goals li { padding: 6px 0; } .trophy:has(.goals li:nth-child(5)) .coin { width: 96px; height: 96px; } .goals:has(li:nth-child(5)) li { padding: 3px 0; } }
 @media (hover: hover) and (pointer: fine) { :is(.trophies, .won) li > button:hover { background-color: color-mix(in srgb, var(--ink) 7%, transparent); } }
 
-/* Small countries: not a continent but a special challenge, so it looks like one. Opens with medals, hence the gold */
-
 /* Phones with the browser's bars showing: everything a little lower, so that the whole page is in sight */
 @media (max-width: 350px) { .front h1 { font-size: 1.8rem; } }
 
-/* Always there, so that it can be found; dimmed when there is nothing to practise */
-
 /* The seldom-used buttons on a phone open right below their icon */
 .menu { position: relative; }
-.menu-box { position: absolute; z-index: 5; top: calc(100% + 12px); right: 8px; padding: 6px 8px; border-radius: 18px; background: var(--paper); box-shadow: 0 2px 4px rgba(8, 22, 34, .18), 0 12px 28px -6px rgba(8, 22, 34, .45); transform-origin: calc(100% - 16px) 0; animation: unfold .16s ease-out; }
+.menu-box { position: absolute; z-index: 5; top: calc(100% + 12px); right: 8px; border-radius: 18px; background: var(--paper); box-shadow: 0 2px 4px rgba(8, 22, 34, .18), 0 12px 28px -6px rgba(8, 22, 34, .45); transform-origin: calc(100% - 16px) 0; animation: unfold .16s ease-out; }
 #root .tools .options[aria-expanded=true] { background: var(--paper); color: var(--ink); }
 .home > header:has(.menu-box) { position: relative; z-index: 3; }
 @keyframes unfold { from { opacity: 0; transform: scale(.85); } }
 @media (prefers-reduced-motion: reduce) { .menu-box { animation: none; } }
-
-/* What there is to know about the chosen country */
 
   /* back when the country is let go */
 
@@ -604,8 +573,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 .who-moves strong { font-size: 1.15rem; }
 .who-moves small { color: var(--muted); font-size: .88rem; }
 
-/* The games stay put between the home page and the progress page */
-
 @media (max-width: 350px) { .front h1:lang(en) { font-size: 1.5rem; } }
 
 /* Players: what belongs to one is on their card, a new one is the last on the list, and only leaving is a big button */
@@ -650,16 +617,13 @@ html:has(.sheet[open]) { overflow: hidden; }
 #root .stage .doors .flag { justify-self: start; }
 @media (max-width: 360px) { .quiz .ask h1 { font-size: 1.25rem; } }
 
-/* Phones: air between the title row, the games and the continents. The games are at the same height on both pages */
-
 .coin text { font-family: var(--display); font-size: 52px; font-weight: 800; }
 
 /* The result page: each heading keeps close to what it is about, and everything fits a phone */
 @media (max-width: 560px) {
-  .home.result { gap: 14px; }
   .home.result > * { margin-block: 0; }
   .home.result > h1 { font-size: 2rem; }
-  .home.result .score { font-size: 1.1rem; margin-top: -8px; }
+  .home.result .score { font-size: 1.1rem; }
   .home.result .won > h2 { margin: 0 0 6px; }
   .home.result .won .coin { width: 84px; height: 84px; }
 }
@@ -840,12 +804,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 @media (max-height: 600px) { .news:has(em) { padding-block: 7px; } .news:has(em):not(:has(svg)) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 8px; } }
 :root[data-theme=dark] .note { background: color-mix(in srgb, var(--paper), var(--ink) 20%); }
 
-/* What is mixed: a dot in the colour of each game. How many is on the button beside it */
-
-/* How far one is, in a colour that belongs to no game and no button */
-
-/* The whole world is a shortcut for all the continents, so it does not look like one of them */
-
 /* Long names in the narrow rows of putting in order: more room, and broken where the language allows */
 .sizes strong { hyphens: auto; -webkit-hyphens: auto; }
 @media (max-width: 560px) { #root .sizes.in-order button { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); } .sizes.in-order strong { font-size: 1.05rem; } }
@@ -885,8 +843,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 }
 @media (max-width: 560px) { .quiz .board:has(> .sizes) { padding-bottom: 12px; } }
 
-/* Choosing where and how to play on a phone: the continents in three full rows, and the way out always in sight */
-
 /* Primary, secondary and close are the same raised button in different colours (docs/design.md) */
 /* Quieter than the primary one beside it: an edge in a shade of its own ground, not in the colour of text */
 #root button.secondary { --edge: color-mix(in srgb, var(--ink) 32%, var(--paper)); border: 1.5px solid var(--edge); }
@@ -907,11 +863,9 @@ html:has(.sheet[open]) { overflow: hidden; }
   #root .home .modes { min-height: 72px; }
   #root .home .modes button { min-height: 62px; }
 }
-/* Practising the difficult ones is a card among the others */
-
 /* The mix is a game of its own, so it has a colour of its own, on which the colours of all the others show */
-:root { --mix: #2c4378; --mix-edge: #17264d; }
-:root[data-theme=dark] { --mix: #40599c; --mix-edge: #263767; }
+:root { --mix: #2c4378; }
+:root[data-theme=dark] { --mix: #40599c; }
 
 /* Right and wrong can be told apart without colours too */
 #root .choices button:is(.right, .wrong) { position: relative; }
@@ -942,8 +896,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .front > header { flex: none; position: relative; z-index: 3; }
 .front .where { position: relative; flex: 1 1 0; min-height: 0; margin-inline: calc(-1 * var(--side)); }
 .front .world { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
-.front .start { position: relative; display: grid; gap: 14px; width: 100%; max-width: 720px; margin-inline: auto; }
-.front .start .primary { min-height: 60px; font-size: 1.35rem; }
+.front .start { position: relative; display: grid; width: 100%; margin-inline: auto; }
 .first-time { margin: 0 0 24px; text-align: center; color: var(--muted); font-size: 1.1rem; font-weight: 600; text-wrap: balance; }
 .first-time strong { display: block; margin-bottom: 6px; color: var(--ink); font: 800 clamp(1.7rem, 8vw, 2.4rem)/1.1 var(--display); letter-spacing: -.02em; }
 @media (max-height: 480px) { .front .first-time { margin: 0; } }
@@ -967,19 +920,17 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 /* Choosing the game and the rest of the round */
 /* It may be longer than the screen: room to breathe is worth a scroll, and Play stays in sight */
-.choosing .sheet-body { gap: 28px; }
 .choosing .sheet-head { margin-bottom: -12px; }
 @media (min-width: 561px) { .sheet.choosing { width: 620px; margin: auto; border-radius: 24px; } }
 .choosing h2 { margin: 0 0 12px; font-size: 1.1rem; }
-.games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 561px) { .games { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .games > .of-mix { grid-column: 1 / -1; }
-#root .games button { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 92px; padding: 6px 2px; border: 0; border-radius: 16px; background: var(--paper) var(--shade); box-shadow: var(--raised); font-size: 1.05rem; font-weight: 700; }
-#root .games button[aria-pressed=true] { background-color: var(--own); color: #fff; }
-.games svg { width: 34px; height: 34px; fill: var(--tint, var(--own)); }
+#root .games button { display: grid; justify-items: center; align-content: center; padding: 6px 2px; border: 0; border-radius: 16px; background: var(--paper) var(--shade); box-shadow: var(--raised); font-size: 1.05rem; font-weight: 700; }
+#root .games button[aria-pressed=true] { color: #fff; }
+.games svg { fill: var(--tint, var(--own)); }
 .games [aria-pressed=true] svg { fill: #fff; }
 .games .all-games { grid-template-columns: repeat(4, auto); align-items: center; gap: 6px; height: 34px; }
-.games .all-games i { width: 12px; height: 12px; }
 /* Nothing to press: what is still to come, and when */
 .games .to-come { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin: 0; padding: 9px 14px; border: 2px dashed color-mix(in srgb, var(--muted) 75%, transparent); border-radius: 14px; font-size: .92rem; line-height: 1.3; }
 .to-come svg { flex: none; width: 22px; height: 22px; fill: currentColor; }
@@ -1039,7 +990,6 @@ button > .symbol { fill: currentColor; }
 .land-north-america { --land: #7c5bc0; } .land-south-america { --land: #c9568f; } .land-oceania { --land: #1f8c96; }
 :root[data-theme=dark] .world g { --pale: color-mix(in srgb, var(--land), var(--sea) 62%); }
 
-
 /* Three ways on do not fit side by side on a phone with their pictures beside them */
 @media (max-width: 560px) {
   #root .front .mine:has(button:nth-of-type(3)) button { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 1px; padding: 6px 0; text-align: center; white-space: nowrap; }
@@ -1091,7 +1041,6 @@ button > .symbol { fill: currentColor; }
 .accent { fill: none; }
 .games .accent { fill: #ffc02e; }
 :root[data-theme=dark] .games .accent, .games [aria-pressed=true] .accent { fill: var(--own); }
-.games svg { width: 42px; height: 42px; }
 .games .to-come svg { width: 22px; height: 22px; fill: #c77700; }
 :root[data-theme=dark] .games .to-come svg { fill: #ffc02e; }
 #root .games button { background-color: var(--tile); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--own) 28%, transparent), var(--raised); }
@@ -1103,10 +1052,6 @@ button > .symbol { fill: currentColor; }
 
 /* Three symbols side by side would be too much: once the brutal level is there, only it has one */
 .level:has(.sign-brutal) :is(.sign-easy, .sign-hard) { display: none; }
-
-/* What is known: the same colours as on the home map */
-
-/* Only the chosen game has its name; the others are known by their pictures */
 
 /* The level is a small choice next to the button that plays */
 #root .level button { font-size: .95rem; }
@@ -1259,9 +1204,8 @@ button > .symbol { fill: currentColor; }
 @media (max-width: 350px) { .front .start .primary small { font-size: .85rem; } .front .mine span { font-size: .78rem; } }
 
 /* Free play: lower tiles, so that the continents come into view, and the number of countries above the button */
-.choosing .sheet-body { gap: 20px; }
 .games { gap: 14px 10px; }
-#root .games button { min-height: 78px; gap: 5px; }
+#root .games button { gap: 5px; }
 .games svg { width: 34px; height: 34px; }
 #root .games .of-mix { grid-auto-flow: column; justify-content: center; align-items: center; gap: 12px; min-height: 56px; }
 .choosing .sheet-foot { gap: 10px; }
@@ -1375,7 +1319,7 @@ button > .symbol { fill: currentColor; }
   /* Its edge is below it like that of Play beside it, or it would look lower */
   #root .front .choose { background-color: var(--detail); color: var(--on-detail); box-shadow: 0 4px 0 color-mix(in srgb, var(--detail), #06202c 35%), 0 9px 16px -5px rgba(0, 0, 0, .3); }
   .front .mine { max-width: 600px; gap: 12px; }
-  #root .front .mine button { min-height: 64px; padding: 6px 10px 9px; }
+  #root .front .mine button { min-height: 64px; }
   #root .front .mine button:hover { background-color: color-mix(in srgb, var(--paper), var(--ink) 7%); }
   #root .front .mine button:active { box-shadow: var(--sunken); }
   #root .front .choose:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--detail), #06202c 35%); }
@@ -1479,7 +1423,7 @@ button > .symbol { fill: currentColor; }
   #root .sheet:is(.players, .transfer) {
     --ground: var(--paper); --side: 14px;
     top: calc(var(--who-top) + 64px); right: calc(12px + env(safe-area-inset-right)); bottom: auto; left: auto;
-    width: 410px; max-height: none; margin: 0; overflow: visible; border-radius: 22px;
+    width: 410px; max-height: none; margin: 0; overflow: visible;
     box-shadow: 0 2px 4px rgba(8, 22, 34, .18), 0 12px 28px -6px rgba(8, 22, 34, .45);
     transform-origin: calc(100% - 26px) 0; animation-name: unfold; animation-duration: .16s;
   }

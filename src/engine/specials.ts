@@ -63,7 +63,7 @@ export const specialLevel = (level: Level): 'easy' | 'hard' => (level === 'easy'
  * Known ones among those still unsure and new ones, which come by turns. What is known or unsure comes the longest unasked
  * first, and on the easy level new ones start from the best known.
  */
-export function specialPlan(s: OwnSpecial, p: Progress, level: Level, rng: Rng = Math.random): string[] {
+function specialPlan(s: OwnSpecial, p: Progress, level: Level, rng: Rng = Math.random): string[] {
   const every = FAMILIAR_EVERY[specialLevel(level)];
   const all = shuffle(askedIn[s], rng);
   const sure = (id: string) => statusOf(p, id) === 'known' && !isShaky(p, id);

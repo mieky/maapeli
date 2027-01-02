@@ -156,7 +156,7 @@ const TAPS: [string, number][] = [
   ['.primary, .start', 7],                                            // plays
 ];
 /** In semitones. */
-export const tapStep = (button: Element): number => TAPS.find(([part]) => button.closest(part))?.[1] ?? 0;
+const tapStep = (button: Element): number => TAPS.find(([part]) => button.closest(part))?.[1] ?? 0;
 
 /**
  * A tap is heard when the finger comes down, as waiting for it to rise feels late. Not where the touch may

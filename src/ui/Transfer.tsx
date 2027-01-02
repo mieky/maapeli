@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n';
 import { belongings, playing, players, type Player } from '../engine/players';
 import type { Stored } from '../move';
-import { Face } from './Face';
+import { Face, nameOr, sumLine } from './Face';
 import { reloadAfter } from './Notice';
 import { Sheet } from './Sheet';
 import { Sign } from './Sign';
@@ -18,7 +18,6 @@ export const DevicesIcon = () => (
 /** A link for another device with instructions, and a place for one that came from there. */
 export function TransferSheet({ onClose }: { onClose: () => void }) {
   const me = playing();
-  const { medals, known } = sumOf(belongings(me));
   const [link, setLink] = useState('');
   const [state, setState] = useState<'' | 'copied' | 'by-hand'>('');
   const [broken, setBroken] = useState(false);
@@ -38,7 +37,7 @@ export function TransferSheet({ onClose }: { onClose: () => void }) {
   };
   return (
     <Sheet label={t.transfer} className="transfer" onClose={onClose}>
-      <div className="who-moves"><Face player={me} /><span><strong>{me.name || t.nameless}</strong><small>{t.sum(medals, known).join(', ')}</small></span></div>
+      <div className="who-moves"><Face player={me} /><span><strong>{nameOr(me)}</strong><small>{sumLine(belongings(me))}</small></span></div>
       <p>{t.transferText}{players().length > 1 && ` ${t.transferOthers}`}</p>
       <ol>{t.transferSteps.map((x) => <li key={x}>{x}</li>)}</ol>
       <button className="primary" onClick={copy} disabled={!link}>{state === 'copied' ? t.copied : t.copyLink}</button>
@@ -60,7 +59,6 @@ export function Arrival({ code }: { code: string }) {
   useEffect(() => { fromCode(code).then(setNews, () => setNews('broken')); }, [code]);
   if (!news) return null;
   const go = () => location.reload();
-  const line = (s: Stored) => { const { medals, known } = sumOf(s); return t.sum(medals, known).join(', '); };
   if (news === 'broken') {
     return (
       <main className="home result arrival">
@@ -75,7 +73,7 @@ export function Arrival({ code }: { code: string }) {
   const card = (p: Player, s: Stored) => {
     const { medals, known } = sumOf(s);
     const [won, learned] = t.sum(medals, known);
-    return <dd key={p.ids[0] ?? ''}><Face player={p} /><strong>{p.name || t.nameless}</strong><span><Sign of="medals" />{won}</span><span><Sign of="known" />{learned}</span></dd>;
+    return <dd key={p.ids[0] ?? ''}><Face player={p} /><strong>{nameOr(p)}</strong><span><Sign of="medals" />{won}</span><span><Sign of="known" />{learned}</span></dd>;
   };
   // Most likely the same player, if the name is
   const here = players();
@@ -83,7 +81,7 @@ export function Arrival({ code }: { code: string }) {
   const fresh = <button key="new" className={twin ? 'secondary' : 'primary'} onClick={() => { takeIn(news); reloadAfter('brought'); }}>{t.asNew(news.who.name)}</button>;
   const joined = (p: Player, first: boolean) => (
     <button className={first ? 'primary' : 'secondary'} key={p.ids[0]} onClick={() => { takeIn(news, p); reloadAfter('joined'); }}>
-      {t.joinTo(p.name)}<small>{t.inAll(line(together(p, news.things, news.who.ids)))}</small>
+      {t.joinTo(p.name)}<small>{t.inAll(sumLine(together(p, news.things, news.who.ids)))}</small>
     </button>
   );
   return (

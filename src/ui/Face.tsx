@@ -1,4 +1,7 @@
 import { colorOf, type Player } from '../engine/players';
+import { t } from '../i18n';
+import type { Stored } from '../move';
+import { sumOf } from '../transfer';
 
 /** Light enough for dark letters in both looks. */
 export const PALETTE = ['#f6cf55', '#f4a261', '#ef8a9b', '#c3a5f0', '#7dbcf2', '#63ccb8', '#a3d36c', '#d3bd9a'];
@@ -12,3 +15,7 @@ export function Face({ player: p }: { player: Player }) {
     </span>
   );
 }
+
+export const nameOr = (p: Player): string => p.name || t.nameless;
+/** What a player has, in a line. */
+export const sumLine = (s: Stored): string => { const { medals, known } = sumOf(s); return t.sum(medals, known).join(', '); };

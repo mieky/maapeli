@@ -1,5 +1,5 @@
 /** Small symbols for the main actions, so that they are found without reading. */
-const SIGNS = {
+export const SIGNS = {
   /** Drawn, as the characters for these differ in size and place from one font to another. */
   close: <path className="line" d="m5.500 5.500 13 13m0-13-13 13" />,
   remove: <path className="line" d="M4 6.500h16M9 6V3.500h6V6M6 6.500 7 20.500h10L18 6.500M10 10.500v6m4-6v6" />,

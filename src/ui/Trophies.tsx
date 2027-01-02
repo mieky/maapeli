@@ -1,4 +1,4 @@
-import { Sign } from './Sign';
+import { Sign, SIGNS } from './Sign';
 import { isOther } from '../data/specials';
 import { memo, useMemo, useState, type ReactNode } from 'react';
 import { modes } from '../data/modes';
@@ -26,8 +26,8 @@ const FEATS: Record<Feat, ReactNode> = {
   bestStreak: <path d="M13.500 1 4 14h6.500L9 23l10-13.500h-6.500Z" />,
   comebacks: <path d="M12 3 2 20h20Zm0 5.500 2.500 4.200-2.500 1.500-2.500-1.500Z" />,
   longest: <path d="M7 7a5 5 0 1 0 3.600 8.400L12 14l1.400 1.400a5 5 0 1 0 0-6.800L12 10l-1.400-1.400A5 5 0 0 0 7 7Zm0 2.800c.600 0 1.200.200 1.600.700L10.100 12l-1.500 1.500A2.200 2.200 0 1 1 7 9.800Zm10 0a2.200 2.200 0 1 1-1.600 3.700L13.900 12l1.500-1.500c.400-.500 1-.700 1.600-.700Z" />,
-  brutal: <path fillRule="evenodd" d="M12 1.500a9.500 9.500 0 0 0-5.500 17.200V22h3v-2.500h1.500V22h2v-2.500h1.500V22h3v-3.300A9.500 9.500 0 0 0 12 1.500ZM8.300 9.200a2.400 2.400 0 1 1 0 4.800 2.400 2.400 0 0 1 0-4.800Zm7.400 0a2.400 2.400 0 1 1 0 4.800 2.400 2.400 0 0 1 0-4.800ZM12 14.200l1.500 2.600h-3Z" />,
-  small: <><circle cx="7" cy="8" r="5" /><circle cx="18" cy="11" r="3.500" /><circle cx="10.500" cy="18.500" r="3" /></>,
+  brutal: SIGNS.brutal,
+  small: SPECIAL_ICONS.small,
   known: GLOBE,
 };
 
@@ -211,8 +211,7 @@ export function Trophies({ progress, stats, earned, specialsNear, onCode, onAim,
   );
 }
 
-/** Trophies won during the round, on the result page. */
-/** New medals. One or two are shown large; more, or with something else that opened, go in the rows of one card. */
+/** New medals, on the result page. One or two are shown large; more, or with something else that opened, go in the rows of one card. */
 export function NewTrophies({ ids, earned, valueIn, onAim, opened = [] }: { ids: string[]; earned: Earned; valueIn: (x: Trophy) => number; onAim?: Aim; opened?: ReactNode[] }) {
   const [open, setOpen] = useState<Trophy | null>(null);
   if (ids.length + opened.length === 0) return null;

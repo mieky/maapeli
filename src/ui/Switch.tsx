@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { calm } from './motion';
 
 interface Option<T> { id: T; content: ReactNode }
 interface Props<T> { options: Option<T>[]; value: T; onPick: (id: T) => void; label?: string; className?: string }
@@ -27,7 +28,7 @@ export function Switch<T extends string | number>({ options, value, onPick, labe
     const from = before.current;
     before.current = null;
     const t = thumb();
-    if (!from || !t || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!from || !t || calm()) return;
     const all = labels();
     for (const el of [t, ...all]) el.getAnimations().forEach((a) => a.cancel());
     const to = t.getBoundingClientRect();

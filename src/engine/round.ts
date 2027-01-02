@@ -19,7 +19,7 @@ export const LEVELS: Level[] = ['easy', 'hard', 'brutal'];
 /** The choices of free play. Only the level is for the main path too, which chooses the rest itself. */
 export interface Settings { mode: Mode; regions: RegionId[]; level: Level; length: number; small?: boolean; /** All games in one round; `mode` is then the one chosen before. */ mixed?: boolean; /** False when the next question waits for a tap. Concerns all playing, like the level. */ auto?: boolean }  // small: only the smallest countries, in the special game
 
-export const HINT_SIZE = 4;
+const HINT_SIZE = 4;
 /** Round length meaning "until the player stops". */
 export const ENDLESS = 0;
 /** On an endless round a missed country is asked again after this many others. */

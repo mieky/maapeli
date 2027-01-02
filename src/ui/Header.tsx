@@ -39,10 +39,10 @@ export function RoundHeader({ round: r, label, title, goal, onExit }: Props) {
   );
 }
 
-/** Moves on by itself when its bar is full. Touching anything else stops the clock, so there is time to look around. */
 const PICTURE_WAIT = 10_000;
 /** For one letter, at the pace of a child. */
 const READING = 75;
+/** Moves on by itself when its bar is full. Touching anything else stops the clock, so there is time to look around. */
 export function NextButton({ round: r, auto, onNext }: { round: Round; auto: boolean; onNext: () => void }) {
   const button = useRef<HTMLButtonElement>(null);
   const [stopped, setStopped] = useState(false);

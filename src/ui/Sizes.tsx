@@ -4,6 +4,7 @@ import { inOrder, type Round } from '../engine/round';
 import { countryName, t } from '../i18n';
 import { Flag } from './Country';
 import { magnified, silhouette, SHAPE_H, SHAPE_W } from './geo';
+import { calm } from './motion';
 
 /** A finger moving less than this is tapping. */
 const DRAG_FROM = 7;
@@ -52,7 +53,7 @@ export function Sizes({ round: r, done, cls, disabled, onPick, onArranged }: { r
     if (e.type === 'pointercancel') return;
     const now = moveTo(drag.id, drag.to);
     const [from, to] = [g.slots[options.indexOf(drag.id)]!, g.slots[drag.to]!];
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!calm()) {
       e.currentTarget.animate([{ transform: `translate(${from.left + drag.dx - to.left}px, ${from.top + drag.dy - to.top}px)` }, { transform: 'none' }], { duration: 160, easing: 'ease-out' });
     }
     setOptions(now);
