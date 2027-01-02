@@ -11,13 +11,16 @@ import { Badge } from './Specials';
 import { tint } from './theme';
 
 /** The top of a page with a way back, a line on what it is about, and a title. */
-export const PageHeader = ({ label, title, onBack, children }: { label?: string; title: string; onBack: () => void; children?: ReactNode }) => (
-  <header>
-    <button className="round-btn" onClick={onBack} aria-label={t.back}><Sign of="back" /></button>
-    <div className="ask">{label && <span>{label}</span>}<h1>{title}</h1></div>
-    {children}
-  </header>
-);
+export const PageHeader = ({ label, title, onBack, children }: { label?: string; title: string; onBack: () => void; children?: ReactNode }) => {
+  useEffect(() => { tint(); return tint; }, []);
+  return (
+    <header>
+      <button className="round-btn" onClick={onBack} aria-label={t.back}><Sign of="back" /></button>
+      <div className="ask">{label && <span>{label}</span>}<h1>{title}</h1></div>
+      {children}
+    </header>
+  );
+};
 
 /** The medal this round aims at. */
 export interface Aim { tier: number; left: number; text: string }

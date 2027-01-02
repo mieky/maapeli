@@ -59,11 +59,8 @@
   .trophy:has(.goals li:nth-child(5)) .coin { width: 96px; height: 96px; }
   .goals:has(li:nth-child(5)) li { padding: 3px 0; }
 }
-@media (min-width: 1000px) {
-  .home.trophies header { padding-inline: max(20px, 50vw - 730px); }
-}
-@media (max-width: 560px) {
-  .home.trophies header { padding-top: calc(7px + env(safe-area-inset-top)); }
+@media (max-height: 480px) {
+  .home.trophies header h1 { font-size: 1.5rem; }
 }
 @media (max-width: 360px) {
   .trophies header .ask h1 { font-size: 1.2rem; white-space: nowrap; }

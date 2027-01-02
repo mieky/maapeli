@@ -3,6 +3,7 @@
 @import './styles/colours.css'; /* which colour each game, continent and medal has */
 @import './styles/controls.css'; /* the page, buttons, switches and other parts used everywhere */
 @import './styles/home.css'; /* the home page and the header of the other pages */
+@import './styles/band.css'; /* the home page and the header of the other pages */
 @import './styles/menu.css'; /* the settings menu */
 @import './styles/sheet.css'; /* the sheets that open over a page */
 @import './styles/play.css'; /* choosing a free game */

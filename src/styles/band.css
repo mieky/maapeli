@@ -1,0 +1,20 @@
+/* The top of every page but a round is a band of paper from edge to edge, like the coloured one of a round. Under it a fine line in the colours of the continents, in the order they are on the map.
+   It is as high on every page, so that the line stays where it is from one to another */
+#root { --band: 70px; }
+@media (min-width: 561px) { #root { --band: 81px; } }
+@media (max-height: 480px) { #root { --band: 66px; } }
+:is(.front, .trophies, .credits, .knowing) > header::after { content: ""; position: absolute; inset-inline: 0; }
+.front > header::before { content: ""; position: absolute; }
+.front > header::before, .front > header::after { inset-inline: calc(-1 * var(--side)); }
+.front > header::before { z-index: -1; top: -200px; bottom: 0; background: var(--paper); }
+:is(.front, .trophies, .credits, .knowing) > header::after {
+  bottom: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #7c5bc0 16.6%, #c9568f 0 33.3%, #3b74c4 0 50%, #37945f 0 66.6%, #cf5258 0 83.3%, #1f8c96 0);
+}
+#root :is(.trophies, .credits, .knowing) > header {
+  height: calc(var(--band) + env(safe-area-inset-top));
+  align-items: center;
+  padding: env(safe-area-inset-top) max(20px, env(safe-area-inset-right)) 4px max(20px, env(safe-area-inset-left));
+  background: var(--paper);
+}
