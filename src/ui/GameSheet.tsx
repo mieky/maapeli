@@ -5,7 +5,7 @@ import { LENGTHS } from '../engine/settings';
 import { canMix, type Part } from '../engine/welcome';
 import { t } from '../i18n';
 import { continentOutline } from './geo';
-import { GameIcon, GLOBE, WholeWorld } from './ModeSwitch';
+import { GameIcon, WholeWorld } from './ModeSwitch';
 import { Sheet } from './Sheet';
 import { Sign } from './Sign';
 import { Switch } from './Switch';
@@ -22,19 +22,11 @@ function Shape({ of }: { of: RegionId }) {
   return <svg viewBox={`${start} ${top} ${right - start} ${bottom - top}`} aria-hidden="true"><path d={d} /></svg>;
 }
 
-/** What is chosen for free play, in tiny pictures on the button that opens it: the game, where, and how many questions. */
+/** What is chosen for free play, in a few words on the button that opens it: the game and where. */
 export function Chosen({ settings: s }: { settings: Settings }) {
-  const all = s.regions.length === regions.length;
-  const many = s.regions.length > 2;
-  const words = [s.mixed ? t.allMixed : t.modes[s.mode], all ? t.world : s.regions.map((x) => t.regions[x]).join(', '), s.length === ENDLESS ? t.endless : `${t.amount} ${s.length}`];
-  return (
-    <small className="chosen" title={words.join('\n')} aria-hidden="true">
-      <GameIcon game={s.mixed ? 'mix' : s.mode} />
-      {all ? <svg viewBox="0 0 24 24">{GLOBE}</svg> : s.regions.slice(0, many ? 1 : 2).map((x) => <Shape key={x} of={x} />)}
-      {!all && many && <b>+{s.regions.length - 1}</b>}
-      {s.length === ENDLESS ? <Sign of="endless" /> : <b>{s.length}</b>}
-    </small>
-  );
+  const n = s.regions.length;
+  const where = n === regions.length ? t.world.toLowerCase() : n === 1 ? t.regions[s.regions[0]!] : t.someContinents(n);
+  return <small className="chosen"><span>{s.mixed ? t.allGames : t.modes[s.mode]},</span> <span>{where}</span></small>;
 }
 
 /** From the whole world a tap picks just that region, which is what one usually wants. None is the same as all. */

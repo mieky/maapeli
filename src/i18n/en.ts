@@ -56,6 +56,7 @@ export const en: Strings = {
   language: 'Language',
   whatToPractise: 'What to practise?',
   world: 'Whole world',
+  someContinents: (n) => `${n} continents`,
   sounds: 'Sounds',
   auto: 'Auto-continue',
   look: 'Colours',

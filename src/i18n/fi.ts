@@ -73,6 +73,7 @@ export const fi = {
   language: 'Kieli',
   whatToPractise: 'Mitä harjoitellaan?',
   world: 'Koko maailma',
+  someContinents: (n: number) => `${n} maanosaa`,
   sounds: 'Äänet',
   auto: 'Jatka itsestään',
   look: 'Ulkoasu',
