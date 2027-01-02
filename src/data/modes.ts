@@ -17,6 +17,12 @@ const NO_CLAIM = ['SO', 'SB'];
  */
 const claimsAbout = (id: string): string[] => ((claims as Record<string, string[]>)[id] ?? []).map((_, i) => (i === 0 ? id : `${id}${i + 1}`)).filter((x) => !NO_CLAIM.includes(x));
 export const thingsAbout = (id: string): string[] => [...landmarksIn(id).map((l) => l.id), ...claimsAbout(id)];
+/** Countries a claim names without being about them: "more pyramids than in Egypt" cannot be about Egypt, so it is no option. */
+export const NAMED: Record<string, string[]> = {
+  AD: ['FR'], BY2: ['PL'], LI: ['HT'], LI2: ['AT', 'CH'], MT: ['EG'], MD2: ['RO', 'UA'], PT2: ['IN'], RS: ['IT'], BN2: ['MY'], PK2: ['CN'],
+  UZ: ['LI'], CG: ['FR'], CI3: ['IE'], ER3: ['ET'], GM3: ['SN'], GN3: ['FR'], GW3: ['SN'], LR: ['US'], LR3: ['US'], SD: ['EG'], SD3: ['EG'],
+  HT3: ['DO'], US: ['RU'], EC3: ['PA'], PY3: ['BR'],
+};
 export const isClaim = (thing: string): boolean => /^[A-Z]{2}\d*$/.test(thing);
 const ASKABLE: Record<Mode, Country[]> = {
   find: countries,

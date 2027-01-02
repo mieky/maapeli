@@ -9,7 +9,7 @@ import { naturalThing, nature } from '../data/nature';
 import { withShape } from '../data/shapes';
 import type { OwnSpecial } from '../data/specials';
 import { states } from '../data/states';
-import { isClaim, thingsAbout, askable, identical, lookalikes, modes, type Mode } from '../data/modes';
+import { isClaim, NAMED, thingsAbout, askable, identical, lookalikes, modes, type Mode } from '../data/modes';
 import { difficult, isShaky, statusOf, type Progress } from './progress';
 import { sample, shuffle, type Rng } from './shuffle';
 
@@ -342,7 +342,7 @@ export function prepare(round: Round, rng: Rng): Round {
   const flags = r.mode === 'flags';
   if (r.level === 'brutal') return { ...r, reverse: r.mode === 'capitals' && rng() < 0.5 };
   const similar = flags ? lookalikes(id) : [];
-  const banned = new Set([id, ...alsoRight(r), ...(flags ? identical(id) : []), ...(r.level === 'easy' ? similar : [])]);
+  const banned = new Set([id, ...alsoRight(r), ...(NAMED[r.landmark] ?? []), ...(flags ? identical(id) : []), ...(r.level === 'easy' ? similar : [])]);
   // The same few would otherwise keep turning up on a small continent: the ones not shown for the longest
   // come first, and the ones about to be asked last
   const soon = r.questions.slice(r.index + 1, r.index + 1 + REPEAT_AFTER);
