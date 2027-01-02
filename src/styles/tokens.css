@@ -102,7 +102,7 @@
 :root:not([data-theme=dark]) { --deep: #a6d0e0; }
 
 /* The player's button stays put from page to page, whatever else the headers have. The levels are a scale from green to red, with white on them in both themes */
-#root { --who-top: calc(19px + env(safe-area-inset-top)); --level-easy: #14804a; --level-hard: #c95c00; --level-brutal: #c0322a; }
+#root { --who-top: calc(19px + env(safe-area-inset-top)); --level-easy: #14804a; --level-hard: #7b4fc9; --level-brutal: #d0306a; }
 @media (max-width: 560px) {
   #root { --who-top: calc(8px + env(safe-area-inset-top)); }
 }
