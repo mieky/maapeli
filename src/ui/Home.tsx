@@ -8,7 +8,7 @@ import type { Level } from '../engine/round';
 import type { Part } from '../engine/welcome';
 import { t, type Lang } from '../i18n';
 import { Notice } from './Notice';
-import { GameSheet, type Choices } from './GameSheet';
+import { Chosen, GameSheet, type Choices } from './GameSheet';
 import { Globe } from './Globe';
 import { worldPicture } from './geo';
 import { Count } from './Header';
@@ -111,7 +111,7 @@ export function Home({ onPlay, news, onOpenAll, progress, known, onProgress, med
         {has('choices') && <Switch className={`level${arriving('choices')}`} label={t.level} value={levels.includes(s.level) ? s.level : 'hard'} onPick={(level) => onChange({ ...s, level })} options={levels.map((id) => ({ id, content: <><Mood of={id} />{t[id]}</> }))} />}
         <button className="primary" onClick={onPlay}><Sign of="play" /><span>{t.play}</span>{has('find') && <small>{newGame ? t.newParts[newGame].join(' ') : what}</small>}</button>
         {/* Only once there is something to choose from */}
-        {(has('choices') || modes.filter(has).length > 1) && <button className={`choose${arriving(...modes, 'choices', 'mix')}`} aria-haspopup="dialog" onClick={() => setChanging(true)}>{t.freePlay}</button>}
+        {(has('choices') || modes.filter(has).length > 1) && <button className={`choose${arriving(...modes, 'choices', 'mix')}`} aria-haspopup="dialog" onClick={() => setChanging(true)}><span>{t.freePlay}</span>{has('choices') && <Chosen settings={s} />}</button>}
         {bubble('choices')}
       </div>
 

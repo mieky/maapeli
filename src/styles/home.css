@@ -261,6 +261,13 @@
   font-size: var(--t-text);
   font-weight: 700;
 }
+/* Beside the name on a phone, under it on the larger button */
+.choose { display: flex; align-items: center; gap: 10px; }
+.chosen { display: flex; align-items: center; gap: 7px; font-size: var(--t-small); opacity: .8; }
+.chosen svg { width: auto; height: 16px; max-width: 24px; fill: currentColor; }
+.chosen .accent { fill: none; }
+.chosen .all-games { gap: 2px; }
+.chosen .all-games i { width: 7px; height: 7px; background: currentColor; }
 @media (hover: hover) and (pointer: fine) {
   .choose:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
 }
@@ -329,6 +336,9 @@
     margin: 0 0 4px;
     padding: 0 26px;
     font-size: var(--t-large);
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
     background-color: var(--detail);
     color: var(--on-detail);
     box-shadow: 0 4px 0 color-mix(in srgb, var(--detail), #06202c 35%), 0 9px 16px -5px rgba(0, 0, 0, .3);
