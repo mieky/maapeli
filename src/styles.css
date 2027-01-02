@@ -392,8 +392,6 @@ html:has(.sheet[open]) { overflow: hidden; }
   #root .tools .round-btn:hover { background-color: color-mix(in srgb, var(--ink) 9%, transparent); }
   #root .switch button:not([aria-pressed=true]):hover { background-color: color-mix(in srgb, var(--ink) 9%, transparent); }
   #root .modes button:not([aria-pressed=true]):hover { background-color: rgba(255, 255, 255, .13); }
-  #root .tabs button:not([aria-pressed=true], .all):hover { background-color: color-mix(in srgb, var(--ink) 7%, transparent); }
-  #root .tabs .all:not([aria-pressed=true]):hover { background-color: color-mix(in srgb, var(--all) 75%, transparent); }
   #root :is(.primary):not(:disabled):hover { filter: brightness(1.06); }
 }
 

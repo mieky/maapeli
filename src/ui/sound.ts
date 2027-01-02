@@ -15,9 +15,7 @@ export function setSoundEnabled(on: boolean): void {
 function getCtx(): AudioContext | null {
   try {
     if (!ctx) {
-      const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!AC) return null;
-      ctx = new AC();
+      ctx = new AudioContext();
     }
     // iOS may leave it in the 'suspended' or 'interrupted' state (e.g. after a call or a lock).
     if (ctx.state !== 'running') ctx.resume().catch(() => {});  // without a working audio device there is just no sound
@@ -148,12 +146,11 @@ export function playWrong(): void {
  * Each part of the page has a tap of its own, only a little apart: going on is higher, going back lower.
  * All steps are from one pentatonic scale, so that any taps in a row sound good together.
  */
-const TAPS: [string, number][] = [
-  ['header .round-btn:not(.tools *), .sheet-head .round-btn', -3],  // back, close
-  ['.tools, .version, .settings', 0],
-  ['.chips, .tabs, .modes', 2],
-  ['.summary, .mine, .trophies li, .won li', 4],                      // opens something
-  ['.primary, .start', 7],                                            // plays
+export const TAPS: [string, number][] = [
+  ['header .round-btn:not(.tools *, .who), .sheet-head .round-btn', -3],  // back, close
+  ['.games, .chips, .continents, .modes', 2],                             // chooses
+  ['.mine, .trophies li, .won li', 4],                                    // opens something
+  ['.primary, .start', 7],                                                // plays
 ];
 /** In semitones. */
 const tapStep = (button: Element): number => TAPS.find(([part]) => button.closest(part))?.[1] ?? 0;
@@ -163,7 +160,7 @@ const tapStep = (button: Element): number => TAPS.find(([part]) => button.closes
  * be the start of a scroll, nor in a round, where the answer has a sound of its own when the finger rises.
  */
 function soundsOnTouch(button: Element): boolean {
-  if (button.closest('.game:not(.progress)')) return false;
+  if (button.closest('.game:not(.knowing)')) return false;
   for (let e = button.parentElement; e; e = e.parentElement) {
     const root = e === document.documentElement;
     const { overflowX, overflowY } = getComputedStyle(e);

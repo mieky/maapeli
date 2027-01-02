@@ -10,9 +10,10 @@ import { t } from '../i18n';
 import { Confetti } from './Confetti';
 import { continentOutline } from './geo';
 import { GLOBE, ICONS } from './ModeSwitch';
+import { PageHeader } from './Header';
 import { Sheet } from './Sheet';
 import { Who } from './Players';
-import { CodeRow, GiveCode, nameOf, SPECIAL_ICONS } from './Specials';
+import { CodeRow, GiveCode, nameOf, SPECIAL_ICONS, type Told } from './Specials';
 
 /** A medal small enough for a row: only the metal tells them apart. */
 export const Medal = ({ tier }: { tier: number }) => (
@@ -161,8 +162,7 @@ export function TrophySheet({ trophy: x, earned, value, hard = 0, onAim, onClose
   );
 }
 
-
-interface Props { progress: Everything; stats: Stats; earned: Earned; /** Whether the special games have been told of. Until then a code can be given here. */ specialsNear: boolean; onCode: (code: string) => SpecialId[] | null; onAim: Aim; onBack: () => void }
+interface Props { progress: Everything; stats: Stats; earned: Earned; /** Whether the special games have been told of. Until then a code can be given here. */ specialsNear: boolean; onCode: (code: string) => Told; onAim: Aim; onBack: () => void }
 
 export function Trophies({ progress, stats, earned, specialsNear, onCode, onAim, onBack }: Props) {
   const [open, setOpen] = useState<Trophy | null>(null);
@@ -196,14 +196,7 @@ export function Trophies({ progress, stats, earned, specialsNear, onCode, onAim,
   )), [progress, stats, earned]);
   return (
     <main className="home trophies">
-      <header>
-        <button className="round-btn" onClick={onBack} aria-label={t.back}><Sign of="back" /></button>
-        <div className="ask">
-          <span>{t.trophies}</span>
-          <h1>{t.medals(medalCount(earned), MEDALS)}</h1>
-        </div>
-        <Who />
-      </header>
+      <PageHeader label={t.trophies} title={t.medals(medalCount(earned), MEDALS)} onBack={onBack}><Who /></PageHeader>
       {list}
       {!specialsNear && <CodeRow locked onCode={onCode} />}
       {open && <TrophySheet trophy={open} earned={earned} hard={hardInAll(progress)} value={valueOf(open, progress, stats, earned)} onAim={onAim} onClose={() => setOpen(null)} />}
@@ -214,7 +207,6 @@ export function Trophies({ progress, stats, earned, specialsNear, onCode, onAim,
 /** New medals, on the result page. One or two are shown large; more, or with something else that opened, go in the rows of one card. */
 export function NewTrophies({ ids, earned, valueIn, onAim, opened = [] }: { ids: string[]; earned: Earned; valueIn: (x: Trophy) => number; onAim?: Aim; opened?: ReactNode[] }) {
   const [open, setOpen] = useState<Trophy | null>(null);
-  if (ids.length + opened.length === 0) return null;
   const rows = opened.length > 0 || ids.length > 2;
   const won = trophies.filter((x) => ids.includes(x.id));
   const game = (x: Trophy) => x.kind === 'region' && `, ${t.modes[x.mode].toLowerCase()}`;

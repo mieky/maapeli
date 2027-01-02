@@ -264,7 +264,7 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
   const anchor = (x: number) => (x < 90 ? 'start' : x > w - 90 ? 'end' : 'middle');
 
   return (
-    <div className={`map${done ? ' done' : ''}`} ref={wrap}>
+    <div className="map" ref={wrap}>
       <svg ref={svg} width={w} height={h} onClick={tap} onPointerMove={hover} onPointerLeave={() => { highlight(null); showTip(null); }} role="img" aria-label={text.map}>
         <g ref={g}>
           {fine && <Shapes data={fine} around={around} active={active} marks={marks} blank={blank} greenland={greenland} colours={colours} lands={lands} />}

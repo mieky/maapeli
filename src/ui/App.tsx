@@ -18,7 +18,7 @@ import { ProgressView } from './ProgressView';
 import { Quiz } from './Quiz';
 import { Result } from './Result';
 import { playCorrect, playFanfare, playHint, playMastered, playTap, playWrong, setSoundEnabled, soundEnabled, soundTaps } from './sound';
-import { SpecialOpened } from './Specials';
+import { SpecialOpened, type Told } from './Specials';
 import { SpecialsPage } from './SpecialsPage';
 import { LevelOpened, NearTrophy, NewTrophies, specialOf, Trophies } from './Trophies';
 import { applyUpdate, useUpdateReady } from './update';
@@ -40,8 +40,8 @@ export function App() {
   const news = parts.filter((x) => !had.includes(x));
   const openPage = (to: typeof page) => { setHad(parts); setPage(to); };
   // Arrived with a link that has a code: shows on the page of special games what it opened
-  const [byLink, setByLink] = useState<{ opened: SpecialId[] | null } | null>(null);
-  const goHome = () => { setByLink(null); setPage('home'); };
+  const [byLink, setByLink] = useState<Told>();
+  const goHome = () => { setByLink(undefined); setPage('home'); };
   const [, redraw] = useState(0);
   const [sound, setSound] = useState(soundEnabled);
   const known = useMemo(() => together(progress, openGames), [progress, shown.parts]);
@@ -65,7 +65,7 @@ export function App() {
   }, [round]);
 
   /** Returns what a code opened that was not open yet; null when it is no code. */
-  const openWithCode = (code: string): SpecialId[] | null => {
+  const openWithCode = (code: string): Told => {
     const fresh = player.openWith(code);
     if (fresh && fresh.length > 0) playFanfare('open');
     return fresh;
@@ -75,7 +75,7 @@ export function App() {
     const code = codeInLink(location.hash);
     if (code === null) return;
     history.replaceState(null, '', location.pathname + location.search);
-    setByLink({ opened: openWithCode(code) });
+    setByLink(openWithCode(code));
     setRound(null);
     setPage('specials');
   };
@@ -167,7 +167,7 @@ export function App() {
   const specialsNear = specialsInSight(everything, stats, earned);
   if (page === 'credits') return <Credits onBack={goHome} />;
   if (page === 'trophies') {
-    return <Trophies progress={everything} stats={stats} earned={earned} specialsNear={specialsNear} onCode={(code) => { const ids = openWithCode(code); if (ids) { setByLink({ opened: ids }); setPage('specials'); } return ids; }} onAim={aim} onBack={goHome} />;
+    return <Trophies progress={everything} stats={stats} earned={earned} specialsNear={specialsNear} onCode={(code) => { const ids = openWithCode(code); if (ids) { setByLink(ids); setPage('specials'); } return ids; }} onAim={aim} onBack={goHome} />;
   }
   if (page === 'specials') {
     return <SpecialsPage level={parts.includes('choices') ? specialLevel(settings.level) : undefined} onLevel={(level) => change({ ...settings, level })} progress={everything} stats={stats} earned={earned} onPlay={playSpecial} onCode={openWithCode} byLink={byLink} onBack={goHome} />;

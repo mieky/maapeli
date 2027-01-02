@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { openCount, specials, type SpecialId } from '../engine/specials';
 import { nextMedal, trophies, valueOf, type Earned, type Everything, type Stats, type Trophy } from '../engine/trophies';
 import { t } from '../i18n';
+import { PageHeader } from './Header';
 import { Who } from './Players';
-import { Specials } from './Specials';
+import { Specials, type Told } from './Specials';
 import { Sign } from './Sign';
 import { Switch } from './Switch';
 import { Medal, TrophySheet } from './Trophies';
@@ -11,7 +12,7 @@ import { Medal, TrophySheet } from './Trophies';
 /** The medal of each special game. That of the small countries is older than the special games. */
 const MEDAL_OF = Object.fromEntries(specials.map((x) => [x, trophies.find((y) => y.id === (x === 'small' ? 'small' : `special.${x}`))!])) as Record<SpecialId, Trophy>;
 
-interface Props { /** The same one as on the home page, which has it from early on. */ level: 'easy' | 'hard' | undefined; onLevel: (x: 'easy' | 'hard') => void; progress: Everything; stats: Stats; earned: Earned; onPlay: (x: SpecialId) => void; onCode: (code: string) => SpecialId[] | null; byLink: { opened: SpecialId[] | null } | null; onBack: () => void }
+interface Props { /** The same one as on the home page, which has it from early on. */ level: 'easy' | 'hard' | undefined; onLevel: (x: 'easy' | 'hard') => void; progress: Everything; stats: Stats; earned: Earned; onPlay: (x: SpecialId) => void; onCode: (code: string) => Told; byLink: Told | undefined; onBack: () => void }
 
 /** The special games with their medals: everything about them in one place. */
 export function SpecialsPage({ level, onLevel, progress, stats, earned, onPlay, onCode, byLink, onBack }: Props) {
@@ -27,14 +28,7 @@ export function SpecialsPage({ level, onLevel, progress, stats, earned, onPlay, 
   };
   return (
     <main className="home trophies">
-      <header>
-        <button className="round-btn" onClick={onBack} aria-label={t.back}><Sign of="back" /></button>
-        <div className="ask">
-          <span>{t.specials}</span>
-          <h1>{t.openOf(openCount(earned), specials.length)}</h1>
-        </div>
-        <Who />
-      </header>
+      <PageHeader label={t.specials} title={t.openOf(openCount(earned), specials.length)} onBack={onBack}><Who /></PageHeader>
       {level && openCount(earned) > 0 && <Switch className="level" label={t.level} value={level} onPick={(x) => { if (x !== level) onLevel(x); }} options={(['easy', 'hard'] as const).map((id) => ({ id, content: <><Sign of={id} />{t[id]}</> }))} />}
       <Specials progress={progress} stats={stats} earned={earned} medal={medal} onAbout={setAbout} onPlay={onPlay} onCode={onCode} byLink={byLink} />
       {about && <TrophySheet trophy={MEDAL_OF[about]} earned={earned} value={valueOf(MEDAL_OF[about], progress, stats, earned)} onAim={() => onPlay(about)} onClose={() => setAbout(null)} />}

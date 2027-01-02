@@ -5,8 +5,6 @@ import { countryName, t } from '../i18n';
 import { languageName } from '../i18n/facts';
 import { layout } from './geo';
 
-const lang = () => t.lang;
-
 /** The language on the easy level, unless its name gives the country away (Greek, Greece): then the continent. */
 export function helloHint(id: string, at: string): string {
   const name = languageName(language(id).code);
@@ -19,7 +17,7 @@ export function Bubble({ id, say }: { id: string; say: boolean }) {
   return (
     <div className="bubble">
       <p lang={l.code} dir="auto" className={l.hello.length > 11 ? 'long' : undefined}>{l.hello}</p>
-      {say && <small>{t.saidAs(l.say[lang()])}</small>}
+      {say && <small>{t.saidAs(l.say[t.lang])}</small>}
     </div>
   );
 }
@@ -56,7 +54,7 @@ export function HelloCard({ id, at }: { id: string; at: string }) {
       </svg>
       <div>
         <strong>{languageName(l.code)}</strong>
-        <span><b lang={l.code} dir="auto">{l.hello}</b> {t.saidAs(l.say[lang()])}</span>
+        <span><b lang={l.code} dir="auto">{l.hello}</b> {t.saidAs(l.say[t.lang])}</span>
         <span>{t.officialIn([at, ...shown].map(countryName), others.length - shown.length)}</span>
       </div>
     </div>

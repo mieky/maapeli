@@ -142,8 +142,6 @@ export function fromQuestions(s: Pick<Settings, 'mode' | 'regions' | 'level' | '
   return prepare({ mode: s.mode, level: s.level, regions: s.regions, small: s.small ?? false, endless: false, questions, outcomes: [], index: 0, phase: 'ask', hint: [], wrong: [], options: [], landmark: '', reverse: false }, rng);
 }
 
-/** The first question again, once what is special about the round is known. */
-export const begin = (r: Round, rng: Rng = Math.random): Round => prepare(r, rng);
 /** Knowing what has been asked about, so that the first question too is a new one if there are any. */
 export const startWith = (r: Round, seen: string[], rng: Rng = Math.random): Round => (r.mode === 'landmarks' ? prepare({ ...r, seen }, rng) : { ...r, seen });
 
@@ -334,8 +332,8 @@ function leastSeen(things: string[], seen: string[], rng: Rng): string {
 /** The special games with options. The rest are played on the map. */
 const CHOOSING: Partial<Record<OwnSpecial, (r: Round, id: string, rng: Rng) => Round>> = { neighbours: nextDoor, shapes: byShape, bigger: bySize, hello: bySpeech, nature: byPlace };
 
-/** Picks the choices for the current question. */
-function prepare(round: Round, rng: Rng): Round {
+/** Picks the choices for the current question. To be called again if what is special about the round is told only later. */
+export function prepare(round: Round, rng: Rng): Round {
   const id = round.questions[round.index];
   const choose = round.special && CHOOSING[round.special];
   if (choose && id !== undefined) return choose(round, id, rng);

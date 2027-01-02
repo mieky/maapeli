@@ -1,5 +1,5 @@
 import { Sign } from './Sign';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { t } from '../i18n';
 import { regions } from '../data';
 import { happening } from '../data/history';
@@ -7,8 +7,16 @@ import { moreOf } from '../i18n/facts';
 import { autoNext, cleared, clearedCount, streak, target, type Round } from '../engine/round';
 import { Confetti } from './Confetti';
 import { useKeys } from './keys';
-import { ICONS } from './ModeSwitch';
-import { SPECIAL_ICONS } from './Specials';
+import { Badge } from './Specials';
+
+/** The top of a page with a way back, a line on what it is about, and a title. */
+export const PageHeader = ({ label, title, onBack, children }: { label?: string; title: string; onBack: () => void; children?: ReactNode }) => (
+  <header>
+    <button className="round-btn" onClick={onBack} aria-label={t.back}><Sign of="back" /></button>
+    <div className="ask">{label && <span>{label}</span>}<h1>{title}</h1></div>
+    {children}
+  </header>
+);
 
 /** The medal this round aims at. */
 export interface Aim { tier: number; left: number; text: string }
@@ -19,7 +27,7 @@ export function RoundHeader({ round: r, label, title, goal, onExit }: Props) {
   return (
     <header className="round">
       {/* Which game the question is from, where there is room; on a phone a mixed round has a dot in its colour */}
-      <svg className={`badge of-${r.special ?? r.mode}`} viewBox="0 0 24 24" aria-hidden="true">{r.special ? SPECIAL_ICONS[r.special] : ICONS[r.mode]}</svg>
+      <Badge of={r.special ?? r.mode} />
       <div className="ask">
         <span>{r.mix && !r.taste && <i className={`from of-${r.mode}`} aria-hidden="true" />}{label}</span>
         <h1>{title}</h1>

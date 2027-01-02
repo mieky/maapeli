@@ -2,7 +2,7 @@ import { regions } from '../data';
 import { askedIn, ownSpecials, type OwnSpecial } from '../data/specials';
 import type { Mode } from '../data/modes';
 import { isShaky, loadProgress, statusOf, type AllProgress, type Progress } from './progress';
-import { begin, fromQuestions, type Level, type Round } from './round';
+import { fromQuestions, prepare, type Level, type Round } from './round';
 import { shuffle, type Rng } from './shuffle';
 import { CODE, medalCount, SMALL_AT, trophies, valueOf, type Earned, type Everything, type Stats, type Tier } from './trophies';
 
@@ -86,7 +86,7 @@ export const specialRound = (s: OwnSpecial, p: Progress, level: Level, rng: Rng 
 
 export function specialFrom(s: OwnSpecial, ids: string[], level: Level, rng: Rng = Math.random): Round {
   const r = fromQuestions({ mode: 'find', level: specialLevel(level), regions: s === 'states' ? ['north-america'] : regions }, ids, rng);
-  return begin({ ...r, special: s }, rng);
+  return prepare({ ...r, special: s }, rng);
 }
 
 export type SpecialProgress = Record<OwnSpecial, Progress>;

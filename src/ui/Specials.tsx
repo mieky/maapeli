@@ -1,8 +1,10 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import type { Mode } from '../data/modes';
 import { CODES, isOpen, specials, towards, type SpecialId } from '../engine/specials';
 import { type Earned, type Everything, type Stats } from '../engine/trophies';
 import { t } from '../i18n';
 import { useAway } from './keys';
+import { ICONS } from './ModeSwitch';
 import { Sign } from './Sign';
 
 export const SPECIAL_ICONS: Record<SpecialId, ReactNode> = {
@@ -17,13 +19,19 @@ export const SPECIAL_ICONS: Record<SpecialId, ReactNode> = {
 };
 export const nameOf = (x: SpecialId) => (x === 'small' ? t.smallOnes : t[x]);
 
-interface Props { progress: Everything; stats: Stats; earned: Earned; /** A small medal if won, and what the next medal takes. */ medal: (x: SpecialId) => { won: ReactNode; text: string }; onAbout: (x: SpecialId) => void; onPlay: (x: SpecialId) => void; onCode: (code: string) => SpecialId[] | null; /** What a link just opened. */ byLink: { opened: SpecialId[] | null } | null }
+/** What a code opened that was not open yet; null when it was no code. */
+export type Told = SpecialId[] | null;
+
+/** The symbol of a game on its colour. */
+export const Badge = ({ of }: { of: Mode | SpecialId }) => <svg className={`badge of-${of}`} viewBox="0 0 24 24" aria-hidden="true">{{ ...ICONS, ...SPECIAL_ICONS }[of]}</svg>;
+
+interface Props { progress: Everything; stats: Stats; earned: Earned; /** A small medal if won, and what the next medal takes. */ medal: (x: SpecialId) => { won: ReactNode; text: string }; onAbout: (x: SpecialId) => void; onPlay: (x: SpecialId) => void; onCode: (code: string) => Told; /** What a link just did; undefined when there was none. */ byLink: Told | undefined }
 
 /** The special games: those still locked tell how they open, but not what they are. */
 export function Specials({ progress, stats, earned, medal, onAbout, onPlay, onCode, byLink }: Props) {
   return (
     <section className="specials">
-      {byLink && <Told opened={byLink.opened} />}
+      {byLink !== undefined && <CodeTold opened={byLink} />}
       {specials.map((x) => {
         const text = t.special[x];
         if (!isOpen(x, earned)) {
@@ -39,7 +47,7 @@ export function Specials({ progress, stats, earned, medal, onAbout, onPlay, onCo
         return (
           <div className="special" key={x}>
             <button className="about-it" aria-haspopup="dialog" onClick={() => onAbout(x)}>
-              <svg className={`badge of-${x}`} viewBox="0 0 24 24" aria-hidden="true">{SPECIAL_ICONS[x]}</svg>
+              <Badge of={x} />
               <span><strong>{nameOf(x).replace(/\S+$/, '')}<span className="last">{nameOf(x).match(/\S+$/)}{won}</span></strong>{left}</span>
             </button>
             <button className="primary" onClick={() => onPlay(x)}>{t.play}</button>
@@ -51,7 +59,7 @@ export function Specials({ progress, stats, earned, medal, onAbout, onPlay, onCo
   );
 }
 
-const Told = ({ opened }: { opened: SpecialId[] | null }) => (
+const CodeTold = ({ opened }: { opened: Told }) => (
   <p className={`told ${opened ? 'done' : 'problem'}`} role="status">{!opened ? t.codeWrong : opened.length > 0 ? t.codeOpened(opened.map(nameOf)) : t.codeUsed}</p>
 );
 
@@ -83,24 +91,24 @@ function AboutCode() {
 /** Opens a game with a code. Out of the way until asked for, and gone once everything is open. */
 export function CodeRow({ locked, onCode }: { locked: boolean; onCode: Props['onCode'] }) {
   const [code, setCode] = useState<string | null>(null);
-  const [told, setTold] = useState<{ opened: SpecialId[] | null } | null>(null);
+  const [told, setTold] = useState<Told | undefined>();
   const open = (e: FormEvent) => {
     e.preventDefault();
     const ids = onCode(code ?? '');
-    setTold({ opened: ids });
+    setTold(ids);
     if (ids) setCode(null);
   };
   return (
     <div className="code-row">
-      {told && <Told opened={told.opened} />}
+      {told !== undefined && <CodeTold opened={told} />}
       {code !== null ? (
         <form onSubmit={open}>
-          <input value={code} onChange={(e) => { setCode(e.target.value); setTold(null); }} aria-label={t.code} placeholder={t.code} autoFocus maxLength={80} autoComplete="off" autoCorrect="off" autoCapitalize="characters" spellCheck={false} enterKeyHint="go" />
+          <input value={code} onChange={(e) => { setCode(e.target.value); setTold(undefined); }} aria-label={t.code} placeholder={t.code} autoFocus maxLength={80} autoComplete="off" autoCorrect="off" autoCapitalize="characters" spellCheck={false} enterKeyHint="go" />
           <button className="primary" disabled={code.trim() === ''}>{t.openCode}</button>
         </form>
       ) : locked && (
         <div className="ask-code">
-          <button className="link" onClick={() => { setTold(null); setCode(''); }}>{t.haveCode}</button>
+          <button className="link" onClick={() => { setTold(undefined); setCode(''); }}>{t.haveCode}</button>
           <AboutCode />
         </div>
       )}
@@ -112,7 +120,7 @@ export function CodeRow({ locked, onCode }: { locked: boolean; onCode: Props['on
 export function SpecialOpened({ id, onPlay }: { id: SpecialId; onPlay: () => void }) {
   return (
     <li>
-      <svg className={`badge of-${id}`} viewBox="0 0 24 24" aria-hidden="true">{SPECIAL_ICONS[id]}</svg>
+      <Badge of={id} />
       <p><strong>{nameOf(id)}</strong>{t.newSpecial}</p>
       <button className="secondary" onClick={onPlay}>{t.tryNow}</button>
     </li>

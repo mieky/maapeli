@@ -1,10 +1,10 @@
-import { Sign } from './Sign';
 import { useMemo, useState } from 'react';
 import { regions, type RegionId } from '../data';
 import { askable, type Mode } from '../data/modes';
 import { countCountries, statusOf, together, type AllProgress, type Status } from '../engine/progress';
 import { t } from '../i18n';
 import { CountrySheet } from './CountrySheet';
+import { PageHeader } from './Header';
 import { MapView, type Mark } from './MapView';
 import { ModeSwitch, WholeWorld } from './ModeSwitch';
 import { Who } from './Players';
@@ -38,16 +38,11 @@ export function ProgressView({ open, progress: all, onBack, unsureIn, onStrength
 
   return (
     <main className="game knowing">
-      <header>
-        <button className="round-btn" onClick={onBack} aria-label={t.back}><Sign of="back" /></button>
-        <div className="ask">
-          {/* What the number is about: it follows both choices */}
-          <span>{gameName}, {region ? t.regions[region] : t.world.toLowerCase()}</span>
-          <h1>{t.iKnow(n('known'), shown.length)}</h1>
-        </div>
+      {/* What the number is about follows both choices */}
+      <PageHeader label={`${gameName}, ${region ? t.regions[region] : t.world.toLowerCase()}`} title={t.iKnow(n('known'), shown.length)} onBack={onBack}>
         {open.length > 1 && <ModeSwitch open={open} value={game} onPick={setGame} />}
         <Who />
-      </header>
+      </PageHeader>
       <div className="lands">
         <MapView map={region ?? 'world'} active={active} marks={marks} focus={null} resetKey={0} lands hoverNames onTap={([id]) => setSelected(id ?? null)} />
         {region && <button className="secondary whole" aria-label={t.world} onClick={() => setRegion(null)}><WholeWorld /></button>}
