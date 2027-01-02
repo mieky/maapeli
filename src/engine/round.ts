@@ -257,23 +257,25 @@ export function fromMix(mix: Mixed[], where: RegionId[] = regions, rng: Rng = Ma
 const OPTIONS: Record<Level, number> = { easy: 3, hard: 6, brutal: 0 };
 const MAX_LOOKALIKES = 3;
 
+/** The right one among the first of these. */
+const among = (r: Round, right: string, others: { id: string }[], rng: Rng): Round =>
+  ({ ...r, options: shuffle([right, ...[...new Set(others.map((x) => x.id))].slice(0, OPTIONS[r.level] - 1)], rng) });
+
 /** Others of the same continent, on the easy level well-known outlines first. */
 function byShape(r: Round, id: string, rng: Rng): Round {
   const others = shuffle(withShape, rng).filter((c) => c.id !== id);
   const here = others.filter((c) => c.region === country(id).region);
-  const candidates = r.level === 'easy' ? [...here.filter((c) => c.easy), ...others.filter((c) => c.easy)] : [...here, ...others];
-  const wrong = [...new Set(candidates.map((c) => c.id))].slice(0, OPTIONS[r.level] - 1);
-  return { ...r, options: shuffle([id, ...wrong], rng) };
+  return among(r, id, r.level === 'easy' ? [...here, ...others].filter((c) => c.easy) : [...here, ...others], rng);
 }
 
-/** The asked country is the largest. On the easy level the others are well known and clearly smaller, on the hard one closer in size. */
 const TO_ORDER = 4;
 /** The options from the smallest to the largest. */
 export const inOrder = (r: Round): string[] => { const of = measure(r.by ?? 'area'); return [...r.options].sort((a, b) => of(a) - of(b)); };
+/** The asked country is the largest. On the easy level the others are well known and clearly smaller, on the hard one closer in size. */
 function bySize(r: Round, id: string, rng: Rng): Round {
   const easy = r.level === 'easy';
   // People less often on the easy level: an area can be guessed from the map, how many live there cannot
-  const by: Measure = rng() < (easy ? 0.3 : 0.5) && smallerThan(id, APART[r.level === 'easy' ? 'easy' : 'hard'], peopleOf).length >= 6 ? 'people' : 'area';
+  const by: Measure = rng() < (easy ? 0.3 : 0.5) && smallerThan(id, APART[easy ? 'easy' : 'hard'], peopleOf).length >= 6 ? 'people' : 'area';
   if (!easy && rng() < 0.5) {
     const of = measure(by);
     const row = [id];
@@ -282,9 +284,9 @@ function bySize(r: Round, id: string, rng: Rng): Round {
     }
     if (row.length === TO_ORDER) return { ...r, by, order: true, options: shuffle(row, rng) };
   }
-  const smaller = shuffle(smallerThan(id, easy ? APART.easy : APART.hard, measure(by)), rng);
-  const candidates = r.level === 'easy' ? [...smaller.filter((c) => c.easy), ...smaller.filter((c) => !c.easy)] : smaller;
-  return { ...r, by, order: false, options: shuffle([id, ...candidates.slice(0, r.level === 'easy' ? 2 : 3).map((c) => c.id)], rng) };
+  const smaller = shuffle(smallerThan(id, APART[easy ? 'easy' : 'hard'], measure(by)), rng);
+  const candidates = easy ? [...smaller.filter((c) => c.easy), ...smaller.filter((c) => !c.easy)] : smaller;
+  return { ...r, by, order: false, options: shuffle([id, ...candidates.slice(0, easy ? 2 : 3).map((c) => c.id)], rng) };
 }
 
 /** One country where the language is official, among others where it is not. */
@@ -296,9 +298,7 @@ function bySpeech(r: Round, id: string, rng: Rng): Round {
   const right = sample(easy && famous.length > 0 ? famous : at, 1, rng)[0]!;
   const others = shuffle(countries, rng).filter((c) => !l.avoid.has(c.id));
   const here = others.filter((c) => c.region === right.region);
-  const candidates = easy ? [...others.filter((c) => c.easy)] : [...here, ...others];
-  const wrong = [...new Set(candidates.map((c) => c.id))].slice(0, OPTIONS[r.level] - 1);
-  return { ...r, neighbour: right.id, options: shuffle([right.id, ...wrong], rng) };
+  return among({ ...r, neighbour: right.id }, right.id, easy ? others.filter((c) => c.easy) : [...here, ...others], rng);
 }
 
 /** Two closer than this cannot be told apart on the map, in radians: about 600 km. */
@@ -309,9 +309,7 @@ function byPlace(r: Round, id: string, rng: Rng): Round {
   const far = (x: { point: [number, number] }) => geoDistance(x.point, it.point);
   const others = shuffle(nature, rng).filter((x) => x.kind === it.kind && x.id !== id && far(x) > TOO_CLOSE);
   const near = [...others].sort((a, b) => far(a) - far(b));
-  const candidates = r.level === 'easy' ? others.filter((x) => x.easy) : [...near.slice(0, 3), ...others];
-  const wrong = [...new Set(candidates.map((x) => x.id))].slice(0, OPTIONS[r.level] - 1);
-  return { ...r, options: shuffle([id, ...wrong], rng) };
+  return among(r, id, r.level === 'easy' ? others.filter((x) => x.easy) : [...near.slice(0, 3), ...others], rng);
 }
 
 /** One neighbour among countries that are close but not next to it, or on the easy level anywhere on the continent. */
@@ -324,8 +322,7 @@ function nextDoor(r: Round, id: string, rng: Rng): Round {
   const far = (c: Country) => geoDistance(c.point, country(id).point);
   const here = others.filter((c) => c.region === country(id).region);
   const candidates = r.level === 'easy' ? [...here.filter((c) => c.easy), ...here, ...others] : sample([...others].sort((a, b) => far(a) - far(b)).slice(0, 12), 12, rng);
-  const wrong = [...new Set(candidates.map((c) => c.id))].slice(0, OPTIONS[r.level] - 1);
-  return { ...r, neighbour: right, options: shuffle([right, ...wrong], rng) };
+  return among({ ...r, neighbour: right }, right, candidates, rng);
 }
 
 /** One not asked about yet, or else the one asked about the longest ago. */
@@ -334,14 +331,14 @@ function leastSeen(things: string[], seen: string[], rng: Rng): string {
   return sample(fresh, 1, rng)[0] ?? seen.find((x) => things.includes(x)) ?? '';
 }
 
+/** The special games with options. The rest are played on the map. */
+const CHOOSING: Partial<Record<OwnSpecial, (r: Round, id: string, rng: Rng) => Round>> = { neighbours: nextDoor, shapes: byShape, bigger: bySize, hello: bySpeech, nature: byPlace };
+
 /** Picks the choices for the current question. */
 function prepare(round: Round, rng: Rng): Round {
   const id = round.questions[round.index];
-  if (round.special === 'neighbours' && id !== undefined) return nextDoor(round, id, rng);
-  if (round.special === 'shapes' && id !== undefined) return byShape(round, id, rng);
-  if (round.special === 'bigger' && id !== undefined) return bySize(round, id, rng);
-  if (round.special === 'hello' && id !== undefined) return bySpeech(round, id, rng);
-  if (round.special === 'nature' && id !== undefined) return byPlace(round, id, rng);
+  const choose = round.special && CHOOSING[round.special];
+  if (choose && id !== undefined) return choose(round, id, rng);
   if (round.mode === 'find' || id === undefined) return round;
   const r = round.mode === 'landmarks' ? { ...round, landmark: leastSeen(thingsAbout(id).filter((x) => !round.taste || !isClaim(x)), round.seen ?? [], rng) } : round;
   const flags = r.mode === 'flags';
@@ -365,7 +362,7 @@ function prepare(round: Round, rng: Rng): Round {
     // No two options may look the same, even when both are wrong
     for (const y of [x, ...(flags ? identical(x) : [])]) banned.add(y);
   }
-  const chance = r.mode === 'landmarks' ? 0 : flags ? 0.4 : r.level === 'hard' ? 0.4 : 0;
+  const chance = r.mode === 'landmarks' ? 0 : flags || r.level === 'hard' ? 0.4 : 0;
   return { ...r, options: shuffle([id, ...wrong], rng), reverse: rng() < chance };
 }
 
@@ -481,7 +478,7 @@ export function mapOf(r: Round): RegionId | 'world' | 'us' {
 }
 
 /** Special games played by tapping the map. */
-export const onMap = (s: OwnSpecial) => s === 'states' || s === 'history';
+export const onMap = (s: OwnSpecial) => !CHOOSING[s];
 
 export function answer(r: Round, picked: string, rng: Rng = Math.random): Round {
   if (r.phase === 'done') return r;
@@ -524,8 +521,7 @@ export function autoNext(r: Round): number | null {
   // Right on the second try was just learned too, and has as much to read
   if (r.outcomes[r.index] !== 'first') return 7000;
   if (r.order) return 5000;
-  if (r.special === 'nature') return 4000;
-  if (r.mode === 'landmarks') return 4000;
+  if (r.special === 'nature' || r.mode === 'landmarks') return 4000;
   return r.fresh ? 3500 : 2000;
 }
 

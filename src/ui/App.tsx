@@ -8,7 +8,7 @@ import { loadSeen, nowSeen, saveSeen } from '../engine/seen';
 import { award, brutalOpen, finishRound, loadEarned, loadStats, medalCount, raised, saveTrophies, trophies, valueOf, type Everything, type Stats, type Trophy } from '../engine/trophies';
 import { occasionOf } from '../engine/fanfare';
 import { goalOf, goalRound, nearest } from '../engine/goals';
-import { codeInLink, isOpen, loadSpecials, openedWith, saveSpecial, SPECIAL_ROUND, specialLevel, specialRound, specials, specialsInSight, withOpened, type SpecialId } from '../engine/specials';
+import { codeInLink, isOpen, loadSpecials, openCount, openedWith, SPECIAL_ROUND, specialLevel, specialRound, specials, specialsInSight, withOpened, type SpecialId } from '../engine/specials';
 import { canMix, allOpen, bringIn, countRight, FAMILIAR, loadShown, newest, openAll, saveShown, taste, toNext, type Part, type Shown } from '../engine/welcome';
 import { changeLang, t } from '../i18n';
 import { keepUnfinished, takeUnfinished } from '../engine/unfinished';
@@ -41,9 +41,9 @@ export function App() {
   const [free, setFree] = useState(left?.free ?? false);  // the round is of free play, and so is the next one
   const [progress, setProgress] = useState(loadAll);
   const [stats, setStats] = useState(loadStats);
-  // Knowledge from before trophies existed counts too
   const [special, setSpecial] = useState(loadSpecials);
   const everything = useMemo((): Everything => ({ ...progress, ...special }), [progress, special]);
+  // Knowledge from before trophies existed counts too
   const [earned, setEarned] = useState(() => award(loadEarned(), everything, stats));
   const [won, setWon] = useState<string[]>(left?.won ?? []);  // trophies raised during this round
   const [opened, setOpened] = useState((left?.opened ?? []) as ('brutal' | SpecialId)[]);  // opened during this round: the brutal level, or a special game
@@ -52,7 +52,7 @@ export function App() {
   const [shown, setShown] = useState(() => loadShown(progress, earned, settings));
   const keepShown = (x: Shown) => { setShown(x); saveShown(x); };
   const openGames = modes.filter((m) => shown.parts.includes(m));
-  const known = useMemo(() => together(progress, modes.filter((m) => shown.parts.includes(m))), [progress, shown.parts]);
+  const known = useMemo(() => together(progress, openGames), [progress, shown.parts]);
   // A special game opened by a code or a medal is on the trophies page
   const parts: Part[] = !shown.parts.includes('trophies') && specials.some((x) => isOpen(x, earned)) ? [...shown.parts, 'trophies'] : shown.parts;
   const [had, setHad] = useState(parts);
@@ -145,12 +145,12 @@ export function App() {
     // Special games have trophies of their own but do not count as rounds played
     const after = r.special ? stats : finishRound(stats, r);
     const all = r.special ? won : updateTrophies(everything, after);
-    const more = bringIn({ ...shown, parts }, award(earned, everything, after));
+    const best = award(earned, everything, after);
+    const more = bringIn({ ...shown, parts }, best);
     keepShown(more);
     // Ready to be tried right away
     const game = modes.find((m) => more.parts.includes(m) && !parts.includes(m));
     if (game) change({ ...settings, mode: game, mixed: false });
-    const best = award(earned, everything, after);
     // Stopped right at what was just celebrated: once is enough, unless there is something more
     if (!(round && cleared(round)) || all.length > 0 || game || opened.length > 0) playFanfare(occasionOf(r.outcomes, all.map((id) => ({ id, tier: best[id] ?? 0 })), Boolean(game) || opened.length > 0));
     setRound(r);
@@ -161,26 +161,13 @@ export function App() {
     let r = answer(round, id);
     // Sounds must start directly from the tap handler on iOS
     if (r.phase === 'retry') playHint();
-    if (r.phase === 'done' && r.special) {
+    if (r.phase === 'done') {
       const id = target(r);
       const outcome = r.outcomes[r.index] as Outcome;
-      const old = special[r.special!];
-      r = { ...r, fresh: !old[id]?.streak };
-      const p = record(old, id, outcome, Date.now(), r.level);
-      if (outcome === 'missed') playWrong();
-      else if (!last(r) && statusOf(old, id) === 'learning' && statusOf(p, id) === 'known') playMastered();
-      else playCorrect(streak(r));
-      setSpecial({ ...special, [r.special!]: p });
-      saveSpecial(r.special!, p);
-      updateTrophies({ ...everything, [r.special!]: p }, stats);
-    } else if (r.phase === 'done') {
-      const id = target(r);
-      const outcome = r.outcomes[r.index] as Outcome;
-      const newLandmark = r.landmark !== '' && !seen.includes(r.landmark);
-      r = { ...r, fresh: r.landmark ? newLandmark : !progress[r.mode][id]?.streak };
+      const game = r.special ?? r.mode;
+      const old = everything[game] ?? {};
+      r = { ...r, fresh: r.landmark ? !seen.includes(r.landmark) : !old[id]?.streak };
       if (r.landmark) { const now = nowSeen(seen, r.landmark); setSeen(now); saveSeen(now); r = { ...r, seen: now }; }
-      // Saved after every answer, so quitting mid-round loses nothing
-      const old = progress[r.mode];
       const p = record(old, id, outcome, Date.now(), r.level);
       const mastered = statusOf(old, id) === 'learning' && statusOf(p, id) === 'known';
       const clear = cleared(r);
@@ -188,11 +175,13 @@ export function App() {
       else if (outcome === 'missed') playWrong();
       else if (mastered && !last(r)) playMastered();
       else playCorrect(streak(r));
-      const all = { ...progress, [r.mode]: p };
-      setProgress(all);
-      updateTrophies({ ...everything, ...all }, { ...stats, bestStreak: Math.max(stats.bestStreak, streak(r)), comebacks: stats.comebacks + (mastered ? 1 : 0), brutal: stats.brutal + (r.level === 'brutal' && outcome === 'first' ? 1 : 0) });
-      saveProgress(r.mode, p);
-      if (outcome !== 'missed') keepShown(countRight(shown, r.mode));
+      // Saved after every answer, so quitting mid-round loses nothing
+      saveProgress(game, p);
+      if (r.special) setSpecial({ ...special, [game]: p });
+      else setProgress({ ...progress, [game]: p });
+      // Special games have trophies of their own, and do not count towards those for playing
+      updateTrophies({ ...everything, [game]: p }, r.special ? stats : { ...stats, bestStreak: Math.max(stats.bestStreak, streak(r)), comebacks: stats.comebacks + (mastered ? 1 : 0), brutal: stats.brutal + (r.level === 'brutal' && outcome === 'first' ? 1 : 0) });
+      if (!r.special && outcome !== 'missed') keepShown(countRight(shown, r.mode));
     }
     setRound(r);
   };
@@ -282,7 +271,7 @@ export function App() {
         medals={medalCount(earned)}
         onCredits={() => openPage('credits')}
         onTrophies={() => openPage('trophies')}
-        specialsOpen={specials.filter((x) => isOpen(x, earned)).length}
+        specialsOpen={openCount(earned)}
         onSpecials={specialsNear ? () => openPage('specials') : undefined}
         onLang={(to) => { changeLang(to); redraw((n) => n + 1); }}
         sound={sound}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { isOpen, specials, type SpecialId } from '../engine/specials';
+import { openCount, specials, type SpecialId } from '../engine/specials';
 import { nextMedal, trophies, valueOf, type Earned, type Everything, type Stats, type Trophy } from '../engine/trophies';
 import { t } from '../i18n';
 import { Who } from './Players';
@@ -31,11 +31,11 @@ export function SpecialsPage({ level, onLevel, progress, stats, earned, onPlay, 
         <button className="round-btn" onClick={onBack} aria-label={t.back}><Sign of="back" /></button>
         <div className="ask">
           <span>{t.specials}</span>
-          <h1>{t.openOf(specials.filter((x) => isOpen(x, earned)).length, specials.length)}</h1>
+          <h1>{t.openOf(openCount(earned), specials.length)}</h1>
         </div>
         <Who />
       </header>
-      {level && specials.some((x) => isOpen(x, earned)) && <Switch className="level" label={t.level} value={level} onPick={(x) => { if (x !== level) onLevel(x); }} options={(['easy', 'hard'] as const).map((id) => ({ id, content: <><Sign of={id} />{t[id]}</> }))} />}
+      {level && openCount(earned) > 0 && <Switch className="level" label={t.level} value={level} onPick={(x) => { if (x !== level) onLevel(x); }} options={(['easy', 'hard'] as const).map((id) => ({ id, content: <><Sign of={id} />{t[id]}</> }))} />}
       <Specials progress={progress} stats={stats} earned={earned} medal={medal} onAbout={setAbout} onPlay={onPlay} onCode={onCode} byLink={byLink} />
       {about && <TrophySheet trophy={MEDAL_OF[about]} earned={earned} value={valueOf(MEDAL_OF[about], progress, stats, earned)} onAim={() => onPlay(about)} onClose={() => setAbout(null)} />}
     </main>

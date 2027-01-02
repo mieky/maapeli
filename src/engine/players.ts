@@ -1,6 +1,7 @@
 // Several players on one device. The one playing has their things under the ordinary keys, as if alone;
 // the others' are kept aside, each in one bundle. Language, looks and sounds belong to the device.
-import { PREFIX, type Stored } from '../move';
+import type { Stored } from '../move';
+import { PREFIX } from './storage';
 
 /** `ids[0]` is the player's own; the others came from devices where the same player had started separately. */
 export interface Player { ids: string[]; name: string; color?: number }

@@ -1,8 +1,9 @@
 import { countries, type RegionId } from '../data';
 import { askable, modes, type Mode } from '../data/modes';
+import { recordOf, type OwnSpecial } from '../data/specials';
 import type { Level, Outcome } from './round';
+import { read, write } from './storage';
 
-const key = (mode: Mode) => `maapeli.progress.${mode}`;
 const KNOWN_STREAK = 2;  // needed once a country has been missed; otherwise one is enough
 
 export interface Entry {
@@ -77,15 +78,10 @@ export function parseProgress(raw: unknown, places: { id: string }[] = countries
   return out;
 }
 export type AllProgress = Record<Mode, Progress>;
-export function loadAll(): AllProgress {
-  return Object.fromEntries(modes.map((m) => [m, loadProgress(m)])) as AllProgress;
-}
-function loadProgress(mode: Mode): Progress {
-  try { return parseProgress(JSON.parse(localStorage.getItem(key(mode)) ?? 'null')); } catch { return {}; }
-}
-export function saveProgress(mode: Mode, p: Progress): void {
-  try { localStorage.setItem(key(mode), JSON.stringify(p)); } catch { /* no storage */ }
-}
+export type Game = Mode | OwnSpecial;
+export const loadProgress = (game: Game): Progress => parseProgress(read(`progress.${game}`), recordOf(game));
+export const loadAll = () => Object.fromEntries(modes.map((m) => [m, loadProgress(m)])) as AllProgress;
+export const saveProgress = (game: Game, p: Progress): void => write(`progress.${game}`, p);
 
 const hardCount = (p: Progress) => Object.values(p).filter((e) => e.hard).length;
 /** Right on the hard level at least once, all games together. */

@@ -4,6 +4,7 @@ import { fromMix, type Mixed, type Round, type Settings } from './round';
 import { defaults } from './settings';
 import { sample, type Rng } from './shuffle';
 import { isOpen, specials } from './specials';
+import { read, write } from './storage';
 import { medalCount, type Earned } from './trophies';
 
 /** What the home page is made of. A new player gets these one at a time. */
@@ -42,7 +43,7 @@ const medals = (earned: Earned) => medalCount(earned) > 0 || specials.some((x) =
 /** For those who would rather not go step by step. */
 export const openAll = (s: Shown): Shown => ({ parts: [...new Set<Part>([...s.parts, ...GAMES, 'choices', 'mix'])], right: 0 });
 
-const KEY = 'maapeli.shown';
+const KEY = 'shown';
 /**
  * What has been opened so far. Without a record of steps nothing is held back: nobody who played before there
  * were any, or has just moved their progress here, starts from an empty page.
@@ -59,14 +60,8 @@ export function parseShown(raw: unknown, progress: AllProgress, earned: Earned, 
   if (!played && !chosen && medalCount(earned) === 0) return none;
   return { parts: [...openAll(none).parts, ...(played ? ['progress' as const] : []), ...(medals(earned) ? ['trophies' as const] : [])], right: 0 };
 }
-export function loadShown(progress: AllProgress, earned: Earned, s: Settings): Shown {
-  let raw: unknown = null;
-  try { raw = JSON.parse(localStorage.getItem(KEY) ?? 'null'); } catch { /* as if there were none */ }
-  return parseShown(raw, progress, earned, s);
-}
-export function saveShown(shown: Shown): void {
-  try { localStorage.setItem(KEY, JSON.stringify(shown)); } catch { /* no storage */ }
-}
+export const loadShown = (progress: AllProgress, earned: Earned, s: Settings): Shown => parseShown(read(KEY), progress, earned, s);
+export const saveShown = (shown: Shown): void => write(KEY, shown);
 
 /** The very first round: a taste of every game, with things that most know. */
 export function taste(rng: Rng = Math.random): Round {

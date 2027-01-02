@@ -3,6 +3,7 @@ import { askable, modes, type Mode } from '../data/modes';
 import { askedIn, ownSpecials, type OwnSpecial } from '../data/specials';
 import { countCountries, earnsBrutal, statusOf, type AllProgress, type Progress } from './progress';
 import type { Round } from './round';
+import { read, write } from './storage';
 
 /** Counted over all rounds; country knowledge comes from the progress record. */
 export interface Stats { rounds: number; perfect: number; bestStreak: number; comebacks: number; longest: number; /** Right on the first try on the brutal level. */ brutal: number }
@@ -120,27 +121,18 @@ export function finishRound(s: Stats, r: Round): Stats {
   };
 }
 
-const STATS_KEY = 'maapeli.stats';
-const EARNED_KEY = 'maapeli.trophies';
-const read = (key: string): Record<string, unknown> => {
-  try {
-    const v: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');
-    return typeof v === 'object' && v !== null ? (v as Record<string, unknown>) : {};
-  } catch { return {}; }
-};
+const fields = (key: string) => (read(key) ?? {}) as Record<string, unknown>;
 const count = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : 0);
 
 export function loadStats(): Stats {
-  const o = read(STATS_KEY);
+  const o = fields('stats');
   return { rounds: count(o.rounds), perfect: count(o.perfect), bestStreak: count(o.bestStreak), comebacks: count(o.comebacks), longest: count(o.longest), brutal: count(o.brutal) };
 }
 export function loadEarned(): Earned {
-  const o = read(EARNED_KEY);
+  const o = fields('trophies');
   return { ...openedByCode(o), ...Object.fromEntries(trophies.map((t) => [t.id, Math.min(count(o[t.id]), 4) as Tier])) };
 }
 export function saveTrophies(stats: Stats, earned: Earned): void {
-  try {
-    localStorage.setItem(STATS_KEY, JSON.stringify(stats));
-    localStorage.setItem(EARNED_KEY, JSON.stringify(earned));
-  } catch { /* no storage */ }
+  write('stats', stats);
+  write('trophies', earned);
 }

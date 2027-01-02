@@ -1,4 +1,4 @@
-import { countries } from '.';
+import { countries, type Country } from '.';
 import claims from '../i18n/trivia.fi.json';
 import { landmarksIn } from './landmarks';
 
@@ -18,10 +18,13 @@ const NO_CLAIM = ['SO', 'SB'];
 const claimsAbout = (id: string): string[] => ((claims as Record<string, string[]>)[id] ?? []).map((_, i) => (i === 0 ? id : `${id}${i + 1}`)).filter((x) => !NO_CLAIM.includes(x));
 export const thingsAbout = (id: string): string[] => [...landmarksIn(id).map((l) => l.id), ...claimsAbout(id)];
 export const isClaim = (thing: string): boolean => /^[A-Z]{2}\d*$/.test(thing);
-export const askable = (mode: Mode) =>
-  mode === 'capitals' ? countries.filter((c) => !NO_CAPITAL.includes(c.id))
-    : mode === 'landmarks' ? countries.filter((c) => thingsAbout(c.id).length > 0)
-    : countries;
+const ASKABLE: Record<Mode, Country[]> = {
+  find: countries,
+  flags: countries,
+  capitals: countries.filter((c) => !NO_CAPITAL.includes(c.id)),
+  landmarks: countries.filter((c) => thingsAbout(c.id).length > 0),
+};
+export const askable = (mode: Mode): readonly Country[] => ASKABLE[mode];
 
 /** Flags that look alike: good wrong options on the hard level, avoided on the easy one. */
 const LOOKALIKES = [

@@ -1,24 +1,23 @@
 // Moving to another address. Browsers store progress separately for each address, so the game
 // at the old one hands it over in the link when the new one is ready. Nothing is deleted.
 import { modes } from './data/modes';
-import { recordOf } from './data/specials';
+import { ownSpecials, recordOf } from './data/specials';
 import { parseProgress, statusOf, type Progress } from './engine/progress';
+import { json, PREFIX } from './engine/storage';
 
 const OLD_HOST = 'mieky.github.io';
 const NEW_HOME = 'https://maapeli.mike.fi/';
 const MARK = '#move=';
-export const PREFIX = 'maapeli.';
 
 export type Stored = Record<string, string>;
 type Bag = Record<string, unknown>;
 
-const json = (s: string | undefined): unknown => { try { return JSON.parse(s ?? 'null'); } catch { return null; } };
 const bag = (s: string | undefined): Bag => { const v = json(s); return typeof v === 'object' && v !== null ? v as Bag : {}; };
 
-/** What to store here when `from` arrives: nothing learned at either address is lost, and choices made here stay. */
 /** Counted over rounds, so two separate histories add up. The rest are records, and the best one stays. */
 const COUNTED = ['rounds', 'perfect', 'comebacks', 'brutal'];
 /**
+ * What to store here when `from` arrives: nothing learned at either address is lost, and choices made here stay.
  * `apart`: the two have been played separately until now, so what either knows is known and rounds add up.
  * Otherwise they share a history, which must not be counted twice, and the later answer tells what is known.
  */
@@ -28,7 +27,7 @@ export function merge(here: Stored, from: Stored, apart = false): Stored {
     const b = from[PREFIX + key];
     if (typeof b === 'string') out[PREFIX + key] = JSON.stringify(join(here[PREFIX + key], b));
   };
-  for (const m of [...modes, 'states', 'neighbours', 'shapes', 'bigger', 'hello', 'history', 'nature']) {
+  for (const m of [...modes, ...ownSpecials]) {
     const places = recordOf(m);
     both(`progress.${m}`, (a, b) => {
       const [mine, theirs] = [parseProgress(json(a), places), parseProgress(json(b), places)];

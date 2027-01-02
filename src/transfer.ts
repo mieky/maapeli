@@ -3,11 +3,12 @@
 // enough against changing them by hand or a link cut short, but no real protection.
 import { isClaim, modes } from './data/modes';
 import { recordOf } from './data/specials';
-import { parseProgress, statusOf, type Progress } from './engine/progress';
+import { parseProgress, statusOf, type Game, type Progress } from './engine/progress';
 import { mulberry32 } from './engine/shuffle';
+import { json, PREFIX } from './engine/storage';
 import { addPlayer, belongings, change, keepCopy, playing, players, putAside, removePlayer, switchTo, type Player } from './engine/players';
 import { award, medalCount, type Earned, type Everything, type Stats } from './engine/trophies';
-import { fromBase64, merge, PREFIX, through, toBase64, type Stored } from './move';
+import { fromBase64, merge, through, toBase64, type Stored } from './move';
 
 export const MARK = '#progress=';
 const VERSION = 2;  // 1 did not tell who the player is
@@ -15,9 +16,8 @@ const SECRET = 0x5eaf00d;
 const HEAD = 7;  // version, 1 for compressed, salt, and four bytes of checksum
 
 // New games go last: the place in the list tells which one it is
-const GAMES = [...modes, 'states', 'neighbours', 'shapes', 'bigger', 'hello', 'history', 'nature'] as const;
+const GAMES = [...modes, 'states', 'neighbours', 'shapes', 'bigger', 'hello', 'history', 'nature'] as const satisfies Game[];
 const parse = (game: string, raw: unknown): Progress => parseProgress(raw, recordOf(game));
-const json = (s: string | undefined): unknown => { try { return JSON.parse(s ?? 'null'); } catch { return null; } };
 
 // One country: id, right in a row, misses (from A on when known on the hard level), and when last asked in ten minutes
 const STARTS: Record<string, string> = { states: 'US-', hello: 'L-', history: 'H-', nature: 'N-' };
@@ -26,7 +26,7 @@ const TEN_MIN = 600_000;
 const MOST = 35;
 const digit = (n: number) => Math.min(n, MOST).toString(36);
 const entries = (p: Progress): string => Object.entries(p).map(([id, e]) =>
-  `${id.replace(/^(US|L|H|N)-/, '')}${digit(e.streak)}${e.hard ? digit(e.misses).toUpperCase() + '!' : digit(e.misses)}${Math.max(0, Math.floor(((e.seen ?? 0) - EPOCH) / TEN_MIN)).toString(36)}`).join(' ');
+  `${id.replace(/^[A-Z]+-/, '')}${digit(e.streak)}${e.hard ? digit(e.misses).toUpperCase() + '!' : digit(e.misses)}${Math.max(0, Math.floor(((e.seen ?? 0) - EPOCH) / TEN_MIN)).toString(36)}`).join(' ');
 function readEntries(game: string, text: string): Progress {
   const out: Progress = {};
   for (const item of text.split(' ')) {

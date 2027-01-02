@@ -1,7 +1,7 @@
 import { regions } from '../data';
-import { askedIn, type OwnSpecial } from '../data/specials';
+import { askedIn, ownSpecials, type OwnSpecial } from '../data/specials';
 import type { Mode } from '../data/modes';
-import { isShaky, parseProgress, statusOf, type AllProgress, type Progress } from './progress';
+import { isShaky, loadProgress, statusOf, type AllProgress, type Progress } from './progress';
 import { begin, fromQuestions, type Level, type Round } from './round';
 import { shuffle, type Rng } from './shuffle';
 import { CODE, medalCount, SMALL_AT, trophies, valueOf, type Earned, type Everything, type Stats, type Tier } from './trophies';
@@ -11,10 +11,9 @@ import { CODE, medalCount, SMALL_AT, trophies, valueOf, type Earned, type Everyt
  * told only once they open. They have trophies of their own, which platinum does not need, so a new one never moves it farther away.
  */
 export { askedIn, type OwnSpecial };
-export type SpecialId = 'small' | 'shapes' | 'neighbours' | 'bigger' | 'hello' | 'history' | 'states' | 'nature';
+export type SpecialId = 'small' | OwnSpecial;
 /** From the countries on the map to the wider world, and much as they open. */
-export const specials: SpecialId[] = ['small', 'neighbours', 'shapes', 'bigger', 'states', 'hello', 'history', 'nature'];
-export type SpecialProgress = Record<OwnSpecial, Progress>;
+export const specials: SpecialId[] = ['small', ...ownSpecials];
 
 /** The medal that opens the states: silver from the map of North America. */
 const STATES_BY = trophies.find((t) => t.id === 'find.north-america')!;
@@ -34,6 +33,8 @@ export function towards(s: SpecialId, progress: AllProgress, stats: Stats, earne
 export const isOpen = (s: SpecialId, earned: Earned): boolean => Boolean(earned[CODE + s]) || (
   s === 'small' ? medalCount(earned) >= SMALL_AT : s !== 'states' ? silvers(OPENED_BY[s], earned) >= continentsFor(s) : (earned[STATES_BY.id] ?? 0) >= SILVER);
 
+export const openCount = (earned: Earned): number => specials.filter((s) => isOpen(s, earned)).length;
+
 /** A code opens a game at once. Once open, the game tells its code, to give to a friend. Listed in the README too. */
 export const CODES: Record<SpecialId, string> = { small: 'MURU', neighbours: 'AITA', shapes: 'VARJO', bigger: 'NORSU', states: 'TILKKU', hello: 'PAPUKAIJA', history: 'TIIMALASI', nature: 'PURO' };
 const ALL = 'KOMPASSI';
@@ -49,8 +50,6 @@ export function openedWith(text: string): SpecialId[] | null {
   return ids.length > 0 ? ids : null;
 }
 export const withOpened = (earned: Earned, ids: SpecialId[]): Earned => ({ ...earned, ...Object.fromEntries(ids.map((x) => [CODE + x, 1 as Tier])) });
-
-export const knownIn = (s: OwnSpecial, p: Progress) => askedIn[s].filter((x) => statusOf(p, x.id) === 'known').length;
 
 /** Questions on a round of a special game. */
 export const SPECIAL_ROUND = 10;
@@ -90,14 +89,7 @@ export function specialFrom(s: OwnSpecial, ids: string[], level: Level, rng: Rng
   return begin({ ...r, special: s }, rng);
 }
 
-const key = (s: OwnSpecial) => `maapeli.progress.${s}`;
-export function loadSpecials(): SpecialProgress {
-  const load = (s: OwnSpecial): Progress => { try { return parseProgress(JSON.parse(localStorage.getItem(key(s)) ?? 'null'), askedIn[s]); } catch { return {}; } };
-  return { states: load('states'), neighbours: load('neighbours'), shapes: load('shapes'), bigger: load('bigger'), hello: load('hello'), history: load('history'), nature: load('nature') };
-}
-export function saveSpecial(s: OwnSpecial, p: Progress): void {
-  try { localStorage.setItem(key(s), JSON.stringify(p)); } catch { /* no storage */ }
-}
+export const loadSpecials = () => Object.fromEntries(ownSpecials.map((s) => [s, loadProgress(s)])) as Record<OwnSpecial, Progress>;
 
 /** The special games get a place of their own once one is open, or at least half way there. */
 export const specialsInSight = (progress: Everything, stats: Stats, earned: Earned): boolean =>

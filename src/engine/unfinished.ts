@@ -1,10 +1,10 @@
 // The round being played, kept so that it goes on where it was if the page is loaded again in the middle of it: a phone
 // closes pages in the background to save memory, and an update in one tab loads the others again too.
-import { PREFIX } from '../move';
 import { playing } from './players';
 import { isFinished, type Round } from './round';
+import { PREFIX, read } from './storage';
 
-const KEY = `${PREFIX}unfinished`;
+const KEY = 'unfinished';
 /** To be raised when a round kept by an older version could no longer be played. */
 const FORMAT = 1;
 /** After a longer break one rather begins from the home page. */
@@ -26,8 +26,8 @@ export function parseUnfinished(raw: unknown, player: string, now = Date.now()):
 
 export function keepUnfinished(x: Unfinished | null): void {
   try {
-    if (!x || isFinished(x.round)) localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, JSON.stringify({ ...x, format: FORMAT, at: Date.now(), player: playing().ids[0]! } satisfies Kept));
+    if (!x || isFinished(x.round)) localStorage.removeItem(PREFIX + KEY);
+    else localStorage.setItem(PREFIX + KEY, JSON.stringify({ ...x, format: FORMAT, at: Date.now(), player: playing().ids[0]! } satisfies Kept));
   } catch { /* no storage */ }
 }
 
@@ -36,8 +36,8 @@ let taken: Unfinished | null | undefined;
 export function takeUnfinished(): Unfinished | null {
   if (taken !== undefined) return taken;
   try {
-    taken = parseUnfinished(JSON.parse(localStorage.getItem(KEY) ?? 'null'), playing().ids[0]!);
-    localStorage.removeItem(KEY);
+    taken = parseUnfinished(read(KEY), playing().ids[0]!);
+    localStorage.removeItem(PREFIX + KEY);
   } catch { taken = null; }
   return taken;
 }
