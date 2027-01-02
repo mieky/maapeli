@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Fragment, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import type { Mode } from '../data/modes';
 import { CODES, isOpen, specials, towards, type SpecialId } from '../engine/specials';
 import { type Earned, type Everything, type Stats } from '../engine/trophies';
@@ -29,18 +29,23 @@ interface Props { progress: Everything; stats: Stats; earned: Earned; /** A smal
 
 /** The special games: those still locked tell how they open, but not what they are. */
 export function Specials({ progress, stats, earned, medal, onAbout, onPlay, onCode, byLink }: Props) {
+  const open = specials.filter((x) => isOpen(x, earned));
+  const locked = specials.filter((x) => !open.includes(x));
   return (
     <section className="specials">
       {byLink !== undefined && <CodeTold opened={byLink} />}
-      {specials.map((x) => {
+      {[...open, ...locked].map((x, i) => {
         const text = t.special[x];
-        if (!isOpen(x, earned)) {
+        if (i >= open.length) {
           const { n, goal } = towards(x, progress, stats, earned);
           return (
-            <div className="special" key={x}>
-              <b aria-hidden="true">?</b>
-              <p><strong>{text.hint}</strong>{text.opens(n, goal)}{n > 0 && <progress value={n} max={goal} aria-hidden="true" />}</p>
-            </div>
+            <Fragment key={x}>
+              {i > 0 && i === open.length && <i className="between" />}
+              <div className="special">
+                <b aria-hidden="true">?</b>
+                <p><strong>{text.hint}</strong>{text.opens(n, goal)}{n > 0 && <progress value={n} max={goal} aria-hidden="true" />}</p>
+              </div>
+            </Fragment>
           );
         }
         const { won, text: left } = medal(x);
@@ -54,7 +59,7 @@ export function Specials({ progress, stats, earned, medal, onAbout, onPlay, onCo
           </div>
         );
       })}
-      <CodeRow locked={specials.some((x) => !isOpen(x, earned))} onCode={onCode} />
+      <CodeRow locked={locked.length > 0} onCode={onCode} />
     </section>
   );
 }
