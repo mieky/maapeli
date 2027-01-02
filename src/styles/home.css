@@ -298,7 +298,6 @@
 
 /* The level, the only choice of the main path */
 .front .level { width: 100%; margin-bottom: 8px; }
-.front .level button { min-height: 44px; }
 .front .tools { align-self: start; margin-top: 9px; }
 @media (max-width: 560px) {
   .front .tools { margin-top: -2px; }

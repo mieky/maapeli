@@ -68,7 +68,7 @@ What a button looks like tells what it does. Before adding a new look, use one o
 | 56 px | Primary, secondary, close, switches, answers |
 | 72 px | Cards, and the game switch: two lines, or a picture and a name |
 
-Nothing that can be pressed is lower than 44 px. Low screens may use 62–64 px for the last group.
+Nothing that can be pressed is lower than 44 px. The switch of the level looks lower, so as not to compete with Play, but answers to a tap just as high. Low screens may use 62–64 px for the last group.
 
 ## Colour and surface
 

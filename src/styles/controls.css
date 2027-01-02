@@ -167,11 +167,13 @@ button > .symbol { fill: currentColor; }
 
 /* The level: a quiet track on the sea next to the button that plays. Only the chosen one has a colour and its symbol, three would be too much */
 #root .level.switch { background: color-mix(in srgb, var(--ink) 9%, transparent); border-radius: 999px; box-shadow: none; }
-#root .level button { border-radius: 999px; font-size: .95rem; }
+#root .level button { min-height: 36px; padding-block: 0; border-radius: 999px; font-size: .95rem; }
+/* Low to look at, but a finger hits more than what is seen */
+.level button::after { content: ""; position: absolute; inset: -6px 0; }
 #root .level button[aria-pressed=true] { color: #fff; }
 #root .level button[aria-pressed=false] { color: var(--muted); }
 #root .level button[aria-pressed=false] .mood { display: none; }
-.level .mood { width: 21px; height: 21px; margin: -4px 7px -4px -3px; vertical-align: -1px; }
+.level .mood { width: 20px; height: 20px; margin: -4px 7px -4px -3px; vertical-align: -1px; }
 .mood { fill: currentColor; }
 .coin .mood { fill: inherit; }
 .mood mask > :not(:first-child) { fill: #000; }
