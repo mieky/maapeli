@@ -1,0 +1,197 @@
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--sea); }
+body {
+  margin: 0;
+  background: var(--sea);
+  color: var(--ink);
+  font: 18px/1.4 system-ui, -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+h1, h2, p { margin: 0; }
+h1, h2, .primary { font-family: var(--display); }
+.primary, .secondary {
+  min-height: 56px;
+  padding: 10px 28px;
+  border-radius: 16px;
+  font-weight: 700;
+  font-size: 1.15rem;
+  border: 3px solid var(--ink);
+}
+.primary { background: var(--sun); color: #17324d; border: 0; box-shadow: 0 4px 0 var(--sun-edge); }
+.primary:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--sun-edge); }
+.secondary { background: var(--paper); }
+.round-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--paper);
+  font-size: 1.2rem;
+}
+
+/* One choice out of a few */
+.switch { display: flex; padding: 4px; gap: 4px; background: var(--paper); border-radius: 18px; }
+.switch button {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 48px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  font-weight: 700;
+  transition: color .2s;
+}
+
+/* The highlight lives in the chosen button and slides in from the previous one, under the other labels */
+.switch button[aria-pressed=true] { z-index: 0; color: var(--on-ink); }
+.thumb {
+  transform-origin: 0 0;
+  will-change: transform;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  background: var(--ink);
+}
+.switch .label { position: relative; display: inline-block; }
+.modes button { flex: 1 1 0; min-height: 72px; }
+.modes .label { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; vertical-align: middle; }
+.modes svg { width: 28px; height: 28px; fill: currentColor; }
+@media (min-width: 1000px) {
+  /* iPad on its side and computers: the map on the left, choices on the right The map fills the height; the continents below it end on the same line as the group on the right */
+  .modes { grid-column: 2; }
+}
+@media (max-width: 560px), (min-width: 1000px) {
+  /* Four games on one row: where it is narrow, long names get more room than short ones */
+  .modes { gap: 2px; }
+  .modes button { flex: 1 1 auto; padding-inline: 4px; font-size: clamp(.7rem, 3.2vw, .85rem); font-weight: 600; }
+  .modes button[aria-pressed=true] { flex-grow: 1.9; }
+}
+
+/* Depth, the same everywhere. The id only makes this win over each button's own background */
+#root :is(.round-btn, .secondary, .thumb, .choices button, .zoom button) { background-image: var(--shade); box-shadow: var(--raised); }
+#root :is(.round-btn, .secondary, .choices button, .zoom button):active:not(:disabled) { box-shadow: var(--sunken); }
+
+/* These have a border: the light edge would end up inside it */
+#root :is(.choices button, .secondary) { background-origin: border-box; }
+
+/* One that is disabled does not answer to a press in any way */
+#root :is(.choices button, .secondary):is(:disabled, :not(:active)) { box-shadow: var(--drop); }
+#root .primary {
+  background-image: linear-gradient(rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 60%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 4px 0 var(--sun-edge), 0 9px 16px -5px rgba(0, 0, 0, .3);
+}
+#root .primary:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 1px 0 var(--sun-edge); }
+@media (hover: hover) and (pointer: fine) {
+  /* A light touch under the mouse. Not on touch screens, where it would stick after a tap. */
+  button { transition: background-color .15s, border-color .15s, color .15s, filter .15s; }
+  #root :is(.round-btn, .secondary, .zoom button, .choices button:not(:disabled)):hover {
+    background-color: color-mix(in srgb, var(--paper), var(--ink) 9%);
+  }
+  #root .switch button:not([aria-pressed=true]):hover { background-color: color-mix(in srgb, var(--ink) 9%, transparent); }
+  #root .modes button:not([aria-pressed=true]):hover { background-color: rgba(255, 255, 255, .13); }
+  #root :is(.primary):not(:disabled):hover { filter: brightness(1.06); }
+}
+@media (max-width: 800px) {
+  /* The home map fills in as the player learns: the metals are those of the trophies. Colours not yet earned are paler. */
+  .about .hint { display: none; }
+}
+#root .switch.modes { background: var(--shade) var(--paper); color: var(--ink); padding: 5px; box-shadow: var(--raised); }
+#root .modes svg { fill: var(--tint, var(--own)); transition: fill .2s; display: block; width: 24px; height: 24px; }
+#root .modes .thumb { background-color: var(--own); }
+#root .modes button[aria-pressed=true] { color: #fff; flex-grow: 2; }
+#root .modes button[aria-pressed=true] svg { fill: #fff; }
+#root .modes button:not([aria-pressed=true]):hover { background-color: color-mix(in srgb, var(--ink) 8%, transparent); }
+
+/* Bubbles over the page, so that nothing moves: what the next game takes, and what is new, next to it */
+.note {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  width: max-content;
+  max-width: min(100%, 320px);
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  box-shadow: 0 1px 3px rgba(23, 50, 77, .18), 0 10px 26px -6px rgba(23, 50, 77, .38);
+  animation: fade .15s both;
+}
+.note::before {
+  content: "";
+  position: absolute;
+  right: var(--at, 30px);
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.note.above { bottom: calc(100% + 12px); animation: fade .3s .6s both; }
+.note.above::before { bottom: -6px; }
+:root[data-theme=dark] .note { background: color-mix(in srgb, var(--paper), var(--ink) 20%); }
+
+/* Primary, secondary and close are the same raised button in different colours (docs/design.md) Quieter than the primary one beside it: an edge in a shade of its own ground, not in the colour of text */
+#root button.secondary { --edge: color-mix(in srgb, var(--ink) 32%, var(--paper)); border: 1.5px solid var(--edge); }
+#root button.secondary:not(:active, :disabled) { box-shadow: 0 4px 0 var(--edge), 0 9px 16px -5px rgba(0, 0, 0, .3); }
+#root button.secondary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+
+/* Symbols of the main actions */
+button > .symbol { fill: currentColor; }
+:is(.primary, .secondary) > .symbol { width: 1.05em; height: 1.05em; margin-right: .45em; vertical-align: -.14em; }
+
+/* The symbol of a level */
+.switch .label .symbol { width: 19px; height: 19px; margin: 0 5px 0 0; vertical-align: -3px; fill: currentColor; }
+.accent { fill: none; }
+
+/* Three symbols side by side would be too much: once the brutal level is there, only it has one */
+.level:has(.sign-brutal) :is(.sign-easy, .sign-hard) { display: none; }
+
+/* The level is a small choice next to the button that plays */
+#root .level button { font-size: .95rem; }
+#root .level .symbol { width: 17px; height: 17px; }
+
+/* Only the chosen game has its name; the others are known by their pictures */
+#root .modes button { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 4px 8px; font-size: 1rem; }
+.modes .label > span { display: flex; align-items: center; justify-content: center; gap: 9px; white-space: nowrap; }
+.modes button:not([aria-pressed=true]) .label > span > span:last-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 350px) {
+  #root .modes button { padding-inline: 4px; font-size: .9rem; }
+  #root .modes svg { width: 20px; height: 20px; }
+}
+.level .label:has(.sign-easy) { --level: var(--level-easy); }
+.level .label:has(.sign-hard) { --level: var(--level-hard); }
+.level .label:has(.sign-brutal) { --level: var(--level-brutal); }
+#root .level button[aria-pressed=false] .label { color: var(--level); }
+#root .level .thumb:has(+ .label .sign-easy) { background-color: var(--level-easy); }
+#root .level .thumb:has(+ .label .sign-hard) { background-color: var(--level-hard); }
+#root .level .thumb:has(+ .label .sign-brutal) { background-color: var(--level-brutal); }
+.symbol .line { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#root .symbol:is(.sign-close, .sign-back) { display: block; width: 22px; height: 22px; margin: 0; }
+#root .remove .sign-close { width: 16px; height: 16px; margin: auto; }
+.sign-endless .line { stroke-width: 2.8; }
+#root .secondary:focus-visible::after { --b: var(--rim, 3px); }
+.sign-remove .line { stroke-width: 2; }
+.sign-about .line { stroke-width: 2.2; }
+@keyframes fade { from { opacity: 0; } }

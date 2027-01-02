@@ -1,0 +1,131 @@
+/* The seldom-used buttons on a phone open right below their icon */
+.menu { position: relative; }
+
+/* The settings: each by its name, with how it is now */
+.menu-box {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 12px);
+  right: 8px;
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: 0 2px 4px rgba(8, 22, 34, .18), 0 12px 28px -6px rgba(8, 22, 34, .45);
+  transform-origin: calc(100% - 16px) 0;
+  animation: unfold .16s ease-out;
+  --at: 14px;
+  display: grid;
+  width: min(310px, 100vw - 40px);
+  padding: 4px 16px;
+}
+.home > header:has(.menu-box) { position: relative; z-index: 3; }
+@media (prefers-reduced-motion: reduce) {
+  .menu-box { animation: none; }
+}
+
+/* The box would be centred under its button, but that near the edge it only just stays on the screen, with an arrow at the button */
+.home > header:has(.menu-box) .menu { position: static; }
+.home > header .menu-box { right: -8px; transform-origin: calc(100% - var(--at) - 10px) 0; }
+.tools:has(.who) .menu-box { --at: 66px; }
+.menu-box::before {
+  content: "";
+  position: absolute;
+  right: calc(var(--at) + 3px);
+  top: -6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px 0 0;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.menu-box > * + :not(.apart) { box-shadow: 0 -1px color-mix(in srgb, var(--muted) 22%, transparent); }
+#root .menu-box button:not(.switch *), .menu-box .pick {
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: left;
+}
+#root .menu-box svg { width: 24px; height: 24px; color: var(--detail); fill: currentColor; }
+.menu-box .pick { grid-template-columns: 26px 1fr; }
+
+/* Low to look at, but as high as the row to a finger */
+.menu-box .switch { padding: 3px; border-radius: 12px; background: var(--sea); }
+#root .menu-box .switch button {
+  flex: 1 1 0;
+  min-height: 28px;
+  padding: 0 4px;
+  border-radius: 9px;
+  font-size: .8rem;
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.menu-box .switch button::before { content: ""; position: absolute; inset: -8px 0; }
+
+/* The chosen one is only raised: full colour is for what is on */
+#root .menu-box .thumb { border-radius: 9px; background-color: var(--chosen); }
+
+/* What is not a setting: space instead of a line */
+.menu-box .apart { display: grid; margin-top: 23px; }
+
+/* Close together, as no line parts them. To a finger they reach 6 px further, up from the first and down from the last */
+#root .menu-box .apart button:not(.switch *) { position: relative; min-height: 38px; }
+.menu-box .apart button::before { content: ""; position: absolute; inset: 0; }
+.menu-box .apart button:first-child::before { top: -6px; }
+.menu-box .apart button:last-child::before { bottom: -6px; }
+#root .menu-box .switch button[aria-pressed=true] { color: var(--ink); }
+#root .menu-box .switch button:not([aria-pressed=true]) { color: var(--muted); }
+.menu-box em { width: 9px; height: 9px; margin-right: 4px; border: solid var(--muted); border-width: 2.5px 2.5px 0 0; transform: rotate(45deg); }
+
+/* A switch: a knob that slides to the right when on */
+.menu-box > button > i {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--muted) 45%, var(--paper));
+  transition: background-color .2s;
+}
+.menu-box > button > i::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(8, 22, 34, .35);
+  transition: transform .2s;
+}
+.menu-box > [aria-checked=true] > i { background: var(--detail); }
+.menu-box > [aria-checked=true] > i::after { transform: translateX(20px); }
+@media (prefers-reduced-motion: reduce) {
+  .menu-box > button > i, .menu-box > button > i::after { transition: none; }
+}
+@media (max-height: 480px) {
+  .menu-box { top: calc(100% + 2px); padding-block: 0; }
+  #root .menu-box button:not(.switch *) { min-height: 44px; }
+  .menu-box .apart { margin-top: 10px; }
+  .menu-box .pick { min-height: 44px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  /* The rows of the settings answer to a mouse */
+  #root .menu-box button:not(.switch *) { position: relative; }
+  .menu-box button:not(.switch *)::before { content: ""; position: absolute; inset: 3px -9px; border-radius: 10px; }
+  .menu-box .apart button:not(.switch *)::before { inset: 0 -9px; }
+  .menu-box button:not(.switch *):hover::before { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  /* The settings and the players open in the same place: as high, as far to the right, with the same corners. Only the tip is under the button of each */
+  .home > header .menu-box { position: fixed; top: calc(var(--who-top) + 64px); right: calc(12px + env(safe-area-inset-right)); border-radius: 20px; }
+}
+@keyframes unfold { from { opacity: 0; transform: scale(.85); } }

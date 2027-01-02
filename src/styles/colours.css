@@ -1,0 +1,35 @@
+.enamel-europe, .enamel-rounds { --enamel: #2f5c96; }
+.enamel-asia, .enamel-bestStreak { --enamel: #a53c45; }
+.enamel-africa, .enamel-known { --enamel: #2f6b4b; }
+.enamel-north-america, .enamel-perfect { --enamel: #634a92; }
+.enamel-south-america, .enamel-longest { --enamel: #94406d; }
+.enamel-oceania { --enamel: #22707a; }
+.enamel-comebacks { --enamel: #9c5a20; }
+.enamel-brutal { --enamel: #a3241c; }
+.enamel-platinum { --enamel: #2b2f66; }
+
+/* Each game has a colour of its own, the same as its great trophy: on the symbol, and all over the chosen one */
+.enamel-all-find { --enamel: #23599a; }
+.enamel-all-flags { --enamel: #a33264; }
+.enamel-all-capitals { --enamel: #5f45a8; }
+.enamel-all-landmarks { --enamel: #9c5a20; }
+.of-small, .enamel-small { --own: var(--small); --enamel: var(--small); }
+.of-shapes, .enamel-shapes { --own: var(--shapes); --enamel: var(--shapes); }
+.of-neighbours, .enamel-neighbours { --own: var(--neighbours); --enamel: var(--neighbours); }
+.of-bigger, .enamel-bigger { --own: var(--bigger); --enamel: var(--bigger); }
+.of-hello, .enamel-hello { --own: var(--hello); --enamel: var(--hello); }
+.of-nature, .enamel-nature { --own: var(--nature); --enamel: var(--nature); }
+.of-history, .enamel-history { --own: var(--history); --enamel: var(--history); }
+.of-states, .enamel-states { --own: var(--states); --enamel: var(--states); }
+.of-find, .picked-find { --own: var(--find); --pale: var(--find-pale); }
+.of-flags, .picked-flags { --own: var(--flags); --pale: var(--flags-pale); }
+.of-capitals, .picked-capitals { --own: var(--capitals); --pale: var(--capitals-pale); }
+.of-landmarks, .picked-landmarks { --own: var(--landmarks); --pale: var(--landmarks-pale); }
+.of-mix, .picked-mix { --own: var(--mix); }
+.of-specials { --own: var(--detail); }
+.land-europe { --land: #3b74c4; }
+.land-asia { --land: #cf5258; }
+.land-africa { --land: #37945f; }
+.land-north-america { --land: #7c5bc0; }
+.land-south-america { --land: #c9568f; }
+.land-oceania { --land: #1f8c96; }

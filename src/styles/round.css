@@ -1,0 +1,119 @@
+/* Game: the map fills whatever the bars leave */
+.game { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: none; }
+.game header {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 8px;
+  padding: calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left));
+}
+.ask span { color: var(--muted); font-size: .95rem; }
+.ask h1 { font-size: clamp(1.5rem, 5.5vw, 2.4rem); font-weight: 800; line-height: 1.05; letter-spacing: -.01em; }
+.dots { grid-column: 1 / -1; list-style: none; display: flex; gap: 5px; margin: 0; padding: 0; }
+.dots li { flex: 1; height: 8px; border-radius: 4px; background: var(--paper); position: relative; }
+.dots .now { background: var(--ink); }
+.dots .first { background: var(--ok); }
+.dots .second { background: var(--half); }
+.dots .missed { background: var(--bad); height: 4px; align-self: center; }
+.tally { grid-column: 1 / -1; font-weight: 700; }
+.game footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--paper);
+  min-height: calc(84px + env(safe-area-inset-bottom));
+  padding: 12px calc(20px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+}
+.game footer.is-first strong, .game footer.is-second strong { color: var(--ok-text); font-size: 1.3rem; }
+.game footer.is-missed strong, .game footer.is-retry strong { color: var(--bad-text); }
+.game footer .primary { flex: none; }
+@media (orientation: landscape) and (max-height: 480px) {
+  .quiz header { padding-top: 6px; padding-bottom: 4px; row-gap: 5px; }
+}
+
+/* Next: fills up, then the game moves on */
+.next { position: relative; }
+.next span { position: relative; }
+.next i { position: absolute; inset: 0; background: rgba(255, 255, 255, .42); animation: clock linear both; }
+
+/* back when the country is let go Every country right on an endless round */
+.all-right { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+.all-right p { flex: 1 1 260px; }
+.game footer .all-right strong { display: block; color: var(--ok-text); font-size: 1.3rem; line-height: 1.2; }
+.all-right > div:last-child { display: flex; flex: 0 1 auto; gap: 10px; }
+.all-right .secondary { border-width: 2px; }
+@media (max-width: 560px) {
+  .all-right > div:last-child { flex: 1 1 100%; }
+  .game footer .all-right .primary { flex: 1 1 auto; }
+}
+.aim {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 4px solid var(--rim);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font: 800 1.15rem/1 var(--display);
+}
+.aim.won { background: var(--face); color: #2b1c08; animation: aim-won .5s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .aim.won { animation: none; }
+}
+
+/* Way out on the left, the medal on the right, and the progress on a row of its own. In a quiz all of it is as wide as the question */
+.game header:has(.aim) { grid-template-columns: auto 1fr auto; }
+@media (max-width: 430px) {
+  .quiz header:has(.aim) { column-gap: 10px; }
+  .quiz header:has(.aim) h1 { font-size: 1.2rem; line-height: 1.2; }
+}
+@media (max-width: 360px) {
+  .quiz header:has(.aim) h1 { font-size: 1.05rem; }
+  .quiz header:has(.aim) :is(.round-btn, .aim) { width: 42px; height: 42px; }
+}
+@media (min-width: 561px) and (min-height: 620px) {
+  /* Where there is height, the parts of a quiz have air between them, and the question stands a little above the middle */
+  .quiz header { padding-top: calc(clamp(14px, 3.4dvh, 40px) + env(safe-area-inset-top)); row-gap: clamp(20px, 3.2dvh, 30px); }
+}
+@media (max-width: 560px) {
+  /* On phones too the progress is a thing of its own, not an underline of the question */
+  .game header { row-gap: 12px; }
+}
+@media (max-width: 560px) and (min-height: 620px) {
+  .game header { row-gap: 16px; }
+}
+
+/* The game a question of a mixed round comes from, in its colour; special games share theirs */
+.ask .from {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--tint, var(--own, var(--detail)));
+}
+
+/* The time machine: what happened takes two or three lines, and the map stays the same size from one to the next */
+#root .tale .ask h1 { font-size: clamp(1.15rem, 4.8vw, 1.7rem); line-height: 1.15; }
+@media (max-width: 560px) {
+  .tale .ask { min-height: calc(1.3rem + 3 * 1.15 * clamp(1.15rem, 4.8vw, 1.7rem)); }
+  /* There is a fact to read, so it gets the whole width and the button its own row */
+  #root .tale footer:has(.next) { flex-direction: column; align-items: stretch; gap: 12px; }
+}
+
+/* A round: what is played on the left, and stopping it on the right */
+#root .round { grid-template-columns: minmax(0, 1fr) auto; }
+#root .round:has(.aim) { grid-template-columns: minmax(0, 1fr) auto auto; }
+.round .badge { display: none; }
+@media (min-width: 561px) and (min-height: 481px) {
+  #root .round { grid-template-columns: auto minmax(0, 1fr) auto; }
+  #root .round:has(.aim) { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+  .round .badge { display: block; width: 52px; height: 52px; padding: 11px; border-radius: 14px; background: var(--own); fill: #fff; }
+  .round .from { display: none; }
+}
+/* Cut to the shape of the button, which must not cut anything itself: the ring of focus is outside it */
+@keyframes clock { from { clip-path: inset(0 100% 0 0 round 16px); } to { clip-path: inset(0 0 0 0 round 16px); } }
+@keyframes aim-won { 40% { transform: scale(1.25); } }

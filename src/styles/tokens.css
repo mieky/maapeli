@@ -1,0 +1,110 @@
+/* School wall map: pale sea, pastel land colours, navy print. Green and red are left for right and wrong. */
+:root {
+  --sea: #c5e4ee;
+  --paper: #fffdf6;
+  --ink: #17324d;
+  --muted: #4b6478;
+  --line: #9cc3d1;
+  --ok: #14804a;
+  --bad: #c8372d;
+  --half: #e0a100;
+  --on-ink: #ffffff;
+  --ok-text: #14804a;
+  --bad-text: #c8372d;
+  --sun: #ffc83d;  /* the button that moves the game on */
+  --sun-edge: #d99a12;
+  --all: #a3d3e3;  /* "whole world": a shortcut for all the others */
+  --game: #6d3fc8;  /* which game: the selector, as colourful as the play button */
+  --game-edge: #48258f;
+  --game-text: #ffffff;  /* what is written on it */
+  --game-pick: #f6f0ff;  /* and the chosen one */
+  --detail: #1f6f8b;  /* how it is played: level and length */
+  --off: #dfe5e1;
+  --border: #ffffff;  /* country borders */
+  --border-strong: #7f9fae;
+  --c0: #f6d77e;
+  --c1: #eeb083;
+  --c2: #c9b6e4;
+  --c3: #f3b3c4;
+  --c4: #cfdc92;
+  --known: #2f9e63;
+  --learning: #f2bf3d;
+  --unseen: #fffdf6;
+  --display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  color-scheme: light;
+  /* Light from above: raised surfaces shade towards the bottom, sunken ones have a shadow at the top */
+  --shade: linear-gradient(rgba(255, 255, 255, .16), rgba(23, 50, 77, .07));
+  --drop: 0 1px 2px rgba(23, 50, 77, .16), 0 5px 12px -4px rgba(23, 50, 77, .2);
+  --raised: inset 0 1px 0 rgba(255, 255, 255, .55), var(--drop);
+  --sunken: inset 0 1px 3px rgba(23, 50, 77, .2), 0 1px 0 rgba(255, 255, 255, .5);
+  --small: #12758c;
+  --shapes: #84439f;
+  --neighbours: #7a5648;
+  --bigger: #4453b8;
+  --hello: #a9620a;
+  --history: #8a3f5c;
+  --states: #3f5f86;
+  --nature: #6f6a2a;
+  --find: #1769c2;
+  --flags: #c2286e;
+  --capitals: #6a45cf;
+  --landmarks: #b8500a;
+  --find-pale: #7db8ff;
+  --flags-pale: #ff8fc0;
+  --capitals-pale: #bda6ff;
+  --landmarks-pale: #ffb066;
+  --mix: #2c4378;
+  --chosen: #ffffff;
+  --on-detail: #fff;
+}
+
+/* The same map at night. Declaring it also stops browsers from recolouring the page themselves. */
+:root[data-theme=dark] {
+  /* set in index.html and theme.ts */
+  color-scheme: dark;
+  --sea: #0f2433;
+  --paper: #1c3a4f;
+  --ink: #e8f1f5;
+  --muted: #a3bccb;
+  --line: #35586f;
+  --ok: #24885a;
+  --bad: #c9453b;
+  --half: #e0b040;
+  --on-ink: #10283a;
+  --ok-text: #6fdca4;
+  --bad-text: #ff9a90;
+  --sun: #f7bf3a;
+  --sun-edge: #a8780c;
+  --all: #2c627f;
+  --game: #6440b4;
+  --game-edge: #3b2275;
+  --game-text: #f4eeff;
+  --game-pick: #dccdff;
+  --detail: #8ac6dc;
+  --off: #274153;
+  --border: #0f2433;
+  --border-strong: #0f2433;
+  --c0: #c9aa57;
+  --c1: #c08660;
+  --c2: #9583bd;
+  --c3: #c07f92;
+  --c4: #97a85c;
+  --known: #35ad70;
+  --learning: #e0b040;
+  --unseen: #54788d;
+  --shade: linear-gradient(rgba(255, 255, 255, .075), rgba(0, 0, 0, .1));
+  --drop: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 14px -4px rgba(0, 0, 0, .4);
+  --raised: inset 0 1px 0 rgba(255, 255, 255, .11), var(--drop);
+  --sunken: inset 0 1px 4px rgba(0, 0, 0, .38), 0 1px 0 rgba(255, 255, 255, .05);
+  --mix: #40599c;
+  --chosen: #3d5f78;
+  --on-detail: #0f2431;
+}
+:root:not([data-theme=dark]) { --deep: #a6d0e0; }
+
+/* The player's button stays put from page to page, whatever else the headers have The levels are a scale from green to red, both the chosen one and the names of the others */
+#root { --who-top: calc(19px + env(safe-area-inset-top)); --level-easy: #14804a; --level-hard: #bd5200; --level-brutal: #b8281f; }
+@media (max-width: 560px) {
+  #root { --who-top: calc(8px + env(safe-area-inset-top)); }
+}
+:root[data-theme=dark] #root { --level-easy: #6fdca4; --level-hard: #ffb84d; --level-brutal: #ff8a7e; }

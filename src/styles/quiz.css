@@ -1,0 +1,563 @@
+/* room for the shadows Flags and capitals */
+.flag i {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: calc(100% * min(1, var(--ratio) / 1.5));
+  height: auto;
+  max-height: 100%;
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1px rgba(23, 50, 77, .25);
+}
+
+/* A little over the edges, or the background might shine through there when the size is not in whole pixels */
+.flag img { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); max-width: none; }
+
+/* Nepal: two pennants and nothing around them */
+.flag.pennant i { overflow: visible; box-shadow: none; }
+.flag.pennant img { inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 1px rgba(23, 50, 77, .5)); }
+.flag { display: block; position: relative; aspect-ratio: 3 / 2; border-radius: 6px; -webkit-user-select: none; user-select: none; }
+.board {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: clamp(12px, 4dvh, 48px) calc(16px + env(safe-area-inset-right)) 20px calc(16px + env(safe-area-inset-left));
+}
+.board > * { width: 100%; max-width: 720px; margin-inline: auto; }
+.quiz { --stage: clamp(130px, 28dvh, 280px); }
+.stage { flex: none; height: var(--stage); display: grid; align-items: center; justify-items: center; }
+.stage > .flag { height: var(--stage); }
+.unknown {
+  height: 100%;
+  aspect-ratio: 3 / 2;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  border: 3px dashed var(--line);
+  color: var(--muted);
+  font: 800 4rem var(--display);
+}
+.choices { display: grid; gap: 12px; }
+
+/* minmax(0, …): a long name must not widen its column Read down one column and then the next */
+.choices.many { grid-template: repeat(3, auto) / repeat(2, minmax(0, 1fr)); grid-auto-flow: column; }
+.choices.many:not(:has(:nth-child(5))) { grid-template-rows: repeat(2, auto); }
+.choices.flags { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.choices button {
+  min-height: 60px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  border: 3px solid transparent;
+  background: var(--paper);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.choices.flags button { padding: 8px; }
+.choices .flag { width: 100%; }
+.choices small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 6px; font-size: .85rem; }
+.choices button:disabled { cursor: default; opacity: 1; }
+.choices button.right { background: var(--ok); color: #fff; border-color: var(--ok); }
+.choices button.wrong { background: var(--bad); color: #fff; border-color: var(--bad); }
+.choices button.dim { opacity: .5; }
+@media (hover: hover) {
+  .choices button:not(:disabled):hover { border-color: var(--ink); }
+}
+.card {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1fr;
+  align-items: center;
+  gap: 16px;
+  background: var(--paper);
+  border-radius: 16px;
+  padding: 14px;
+}
+.card .locator { width: 100%; height: auto; max-width: 100%; max-height: calc(var(--stage) - 28px); justify-self: center; }
+.card .flag { width: min(100%, (var(--stage) - 28px) * 1.5); justify-self: center; }
+.card strong { display: block; font-family: var(--display); font-size: 1.3rem; line-height: 1.15; }
+.card div > span { display: block; margin-top: 4px; font-size: .95rem; }
+.locator {
+  display: block;
+  aspect-ratio: 4 / 3;
+  background: var(--sea);
+  border-radius: 8px;
+  fill: var(--unseen);
+  stroke: var(--border-strong);
+  stroke-width: .4;
+}
+.locator .here { fill: var(--ok); }
+.locator circle { fill: none; stroke: var(--ok); stroke-width: 3; }
+@media (max-width: 480px) {
+  .choices.many { gap: 10px; }
+  .choices.many button { font-size: .95rem; padding: 8px 4px; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  /* Phone on its side: question and choices next to each other */
+  .quiz { --stage: 130px; }
+  .quiz .dots li { height: 6px; }
+  .quiz .round-btn, .quiz .aim { width: 40px; height: 40px; }
+  .quiz .ask h1 { font-size: 1.4rem; }
+  .quiz .board { display: grid; grid-template-columns: 1fr 1fr; align-content: center; align-items: center; gap: 16px; padding-block: 6px; }
+  .quiz .board > * { max-width: none; }
+  .quiz .choices { gap: 8px; }
+  .quiz .choices button { min-height: 44px; padding: 4px 8px; font-size: 1rem; }
+  .quiz .choices.many button { font-size: .9rem; }
+  .quiz .card { grid-template-columns: 1fr 1.4fr; padding: 10px; }
+  .quiz .card .locator { display: none; }
+  .quiz footer { min-height: 68px; padding-block: 6px; font-size: .95rem; }
+  .quiz footer .primary { min-height: 48px; }
+}
+
+/* Brutal: typed answers. At least 16px, or iOS zooms in on the field */
+.typed { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.typed input {
+  min-width: 0;
+  min-height: 60px;
+  padding: 8px 18px;
+  border: 3px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  color: inherit;
+  font: 700 1.2rem system-ui, sans-serif;
+}
+.typed input:focus { outline: none; border-color: var(--ink); }
+.typed input::placeholder { color: var(--muted); font-weight: 500; }
+.typed input.right { background: var(--ok); border-color: var(--ok); color: #fff; }
+.typed input.wrong { background: var(--bad); border-color: var(--bad); color: #fff; }
+.typed button:disabled { opacity: .5; cursor: default; }
+
+/* said in the field by then */
+.typed .skip:disabled { visibility: hidden; }
+.typed .skip {
+  grid-column: 1 / -1;
+  min-height: 48px;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Landmarks: the photo is the question, so it gets more room. Shown whole, never cropped */
+.quiz.places { --stage: clamp(180px, 36dvh, 460px); }
+@media (max-width: 560px) and (max-height: 760px) {
+  .quiz.places { --stage: 29dvh; }
+  .places .board { gap: 12px; }
+  .places .choices { gap: 8px; }
+  .places .choices button { min-height: 54px; }
+}
+.photo {
+  display: block;
+  max-width: 100%;
+  max-height: var(--stage);
+  min-height: 0;
+  border-radius: 16px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.stage .place { height: var(--stage); padding: 12px; grid-template-columns: 1fr 1.25fr .9fr; overflow: hidden; }
+.place .photo { width: 100%; height: calc(var(--stage) - 24px); object-fit: cover; border-radius: 10px; }
+.place .locator .dot { fill: var(--bad); stroke: var(--paper); stroke-width: 2; }
+.place .where-is { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.place .where-is .flag { width: 28px; flex: none; border-radius: 3px; }
+@media (max-width: 600px) {
+  .stage .place { grid-template-columns: 1fr 1.5fr; gap: 12px; }
+  .place .locator { display: none; }
+  .place div > span { font-size: .88rem; line-height: 1.3; }
+  .place strong { font-size: 1.1rem; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .quiz.places { --stage: 56dvh; }
+  .quiz .stage .place { grid-template-columns: 1fr 2.2fr; gap: 12px; padding: 10px; }
+  .place .photo { height: calc(var(--stage) - 20px); }
+  .place .locator { display: none; }
+  .place strong { font-size: 1.05rem; }
+  .place div > span { font-size: .85rem; line-height: 1.25; }
+}
+#root :is(.switch, .typed input) { box-shadow: var(--sunken); }
+#root .choices button.dim { box-shadow: none; }
+
+/* Trivia: a claim in place of the photo. Paper is for what can be pressed, so a question is only large text */
+.claim {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  max-width: 20em;
+  margin: 0;
+  font-size: clamp(1.35rem, 6.2vw, 2.1rem);
+  font-weight: 500;
+  line-height: 1.32;
+  letter-spacing: -.012em;
+  text-align: center;
+  text-wrap: balance;
+}
+.claim svg { width: 40px; height: 40px; fill: var(--own); }
+.claim .accent { fill: #ffc02e; }
+:root[data-theme=dark] .claim svg { fill: var(--pale); }
+:root[data-theme=dark] .claim .accent { fill: var(--sea); }
+@media (max-height: 560px) {
+  .claim svg { display: none; }
+}
+
+/* Neighbours */
+.around { height: 100%; max-width: 100%; aspect-ratio: 4 / 3; border-radius: 16px; background: var(--deep); box-shadow: 0 0 0 1.5px var(--line); }
+.around path { fill: var(--paper); stroke: var(--border); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.around .here { fill: var(--detail); }
+.around .near { fill: var(--known); }
+.around circle { fill: none; stroke: var(--detail); stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.stage .doors { grid-template-columns: auto minmax(0, 1fr); }
+.doors .around { height: calc(var(--stage) - 24px); max-width: 46vw; }
+@media (max-width: 560px) {
+  .stage .doors { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .doors .around { width: 100%; height: auto; }
+}
+:root[data-theme=dark] .around path:not([class]) { fill: color-mix(in srgb, var(--ink) 24%, var(--paper)); }
+
+/* Shapes */
+.silhouette { height: 100%; max-width: 100%; }
+.silhouette path { fill: var(--detail); }
+#root .stage .doors .flag { display: block; width: 52px; height: auto; margin: 8px 0 0; justify-self: start; }
+#root .stage .doors > div:has(.flag) { display: grid; justify-items: start; justify-content: start; }
+@media (max-width: 360px) {
+  .quiz .ask h1 { font-size: 1.25rem; }
+}
+
+/* The largest country: outlines on the buttons. Rows on a narrow screen, side by side on a wide one */
+.sizes { --rows: 3; }
+.sizes.of-4 { --rows: 4; }
+#root .sizes button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 6px 14px;
+  text-align: left;
+}
+.sizes svg { width: 100%; height: clamp(52px, calc((100dvh - 330px) / var(--rows)), 130px); overflow: visible; }
+.sizes path { fill: var(--detail); transform-origin: center; transform-box: view-box; transition: transform .7s cubic-bezier(.3, .8, .3, 1); }
+
+/* Long names in the narrow rows of putting in order: more room, and broken where the language allows */
+.sizes strong { display: block; line-height: 1.2; hyphens: auto; -webkit-hyphens: auto; }
+#root .sizes small { margin-top: 2px; font-size: .9rem; font-weight: 500; }
+.sizes .right path, .sizes .wrong path { fill: #fff; }
+#root .sizes button.dim { opacity: 1; }
+@media (min-width: 561px) {
+  .sizes { grid-template-columns: repeat(var(--rows), minmax(0, 1fr)); }
+  #root .sizes button { grid-template-columns: minmax(0, 1fr); padding: 14px 10px; text-align: center; }
+  .sizes svg { height: clamp(80px, calc(100dvh - 300px), 200px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sizes path { transition: none; }
+}
+@media (min-width: 561px) {
+  #root .board:has(> .sizes) { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; }
+  #root .board > .sizes { max-width: 1080px; }
+}
+
+/* Languages: a greeting in a speech bubble */
+.bubble {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  min-width: min(300px, 80%);
+  max-width: 100%;
+  min-height: 62%;
+  margin-bottom: 18px;
+  padding: 16px 26px;
+  border-radius: 28px;
+  background: var(--paper);
+  box-shadow: var(--drop);
+  text-align: center;
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 44px;
+  bottom: -20px;
+  width: 30px;
+  height: 22px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 10% 100%);
+}
+.bubble p { margin: 0; font-family: var(--display), system-ui, sans-serif; font-size: clamp(2rem, 9vw, 3.4rem); font-weight: 800; line-height: 1.25; }
+.bubble p.long { font-size: clamp(1.5rem, 6.6vw, 2.8rem); }
+.bubble small { color: var(--muted); font-size: 1rem; }
+.spoken span { overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .stage .spoken > div > span { font-size: .84rem; line-height: 1.28; }
+}
+#root .stage .spoken { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+.spoken .around { width: 100%; height: auto; max-height: calc(var(--stage) - 24px); }
+.spoken .around circle { stroke-width: 2.5px; }
+@media (min-width: 561px) and (min-height: 501px) {
+  /* The photo on the answer card is shown whole where there is room: a tall strip would cut the landmark off */
+  .stage .place:has(.photo) { grid-template-columns: 1.5fr 1.25fr .8fr; }
+  .stage .place .photo { height: auto; max-height: calc(var(--stage) - 24px); }
+}
+@media (max-width: 560px) and (max-height: 600px) {
+  /* Low phones: room for the longest facts */
+  .stage .place:has(.photo) { grid-template-columns: 1fr 1.9fr; gap: 10px; padding: 10px; }
+  .stage .place .photo { height: calc(var(--stage) - 20px); }
+  .stage .place div:not(.locator) > span { font-size: .8rem; line-height: 1.22; }
+  .stage .place strong { font-size: 1rem; line-height: 1.15; }
+  .stage .place .where-is .flag { width: 22px; }
+}
+@media (max-width: 340px) {
+  .stage .place:has(.photo) { grid-template-columns: 1fr 2.6fr; }
+  .stage .place div { gap: 2px; }
+}
+@media (max-width: 340px) and (max-height: 500px) {
+  .stage .place:has(.photo) { padding: 6px; }
+  .stage .place .photo { height: calc(var(--stage) - 12px); }
+  .stage .place div:not(.locator) > span { font-size: .74rem; line-height: 1.15; }
+}
+
+/* Sizes: populations with flags, and putting all in order */
+.sizes .folk {
+  display: grid;
+  place-items: center;
+  height: clamp(44px, calc((100dvh - 350px) / var(--rows)), 100px);
+  transition: transform .7s cubic-bezier(.3, .8, .3, 1);
+}
+
+/* As wide as the flag itself, whatever its shape */
+#root .sizes .folk { min-width: 0; container-type: inline-size; width: 100%; }
+#root .sizes .folk .flag { display: grid; justify-items: center; width: 100%; aspect-ratio: auto; }
+#root .sizes .folk .flag i {
+  position: relative;
+  width: auto;
+  max-width: 100%;
+  height: min(clamp(38px, calc((100dvh - 380px) / var(--rows)), 84px), 100cqw / var(--ratio));
+  border-radius: 3px;
+}
+#root .sizes.in-order button { position: relative; padding-right: 54px; }
+.place-no {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-top: -17px;
+  border: 2px dashed var(--border-strong);
+  border-radius: 50%;
+  font-family: var(--display);
+  font-size: 1.1rem;
+}
+.placed .place-no { border: 0; background: var(--ink); color: var(--on-ink); }
+.sizes :is(.right, .wrong) .place-no { border: 0; background: #fff; color: #17304a; }
+@media (min-width: 561px) and (min-height: 501px), (orientation: landscape) and (max-height: 500px) {
+  #root .sizes.in-order button { padding-right: 10px; }
+  .place-no { top: 10px; right: 10px; margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sizes .folk { transition: none; }
+}
+@media (min-width: 752px) and (min-height: 481px) {
+  .quiz > :is(header, footer) { padding-inline: calc(50% - 360px); }
+}
+@media (max-width: 560px) {
+  #root .sizes.in-order button { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); }
+  .sizes.in-order strong { font-size: 1.05rem; }
+}
+
+/* Putting in order by dragging */
+#root .sizes.in-order button:not(:disabled) { touch-action: none; cursor: grab; }
+#root .sizes.dragging button { transition: transform .2s ease-out; }
+#root .sizes.dragging .held { z-index: 2; cursor: grabbing; transition: none; box-shadow: 0 14px 30px -8px rgba(8, 22, 34, .5); }
+.sizes.in-order img { pointer-events: none; }
+@media (min-width: 561px) and (min-height: 620px) {
+  .game:not(.quiz) header { padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: 16px; row-gap: 18px; }
+  .quiz .board { padding-block: clamp(10px, 2dvh, 32px); }
+  .quiz .board::before { content: ""; flex: 1 0 0; margin-bottom: -20px; }
+  .quiz .board::after { content: ""; flex: 2 0 0; margin-top: -20px; }
+  /* Cards as wide as everything else */
+  #root .board > .sizes { max-width: 720px; }
+  #root .board:has(> .sizes) { display: flex; }
+  /* The number above the picture, not on it */
+  #root .sizes.in-order button { padding-top: 52px; }
+  .sizes.in-order .place-no { right: calc(50% - 17px); }
+}
+
+/* Names under flags: whole, on two lines if need be */
+.choices.two-lines { --lines: 2; }
+.choices.three-lines { --lines: 3; }
+.choices.two-lines small {
+  height: calc(var(--lines) * 1.15em);
+  line-height: 1.15;
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+@media (max-width: 560px) {
+  .choices.two-lines small { margin-inline: -5px; font-size: .78rem; }
+}
+@media (max-width: 350px) {
+  .choices.two-lines { --lines: 3; }
+  #root .choices.flags small { margin-inline: -6px; font-size: .68rem; letter-spacing: -.01em; }
+}
+@media (max-width: 560px) {
+  .quiz .board:has(> .sizes) { padding-bottom: 12px; }
+  #root .choices:not(.flags) button { min-height: 56px; }
+  #root .choices:not(.flags) { gap: 10px; }
+}
+
+/* Right and wrong can be told apart without colours too */
+#root .choices button:is(.right, .wrong) { position: relative; }
+.choices button:is(.right, .wrong)::after {
+  content: "✕";
+  position: absolute;
+  top: -9px;
+  right: -7px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--bad);
+  border-radius: 50%;
+  background: #fff;
+  color: #b3261e;
+  font: 800 .95rem/1 system-ui, sans-serif;
+}
+.choices button.right::after { content: "✓"; border-color: var(--ok); color: #1c6b38; }
+.quiz .dots li.missed { height: 4px; }
+@media (min-width: 561px) and (min-height: 620px) {
+  /* Six flags to choose from: two rows that fit above the footer on a wide, low screen */
+  .choices.flags:has(button:nth-child(4)) { width: clamp(360px, calc((100dvh - 600px) * 2.25 + 90px), 720px); }
+}
+
+/* What the claim left open comes in where the claim was. Its country stays */
+#root .card.told { font-weight: 600; }
+@media (min-width: 700px) and (min-height: 600px) {
+  /* After an answer on a large screen: what is told about the country fills its place between the flag and the map */
+  .stage .card:not(.place) > div { text-align: center; }
+  .stage .card:not(.place) strong { font-size: 1.8rem; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+  .stage .card:not(.place) div > span { font-size: 1.25rem; }
+  .choices.flags:not(.two-lines) small { font-size: 1.05rem; }
+}
+@media (min-width: 700px) and (min-height: 760px) {
+  .stage .card.place strong { font-size: 1.5rem; }
+  .stage .card.place div:not(.locator) > span { font-size: 1.1rem; line-height: 1.35; }
+}
+@media (hover: hover) and (pointer: fine) {
+  /* With a keyboard the options can be picked by number. On pictures the number hangs over the corner, so as not to cover any of them */
+  .choices:not(.in-order) { counter-reset: option; }
+  #root .choices:not(.in-order) button { position: relative; counter-increment: option; }
+  .choices:not(.in-order) button::before {
+    content: counter(option);
+    position: absolute;
+    top: 50%;
+    left: 16px;
+    transform: translateY(-50%);
+    color: inherit;
+    font-size: .9rem;
+    font-weight: 600;
+    line-height: 1;
+    opacity: .55;
+  }
+  .choices:is(.flags, .sizes):not(.in-order) button::before {
+    top: -8px;
+    left: -7px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--paper);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+    color: var(--muted);
+    font-size: .85rem;
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (min-width: 561px) and (min-height: 481px) {
+  .claim svg { display: none; }
+}
+
+/* The name of a flag is under its card: inside it, it would never be in the middle of what the flag leaves */
+#root .choices.flags:has(small) { --name: 1.25em; padding-bottom: calc(var(--lines, 1) * var(--name) + 8px); }
+#root .choices.flags:has(small) button { position: relative; }
+#root .choices.flags small {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+  margin: 0;
+  color: var(--ink);
+  line-height: var(--name);
+  text-wrap: balance;
+}
+#root .choices.flags .right small { color: var(--ok-text, var(--ok)); }
+#root .choices.flags .wrong small { color: var(--bad-text); }
+@media (hover: hover) and (pointer: fine) {
+  /* A long name keeps clear of the number, on two lines if need be, in a button of the same height */
+  #root .choices:not(.in-order, .flags, .sizes) button { padding: 5px 36px; line-height: 1.12; text-wrap: balance; }
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  /* After an answer, where there is room: the map fills its side of the card to the edges, and a photo the other side */
+  #root .stage .card:has(.locator) {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.15fr);
+    gap: 0 22px;
+    height: var(--stage);
+    padding: 0 0 0 22px;
+    overflow: hidden;
+    border-radius: 22px;
+    box-shadow: var(--drop);
+  }
+  #root .stage .card .locator { align-self: stretch; width: 100%; height: 100%; max-height: none; aspect-ratio: auto; border-radius: 0; }
+  .stage .card .locator circle { stroke-width: 1.8; }
+  #root .stage .card:has(.photo) { padding-left: 0; }
+  #root .stage .card:has(.locator) .photo { align-self: stretch; width: 100%; height: 100%; max-height: none; border-radius: 0; }
+}
+@media (min-width: 700px) and (min-height: 820px) {
+  /* And where it is high as well, the flag above the name, both in the middle of their side */
+  #root .stage .card:has(.locator):not(:has(.photo)) {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    padding: 18px calc(46% + 24px) 18px 24px;
+  }
+  #root .stage .card:not(:has(.photo)) > .flag { flex: 0 1 clamp(110px, calc(var(--stage) * .42), 160px); min-height: 0; width: auto; }
+  .stage .card:not(:has(.photo)) > div { flex: none; text-align: center; text-wrap: balance; }
+  #root .stage .card:not(:has(.photo)) .locator { position: absolute; top: 0; right: 0; width: 46%; }
+  #root .stage .card.told strong { font-size: 1.8rem; }
+}
+
+/* Land in the colour of sand, or it would melt into the paper beside it */
+:root:not([data-theme=dark]) .card .locator { fill: #f2e3bf; stroke: #b79f6c; }
+@media (min-width: 561px) and (min-height: 481px) and (max-height: 780px) {
+  /* All six options above the footer on a low screen */
+  .quiz.places:has(.many) { --stage: 27dvh; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The answer comes in lightly: the card fades in, the map settles and its country turns green. Nothing waits for these, and nothing else moves */
+  .stage .card { animation: reveal .22s ease-out backwards; }
+  .choices button:is(.right, .wrong)::after { animation: mark .2s cubic-bezier(.2, 1.3, .4, 1) backwards; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @media (min-width: 700px) and (min-height: 600px) {
+    .stage .card .locator { animation: settle .6s cubic-bezier(.2, .7, .2, 1) backwards; }
+    .card .locator .here { animation: found .45s .2s ease-out backwards; }
+  }
+}
+@keyframes reveal { from { opacity: 0; transform: scale(.985); } }
+@keyframes mark { from { opacity: 0; transform: scale(.5); } }
+@keyframes settle { from { transform: scale(1.1); } }
+@keyframes found { from { fill: var(--paper); } }

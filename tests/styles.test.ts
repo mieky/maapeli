@@ -9,7 +9,12 @@ const classesIn = (selectors: string) => [...new Set([...selectors.matchAll(/\.(
 const unknown = (selectors: string) => classesIn(selectors).filter((c) => !MADE.test(c) && !new RegExp(`(?<![\\w.-])${c}(?![\\w-])`).test(code));
 
 describe('styles', () => {
-  const css = readFileSync('src/styles.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const files = readdirSync('src/styles');
+  const css = files.map((f) => readFileSync(`src/styles/${f}`, 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  it('are all in use', () => {
+    const used = [...readFileSync('src/styles.css', 'utf8').matchAll(/@import '\.\/styles\/(.+?)'/g)].map((m) => m[1]);
+    expect(used.sort()).toEqual(files.sort());
+  });
   it('are only for what there is', () => {
     expect(unknown([...css.matchAll(/([^{}]+)\{/g)].map((m) => m[1]).join(' '))).toEqual([]);
   });

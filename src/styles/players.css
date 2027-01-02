@@ -1,0 +1,340 @@
+.coin .face { fill: var(--face); }
+
+/* Continuing on another device */
+.send { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.send svg { width: 24px; height: 24px; }
+.transfer .sheet-body { gap: 12px; }
+.transfer ol { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; }
+.transfer .muted { margin-top: 6px; color: var(--muted); font-size: .92rem; }
+.transfer input {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 2px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+}
+.transfer .problem, .arrival .problem { color: var(--bad-text); font-weight: 700; }
+@media (min-width: 561px) {
+  .sheet.transfer { width: 460px; margin: auto; border-radius: 24px; }
+}
+
+/* Players */
+.face {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #17324d;
+  font: 800 1.1rem/1 var(--display);
+}
+.players .sheet-body { gap: 12px; }
+.sheet.players ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.players li { display: flex; align-items: center; min-height: 64px; border-radius: 20px; background: var(--paper); box-shadow: var(--drop); }
+
+/* Who plays now: the one chosen, in the same colour as other choices. Everything on the card follows from these */
+.players li.now {
+  flex-wrap: wrap;
+  align-items: end;
+  padding: 16px 16px 6px;
+  gap: 12px 14px;
+  --paper: #1f6f8b;
+  --ink: #fff;
+  --muted: #d6eaf1;
+  --detail: #fff;
+  --line: rgba(255, 255, 255, .38);
+  background: var(--shade) var(--paper);
+  color: var(--ink);
+}
+.players li.now > .face { width: 48px; height: 48px; font-size: 1.4rem; }
+.players li.now label { flex: 1; display: grid; gap: 4px; min-width: 0; font-size: .9rem; color: var(--muted); }
+.sheet.players .switch-to {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  height: auto;
+  min-height: 60px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  text-align: left;
+}
+.sheet.players .switch-to :is(strong, small, span) { margin: 0; }
+.players .switch-to strong { display: block; overflow: hidden; text-overflow: ellipsis; }
+.players .switch-to small { color: var(--muted); font-size: .85rem; }
+.sheet.players .remove { flex: none; width: 48px; height: 48px; border: 0; background: none; color: var(--muted); font-size: 1.1rem; }
+.players input {
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--sea) 35%, var(--paper));
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.players form { display: flex; gap: 10px; }
+.players form .primary { flex: none; }
+.players .muted { color: var(--muted); }
+@media (min-width: 561px) {
+  .sheet.players { width: 460px; margin: auto; border-radius: 24px; }
+}
+.players .colors { flex: 1 0 100%; display: flex; justify-content: space-between; max-width: 380px; }
+.sheet.players .colors button {
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin: 7px 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+}
+.players .colors button::after { content: ""; position: absolute; inset: -9px -5px; }
+.players .colors button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--ink); }
+.face svg { width: 62%; height: 62%; fill: currentColor; }
+.transfer label { display: grid; gap: 8px; margin-top: 6px; }
+.arrival p.muted { font-size: .92rem; color: var(--muted); }
+
+/* The player's face comes in once, after the first game */
+.who.arriving .face { animation: face-in .9s .5s cubic-bezier(.2, .8, .3, 1.2) both; }
+@media (prefers-reduced-motion: reduce) {
+  .who.arriving .face { animation: face-fade .9s .5s both; }
+}
+.players li.leaving { display: grid; gap: 8px; padding: 14px; }
+.players .leaving strong { font-size: 1.1rem; }
+.players .leaving p { margin: 0; font-size: .95rem; }
+#root .players .leaving .danger { color: var(--bad-text); border-color: var(--bad-text); }
+
+/* The player is in the same corner of every page, the face in line with what is below it */
+#root .round-btn.who { background: none; box-shadow: none; margin-right: -6px; }
+#root .tools:has(.who) { margin-right: 0; }
+#root .trophies header .who {
+  margin-left: auto;
+  position: fixed;
+  z-index: 1;
+  top: var(--who-top);
+  right: calc(20px + env(safe-area-inset-right));
+  margin-top: 0;
+}
+:is(.arrival .stack, .leaving) button small { display: block; font-family: var(--body, system-ui, sans-serif); font-size: .88rem; font-weight: 500; }
+.arrival h1 + h2 { margin-bottom: 0; }
+.arrival .stack { margin-top: 0; gap: 10px; }
+.arrival p { text-wrap: balance; }
+.who-moves { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 16px; background: var(--paper); }
+.who-moves > span { min-width: 0; }
+.who-moves :is(strong, small) { display: block; overflow: hidden; text-overflow: ellipsis; }
+.who-moves strong { font-size: 1.15rem; }
+.who-moves small { color: var(--muted); font-size: .88rem; }
+
+/* Players: what belongs to one is on their card, a new one is the last on the list, and only leaving is a big button */
+.sheet.players .row-link {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: auto;
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  color: var(--detail);
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: left;
+}
+.row-link svg { width: 24px; height: 24px; margin: 0 6px; flex: none; }
+.row-link::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin: 0 6px 0 auto;
+  border: solid currentColor;
+  border-width: 3px 3px 0 0;
+  transform: rotate(45deg);
+}
+.players li.new .face { background: color-mix(in srgb, var(--sea) 60%, var(--paper)); color: var(--detail); font-size: 1.5rem; }
+.players li.adding { display: grid; gap: 10px; padding: 16px; }
+.players .adding p { margin: 0; font-size: .92rem; }
+.players form input { flex: 1; min-width: 0; }
+.players .for-good { align-items: end; margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--line); }
+.players .for-good label { flex: 1; min-width: 0; display: grid; gap: 6px; font-size: .95rem; }
+
+/* Beside a field: the button and the edge below it are together as high as the field */
+#root .players .for-good .danger { flex: none; width: auto; min-height: 44px; height: 44px; margin: 0; padding: 0 16px; margin-bottom: 4px; }
+#root .players .for-good .danger:disabled { opacity: .4; box-shadow: none; }
+.sheet.players .cancel {
+  justify-self: center;
+  width: auto;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  background: none;
+  color: var(--detail);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* Won coins are enamelled: the colour tells the subject, the metal of the rim and the picture the medal. Unwon ones stay dull */
+#root .coin:not(.tier0) .face { fill: var(--enamel); }
+#root .players .danger { --edge: var(--bad-text); }
+#root .knowing header .who { position: fixed; z-index: 1; top: var(--who-top); right: calc(20px + env(safe-area-inset-right)); margin-top: 0; }
+#root .lands .whole {
+  position: absolute;
+  top: 10px;
+  left: calc(14px + env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  background-color: var(--paper);
+  font-size: 1rem;
+  box-shadow: var(--raised);
+}
+@media (max-width: 350px) {
+  #root .lands .whole { width: 48px; padding: 0 15px; overflow: hidden; }
+  #root .whole svg { flex: none; }
+}
+.whole svg { width: 18px; height: 18px; fill: currentColor; }
+.players li.now input { background: rgba(255, 255, 255, .14); }
+#root .players li.now :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (max-width: 350px) {
+  .sheet.players .colors button { margin-inline: 2px; }
+  .players .colors button::after { inset-inline: -3px; }
+}
+
+/* A link from another device: whose progress it has and who plays here, each on a card, in the middle of the page */
+#root .arrival { --between: clamp(14px, 3.4dvh, 36px); gap: var(--between); max-width: 500px; }
+.arrival::after { content: ""; margin-bottom: auto; }
+#root .arrival > h1 { color: var(--muted); font-size: 1.3rem; letter-spacing: 0; }
+#root .arrival > h2 { margin: calc(8px - var(--between)) 0 0; font-size: clamp(1.5rem, 6vw, 1.9rem); line-height: 1.1; text-wrap: balance; }
+.arrival dl { display: grid; gap: clamp(10px, 2dvh, 20px); width: 100%; margin: 0; text-align: left; }
+.arrival dt { margin: 0 0 5px 14px; color: var(--muted); font-size: .76rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
+.arrival dd {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 3px 16px;
+  margin: 0;
+  padding: clamp(9px, 1.7dvh, 16px) 16px;
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: 0 1px 3px rgba(8, 22, 34, .12);
+}
+.arrival dd + dd { margin-top: 8px; }
+.arrival dd .face { grid-row: span 2; width: 48px; height: 48px; font-size: 1.4rem; }
+.arrival dd strong { grid-column: 2 / -1; overflow: hidden; text-overflow: ellipsis; font-size: 1.2rem; line-height: 1.2; }
+.arrival dd > span:not(.face) { display: flex; align-items: center; gap: 6px; font-size: .95rem; white-space: nowrap; }
+.arrival dd .symbol { flex: none; width: 17px; height: 17px; margin: 0; fill: var(--detail); }
+#root .arrival .stack { max-width: none; gap: 12px; }
+.arrival .stack small { text-wrap: balance; }
+@media (max-width: 350px) {
+  .arrival dd { column-gap: 10px; padding-inline: 12px; }
+  .arrival dd > span:not(.face) { gap: 4px; font-size: .85rem; }
+  .arrival dd .face { width: 40px; height: 40px; }
+}
+
+/* Told once when something went well that loaded the page again */
+.notice {
+  position: fixed;
+  z-index: 20;
+  top: calc(84px + env(safe-area-inset-top));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 12px 20px 12px 14px;
+  border-radius: 999px;
+  background: var(--paper);
+  font-weight: 700;
+  box-shadow: 0 6px 22px rgba(8, 22, 34, .3);
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: notice 5s both;
+}
+.notice i {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #14804a;
+  color: #fff;
+  font-style: normal;
+  font-size: .95rem;
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  /* Where there is room, the players hang from the face in the corner, as the settings do from their button. So does what opens from them */
+  #root .sheet:is(.players, .transfer) {
+    --ground: var(--paper);
+    --side: 14px;
+    top: calc(var(--who-top) + 64px);
+    right: calc(12px + env(safe-area-inset-right));
+    bottom: auto;
+    left: auto;
+    width: 410px;
+    max-height: none;
+    margin: 0;
+    overflow: visible;
+    box-shadow: 0 2px 4px rgba(8, 22, 34, .18), 0 12px 28px -6px rgba(8, 22, 34, .45);
+    transform-origin: calc(100% - 26px) 0;
+    animation-name: unfold;
+    animation-duration: .16s;
+    border-radius: 20px;
+  }
+  #root .sheet:is(.players, .transfer)::backdrop { background: none; }
+  .sheet:is(.players, .transfer)::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    right: 19px;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px 0 0;
+    background: var(--ground);
+    transform: rotate(45deg);
+  }
+  .sheet:is(.players, .transfer) .sheet-body {
+    position: relative;
+    max-height: calc(100dvh - var(--who-top) - 64px - 20px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: inherit;
+  }
+  /* No title, as the settings have none: a click anywhere else closes it, and so does Esc */
+  .sheet.players .sheet-head { display: none; }
+  .sheet.players .sheet-body { padding-block: 14px 10px; }
+  .sheet.players ul { gap: 6px; }
+  .players li:not(.now) { background: none; box-shadow: none; }
+  .players li:is(.leaving, .adding) { padding: 10px 2px; }
+  #root .transfer .who-moves { background: color-mix(in srgb, var(--sea) 45%, var(--paper)); }
+}
+@media (min-width: 700px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
+  #root .players .switch-to:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+}
+.sheet.players .remove .symbol { width: 22px; height: 22px; margin: 0; }
+@keyframes face-in { from { opacity: 0; transform: scale(.5); } }
+@keyframes notice { 0%, 100% { opacity: 0; } 8%, 92% { opacity: 1; } }

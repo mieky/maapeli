@@ -1,0 +1,96 @@
+/* Phones: one row tells where and how to play, and opens the choices in a sheet */
+.sheet {
+  width: 100%;
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: inherit;
+  outline: none;
+  will-change: transform;
+  animation: rise .3s cubic-bezier(.2, .8, .2, 1) backwards paused;
+  --side: 20px;
+  --ground: var(--sea);
+  background: var(--ground);
+}
+.sheet.drawn { animation-play-state: running; }
+.sheet::backdrop { background: rgba(8, 22, 34, .55); }
+.sheet-body {
+  display: grid;
+  gap: 16px;
+  padding: 18px var(--side) calc(16px + env(safe-area-inset-bottom));
+  padding-block: 0 calc(20px + env(safe-area-inset-bottom));
+}
+html:has(.sheet[open]) { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .sheet { animation: none; }
+}
+.sheet-body:has(> .sheet-foot) { padding-bottom: 0; }
+.sheet-foot {
+  justify-self: stretch;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  margin-inline: calc(-1 * var(--side));
+  padding: 10px var(--side) calc(18px + env(safe-area-inset-bottom));
+  background: var(--ground);
+}
+.sheet-foot::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: 22px;
+  background: linear-gradient(transparent, var(--ground));
+  pointer-events: none;
+}
+
+/* A sheet can be pulled down by its title row */
+.sheet-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  justify-self: stretch;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 calc(-1 * var(--side)) 0;
+  padding: 12px 14px 10px var(--side);
+  background: var(--ground);
+  touch-action: none;
+}
+#root .sheet-head h2 { margin: 0; font-size: 1.35rem; }
+.sheet-foot .primary { min-height: 60px; font-size: 1.3rem; }
+
+/* In the dark a sheet stands out from the page by being lighter, with a fine edge; its cards are lighter still */
+:root[data-theme=dark] .sheet {
+  --sea: #18364a;
+  --ground: #18364a;
+  --paper: #264e67;
+  --line: #46708a;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 -8px 40px rgba(0, 0, 0, .5);
+}
+:root[data-theme=dark] .sheet::backdrop { background: rgba(3, 10, 16, .7); }
+@media (pointer: coarse) {
+  .sheet-head::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: calc(50% - 18px);
+    width: 36px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--muted);
+    opacity: .6;
+  }
+}
+@media (min-width: 561px) and (min-height: 761px) {
+  /* Sheets in the middle of a large window are a little above it, as the bars of the browser on top make the exact middle look low */
+  .sheet { bottom: 7dvh; max-height: calc(93dvh - 24px); }
+}
+@keyframes rise { from { transform: translateY(100%); } }

@@ -1,0 +1,168 @@
+/* What is known: the map on top in the colours of the home map, the continents below it, and one button. On wide and low screens side by side */
+.knowing { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+#root .knowing header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 12px 14px;
+  padding: calc(12px + env(safe-area-inset-top)) 20px 12px;
+}
+.knowing .ask span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
+#root .knowing .ask h1 { font-size: clamp(1rem, 5.3vw, 1.7rem); white-space: nowrap; }
+#root .knowing .modes { grid-column: 1 / -1; }
+.lands { position: relative; display: flex; min-height: 0; }
+@media (max-width: 560px) {
+  /* On a phone the fingers zoom, and the buttons would cover half of Asia */
+  .lands .zoom { display: none; }
+}
+.below { display: grid; gap: 12px; padding: 12px 20px calc(16px + env(safe-area-inset-bottom)); background: var(--sea); }
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px clamp(7px, 2.8vw, 16px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(.72rem, 3.3vw, .95rem);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.legend li::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 5px;
+  border: 1px solid color-mix(in srgb, var(--land, var(--detail)), transparent 40%);
+  border-radius: 4px;
+  vertical-align: -1px;
+  background: var(--land, var(--detail));
+}
+.legend .learning::before { background: color-mix(in srgb, var(--land, var(--detail)), var(--paper) 40%); }
+.legend .unseen::before { background: color-mix(in srgb, var(--land, var(--detail)), var(--paper) 75%); }
+.continents { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#root .continents button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1px 9px;
+  min-height: 52px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--paper);
+  text-align: left;
+  font-size: .95rem;
+  box-shadow: var(--raised);
+}
+.continents strong { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.continents span { color: var(--muted); font-size: .85rem; line-height: 1.2; }
+.continents progress {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 7px;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--land), var(--paper) 72%);
+}
+.continents progress::-webkit-progress-bar { background: color-mix(in srgb, var(--land), var(--paper) 72%); }
+.continents progress::-webkit-progress-value { background: var(--land); }
+.continents progress::-moz-progress-bar { background: var(--land); }
+#root .continents button[aria-pressed=true] { background: var(--land); color: #fff; }
+.continents [aria-pressed=true] span { color: inherit; }
+.continents [aria-pressed=true] progress, .continents [aria-pressed=true] progress::-webkit-progress-bar { background: rgba(255, 255, 255, .35); }
+.continents [aria-pressed=true] progress::-webkit-progress-value { background: #fff; }
+.continents [aria-pressed=true] progress::-moz-progress-bar { background: #fff; }
+#root .below .primary { width: 100%; min-height: 60px; padding: 8px; font-size: 1.2rem; }
+.below .primary small { display: block; font-size: .85rem; font-weight: 600; line-height: 1.2; }
+#root .below .primary:disabled {
+  background: color-mix(in srgb, var(--line) 40%, var(--paper));
+  color: var(--muted);
+  box-shadow: none;
+  transform: none;
+  cursor: default;
+}
+@media (min-width: 561px) {
+  .continents { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #root .below .primary { max-width: 420px; justify-self: center; }
+}
+@media (min-width: 1000px), (max-height: 480px) {
+  .knowing { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(300px, 32%, 400px); }
+  #root .knowing header { grid-column: 1 / -1; grid-template-columns: auto minmax(max-content, 1fr) minmax(0, 440px) 44px; }
+  #root .knowing .modes { grid-column: 3; }
+  .below { align-content: center; padding-right: calc(20px + env(safe-area-inset-right)); overflow-y: auto; }
+  .continents { grid-template-columns: 1fr; }
+}
+@media (max-height: 480px) {
+  #root .knowing header { padding-block: 8px; }
+  .below { gap: 8px; padding-block: 0 10px; }
+  .continents { grid-template-columns: 1fr 1fr; gap: 6px; }
+  #root .continents button { min-height: 44px; padding: 4px 10px; font-size: .85rem; }
+  .legend { font-size: .75rem; gap: 2px 9px; }
+  #root .below .primary { min-height: 52px; }
+}
+
+/* A country: what it is like, and how well it is known in each game */
+.country p { margin: 0; line-height: 1.4; }
+.country ul { margin: 0; padding: 0; list-style: none; }
+.country .in-games { padding: 2px 14px; }
+.in-games { display: grid; gap: 0 20px; border-radius: 16px; background: var(--paper); }
+.in-games li { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 12px; min-height: 46px; }
+.in-games li + li { border-top: 1px solid var(--line); }
+.in-games svg { width: 24px; height: 24px; fill: var(--own); }
+:root[data-theme=dark] .in-games svg { fill: var(--pale); }
+.in-games span { color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.in-games .is-known { color: inherit; font-weight: 600; }
+#root .in-games .medal { width: 26px; height: 26px; }
+@media (min-width: 561px) {
+  .sheet.country { width: 480px; margin: auto; border-radius: 24px; }
+}
+
+/* A continent known in full: a tick, and the card in a light shade of its colour */
+#root .continents .complete { position: relative; }
+#root .continents .complete:not([aria-pressed=true]) { background: color-mix(in srgb, var(--land) 20%, var(--paper)); }
+.continents .complete::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: -5px;
+  width: 22px;
+  height: 22px;
+  box-shadow: 0 0 0 2px var(--paper);
+  border-radius: 50%;
+  background: var(--land) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5.500 10.300 3 3 6-6.300' fill='none' stroke='%23fff' stroke-width='2.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+@media (min-height: 640px) {
+  /* What is known: where there is room, the meanings of the colours one below the other, and the button apart from the continents */
+  #root .below .primary { margin-top: 6px; }
+}
+@media (min-width: 1000px) and (min-height: 700px) {
+  .below { gap: 20px; }
+  .below .legend { display: grid; justify-content: start; gap: 7px; padding-left: 12px; font-size: 1rem; }
+  .below .legend li::before { width: 15px; height: 15px; margin-right: 9px; vertical-align: -2px; }
+  .below .continents { gap: 10px; }
+  #root .below .primary { margin-top: 8px; }
+}
+
+/* A country: its flag, and each fact under its name */
+.country .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 18px; margin: 0; }
+.country .facts .flag { grid-row: span 2; align-self: center; width: 100%; max-width: 170px; }
+.facts dt { color: var(--muted); font-size: .74rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
+.facts dd {
+  margin: 1px 0 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+.country .more { display: flex; align-items: center; gap: 10px; margin: 0; padding-top: 14px; border-top: 1px solid var(--line); line-height: 1.35; }
+.country .more svg { flex: none; width: 24px; height: 24px; fill: #f0a500; }
+#root .nature-map .lands { stroke: var(--border-strong); }
+:root[data-theme=dark] #root .nature-map .lands { fill: color-mix(in srgb, var(--ink) 24%, var(--paper)); }
+#root .nature-map.small .lands { stroke: none; }
