@@ -349,6 +349,32 @@
   #root .front .mine > button:only-of-type > span { grid-column: 3; font-size: 1rem; }
   #root .front .mine:has(> button:nth-of-type(3)) button { column-gap: 10px; padding-inline: 13px 6px; white-space: nowrap; }
 }
+@media (min-width: 1000px) and (min-height: 600px) {
+  /* A wide window has room for the pages in the top row: below the map there is only what starts a game */
+  .home.front { position: relative; }
+  .front .mine {
+    position: absolute;
+    z-index: 4;
+    top: calc(14px + env(safe-area-inset-top));
+    right: calc(var(--side) + 112px + env(safe-area-inset-right));
+    width: auto;
+    gap: 4px;
+  }
+  #root .front .mine > button, #root .front .mine:has(> button:nth-of-type(3)) button, #root .front .mine > button:only-of-type {
+    flex: none;
+    grid-template-columns: auto auto;
+    min-height: 52px;
+    padding: 4px 14px;
+    border-radius: 14px;
+    background: none;
+    box-shadow: none;
+  }
+  #root .front .mine > button:only-of-type > svg { grid-row: 1 / span 2; }
+  #root .front .mine > button:only-of-type > span { grid-area: 2 / 2; font-size: .88rem; }
+  #root .front .mine > button:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  .front .mine .note { width: 300px; right: 0; left: auto; margin: 0; top: calc(100% + 8px); bottom: auto; }
+  .front .mine .note::before { top: -6px; right: 60px; bottom: auto; }
+}
 @keyframes arrive { from { transform: translateY(14px) scale(.8); opacity: 0; } }
 @keyframes face-fade { from { opacity: 0; } }
 /* The home page grows as a new player gets going */
