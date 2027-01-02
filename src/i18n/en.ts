@@ -154,7 +154,7 @@ export const en: Strings = {
   transferText: 'The link moves this player\'s progress and trophies.',
   transferOthers: 'Other players have links of their own.',
   transferSteps: ['Copy the link.', 'Send it to yourself, in a message for example.', 'Open it on another device, or here if the game is ever lost.'],
-  onlyHere: 'Your game is saved only on this device. You can keep it safe with a link.',
+  onlyHere: 'Your progress is saved only on this device. You can keep it safe with a link.',
   gotIt: 'Got it',
   keepSafe: 'Keep it safe',
   copyLink: 'Copy link',
