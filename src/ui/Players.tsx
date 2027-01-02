@@ -1,10 +1,9 @@
 import { Sign } from './Sign';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { addPlayer, belongings, change, colorOf, hasPlayed, isPlaying, MAX_NAME, players, playing, removePlayer, switchTo, tidy, type Player } from '../engine/players';
 import { markKept, shouldRemind } from '../engine/kept';
 import { join, sumOf, together } from '../transfer';
-import { useAway } from './keys';
 import { reloadAfter } from './Notice';
 import { t } from '../i18n';
 import { Face, nameOr, PALETTE, sumLine } from './Face';
@@ -27,22 +26,23 @@ export function Who({ played, remind = false }: { played?: boolean; /** Nothing 
   return (
     <>
       <button className={`round-btn who${arriving ? ' arriving' : ''}`} aria-haspopup="dialog" aria-label={`${t.whoPlays} ${nameOr(playing())}`} onClick={() => setOpen('players')}><Face player={playing()} /></button>
-      {remind && <OnlyHere onKeep={() => setOpen('transfer')} />}
+      {remind && !open && <OnlyHere onKeep={() => setOpen('transfer')} />}
       {/* Outside the page, whose looks are not for the sheet: it is the same on all of them */}
       {open && createPortal(open === 'players' ? <PlayersSheet onTransfer={() => setOpen('transfer')} onClose={() => setOpen(null)} /> : <TransferSheet onClose={() => setOpen(null)} />, document.getElementById('root')!)}
     </>
   );
 }
 
-/** Told once in a while, until the next tap: the game is saved only on this device. A tap on it leads to the link. */
+/** Told once in a while: the game is saved only on this device. Stays until answered, as a stray tap would otherwise close it unread. */
 function OnlyHere({ onKeep }: { onKeep: () => void }) {
-  const [told, setTold] = useState(() => { const { ids } = playing(); const { known } = sumOf(belongings(playing())); return shouldRemind(ids[0]!, known) ? { id: ids[0]!, known } : null; });
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (told) markKept(told.id, told.known); }, [told]);
-  useAway(box, told !== null, () => setTold(null));
-  return told && (
-    <div className="note only-here" role="status" ref={box}>
-      <button onClick={() => { setTold(null); onKeep(); }}>{t.onlyHere[0]} <strong>{t.onlyHere[1]}</strong></button>
+  const [told, setTold] = useState(() => { const me = playing(); const { known } = sumOf(belongings(me)); return shouldRemind(me.ids[0]!, known) ? { id: me.ids[0]!, known } : null; });
+  if (!told) return null;
+  const read = () => { markKept(told.id, told.known); setTold(null); };
+  return (
+    <div className="note only-here" role="status">
+      <p>{t.onlyHere}</p>
+      <button onClick={read}>{t.gotIt}</button>
+      <button onClick={() => { read(); onKeep(); }}>{t.keepSafe}</button>
     </div>
   );
 }

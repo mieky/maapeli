@@ -18,7 +18,7 @@ describe('the reminder that the game is only on this device', () => {
     expect(shouldRemind('b', 60)).toBe(true);
   });
   it('bears a broken record', () => {
-    box.set('maapeli.kept', '[1');
+    box.set('maapeli.reminded', '[1');
     expect(shouldRemind('a', 50)).toBe(true);
     markKept('a', 50);
     expect(shouldRemind('a', 51)).toBe(false);

@@ -2,8 +2,8 @@ import { read, write } from './storage';
 
 // The game is saved only on this device. Who has learned a lot is told so, and that a link keeps it safe.
 
-/** For each player here, by id: how much they knew when they were last told, or last copied their link. Stays on the device. */
-const KEY = 'kept';
+/** For each player here, by id: how much they knew when they last said they had read it, or copied their link. Stays on the device. */
+const KEY = 'reminded';
 /** Known in all the games together: some eight rounds, when there is something to lose. */
 const FIRST = 50;
 /** The link holds what there was when it was copied, so it is told again, but seldom. */

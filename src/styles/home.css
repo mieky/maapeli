@@ -151,7 +151,7 @@
   min-height: 48px;
   margin-inline: auto;
 }
-#root .front .mine button {
+#root .front .mine > button {
   flex: 1 1 0;
   display: grid;
   grid-template-columns: auto auto;
@@ -173,10 +173,10 @@
 }
 @media (max-height: 480px) {
   .home.front { gap: 6px; min-height: 0; }
-  .front .start .primary, .front .mine, #root .front .mine button { min-height: 44px; }
+  .front .start .primary, .front .mine, #root .front .mine > button { min-height: 44px; }
 }
 @media (hover: hover) and (pointer: fine) {
-  #root .front .mine button:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  #root .front .mine > button:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
 }
 .front .arriving { animation: arrive .5s .25s cubic-bezier(.2, 1.3, .4, 1) both; }
 @media (prefers-reduced-motion: reduce) {
@@ -184,7 +184,10 @@
 }
 .front .note { right: 0; left: 0; margin-inline: auto; }
 .front .note::before { right: calc(50% - 7px); }
-.front :is(.at-progress, .at-trophies)::before { display: none; }
+/* Right above the button it is about */
+.front .mine { position: relative; }
+.front .mine .note { width: auto; max-width: 420px; bottom: calc(100% + 6px); }
+.front .mine .note::before { right: calc((1 - var(--on)) * 100% - 7px); }
 
 /* High enough for two lines of text: the map above would move if the button grew The symbol belongs to the whole button, beside both lines at its edge; the words are in the very middle */
 .front .start .primary {
@@ -237,7 +240,7 @@
 :root[data-theme=dark] .world g { --pale: color-mix(in srgb, var(--land), var(--sea) 62%); }
 @media (max-width: 560px) {
   /* Three ways on do not fit side by side on a phone with their pictures beside them */
-  #root .front .mine:has(button:nth-of-type(3)) button {
+  #root .front .mine:has(> button:nth-of-type(3)) button {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     gap: 1px;
@@ -245,8 +248,8 @@
     text-align: center;
     white-space: nowrap;
   }
-  #root .mine:has(button:nth-of-type(3)) svg { grid-row: auto; margin-bottom: 3px; }
-  .mine:has(button:nth-of-type(3)) strong { font-size: clamp(.82rem, 4.1vw, 1rem); }
+  #root .mine:has(> button:nth-of-type(3)) svg { grid-row: auto; margin-bottom: 3px; }
+  .mine:has(> button:nth-of-type(3)) strong { font-size: clamp(.82rem, 4.1vw, 1rem); }
 }
 
 /* The level, the only choice of the main path */
@@ -292,7 +295,7 @@
   /* Where there is room, all that can be pressed on the front page looks like it: free play beside Play, and the pages in tiles of their own */
   .front .start:has(.choose) { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; max-width: 600px; }
   .front .start:has(.choose) > :not(.primary, .choose) { grid-column: 1 / -1; }
-  #root .front .choose, #root .front .mine button {
+  #root .front .choose, #root .front .mine > button {
     border: 0;
     border-radius: 16px;
     background: var(--paper) var(--shade);
@@ -310,7 +313,7 @@
   }
   .front .mine { max-width: 600px; gap: 12px; }
   /* The tiles of the pages on a large screen: the picture and the words start from the left, as on all cards that open a page. One alone is as wide as the buttons above it, with its number at the other end */
-  #root .front .mine button {
+  #root .front .mine > button {
     min-height: 64px;
     grid-template-columns: auto minmax(0, 1fr);
     justify-content: start;
@@ -319,8 +322,8 @@
     padding: 6px 12px 9px 18px;
     text-align: left;
   }
-  #root .front .mine button:hover { background-color: color-mix(in srgb, var(--paper), var(--ink) 7%); }
-  #root .front .mine button:active { box-shadow: var(--sunken); }
+  #root .front .mine > button:hover { background-color: color-mix(in srgb, var(--paper), var(--ink) 7%); }
+  #root .front .mine > button:active { box-shadow: var(--sunken); }
   #root .front .choose:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--detail), #06202c 35%); }
   #root .front .choose:hover { background-color: color-mix(in srgb, var(--detail), #06202c 12%); }
 }
@@ -337,11 +340,11 @@
   pointer-events: none;
 }
 @media (min-width: 700px) and (min-height: 600px) {
-  #root .front .mine button > svg { width: 28px; height: 28px; }
-  #root .front .mine button:only-child { flex: 1; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding-right: 20px; }
-  #root .front .mine button:only-child > :is(svg, strong, span) { grid-row: 1; margin: 0; }
-  #root .front .mine button:only-child > span { grid-column: 3; font-size: 1rem; }
-  #root .front .mine:has(button:nth-of-type(3)) button { column-gap: 10px; padding-inline: 13px 6px; white-space: nowrap; }
+  #root .front .mine > button > svg { width: 28px; height: 28px; }
+  #root .front .mine > button:only-of-type { flex: 1; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding-right: 20px; }
+  #root .front .mine > button:only-of-type > :is(svg, strong, span) { grid-row: 1; margin: 0; }
+  #root .front .mine > button:only-of-type > span { grid-column: 3; font-size: 1rem; }
+  #root .front .mine:has(> button:nth-of-type(3)) button { column-gap: 10px; padding-inline: 13px 6px; white-space: nowrap; }
 }
 @keyframes arrive { from { transform: translateY(14px) scale(.8); opacity: 0; } }
 @keyframes face-fade { from { opacity: 0; } }

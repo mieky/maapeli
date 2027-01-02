@@ -124,10 +124,28 @@
 
 /* The reminder that the game is only on this device, under the player's face */
 .front .tools { position: relative; }
-.front .note.only-here { --at: 11px; z-index: 6; top: calc(100% + 10px); right: 0; left: auto; width: 250px; max-width: none; margin: 0; padding: 0; animation: fade .3s .6s both; }
+.front .note.only-here {
+  --at: 11px;
+  z-index: 2;
+  top: calc(100% + 10px);
+  right: 0;
+  left: auto;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 18px 8px;
+  width: 270px;
+  max-width: none;
+  margin: 0;
+  padding: 16px 14px 14px;
+  animation: come .3s .6s both;
+}
 .front .note.only-here::before { top: -6px; right: var(--at); }
-.only-here button { position: relative; width: 100%; min-height: 48px; padding: 12px 16px; border: 0; background: none; font: inherit; }
-.only-here strong { display: block; margin-top: 4px; color: var(--detail); }
+.only-here p { grid-column: 1 / -1; }
+.only-here button { min-height: 44px; padding: 6px 14px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--ink) 9%, transparent); font-weight: 700; }
+.only-here button:last-child { background: var(--detail); color: var(--on-ink); }
+.tools:has(.menu-box) .only-here { display: none; }
+/* Cannot be tapped before it is seen */
+@keyframes come { from { opacity: 0; visibility: hidden; } }
 #root .trophies header .who {
   margin-left: auto;
   position: fixed;

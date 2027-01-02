@@ -1,4 +1,4 @@
-import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { RegionId } from '../data';
 import { askable, modes } from '../data/modes';
 import { statusOf, type Progress } from '../engine/progress';
@@ -75,7 +75,7 @@ export function Home({ onPlay, news, onOpenAll, progress, known, onProgress, med
     document.addEventListener('pointerdown', away);
     return () => document.removeEventListener('pointerdown', away);
   }, [fresh]);
-  const bubble = (...at: Part[]) => (fresh && at.includes(fresh) ? <p className={`note above at-${fresh}`} role="status"><strong>{t.newParts[fresh][0]}</strong> {t.newParts[fresh][1]}</p> : null);
+  const bubble = (...at: Part[]) => (fresh && at.includes(fresh) ? <p className="note above" role="status"><strong>{t.newParts[fresh][0]}</strong> {t.newParts[fresh][1]}</p> : null);
   const [changing, setChanging] = useState(false);
   // Drawing 200 countries takes a moment: the buttons answer first and the map follows
   const drawn = useDeferredValue(progress);
@@ -87,6 +87,7 @@ export function Home({ onPlay, news, onOpenAll, progress, known, onProgress, med
   // What is new to play is told on the button that plays it
   const newGame = news.length === 1 ? news.find((x) => x === 'mix' || x === game) : undefined;
   const levels: Level[] = ['easy', 'hard', ...(brutal ? ['brutal' as const] : [])];
+  const mine = [has('progress'), has('trophies'), onSpecials];
   return (
     <main className="home front">
       <header>
@@ -106,14 +107,15 @@ export function Home({ onPlay, news, onOpenAll, progress, known, onProgress, med
         <button className="primary" onClick={onPlay}><Sign of="play" /><span>{t.play}</span>{has('find') && <small>{newGame ? t.newParts[newGame].join(' ') : what}</small>}</button>
         {/* Only once there is something to choose from */}
         {(has('choices') || modes.filter(has).length > 1) && <button className={`choose${arriving(...modes, 'choices', 'mix')}`} aria-haspopup="dialog" onClick={() => setChanging(true)}>{t.freePlay}</button>}
-        {bubble('choices', 'progress', 'trophies')}
+        {bubble('choices')}
       </div>
 
       {/* Quiet: seldom needed in order to play */}
-      {(has('progress') || has('trophies') || onSpecials) && <nav className="mine">
+      {mine.some(Boolean) && <nav className="mine" style={{ '--on': ((fresh === 'trophies' && has('progress') ? 1 : 0) + 0.5) / mine.filter(Boolean).length } as CSSProperties}>
         {has('progress') && <button className={arriving('progress')} onClick={onProgress}><Sign of="known" /><strong>{t.myProgress}</strong><span>{t.countriesOf(known, askable('find').length)}</span></button>}
         {has('trophies') && <button className={arriving('trophies')} onClick={onTrophies}><Sign of="medals" /><strong>{t.trophies}</strong><span>{t.medals(medals, MEDALS)}</span></button>}
         {onSpecials && <button onClick={onSpecials}><GameIcon game="specials" /><strong>{t.specials}</strong><span>{t.openOf(specialsOpen, specials.length)}</span></button>}
+        {bubble('progress', 'trophies')}
       </nav>}
       {changing && <GameSheet {...choices} onClose={() => setChanging(false)} />}
     </main>
