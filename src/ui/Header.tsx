@@ -25,7 +25,7 @@ interface Props { round: Round; label: string; title: string; goal?: Aim | undef
 export function RoundHeader({ round: r, label, title, goal, onExit }: Props) {
   useKeys({ Escape: onExit });  // the same as the ✕
   return (
-    <header className="round">
+    <header className={`round of-${r.mix ? 'mix' : r.special ?? r.mode}${r.mix ? ' mixed' : ''}`}>
       {/* Which game the question is from, in the same place on every device */}
       <Badge of={r.special ?? r.mode} />
       <div className="ask">

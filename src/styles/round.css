@@ -95,12 +95,37 @@
   #root .tale footer:has(.next) { flex-direction: column; align-items: stretch; gap: 12px; }
 }
 
-/* A round: what is played on the left, and stopping it on the right */
-#root .round { grid-template-columns: auto minmax(0, 1fr) auto; }
+/* A round: what is played on the left, and stopping it on the right, on a band in the colour of the game. In a mixed round the band stays the same and only the symbol changes its colour */
+#root .round {
+  --air: 10px;
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  row-gap: calc(var(--air) + 10px);
+  padding-top: calc(var(--air) + env(safe-area-inset-top));
+}
 #root .round:has(.aim) { grid-template-columns: auto minmax(0, 1fr) auto auto; }
-.round .badge { width: 42px; height: 42px; padding: 9px; border-radius: 12px; background: var(--own); fill: #fff; }
+.round::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  grid-area: 1 / 1 / 2 / -1;
+  inset: -200px -100vw calc(-1 * var(--air));
+  background: var(--band, var(--own));
+}
+:root[data-theme=dark] .round { --band: color-mix(in srgb, var(--own) 72%, var(--sea)); }
+#root .round .ask :is(h1, span) { color: #fff; }
+.round .badge { width: 42px; height: 42px; padding: 9px; border-radius: 12px; background: rgba(255, 255, 255, .2); fill: #fff; }
+.mixed .badge { background: var(--own); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .55); }
 @media (min-width: 561px) and (min-height: 481px) {
+  #root .round { --air: 16px; }
   .round .badge { width: 52px; height: 52px; padding: 11px; border-radius: 14px; }
+}
+@media (max-width: 560px) and (max-height: 600px) {
+  #root .round { --air: 8px; row-gap: calc(var(--air) + 6px); }
+}
+@media (max-height: 480px) {
+  #root .round { --air: 6px; row-gap: calc(var(--air) + 6px); }
 }
 /* Cut to the shape of the button, which must not cut anything itself: the ring of focus is outside it */
 @keyframes clock { from { clip-path: inset(0 100% 0 0 round 16px); } to { clip-path: inset(0 0 0 0 round 16px); } }

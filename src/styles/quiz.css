@@ -211,7 +211,7 @@
   .claim strong { display: block; font-family: var(--display); font-size: 1.25em; font-weight: 800; line-height: 1.1; }
   .claims .ask { display: grid; align-items: center; min-height: 64px; }
   .claims .ask h1 { display: none; }
-  .claims .ask span { color: var(--ink); font-family: var(--display); font-size: clamp(1.5rem, 5.5vw, 2.4rem); font-weight: 800; line-height: 1.05; letter-spacing: -.01em; }
+  .claims .ask span { font-family: var(--display); font-size: clamp(1.5rem, 5.5vw, 2.4rem); font-weight: 800; line-height: 1.05; letter-spacing: -.01em; }
 }
 
 /* Neighbours */
