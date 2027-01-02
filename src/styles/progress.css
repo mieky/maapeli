@@ -113,7 +113,7 @@
   #root .continents strong { font-size: var(--t-small); }
 }
 
-/* A tab at the edge of the map hides the list beside or below it, and brings it back */
+/* A tab at the edge of the map hides the list beside or below it, and brings it back. It is a part of the page that bulges over the map, with hollow corners where they join */
 #root .fold {
   position: absolute;
   z-index: 1;
@@ -126,8 +126,18 @@
   padding: 0;
   border: 0;
   border-radius: 14px 14px 0 0;
-  background: var(--paper);
-  box-shadow: 0 -2px 8px -2px rgba(8, 22, 34, .3);
+  background: var(--tab);
+}
+.fold { --tab: var(--sea); }
+/* In the dark the sea of the map is as dark as the page */
+:root[data-theme=dark] .fold { --tab: var(--paper); }
+.fold::before {
+  --hollow: transparent 11.5px, var(--tab) 12px;
+  content: "";
+  position: absolute;
+  inset: auto -12px 0;
+  height: 12px;
+  background: radial-gradient(circle at 0 0, var(--hollow)) left / 12px 12px no-repeat, radial-gradient(circle at 100% 0, var(--hollow)) right / 12px 12px no-repeat;
 }
 .fold::after { content: ""; position: absolute; inset: -14px -6px 0; }
 .fold svg { width: 20px; height: 20px; fill: none; stroke: var(--detail); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; rotate: 90deg; }
@@ -136,7 +146,8 @@
 .only-map { grid-template: "top" auto "games" auto "map" minmax(0, 1fr) / minmax(0, 1fr); }
 .only-map .fold { bottom: env(safe-area-inset-bottom); }
 @media (min-width: 1000px), (max-height: 480px) {
-  #root .fold { inset: calc(50% - 32px) 0 auto auto; width: 30px; height: 64px; border-radius: 14px 0 0 14px; box-shadow: -2px 0 8px -2px rgba(8, 22, 34, .3); }
+  #root .fold { inset: calc(50% - 32px) 0 auto auto; width: 30px; height: 64px; border-radius: 14px 0 0 14px; }
+  .fold::before { inset: -12px 0 -12px auto; width: 12px; height: auto; background-position: top, bottom; background-image: radial-gradient(circle at 0 0, var(--hollow)), radial-gradient(circle at 0 100%, var(--hollow)); }
   .fold::after { inset: -6px 0 -6px -14px; }
   .fold svg { rotate: 0deg; }
   .fold[aria-expanded=false] svg { rotate: 180deg; }
