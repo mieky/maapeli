@@ -196,7 +196,7 @@ export function Trophies({ progress, stats, earned, specialsNear, onCode, onAim,
   )), [progress, stats, earned]);
   return (
     <main className="home trophies">
-      <PageHeader label={t.trophies} title={t.medals(medalCount(earned), MEDALS)} onBack={onBack}><Who /></PageHeader>
+      <PageHeader title={t.trophies} count={t.medals(medalCount(earned), MEDALS)} onBack={onBack}><Who /></PageHeader>
       {list}
       {!specialsNear && <CodeRow locked onCode={onCode} />}
       {open && <TrophySheet trophy={open} earned={earned} hard={hardInAll(progress)} value={valueOf(open, progress, stats, earned)} onAim={onAim} onClose={() => setOpen(null)} />}

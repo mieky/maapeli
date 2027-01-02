@@ -227,7 +227,6 @@ export const en: Strings = {
   newRound: 'New round',
   home: 'Home',
   back: 'Back',
-  iKnow: (n, total) => `I know ${n}/${total}`,
   countriesOf: (n, total) => `${n}/${total} countries`,
   trophies: 'Trophies',
   medals: (n, total) => `${n}/${total} medals`,

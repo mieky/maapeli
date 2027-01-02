@@ -18,3 +18,10 @@
   padding: env(safe-area-inset-top) max(20px, env(safe-area-inset-right)) 4px max(20px, env(safe-area-inset-left));
   background: var(--paper);
 }
+/* The name of the page, and under it how much there is, as on the link that led here */
+#root :is(.trophies, .credits, .knowing) > header .ask { min-width: 0; }
+#root :is(.trophies, .credits, .knowing) > header .ask h1 { font-size: 1.5rem; line-height: 1.15; white-space: nowrap; }
+#root :is(.trophies, .credits, .knowing) > header .ask span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-small); line-height: 1.3; }
+@media (min-width: 561px) and (min-height: 481px) {
+  #root :is(.trophies, .credits, .knowing) > header .ask h1 { font-size: 1.8rem; }
+}

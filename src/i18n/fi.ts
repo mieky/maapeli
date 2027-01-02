@@ -247,7 +247,6 @@ export const fi = {
   newRound: 'Uusi kierros',
   home: 'Alkuun',
   back: 'Takaisin',
-  iKnow: (n: number, total: number) => `Osaan ${n}/${total} maata`,
   countriesOf: (n: number, total: number) => `${n}/${total} maata`,
   trophies: 'Palkinnot',
   medals: (n: number, total: number) => `${n}/${total} mitalia`,

@@ -11,6 +11,7 @@ import { Notice } from './Notice';
 import { GameSheet, type Choices } from './GameSheet';
 import { Globe } from './Globe';
 import { worldPicture } from './geo';
+import { Count } from './Header';
 import { GameIcon } from './ModeSwitch';
 import { Options } from './Options';
 import { Who } from './Players';
@@ -61,12 +62,6 @@ interface Props extends Choices {
   sound: boolean;
   onSound: () => void;
   onLang: (to: Lang) => void;
-}
-
-/** "139/197 countries": the number first, and stronger than what it counts. */
-function Count({ children }: { children: string }) {
-  const at = children.indexOf(' ');
-  return <span><b>{children.slice(0, at)}</b>{children.slice(at)}</span>;
 }
 
 /** The map, and one button to play, for which only the level is chosen. Free play with all its choices is behind the link below it. */

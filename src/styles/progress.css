@@ -9,8 +9,6 @@
   align-items: center;
   gap: 12px 14px;
 }
-.knowing .ask span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-small); }
-#root .knowing .ask h1 { font-size: clamp(1rem, 5.3vw, 1.7rem); white-space: nowrap; }
 #root .knowing .modes { grid-area: games; width: auto; margin: 12px 20px; }
 .lands { position: relative; display: flex; min-height: 0; }
 @media (max-width: 560px) {
@@ -109,6 +107,10 @@
   #root .continents button { min-height: 44px; padding: 4px 10px; font-size: var(--t-small); }
   .legend { font-size: .75rem; gap: 2px 9px; }
   #root .below .primary { min-height: 52px; }
+}
+
+@media (max-width: 350px) {
+  #root .continents strong { font-size: var(--t-small); }
 }
 
 /* A tab at the edge of the map hides the list beside or below it, and brings it back */

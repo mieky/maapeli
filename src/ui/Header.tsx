@@ -10,13 +10,19 @@ import { useKeys } from './keys';
 import { Badge } from './Specials';
 import { tint } from './theme';
 
-/** The top of a page with a way back, a line on what it is about, and a title. */
-export const PageHeader = ({ label, title, onBack, children }: { label?: string; title: string; onBack: () => void; children?: ReactNode }) => {
+/** "139/197 countries": the number first, and stronger than what it counts. */
+export function Count({ children }: { children: string }) {
+  const at = children.indexOf(' ');
+  return <span><b>{children.slice(0, at)}</b>{children.slice(at)}</span>;
+}
+
+/** The top of a page with a way back: its name, and how much there is, as on the link that led to it. */
+export const PageHeader = ({ count, title, onBack, children }: { count?: string; title: string; onBack: () => void; children?: ReactNode }) => {
   useEffect(() => { tint(); return tint; }, []);
   return (
     <header>
       <button className="round-btn" onClick={onBack} aria-label={t.back}><Sign of="back" /></button>
-      <div className="ask">{label && <span>{label}</span>}<h1>{title}</h1></div>
+      <div className="ask"><h1>{title}</h1>{count && <Count>{count}</Count>}</div>
       {children}
     </header>
   );

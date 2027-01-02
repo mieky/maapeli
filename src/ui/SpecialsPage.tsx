@@ -28,7 +28,7 @@ export function SpecialsPage({ level, onLevel, progress, stats, earned, onPlay, 
   };
   return (
     <main className="home trophies">
-      <PageHeader label={t.specials} title={t.openOf(openCount(earned), specials.length)} onBack={onBack}><Who /></PageHeader>
+      <PageHeader title={t.specials} count={t.openOf(openCount(earned), specials.length)} onBack={onBack}><Who /></PageHeader>
       {level && openCount(earned) > 0 && <Switch className="level" label={t.level} value={level} onPick={(x) => { if (x !== level) onLevel(x); }} options={(['easy', 'hard'] as const).map((id) => ({ id, content: <><Mood of={id} />{t[id]}</> }))} />}
       <Specials progress={progress} stats={stats} earned={earned} medal={medal} onAbout={setAbout} onPlay={onPlay} onCode={onCode} byLink={byLink} />
       {about && <TrophySheet trophy={MEDAL_OF[about]} earned={earned} value={valueOf(MEDAL_OF[about], progress, stats, earned)} onAim={() => onPlay(about)} onClose={() => setAbout(null)} />}
