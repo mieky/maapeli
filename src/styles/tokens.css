@@ -54,7 +54,6 @@
   --capitals-pale: #bda6ff;
   --landmarks-pale: #ffb066;
   --mix: #2c4378;
-  --chosen: #ffffff;
   --on-detail: #fff;
 }
 
@@ -97,7 +96,6 @@
   --raised: inset 0 1px 0 rgba(255, 255, 255, .11), var(--drop);
   --sunken: inset 0 1px 4px rgba(0, 0, 0, .38), 0 1px 0 rgba(255, 255, 255, .05);
   --mix: #40599c;
-  --chosen: #3d5f78;
   --on-detail: #0f2431;
 }
 :root:not([data-theme=dark]) { --deep: #a6d0e0; }

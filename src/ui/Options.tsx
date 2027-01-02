@@ -37,8 +37,7 @@ const OptionsIcon = () => (
   </svg>
 );
 
-/** Each in its own language, for whoever cannot read the other. */
-const LANGS: { id: Lang; content: string }[] = [{ id: 'fi', content: 'Suomi' }, { id: 'en', content: 'English' }];
+const LANGS: { id: Lang; content: string; name: string }[] = [{ id: 'fi', content: 'FI', name: 'Suomi' }, { id: 'en', content: 'EN', name: 'English' }];
 
 interface Props {
   sound: boolean;
@@ -66,8 +65,8 @@ export function Options({ sound, onSound, auto, onAuto, onLang, onCredits, onOpe
         <div className="menu-box">
           <button className="sound" role="switch" aria-checked={sound} onClick={onSound}><SoundIcon on={sound} />{t.sounds}<i /></button>
           <button className="auto" role="switch" aria-checked={auto} onClick={() => onAuto(!auto)}><OnIcon />{t.auto}<i /></button>
-          <div className="pick theme"><ThemeIcon dark={dark} /><Switch label={t.look} value={dark ? 'dark' : 'light'} onPick={(to) => { changeTheme(to); setDark(to === 'dark'); }} options={[{ id: 'light', content: t.light }, { id: 'dark', content: t.dark }]} /></div>
-          <div className="pick lang"><svg viewBox="0 0 24 24" aria-hidden="true">{GLOBE}</svg><Switch label={t.language} value={t.lang} onPick={onLang} options={LANGS} /></div>
+          <div className="pick theme"><ThemeIcon dark={dark} />{t.look}<Switch label={t.look} value={dark ? 'dark' : 'light'} onPick={(to) => { changeTheme(to); setDark(to === 'dark'); }} options={[{ id: 'light', content: <ThemeIcon dark={false} />, name: t.light }, { id: 'dark', content: <ThemeIcon dark />, name: t.dark }]} /></div>
+          <div className="pick lang"><svg viewBox="0 0 24 24" aria-hidden="true">{GLOBE}</svg>{t.language}<Switch label={t.language} value={t.lang} onPick={onLang} options={LANGS} /></div>
           {/* These are not settings, so they are a little apart */}
           <div className="apart">
           {onOpenAll && <button className="open-all" onClick={() => { setOpen(false); onOpenAll(); }}><SkipIcon />{t.openAll}</button>}
