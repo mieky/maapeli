@@ -122,6 +122,14 @@
   color: var(--on-ink);
 }
 #root .chips .all { grid-column: 1 / -1; }
+/* The shape of the continent, to find it without reading */
+#root .chips button:not(.all) { gap: 6px; text-align: left; }
+.chips button:not(.all) svg { flex: none; width: 30px; height: 28px; margin-block: -4px; fill: var(--detail); }
+.chips button[aria-pressed=true]:not(.all) svg { fill: currentColor; }
+@media (max-width: 560px) {
+  #root .chips button:not(.all) { padding-inline: 4px; font-size: .95rem; }
+  .chips button:not(.all) svg { width: 27px; height: 25px; }
+}
 .chips .all svg { width: 18px; height: 18px; fill: currentColor; }
 @media (min-width: 561px) {
   #root .chips button:not(.all) { grid-column: span 2; }

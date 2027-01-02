@@ -4,6 +4,7 @@ import { ENDLESS, type Settings } from '../engine/round';
 import { LENGTHS } from '../engine/settings';
 import { canMix, type Part } from '../engine/welcome';
 import { t } from '../i18n';
+import { continentOutline } from './geo';
 import { GameIcon, WholeWorld } from './ModeSwitch';
 import { Sheet } from './Sheet';
 import { Sign } from './Sign';
@@ -53,7 +54,7 @@ export function GameSheet({ parts, next, settings: s, onChange, onStart, onClose
           <h2>{t.where}</h2>
           <div className="chips" role="group" aria-label={t.where}>
             <button className="all" aria-pressed={all} onClick={() => set({ regions })}><WholeWorld /></button>
-            {regions.map((r) => <button key={r} aria-pressed={!all && s.regions.includes(r)} onClick={() => onChange(toggleRegion(s, r))}>{t.regions[r]}</button>)}
+            {regions.map((r) => <button key={r} aria-pressed={!all && s.regions.includes(r)} onClick={() => onChange(toggleRegion(s, r))}><svg viewBox="0 0 64 60" aria-hidden="true"><path d={continentOutline(r)} /></svg><span>{t.regions[r]}</span></button>)}
           </div>
         </section>
       )}
