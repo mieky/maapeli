@@ -158,6 +158,12 @@
   background: linear-gradient(90deg, #7c5bc0 16.6%, #c9568f 0 33.3%, #3b74c4 0 50%, #37945f 0 66.6%, #cf5258 0 83.3%, #1f8c96 0);
 }
 .front .logo { height: 42px; margin-right: 10px; }
+/* One turn to greet, a little too far and back */
+.front .rolls { animation: roll .9s .25s cubic-bezier(.35, 0, .3, 1) backwards; }
+@keyframes roll { 0% { transform: rotate(-360deg); } 75% { transform: rotate(14deg); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .front .rolls { animation: none; }
+}
 .front > header h1 { margin-right: auto; font-size: 1.8rem; }
 @media (min-width: 561px) and (min-height: 481px) {
   .front > header h1 { font-size: 2.3rem; }
