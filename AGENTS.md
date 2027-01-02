@@ -5,6 +5,7 @@ What has been decided so far, and why, for whoever changes the game next, human 
 ## Who it is for
 
 - Children of about eight, on a phone or a tablet, often without reading every word. Adults play too, but the child decides what is clear.
+- It works equally well everywhere: on a phone by touch, on a tablet, and in a browser on a computer with a mouse and a keyboard. No feature is for one of them only, and every change is looked at on a phone and on a large window, in Safari and in Chromium.
 - Free, without ads, accounts or tracking. Nothing about a player leaves the device, except in a link the player makes.
 - The license is PolyForm Noncommercial: free at home and at school, no commercial use.
 
@@ -13,6 +14,7 @@ What has been decided so far, and why, for whoever changes the game next, human 
 - Code, comments, commits and documents are in English. The game is in Finnish first, and in English too: `src/i18n/fi.ts` defines the strings and the type of `en.ts`. Write Finnish as it is spoken to a child, not as a translation.
 - Small releases, often. A push to `main` is a release: GitHub Actions tests, builds and publishes it. Run `pnpm exec tsc --noEmit`, `pnpm exec vitest run` and `pnpm build` first, and look at the change in a browser.
 - The version is `YY.N`, where N counts the commits of the year. Nothing to edit by hand.
+- The newest Node, TypeScript and packages: `pnpm outdated` is to be empty after an update, and the same Node is in `deploy.yml` and `@types/node`. An update is a release of its own, where the game looks and plays as before.
 - Prefer removing to adding. No component library, no state library; a new dependency needs a good reason.
 
 ## Never lose progress
