@@ -26,10 +26,10 @@ export function RoundHeader({ round: r, label, title, goal, onExit }: Props) {
   useKeys({ Escape: onExit });  // the same as the ✕
   return (
     <header className="round">
-      {/* Which game the question is from, where there is room; on a phone a mixed round has a dot in its colour */}
+      {/* Which game the question is from, in the same place on every device */}
       <Badge of={r.special ?? r.mode} />
       <div className="ask">
-        <span>{r.mix && !r.taste && <i className={`from of-${r.mode}`} aria-hidden="true" />}{label}</span>
+        <span>{label}</span>
         <h1>{title}</h1>
       </div>
       {/* How many are still needed, and then the medal itself */}

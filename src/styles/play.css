@@ -1,5 +1,5 @@
 /* On something dark the paler one */
-:root[data-theme=dark] :is(.games svg, .modes svg, .all-games i, .ask .from), [aria-pressed=true] .all-games i { --tint: var(--pale); }
+:root[data-theme=dark] :is(.games svg, .modes svg, .all-games i), [aria-pressed=true] .all-games i { --tint: var(--pale); }
 .chips .note.above { left: 0; margin-inline: auto; }
 .chips .note.above::before { right: calc(50% - 7px); }
 

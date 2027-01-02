@@ -11,7 +11,6 @@ import { Bubble, HelloCard, helloHint } from './Hello';
 import { NatureCard, NatureMap, natureName } from './Nature';
 import { naturalThing } from '../data/nature';
 import { Sizes } from './Sizes';
-import { GameIcon } from './ModeSwitch';
 import { AllRight, NextButton, RoundHeader, type Aim } from './Header';
 
 /** Brutal level: no options, the answer is typed. */
@@ -114,7 +113,7 @@ export function Quiz({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
             : hello ? (outcome ? <HelloCard id={asked} at={right} /> : <Bubble key={asked} id={asked} say={r.level === 'easy'} />)
             : shape ? (outcome ? <ShapeCard id={asked} /> : <Silhouette key={asked} id={asked} />)
             : doors ? (outcome ? <NeighbourCard id={asked} /> : r.level === 'easy' ? <Around key={asked} id={asked} /> : <Flag id={asked} />)
-            : claim ? (outcome ? <ClaimCard id={asked} claim={r.landmark} /> : <p className="claim of-landmarks" key={r.landmark}><GameIcon game="landmarks" />{triviaOf(r.landmark)}</p>)
+            : claim ? (outcome ? <ClaimCard id={asked} claim={r.landmark} /> : <p className="claim of-landmarks" key={r.landmark}>{triviaOf(r.landmark)}</p>)
             : places ? (outcome ? <LandmarkCard id={r.landmark} /> : <Photo key={r.landmark} id={r.landmark} />)
             : outcome ? <CountryCard id={asked} /> : r.reverse ? <span className="unknown" aria-hidden="true">?</span> : <Flag id={asked} />}
         </div>

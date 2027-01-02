@@ -198,13 +198,6 @@
   text-align: center;
   text-wrap: balance;
 }
-.claim svg { width: 40px; height: 40px; fill: var(--own); }
-.claim .accent { fill: #ffc02e; }
-:root[data-theme=dark] .claim svg { fill: var(--pale); }
-:root[data-theme=dark] .claim .accent { fill: var(--sea); }
-@media (max-height: 560px) {
-  .claim svg { display: none; }
-}
 
 /* Neighbours */
 .around { height: 100%; max-width: 100%; aspect-ratio: 4 / 3; border-radius: 16px; background: var(--deep); box-shadow: 0 0 0 1.5px var(--line); }
@@ -484,9 +477,6 @@
     opacity: 1;
     transform: none;
   }
-}
-@media (min-width: 561px) and (min-height: 481px) {
-  .claim svg { display: none; }
 }
 
 /* The name of a flag is under its card: inside it, it would never be in the middle of what the flag leaves */

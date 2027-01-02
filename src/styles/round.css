@@ -86,15 +86,6 @@
   .game header { row-gap: 16px; }
 }
 
-/* The game a question of a mixed round comes from, in its colour; special games share theirs */
-.ask .from {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: 7px;
-  border-radius: 50%;
-  background: var(--tint, var(--own, var(--detail)));
-}
 
 /* The time machine: what happened takes two or three lines, and the map stays the same size from one to the next */
 #root .tale .ask h1 { font-size: clamp(1.15rem, 4.8vw, 1.7rem); line-height: 1.15; }
@@ -105,14 +96,11 @@
 }
 
 /* A round: what is played on the left, and stopping it on the right */
-#root .round { grid-template-columns: minmax(0, 1fr) auto; }
-#root .round:has(.aim) { grid-template-columns: minmax(0, 1fr) auto auto; }
-.round .badge { display: none; }
+#root .round { grid-template-columns: auto minmax(0, 1fr) auto; }
+#root .round:has(.aim) { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.round .badge { width: 42px; height: 42px; padding: 9px; border-radius: 12px; background: var(--own); fill: #fff; }
 @media (min-width: 561px) and (min-height: 481px) {
-  #root .round { grid-template-columns: auto minmax(0, 1fr) auto; }
-  #root .round:has(.aim) { grid-template-columns: auto minmax(0, 1fr) auto auto; }
-  .round .badge { display: block; width: 52px; height: 52px; padding: 11px; border-radius: 14px; background: var(--own); fill: #fff; }
-  .round .from { display: none; }
+  .round .badge { width: 52px; height: 52px; padding: 11px; border-radius: 14px; }
 }
 /* Cut to the shape of the button, which must not cut anything itself: the ring of focus is outside it */
 @keyframes clock { from { clip-path: inset(0 100% 0 0 round 16px); } to { clip-path: inset(0 0 0 0 round 16px); } }
