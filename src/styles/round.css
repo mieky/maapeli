@@ -10,8 +10,9 @@
 }
 .ask span { color: var(--muted); font-size: var(--t-small); }
 .ask h1 { font-size: clamp(1.5rem, 5.5vw, 2.4rem); font-weight: 800; line-height: 1.05; letter-spacing: -.01em; }
+/* What is still to come is an empty groove: paper would be hard to see on the sea, and mean something to press */
 .dots { grid-column: 1 / -1; list-style: none; display: flex; gap: 5px; margin: 0; padding: 0; }
-.dots li { flex: 1; height: 8px; border-radius: 4px; background: var(--paper); position: relative; }
+.dots li { flex: 1; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 17%, transparent); position: relative; }
 .dots .now { background: var(--ink); }
 .dots .first { background: var(--ok); }
 .dots .second { background: var(--half); }

@@ -66,7 +66,7 @@
 .code-row .link { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--detail); font: inherit; font-weight: 700; }
 .told { margin: 0; font-weight: 700; }
 .told.problem { color: var(--bad-text); }
-.told.done { color: var(--ok-text, var(--detail)); }
+.told.done { color: var(--ok-text); }
 @media (min-width: 800px) {
   :is(.code-row, .specials > .told) { grid-column: 1 / -1; }
 }
