@@ -1,6 +1,7 @@
 /* Home and result */
 .home {
-  --side: 20px;
+  /* On a phone on its side the camera takes its own */
+  --side: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
   max-width: 760px;
   margin: 0 auto;
   min-height: 100dvh;
@@ -268,10 +269,6 @@
 @media (hover: hover) and (pointer: fine) {
   .choose:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
 }
-@media (max-height: 480px) {
-  .front .start:has(.choose) { grid-template-columns: 1fr auto; align-items: center; max-width: 720px; }
-  .front .start .primary { min-height: 60px; margin: 0; }
-}
 
 /* The version belongs to the name above it, not to the line below */
 .front h1 small { display: block; margin: 4px 0 0 2px; line-height: 1; margin-top: 2px; }
@@ -302,10 +299,6 @@
 /* The level, the only choice of the main path */
 .front .level { width: 100%; margin-bottom: 8px; }
 .front .level button { min-height: 44px; }
-@media (max-height: 480px) {
-  .front .start:has(.level) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 12px; }
-  .front .level { margin: 0; }
-}
 .front .tools { align-self: start; margin-top: 9px; }
 @media (max-width: 560px) {
   .front .tools { margin-top: -2px; }
@@ -313,7 +306,6 @@
 @media (max-height: 480px) {
   .front > header { padding-bottom: 8px; }
   .front > header::after { height: 3px; }
-  #root .front .level .symbol { display: none; }
 }
 @media (max-width: 350px) {
   .front .start .primary small { font-size: .85rem; }
@@ -382,14 +374,14 @@
   #root .front .mine > button:only-of-type > span { grid-column: 3; font-size: 1rem; }
   #root .front .mine:has(> button:nth-of-type(3)) button { column-gap: 10px; padding-inline: 13px 6px; white-space: nowrap; }
 }
-@media (min-width: 1000px) and (min-height: 600px) {
-  /* A wide window has room for the pages in the top row: below the map there is only what starts a game */
+@media (min-width: 1000px) and (min-height: 600px), (min-width: 560px) and (max-height: 480px) {
+  /* A wide window has room for the pages in the top row: below the map, or beside it on a phone on its side, there is only what starts a game */
   .home.front { position: relative; }
   .front .mine {
     position: absolute;
     z-index: 4;
     top: calc(14px + env(safe-area-inset-top));
-    right: calc(var(--side) + 112px + env(safe-area-inset-right));
+    right: calc(var(--side) + 112px);
     width: auto;
     gap: 4px;
   }
@@ -407,6 +399,30 @@
   #root .front .mine > button:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
   .front .mine .note { width: 300px; right: 0; left: auto; margin: 0; top: calc(100% + 8px); bottom: auto; }
   .front .mine .note::before { top: -6px; right: 60px; bottom: auto; }
+}
+@media (min-width: 560px) and (max-height: 480px) {
+  /* A phone on its side: the map on the left, and playing on the right */
+  .home.front {
+    display: grid;
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(290px, 38%);
+    gap: 0 24px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  .front > * { grid-column: 1 / -1; }
+  .front .where { grid-area: 3 / 1; margin: 8px 0 0; }
+  .front .start { grid-area: 3 / 2; align-self: center; }
+  .front .start .primary { min-height: 68px; }
+  .front .start .primary small { font-size: .88rem; }
+  .front .tools { align-self: center; margin-top: 0; }
+  .front .mine { top: calc(12px + env(safe-area-inset-top)); gap: 0; min-height: 0; }
+  #root .front .mine > button, #root .front .mine:has(> button:nth-of-type(3)) button, #root .front .mine > button:only-of-type { column-gap: 7px; min-height: 48px; padding-inline: 9px; }
+  #root .front .mine > button > svg { width: 20px; height: 20px; }
+  .front .mine strong { font-size: .95rem; }
+  #root .front .mine > button > span { font-size: .78rem; }
+}
+@media (max-width: 760px) and (max-height: 480px) {
+  /* The names alone fit beside the name of the game */
+  #root .front .mine > button > :is(svg, span) { display: none; }
 }
 @keyframes arrive { from { transform: translateY(14px) scale(.8); opacity: 0; } }
 @keyframes face-fade { from { opacity: 0; } }
