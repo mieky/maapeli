@@ -162,7 +162,7 @@ const tapStep = (button: Element): number => TAPS.find(([part]) => button.closes
  * A tap is heard when the finger comes down, as waiting for it to rise feels late. Not where the touch may
  * be the start of a scroll, nor in a round, where the answer has a sound of its own when the finger rises.
  */
-export function soundsOnTouch(button: Element): boolean {
+function soundsOnTouch(button: Element): boolean {
   if (button.closest('.game:not(.progress)')) return false;
   for (let e = button.parentElement; e; e = e.parentElement) {
     const root = e === document.documentElement;
@@ -222,4 +222,26 @@ export function playHint(): void {
 /** A difficult country is now known: a quick rising run. */
 export function playMastered(): void {
   play((ac, t) => [784, 988, 1175, 1568].forEach((f, i) => tone(ac, f, t + i * 0.07, i === 3 ? 0.45 : 0.14, 0.15, 'triangle')));
+}
+
+/** A tap of every button. Returns what stops it. */
+export function soundTaps(): () => void {
+  let heard: Element | null = null;  // already sounded when the finger came down
+  // The sound button answers for itself: silence when turned off, a tap when turned on
+  const buttonOf = (e: Event) => { const b = (e.target as Element).closest('button'); return b && !b.disabled && !b.closest('.sound') ? b : null; };
+  const onDown = (e: PointerEvent) => {
+    heard = null;
+    const button = buttonOf(e);
+    if (!button || !e.isPrimary || e.button !== 0 || !soundsOnTouch(button)) return;
+    heard = button;
+    playTap(button);
+  };
+  const onClick = (e: MouseEvent) => {
+    const button = buttonOf(e);
+    if (button && button !== heard) playTap(button);
+    heard = null;
+  };
+  document.addEventListener('pointerdown', onDown, true);
+  document.addEventListener('click', onClick, true);
+  return () => { document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('click', onClick, true); };
 }

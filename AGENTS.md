@@ -28,6 +28,7 @@ The most important rule. What a child has learned and won must survive every rel
 ## How the game is built
 
 - `src/engine` is pure rules without React or the DOM, apart from small load and save functions. It takes its randomness as a parameter, so tests can repeat it. `src/ui` shows it. `src/data` is what is asked, `scripts` makes and fetches the data.
+- `src/ui/App.tsx` has the pages, the round being played and its sounds. What the player has, and saving it, is in `usePlayer.ts`, and what is asked next in `src/engine/choose.ts`.
 - What is saved goes through `read` and `write` in `src/engine/storage.ts`; only players and moving touch `localStorage` themselves. A new special game is added to `ownSpecials` and `askedIn`, to `CHOOSING` if it has options, and last in `GAMES` of `src/transfer.ts`.
 - Trivia is called `landmarks` in the code and in saved data, from when it had only photos.
 - The special game of the smallest countries uses the ordinary games and their progress. The other special games have a record of their own.

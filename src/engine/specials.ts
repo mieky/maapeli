@@ -89,7 +89,8 @@ export function specialFrom(s: OwnSpecial, ids: string[], level: Level, rng: Rng
   return begin({ ...r, special: s }, rng);
 }
 
-export const loadSpecials = () => Object.fromEntries(ownSpecials.map((s) => [s, loadProgress(s)])) as Record<OwnSpecial, Progress>;
+export type SpecialProgress = Record<OwnSpecial, Progress>;
+export const loadSpecials = () => Object.fromEntries(ownSpecials.map((s) => [s, loadProgress(s)])) as SpecialProgress;
 
 /** The special games get a place of their own once one is open, or at least half way there. */
 export const specialsInSight = (progress: Everything, stats: Stats, earned: Earned): boolean =>
