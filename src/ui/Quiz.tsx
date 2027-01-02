@@ -45,7 +45,7 @@ interface Props { round: Round; /** Whether the next question comes by itself. *
 export function Quiz({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
   const asked = target(r);
   // The answer often shows the flag: fetched already while the question is being thought about
-  const answerFlag = r.mode !== 'flags' && !isLanguage(asked) && r.special !== 'nature' ? asked : null;
+  const answerFlag = r.mode !== 'flags' && !isLanguage(asked) && !naturalThing(asked) ? asked : null;
   useEffect(() => { if (answerFlag) new Image().src = flagUrl(answerFlag); }, [answerFlag]);
   // On a keyboard the options are 1, 2, 3 and so on, or arrows and Enter. When they are put in order, numbers mean places instead
   const numbered = !r.order;
@@ -82,7 +82,7 @@ export function Quiz({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
   const pickFlag = flags && r.reverse;
   const places = r.mode === 'landmarks';
   const pickCapital = r.mode === 'capitals' && !r.reverse;
-  const wild = r.special === 'nature' ? naturalThing(asked)! : null;
+  const wild = r.special === 'nature' || r.special === 'islands' ? naturalThing(asked)! : null;
   const text = (id: string) => (wild ? natureName(id) : pickCapital ? capitalName(id) : countryName(id));
 
   const claim = places && isClaim(r.landmark);
@@ -91,7 +91,7 @@ export function Quiz({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
   const sizes = r.special === 'bigger';
   const hello = r.special === 'hello';
   const right = doors || hello ? r.neighbour ?? asked : asked;
-  const [label, title] = wild ? [t.nature, t.whichNature[wild.kind]] : hello ? [r.level === 'easy' ? helloHint(asked, right) : t.greeting, t.whereSpoken] : sizes ? (r.by === 'people' ? [t.byPeople, r.order ? t.orderByPeople : t.whereMostPeople] : [t.bySize, r.order ? t.orderBySize : t.whichIsBiggest]) : doors ? [t.whichNeighbour, countryName(asked)] : shape ? [r.level === 'easy' ? t.regions[country(asked).region] : t.shape, t.whichCountry] : claim ? [t.claim, t.whichCountry] : places ? [t.landmark, t.whereIsThis] : flags
+  const [label, title] = wild ? [r.special === 'islands' ? t.islands : t.nature, t.whichNature[wild.kind]] : hello ? [r.level === 'easy' ? helloHint(asked, right) : t.greeting, t.whereSpoken] : sizes ? (r.by === 'people' ? [t.byPeople, r.order ? t.orderByPeople : t.whereMostPeople] : [t.bySize, r.order ? t.orderBySize : t.whichIsBiggest]) : doors ? [t.whichNeighbour, countryName(asked)] : shape ? [r.level === 'easy' ? t.regions[country(asked).region] : t.shape, t.whichCountry] : claim ? [t.claim, t.whichCountry] : places ? [t.landmark, t.whereIsThis] : flags
     ? r.reverse ? [t.pickFlag, countryName(asked)] : [t.flag, t.whoseFlag]
     : r.reverse ? [t.whoseCapital, capitalName(asked)] : [t.whatCapital, countryName(asked)];
 

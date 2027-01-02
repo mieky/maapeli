@@ -18,6 +18,7 @@
 .of-neighbours, .enamel-neighbours { --own: var(--neighbours); --enamel: var(--neighbours); }
 .of-bigger, .enamel-bigger { --own: var(--bigger); --enamel: var(--bigger); }
 .of-hello, .enamel-hello { --own: var(--hello); --enamel: var(--hello); }
+.of-islands, .enamel-islands { --own: var(--islands); --enamel: var(--islands); }
 .of-nature, .enamel-nature { --own: var(--nature); --enamel: var(--nature); }
 .of-history, .enamel-history { --own: var(--history); --enamel: var(--history); }
 .of-states, .enamel-states { --own: var(--states); --enamel: var(--states); }

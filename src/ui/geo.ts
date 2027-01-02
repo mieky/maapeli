@@ -1,11 +1,12 @@
 // Map projections and shapes. The same data can later be drawn on a globe (geoOrthographic).
-import { geoCentroid, geoDistance, geoAlbersUsa, geoAzimuthalEqualArea, geoNaturalEarth1, geoPath, geoArea, type GeoProjection } from 'd3-geo';
+import { geoCentroid, geoContains, geoDistance, geoAlbersUsa, geoAzimuthalEqualArea, geoNaturalEarth1, geoPath, geoArea, type GeoProjection } from 'd3-geo';
 import { feature, merge } from 'topojson-client';
 import type { Topology, GeometryCollection, MultiPolygon, Polygon as TopoPolygon } from 'topojson-specification';
 import type { Feature, FeatureCollection, Geometry, MultiPoint, Polygon } from 'geojson';
 import us from '../data/us.json';
 import world from '../data/world.json';
 import { isInset, place, states } from '../data/states';
+import type { Where } from '../data/islands';
 import { naturalThing } from '../data/nature';
 import { countries, GREENLAND, regions, type RegionId } from '../data';
 
@@ -73,15 +74,32 @@ export const NATURE_W = 400, NATURE_H = 300;
 /** A small one is shown from far enough for what is around it to tell where it is, km. */
 const WIDE = 4000;
 const EARTH = 6371;
-export function natureMap(id: string): { lands: string; it: string; at: [number, number] } {
-  const { point, lines, kind, wide = WIDE } = naturalThing(id)!;
+/** An island or an area cut out of the map of countries. */
+function partOf(where: Where[]): Geometry {
+  const coordinates = where.flatMap(([of, a, b, c, d]) => {
+    const g = shapeOf.get(of)!.geometry;
+    const all = g.type === 'MultiPolygon' ? g.coordinates : [(g as Polygon).coordinates];
+    return a === undefined || b === undefined ? all : all.filter((p) => {
+      const piece: Polygon = { type: 'Polygon', coordinates: p };
+      if (c === undefined || d === undefined) return geoContains(piece, [a, b]);
+      const [x, y] = geoCentroid(piece);
+      return x > a && x < c && y > b && y < d;
+    });
+  });
+  return { type: 'MultiPolygon', coordinates };
+}
+/** Smaller than this on the map it gets a ring around it. */
+const HARD_TO_SEE = 26;
+export function natureMap(id: string): { lands: string; it: string; at: [number, number]; ring: boolean } {
+  const { point, lines, kind, where, wide = WIDE } = naturalThing(id)!;
   const closest = (NATURE_W * EARTH) / wide;
-  const shape: Geometry = kind === 'river' ? { type: 'MultiLineString', coordinates: lines } : { type: 'MultiPolygon', coordinates: lines.map((l) => [l]) };
+  const shape: Geometry = where ? partOf(where) : kind === 'river' ? { type: 'MultiLineString', coordinates: lines } : { type: 'MultiPolygon', coordinates: lines.map((l) => [l]) };
   const projection = geoAzimuthalEqualArea().rotate([-point[0], -point[1]]).clipAngle(90).clipExtent([[-5, -5], [NATURE_W + 5, NATURE_H + 5]]);
-  if (lines.length > 0) projection.fitExtent([[70, 50], [NATURE_W - 70, NATURE_H - 50]], shape);
-  if (lines.length === 0 || projection.scale() > closest) projection.scale(closest).translate([NATURE_W / 2, NATURE_H / 2]);
+  if (lines.length > 0 || where) projection.fitExtent([[70, 50], [NATURE_W - 70, NATURE_H - 50]], shape);
+  if ((lines.length === 0 && !where) || projection.scale() > closest) projection.scale(closest).translate([NATURE_W / 2, NATURE_H / 2]);
   const path = geoPath(projection).digits(1);
-  return { lands: shapes.map((s) => path(s.geo) ?? '').join(''), it: lines.length > 0 ? path(shape) ?? '' : '', at: projection(point)! };
+  const [[x0, y0], [x1, y1]] = where ? path.bounds(shape) : [[0, 0], [0, 0]];
+  return { lands: shapes.map((s) => path(s.geo) ?? '').join(''), it: lines.length > 0 || where ? path(shape) ?? '' : '', at: where ? path.centroid(shape) : projection(point)!, ring: !!where && Math.max(x1 - x0, y1 - y0) < HARD_TO_SEE };
 }
 
 /** A US state alone; null for anything else. */

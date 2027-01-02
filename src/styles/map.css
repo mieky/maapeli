@@ -119,6 +119,9 @@
 .nature-map.is-river .it { fill: none; stroke-width: 4px; stroke-linecap: round; stroke-linejoin: round; }
 .nature-map.is-range .it { fill: var(--high); fill-opacity: .6; stroke: var(--high); }
 .nature-map.is-peak .it { fill: var(--high); stroke: var(--paper); stroke-width: 2px; }
+.nature-map:is(.is-island, .is-area) .it { fill: var(--high); stroke: var(--high); stroke-width: 1px; }
+.nature-map .around-it { fill: none; stroke: var(--high); stroke-width: 3px; }
+.nature-map.small .around-it { stroke-width: 2px; }
 .nature-map.small .it { stroke-width: 2px; }
 .nature-map.small.is-river .it { stroke-width: 3px; }
 @keyframes blink { from { fill-opacity: 1; } to { fill-opacity: .35; } }

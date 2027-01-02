@@ -280,7 +280,7 @@ describe('trophies', () => {
   it('special games have trophies of their own, which platinum does not need', () => {
     const know = (n: number) => Object.fromEntries(askedIn.states.slice(0, n).map((x) => [x.id, { streak: 1, misses: 0 }]));
     const own = trophies.filter((x) => x.kind === 'special');
-    expect(own.map((x) => x.id)).toEqual(['special.neighbours', 'special.shapes', 'special.bigger', 'special.states', 'special.hello', 'special.history', 'special.nature']);
+    expect(own.map((x) => x.id)).toEqual(['special.neighbours', 'special.shapes', 'special.bigger', 'special.states', 'special.hello', 'special.history', 'special.nature', 'special.islands']);
     for (const [i, goal] of own[3]!.goals.entries()) {
       expect(award({}, { ...none, states: know(goal - 1) }, zero)['special.states']).toBe(i);
       const after = award({}, { ...none, states: know(goal) }, zero);
@@ -299,7 +299,7 @@ describe('trophies', () => {
     const done = award(almost, Object.fromEntries(modes.map((m) => [m, all(m)])) as typeof none, { rounds: 100, perfect: 20, bestStreak: 50, comebacks: 50, longest: 100, brutal: 0 });
     expect(done.platinum).toBe(4);
     expect(raised(almost, done)).toEqual(['longest', 'platinum']);
-    expect([medalCount({}), medalCount(done), MEDALS]).toEqual([0, 98, 98 + 21 + 3]);  // twenty-one belong to the special games and three to the brutal level
+    expect([medalCount({}), medalCount(done), MEDALS]).toEqual([0, 98, 98 + 24 + 3]);  // twenty-four belong to the special games and three to the brutal level
     expect(trophies.every((x) => x.kind === 'special' || x.id === 'brutal' || nextMedal(x, done[x.id]!) === null)).toBe(true);
     expect(award(done, none, zero).platinum).toBe(4);
   });
@@ -411,7 +411,7 @@ describe('brutal', () => {
   const LATER = Date.UTC(2027, 5, 1);
   const right = (level: 'easy' | 'hard', ids: string[], at: number) => ids.reduce((acc, id) => record(acc, id, 'first', at, level), {} as Progress);
   const opens = (p: Partial<Record<(typeof modes)[number], Progress>>, earned = {}, stats = none) =>
-    brutalOpen(award(earned, { find: {}, flags: {}, capitals: {}, landmarks: {}, shapes: {}, neighbours: {}, bigger: {}, states: {}, hello: {}, history: {}, nature: {}, ...p } as never, stats));
+    brutalOpen(award(earned, { find: {}, flags: {}, capitals: {}, landmarks: {}, shapes: {}, neighbours: {}, bigger: {}, states: {}, hello: {}, history: {}, nature: {}, islands: {}, ...p } as never, stats));
   const all = (m: (typeof modes)[number], level: 'easy' | 'hard') => right(level, askable(m).map((c) => c.id), LATER);
   it('opens in every game at once when half of everything has been right on the hard level, for good', () => {
     const find = all('find', 'hard'), flags = all('flags', 'hard');

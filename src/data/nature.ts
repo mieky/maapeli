@@ -1,8 +1,10 @@
 import type { Lang } from '../i18n';
+import { islands, type Where } from './islands';
 import drawn from './nature.json';
 
-export type Kind = 'river' | 'lake' | 'range' | 'peak';
-/** A river, a lake or a mountain, asked by its place on the map. Its id starts with `N-`, so it is never mixed up with a country. */
+type Natural = 'river' | 'lake' | 'range' | 'peak';
+export type Kind = Natural | 'island' | 'area';
+/** A river, a lake or a mountain, or in a game of its own an island, asked by its place on the map. Its id starts with `N-` or `I-`, so it is never mixed up with a country. */
 export interface Nature {
   id: string; easy: boolean; kind: Kind;
   point: [number, number];
@@ -12,12 +14,14 @@ export interface Nature {
   under?: boolean;
   /** How wide a part of the world is shown around a small one, km. Less near a border, so that its side can be told. */
   wide?: number;
+  /** An island or an area is a part of the map of countries. */
+  where?: Where[];
   name: Record<Lang, string>; fact: Record<Lang, string>;
 }
 
 // Id, which never changes (* easy) | name and a fact told after the answer, in Finnish and in English | where a peak is, and how wide its map, km
 // A soft hyphen tells where a long name may be split. Only the best known and the most important. Checked against the articles in scripts/nature-sources.json
-const LIST: Record<Kind, string> = {
+const LIST: Record<Natural, string> = {
   river: `
 NI*|Niili|Nile|Niili virtaa aavikon halki Välimereen. Se on maailman pisimpiä jokia.|The Nile flows through a desert to the Mediterranean. It is one of the longest rivers in the world.
 AM*|Amazon|Amazon|Amazonissa virtaa enemmän vettä kuin missään muussa joessa.|The Amazon carries more water than any other river.
@@ -74,12 +78,12 @@ TB*|Pöytävuori|Table Mountain|Pöytävuoren huippu on tasainen kuin pöytä. S
 };
 
 const shapes = drawn as unknown as Record<string, { point: [number, number]; lines: [number, number][][]; under?: boolean }>;
-export const nature: Nature[] = (Object.keys(LIST) as Kind[]).flatMap((kind) => LIST[kind].trim().split('\n').map((line): Nature => {
+export const nature: Nature[] = (Object.keys(LIST) as Natural[]).flatMap((kind) => LIST[kind].trim().split('\n').map((line): Nature => {
   const [key, fi, en, factFi, factEn, at] = line.split('|') as [string, string, string, string, string, string?];
   const code = key.replace('*', '');
   const [lon, lat, wide] = at?.split(',').map(Number) ?? [];
   const shape = lon !== undefined && lat !== undefined ? { point: [lon, lat] as [number, number], lines: [], ...(wide ? { wide } : {}) } : shapes[code]!;
   return { id: `N-${code}`, easy: key !== code, kind, ...shape, name: { fi, en }, fact: { fi: factFi, en: factEn } };
 }));
-const index = new Map(nature.map((x) => [x.id, x]));
+const index = new Map([...nature, ...islands].map((x) => [x.id, x]));
 export const naturalThing = (id: string): Nature | undefined => index.get(id);

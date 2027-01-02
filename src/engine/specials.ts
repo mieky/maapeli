@@ -19,8 +19,8 @@ export const specials: SpecialId[] = ['small', ...ownSpecials];
 const STATES_BY = trophies.find((t) => t.id === 'find.north-america')!;
 const SILVER: Tier = 2;
 /** These open with silver from this many continents in one of the games. */
-const OPENED_BY = { neighbours: 'find', shapes: 'flags', bigger: 'capitals', hello: 'landmarks', history: 'landmarks', nature: 'find' } as const satisfies Partial<Record<SpecialId, Mode>>;
-const continentsFor = (s: SpecialId) => (s === 'history' || s === 'nature' ? 3 : 2);
+const OPENED_BY = { neighbours: 'find', shapes: 'flags', bigger: 'capitals', hello: 'landmarks', history: 'landmarks', nature: 'find', islands: 'flags' } as const satisfies Partial<Record<SpecialId, Mode>>;
+const continentsFor = (s: SpecialId) => (s === 'history' || s === 'nature' || s === 'islands' ? 3 : 2);
 const silvers = (mode: Mode, earned: Earned) => trophies.filter((t) => t.kind === 'region' && t.mode === mode && (earned[t.id] ?? 0) >= SILVER).length;
 
 /** How far the player is from opening it. */
@@ -36,7 +36,7 @@ export const isOpen = (s: SpecialId, earned: Earned): boolean => Boolean(earned[
 export const openCount = (earned: Earned): number => specials.filter((s) => isOpen(s, earned)).length;
 
 /** A code opens a game at once. Once open, the game tells its code, to give to a friend. Listed in the README too. */
-export const CODES: Record<SpecialId, string> = { small: 'MURU', neighbours: 'AITA', shapes: 'VARJO', bigger: 'NORSU', states: 'TILKKU', hello: 'PAPUKAIJA', history: 'TIIMALASI', nature: 'PURO' };
+export const CODES: Record<SpecialId, string> = { small: 'MURU', neighbours: 'AITA', shapes: 'VARJO', bigger: 'NORSU', states: 'TILKKU', hello: 'PAPUKAIJA', history: 'TIIMALASI', nature: 'PURO', islands: 'PALMU' };
 const ALL = 'KOMPASSI';
 /** A link opens a game too: maapeli.mike.fi/#koodi=... */
 export const codeInLink = (text: string): string | null => {

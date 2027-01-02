@@ -17,11 +17,11 @@ const SECRET = 0x5eaf00d;
 const HEAD = 7;  // version, 1 for compressed, salt, and four bytes of checksum
 
 // New games go last: the place in the list tells which one it is
-const GAMES = [...modes, 'states', 'neighbours', 'shapes', 'bigger', 'hello', 'history', 'nature'] as const satisfies Game[];
+const GAMES = [...modes, 'states', 'neighbours', 'shapes', 'bigger', 'hello', 'history', 'nature', 'islands'] as const satisfies Game[];
 const parse = (game: string, raw: unknown): Progress => parseProgress(raw, recordOf(game));
 
 // One country: id, right in a row, misses (from A on when known on the hard level), and when last asked in ten minutes
-const STARTS: Record<string, string> = { states: 'US-', hello: 'L-', history: 'H-', nature: 'N-' };
+const STARTS: Record<string, string> = { states: 'US-', hello: 'L-', history: 'H-', nature: 'N-', islands: 'I-' };
 const EPOCH = Date.UTC(2026, 0, 1);
 const TEN_MIN = 600_000;
 const MOST = 35;

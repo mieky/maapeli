@@ -5,6 +5,7 @@ import { neighboursOf, unclear } from '../data/borders';
 import { APART, areaOf, measure, peopleOf, smallerThan, type Measure } from '../data/sizes';
 import { language } from '../data/hello';
 import { happening } from '../data/history';
+import { islands } from '../data/islands';
 import { naturalThing, nature } from '../data/nature';
 import { withShape } from '../data/shapes';
 import type { OwnSpecial } from '../data/specials';
@@ -305,7 +306,7 @@ const TOO_CLOSE = 0.095;
 function byPlace(r: Round, id: string, rng: Rng): Round {
   const it = naturalThing(id)!;
   const far = (x: { point: [number, number] }) => geoDistance(x.point, it.point);
-  const others = shuffle(nature, rng).filter((x) => x.kind === it.kind && x.id !== id && far(x) > TOO_CLOSE);
+  const others = shuffle(r.special === 'islands' ? islands : nature, rng).filter((x) => x.kind === it.kind && x.id !== id && far(x) > TOO_CLOSE);
   const near = [...others].sort((a, b) => far(a) - far(b));
   return among(r, id, r.level === 'easy' ? others.filter((x) => x.easy) : [...near.slice(0, 3), ...others], rng);
 }
@@ -330,7 +331,7 @@ function leastSeen(things: string[], seen: string[], rng: Rng): string {
 }
 
 /** The special games with options. The rest are played on the map. */
-const CHOOSING: Partial<Record<OwnSpecial, (r: Round, id: string, rng: Rng) => Round>> = { neighbours: nextDoor, shapes: byShape, bigger: bySize, hello: bySpeech, nature: byPlace };
+const CHOOSING: Partial<Record<OwnSpecial, (r: Round, id: string, rng: Rng) => Round>> = { neighbours: nextDoor, shapes: byShape, bigger: bySize, hello: bySpeech, nature: byPlace, islands: byPlace };
 
 /** Picks the choices for the current question. To be called again if what is special about the round is told only later. */
 export function prepare(round: Round, rng: Rng): Round {
@@ -519,7 +520,7 @@ export function autoNext(r: Round): number | null {
   // Right on the second try was just learned too, and has as much to read
   if (r.outcomes[r.index] !== 'first') return 7000;
   if (r.order) return 5000;
-  if (r.special === 'nature' || r.mode === 'landmarks') return 4000;
+  if (r.special === 'nature' || r.special === 'islands' || r.mode === 'landmarks') return 4000;
   return r.fresh ? 3500 : 2000;
 }
 
