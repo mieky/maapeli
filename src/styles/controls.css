@@ -173,6 +173,7 @@ button > .symbol { fill: currentColor; }
 #root .level button[aria-pressed=false] .mood { display: none; }
 .level .mood { width: 21px; height: 21px; margin: -4px 7px -4px -3px; vertical-align: -1px; }
 .mood { fill: currentColor; }
+.coin .mood { fill: inherit; }
 .mood mask > :not(:first-child) { fill: #000; }
 #root .mood mask .line { fill: none; stroke: #000; stroke-width: 2.1; stroke-linecap: round; }
 #root .level .thumb { border-radius: 999px; background: var(--level-easy); box-shadow: var(--drop); }

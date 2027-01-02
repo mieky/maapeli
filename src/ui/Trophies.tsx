@@ -1,4 +1,4 @@
-import { Mood, SIGNS } from './Sign';
+import { Mood } from './Sign';
 import { isOther } from '../data/specials';
 import { memo, useMemo, useState, type ReactNode } from 'react';
 import { modes } from '../data/modes';
@@ -27,7 +27,7 @@ const FEATS: Record<Feat, ReactNode> = {
   bestStreak: <path d="M13.500 1 4 14h6.500L9 23l10-13.500h-6.500Z" />,
   comebacks: <path d="M12 3 2 20h20Zm0 5.500 2.500 4.200-2.500 1.500-2.500-1.500Z" />,
   longest: <path d="M7 7a5 5 0 1 0 3.600 8.400L12 14l1.400 1.400a5 5 0 1 0 0-6.800L12 10l-1.400-1.400A5 5 0 0 0 7 7Zm0 2.800c.600 0 1.200.200 1.600.700L10.100 12l-1.500 1.500A2.200 2.200 0 1 1 7 9.800Zm10 0a2.200 2.200 0 1 1-1.600 3.700L13.900 12l1.500-1.500c.400-.500 1-.700 1.600-.700Z" />,
-  brutal: SIGNS.brutal,
+  brutal: <Mood of="brutal" />,
   small: SPECIAL_ICONS.small,
   known: GLOBE,
 };

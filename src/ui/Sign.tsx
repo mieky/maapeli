@@ -2,7 +2,7 @@ import { useId } from 'react';
 import type { Level } from '../engine/round';
 
 /** Small symbols for the main actions, so that they are found without reading. */
-export const SIGNS = {
+const SIGNS = {
   /** Drawn, as the characters for these differ in size and place from one font to another. */
   close: <path className="line" d="m5.500 5.500 13 13m0-13-13 13" />,
   remove: <path className="line" d="M4 6.500h16M9 6V3.500h6V6M6 6.500 7 20.500h10L18 6.500M10 10.500v6m4-6v6" />,
@@ -12,8 +12,6 @@ export const SIGNS = {
   again: <path d="M12 4a8 8 0 1 0 8 8h-3a5 5 0 1 1-5-5v3.500L18 5.500 12 .500Z" />,
   home: <path d="M12 2 1.500 11.500 3.500 13.500 5 12.200V21h5.500v-6h3v6H19v-8.800l1.500 1.300 2-2Z" />,
   known: <path fillRule="evenodd" d="m2 5 6.500-2.500L15.500 5 22 2.500V19l-6.500 2.500L8.500 19 2 21.500Zm7.500.200v11.900l5 1.800V7Z" />,
-  /** The brutal level, on its medal. On the buttons the levels are faces. */
-  brutal: <path fillRule="evenodd" d="M12 1.500a9.500 9.500 0 0 0-5.500 17.200V22h3v-2.500h1.500V22h2v-2.500h1.500V22h3v-3.300A9.500 9.500 0 0 0 12 1.500ZM8.300 9.200a2.400 2.400 0 1 1 0 4.800 2.400 2.400 0 0 1 0-4.800Zm7.400 0a2.400 2.400 0 1 1 0 4.800 2.400 2.400 0 0 1 0-4.800ZM12 14.200l1.500 2.600h-3Z" />,
   /** A bright idea: something to know. */
   hint: <path d="M12 1.500a7.500 7.500 0 0 0-4.500 13.500c.8.6 1.200 1.400 1.200 2.300v.7h6.600v-.7c0-.9.4-1.700 1.200-2.300A7.500 7.500 0 0 0 12 1.500ZM8.700 19.300h6.600v1.200c0 1.100-.9 2-2 2h-2.600c-1.100 0-2-.9-2-2Z" />,
   about: <path className="line" d="M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19ZM12 11v6m0-10v.100" />,
