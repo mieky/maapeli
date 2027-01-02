@@ -155,16 +155,19 @@ h1, h2, .primary { font-family: var(--display); }
 button > .symbol { fill: currentColor; }
 :is(.primary, .secondary) > .symbol { width: 1.05em; height: 1.05em; margin-right: .45em; vertical-align: -.14em; }
 
-/* The symbol of a level */
 .switch .label .symbol { width: 19px; height: 19px; margin: 0 5px 0 0; vertical-align: -3px; fill: currentColor; }
 .accent { fill: none; }
 
-/* Three symbols side by side would be too much: once the brutal level is there, only it has one */
-.level:has(.sign-brutal) :is(.sign-easy, .sign-hard) { display: none; }
-
-/* The level is a small choice next to the button that plays */
-#root .level button { font-size: .95rem; }
+/* The level: a quiet track on the sea next to the button that plays. Only the chosen one has a colour and its symbol, three would be too much */
+#root .level.switch { background: color-mix(in srgb, var(--ink) 9%, transparent); border-radius: 999px; box-shadow: none; }
+#root .level button { border-radius: 999px; font-size: .95rem; }
+#root .level button[aria-pressed=true] { color: #fff; }
+#root .level button[aria-pressed=false] { color: var(--muted); }
+#root .level button[aria-pressed=false] .symbol { display: none; }
 #root .level .symbol { width: 17px; height: 17px; }
+#root .level .thumb { border-radius: 999px; background: var(--level-easy); box-shadow: var(--drop); }
+#root .level .thumb:has(+ .label .sign-hard) { background: var(--level-hard); }
+#root .level .thumb:has(+ .label .sign-brutal) { background: var(--level-brutal); }
 
 /* Only the chosen game has its name; the others are known by their pictures */
 #root .modes button { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 4px 8px; font-size: 1rem; }
@@ -180,13 +183,6 @@ button > .symbol { fill: currentColor; }
   #root .modes button { padding-inline: 4px; font-size: .9rem; }
   #root .modes svg { width: 20px; height: 20px; }
 }
-.level .label:has(.sign-easy) { --level: var(--level-easy); }
-.level .label:has(.sign-hard) { --level: var(--level-hard); }
-.level .label:has(.sign-brutal) { --level: var(--level-brutal); }
-#root .level button[aria-pressed=false] .label { color: var(--level); }
-#root .level .thumb:has(+ .label .sign-easy) { background-color: var(--level-easy); }
-#root .level .thumb:has(+ .label .sign-hard) { background-color: var(--level-hard); }
-#root .level .thumb:has(+ .label .sign-brutal) { background-color: var(--level-brutal); }
 .symbol .line { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 #root .symbol:is(.sign-close, .sign-back) { display: block; width: 22px; height: 22px; margin: 0; }
 #root .remove .sign-close { width: 16px; height: 16px; margin: auto; }

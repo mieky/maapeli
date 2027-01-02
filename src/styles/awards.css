@@ -97,7 +97,6 @@
 /* The level of the special games looks the same as on the home page */
 .trophies > .level { width: 100%; max-width: 420px; margin: 0 auto; }
 .trophies > .level button { min-height: 44px; }
-#root .trophies > .level .thumb { background-color: var(--detail); }
 .medal circle { fill: var(--face); stroke: var(--rim); stroke-width: 2; }
 @media (min-width: 561px) and (min-height: 761px) {
   .to-next { margin-top: 10px; }

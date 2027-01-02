@@ -252,7 +252,6 @@
 /* The level, the only choice of the main path */
 .front .level { width: 100%; margin-bottom: 8px; }
 .front .level button { min-height: 44px; }
-#root .front .level .thumb { background-color: var(--detail); }
 @media (max-height: 480px) {
   .front .start:has(.level) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 12px; }
   .front .level { margin: 0; }
