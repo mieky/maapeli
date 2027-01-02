@@ -49,7 +49,7 @@ What a button looks like tells what it does. Before adding a new look, use one o
 - **Options have a number** where there is a mouse, as they can be picked with the number keys too. On a touch screen it would only be one thing more to look at.
 - **The one playing** is a petrol blue card among the paper ones of the other players, as petrol blue is what has been chosen.
 - **Card** (opens a page or a sheet): paper without an outline, left-aligned, with a chevron or a word on the right.
-- **Questions** are text or a picture straight on the sea, never on paper: paper is for what can be pressed.
+- **Questions** are text or a picture straight on the sea, never on paper: paper is for what can be pressed. Where there is room, "Which country?" is right above a claim and the top tells only the game; on a phone it is at the top.
 - **What is told after an answer** is on a card. Where there is room, a map of that part of the world fills one side of it to the edges, with the country in green; the flag, the name and the fact are in the middle of the other side.
 - **What comes again soon** is listed on the result page with a picture of each: a flag, a small map, the outline of a state, or the greeting of a language.
 - **Motion** answers what the player did, is over in about half a second and never makes anyone wait: a card fades in, its map settles, its country turns green. One such moment at a time, and none when the device asks for less motion.

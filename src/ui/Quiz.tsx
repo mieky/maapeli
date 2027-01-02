@@ -103,7 +103,7 @@ export function Quiz({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
 
   const cls = (id: string) => (r.phase === 'done' && id === right ? 'right' : r.wrong.includes(id) ? 'wrong' : r.phase === 'done' ? 'dim' : '');
   return (
-    <main className={`game quiz ${places || doors || shape || hello || wild ? 'places' : ''}`}>
+    <main className={`game quiz ${places || doors || shape || hello || wild ? 'places' : ''}${claim ? ' claims' : ''}`}>
       <RoundHeader round={r} label={label} title={title} goal={goal} onExit={onExit} />
       <div className="board">
         {sizes ? <Sizes key={r.index} round={r} done={!!outcome} cls={cls} disabled={(id) => !!outcome || r.wrong.includes(id)} onPick={onPick} onArranged={(ids) => setArranged({ at: r.index, ids })} /> : <>
@@ -113,7 +113,7 @@ export function Quiz({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
             : hello ? (outcome ? <HelloCard id={asked} at={right} /> : <Bubble key={asked} id={asked} say={r.level === 'easy'} />)
             : shape ? (outcome ? <ShapeCard id={asked} /> : <Silhouette key={asked} id={asked} />)
             : doors ? (outcome ? <NeighbourCard id={asked} /> : r.level === 'easy' ? <Around key={asked} id={asked} /> : <Flag id={asked} />)
-            : claim ? (outcome ? <ClaimCard id={asked} claim={r.landmark} /> : <p className="claim of-landmarks" key={r.landmark}>{triviaOf(r.landmark)}</p>)
+            : claim ? (outcome ? <ClaimCard id={asked} claim={r.landmark} /> : <p className="claim of-landmarks" key={r.landmark}><strong>{title}</strong>{triviaOf(r.landmark)}</p>)
             : places ? (outcome ? <LandmarkCard id={r.landmark} /> : <Photo key={r.landmark} id={r.landmark} />)
             : outcome ? <CountryCard id={asked} /> : r.reverse ? <span className="unknown" aria-hidden="true">?</span> : <Flag id={asked} />}
         </div>
