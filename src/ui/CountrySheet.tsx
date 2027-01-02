@@ -3,6 +3,7 @@ import { askable, type Mode } from '../data/modes';
 import { masteryOf, statusOf, type AllProgress } from '../engine/progress';
 import { capitalName, countryName, landmarkName, t } from '../i18n';
 import { factsOf, moreOf, triviaOf } from '../i18n/facts';
+import { areaFact, areaName, areaOf, areaWhy } from '../i18n/areas';
 import { Flag } from './Country';
 import { GameIcon } from './ModeSwitch';
 import { Sheet } from './Sheet';
@@ -36,3 +37,12 @@ export function CountrySheet({ id, open, progress, onClose }: { id: string; open
     </Sheet>
   );
 }
+
+/** A place that is not a country of the game: what it is, and why it is not asked. */
+export const AreaSheet = ({ id, onClose }: { id: string; onClose: () => void }) => (
+  <Sheet label={areaName(id)} className="country area" onClose={onClose}>
+    <dl className="facts"><div><dt>{t.belongsTo}</dt><dd>{areaOf(id)}</dd></div></dl>
+    <p className="more"><Sign of="hint" />{areaFact(id)}</p>
+    <p className="aside">{areaWhy(id)}</p>
+  </Sheet>
+);

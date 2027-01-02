@@ -3,6 +3,7 @@ import { countries, GREENLAND } from '../data';
 import { happening } from '../data/history';
 import { states } from '../data/states';
 import { countryName, t } from '../i18n';
+import { areaName, isArea } from '../i18n/areas';
 import { cleared, answered, foundAlready, mapOf, placeOf, target, type Round } from '../engine/round';
 import { recolour } from '../engine/colours';
 import { clue } from './geo';
@@ -72,7 +73,7 @@ export function Game({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
       <RoundHeader round={r} label={event ? t.inYear(event.year, event.about) : r.special ? t.states : t.findOnMap} title={event ? event.what[t.lang] : countryName(asked)} goal={goal} onExit={onExit} />
       <MapView colours={colours} blank={r.level === 'brutal'} greenland={!r.special && r.phase !== 'retry' && r.regions.includes(GREENLAND.region) && (map === 'world' || map === GREENLAND.region)} onAside={(id) => setAside({ at: r.index, id })} map={map} active={active} marks={marks} labels={labels} focus={outcome === 'missed' ? asked : null} resetKey={r.index} done={r.phase === 'done'} onTap={tap} />
       <footer className={`is-${outcome ?? r.phase}`} aria-live="polite">
-        {r.phase === 'ask' && <p>{aside.at === r.index && t.notAsked[aside.id] ? t.notAsked[aside.id] : aside.at === r.index && foundAlready(r, aside.id) ? t.foundAlready(countryName(aside.id)) : event ? t.askWhere : r.special ? t.askState(hasMouse()) : t.askHelp(hasMouse())}</p>}
+        {r.phase === 'ask' && <p>{aside.at === r.index && t.notAsked[aside.id] ? t.notAsked[aside.id] : aside.at === r.index && foundAlready(r, aside.id) ? t.foundAlready(countryName(aside.id)) : aside.at === r.index && !r.special && isArea(aside.id) ? t.areaTapped(areaName(aside.id)) : event ? t.askWhere : r.special ? t.askState(hasMouse()) : t.askHelp(hasMouse())}</p>}
         {r.phase === 'retry' && <p><strong>{t.thatIs(wrongName)}</strong> {lastWrong && (r.special === 'states' ? t.stateClue : t.clue)(clue(lastWrong, asked))}</p>}
         {outcome === 'first' && !won && <p><strong>{t.correct}</strong>{told}</p>}
         {outcome === 'second' && <p><strong>{t.correctSecond}</strong>{told}</p>}

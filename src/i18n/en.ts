@@ -70,6 +70,10 @@ export const en: Strings = {
   brutal: 'Brutal',
   smallOnes: 'Small countries',
   /** Places on the map that are no countries of the game. */
+  belongsTo: 'Country',
+  disputed: 'The status of this area is disputed, so it is not asked.',
+  noCountry: 'This is not an independent country, so it is not asked.',
+  areaTapped: (name: string) => `${name}: this is not an independent country, so it is not asked. Try another place.`,
   notAsked: { GL: 'Greenland is part of Denmark, so it is not asked. Try another place.', EH: 'The status of Western Sahara is disputed, so it is not asked. Try another place.' },
   typeHelp: 'Small typing mistakes are fine.',
   typeCountry: 'Type the country',

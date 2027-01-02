@@ -79,8 +79,8 @@ for (const r of Object.values(regions)) for (const c of r.all.split(' ')) {
   if (c !== 'XK') idOf.set(iso.alpha2ToNumeric(c), c);
 }
 for (const g of obj.geometries) {
-  // These two are not asked, but the game can tell what they are
-  const c = { Kosovo: 'XK', Greenland: 'GL', 'W. Sahara': 'EH' }[g.properties.name] ?? idOf.get(g.id);
+  // Those that are no countries of the game are not asked, but the map can tell what they are: src/i18n/areas.ts
+  const c = { Kosovo: 'XK', 'Indian Ocean Ter.': 'CX' }[g.properties.name] ?? idOf.get(g.id) ?? iso.numericToAlpha2(g.id);
   g.id = c ?? '';
   g.properties = {};
 }

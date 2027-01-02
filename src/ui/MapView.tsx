@@ -6,6 +6,7 @@ import { country, GREENLAND } from '../data';
 import { place } from '../data/states';
 import type { Outcome } from '../engine/round';
 import { countryName, t as text } from '../i18n';
+import { areaName, areaOf, isArea } from '../i18n/areas';
 import { edges, layout, type Edge, type Layout, type MapId } from './geo';
 
 const RING = 9;            // marker radius on screen, px
@@ -16,6 +17,8 @@ const edgeAt = (zoom: number) => Math.min(2.3, 1.6 + 0.3 * zoom);
 /** The borders between countries likewise, px. */
 const borderAt = (zoom: number) => Math.min(1.7, 0.6 + 0.2 * zoom);
 const SMALL = 13;          // countries smaller than this on screen get a marker, px
+const TINY = 6000;  // an outline longer than this is of a large place, easy to hit as it is
+const REACH = 20;  // the line around a small place, px
 const MAX_ZOOM = 40;
 const NEAR = 2.5;  // from here on the map is drawn with all its points, and until half of this on the way back
 const BACK_MS = 800;       // gliding back to the whole map
@@ -47,11 +50,13 @@ interface Props {
   lands?: boolean;
   /** Show the name of the country under the mouse. Never in a game: it would give the answer. */
   hoverNames?: boolean;
+  /** Places that are not countries can be tapped too. */
+  areas?: boolean;
   /** Answered already: nothing on the map looks like it could be picked. */
   done?: boolean;
 }
 
-const Shapes = memo(function Shapes({ data, around, active, marks, blank, greenland, colours, lands }: { data: Layout; around: Edge[]; active: Set<string>; marks: Record<string, Mark>; blank: boolean; greenland: boolean; colours?: number[] | undefined; lands: boolean }) {
+const Shapes = memo(function Shapes({ data, around, active, marks, blank, greenland, colours, lands, areas }: { data: Layout; around: Edge[]; active: Set<string>; marks: Record<string, Mark>; blank: boolean; greenland: boolean; colours?: number[] | undefined; lands: boolean; areas: boolean }) {
   const shade = (c: number) => `c${colours?.[c] ?? c}`;
   const cls = (id: string) => (lands && id === GREENLAND.id ? `m-unseen land-${GREENLAND.region}` : marks[id] ? `m-${marks[id]}${lands ? ` land-${country(id).region}` : ''}` : id === GREENLAND.id ? (!greenland ? 'off' : blank ? 'blank' : shade(GREENLAND.color))
     : active.has(id) ? (blank ? 'blank' : shade(place(id).color)) : 'off');
@@ -64,6 +69,8 @@ const Shapes = memo(function Shapes({ data, around, active, marks, blank, greenl
   return (
     <>
       {around.map((e) => <g key={e.of} className={`edge${lands ? ` land-${e.of}` : ''}`}>{e.pieces.map((d, i) => <path key={i} d={d} />)}</g>)}
+      {/* Small islands are hard to hit: a wide line around them that is not seen, under everything else */}
+      {areas && data.paths.filter((p) => isArea(p.id) && p.d.length < TINY).map((p) => <path key={p.id} d={p.d} data-id={p.id} className="reach" />)}
       {inOrder.map((p) => <path key={p.at} d={p.d} data-id={p.id || undefined} className={cls(p.id)} />)}
       {told.map((p) => <path key={p.id} d={p.d} className={`told-edge m-${marks[p.id]}`} />)}
       {[...data.spots.values()].filter((s) => (!blank && active.has(s.id)) || marks[s.id]).map((s) => (
@@ -86,7 +93,7 @@ function sameView(t: ZoomTransform, from: Layout, to: Layout): ZoomTransform {
   return zoomIdentity.translate(t.x - (t.k / s) * (a2.x - s * a.x), t.y - (t.k / s) * (a2.y - s * a.y)).scale(t.k / s);
 }
 
-export function MapView({ map, active, marks, blank = false, colours, greenland = false, labels = NO_LABELS, lands = false, focus, resetKey, onTap, onAside, hoverNames = false, done = false }: Props) {
+export function MapView({ map, active, marks, blank = false, colours, greenland = false, labels = NO_LABELS, lands = false, focus, resetKey, onTap, onAside, hoverNames = false, areas = false, done = false }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<SVGGElement>(null);
@@ -125,6 +132,7 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
     halo.current?.setAttribute('stroke-width', String(1.5 / z));
     halo.current?.setAttribute('r', '0');
     g.current.querySelectorAll('.edge').forEach((n) => n.setAttribute('stroke-width', String(edgeAt(closeness) / z)));
+    g.current.querySelectorAll('.reach').forEach((n) => n.setAttribute('stroke-width', String(REACH / z)));
     g.current.style.setProperty('--told', String(Math.min(3.5, 2 + 0.5 * closeness) / z));
     g.current.querySelectorAll('.name').forEach((n) => {
       n.setAttribute('font-size', String(LABEL / z));
@@ -200,7 +208,7 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
     if (!data || !m) return [];
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
     const id = (e.target as Element).getAttribute('data-id');
-    const under = id && active.has(id) ? id : null;
+    const under = id && (active.has(id) || (areas && isArea(id))) ? id : null;
     let near: string | null = null;
     let best = TOUCH / k.current;
     for (const s of data.spots.values()) {
@@ -225,7 +233,7 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
   const highlight = (id: string | null) => {
     const s = id ? data?.spots.get(id) : undefined;
     const ring = s && s.size * k.current < SMALL;
-    outline.current?.setAttribute('d', (s && !ring && fine?.paths.find((p) => p.id === id)?.d) || '');
+    outline.current?.setAttribute('d', (id && !ring && fine?.paths.find((p) => p.id === id)?.d) || '');
     const c = halo.current;
     if (!c) return;
     c.setAttribute('r', ring ? String((RING + 2) / k.current) : '0');
@@ -237,7 +245,7 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
     if (!el) return;
     el.hidden = !id || !e;
     if (!id || !e) return;
-    el.textContent = countryName(id);
+    el.textContent = isArea(id) ? `${areaName(id)} (${areaOf(id)})` : countryName(id);
     const box = wrap.current!.getBoundingClientRect();
     const [x, y] = [e.clientX - box.left, e.clientY - box.top];
     const left = Math.max(6, Math.min(x - el.offsetWidth / 2, box.width - el.offsetWidth - 6));
@@ -267,7 +275,7 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
     <div className="map" ref={wrap}>
       <svg ref={svg} width={w} height={h} onClick={tap} onPointerMove={hover} onPointerLeave={() => { highlight(null); showTip(null); }} role="img" aria-label={text.map}>
         <g ref={g}>
-          {fine && <Shapes data={fine} around={around} active={active} marks={marks} blank={blank} greenland={greenland} colours={colours} lands={lands} />}
+          {fine && <Shapes data={fine} around={around} active={active} marks={marks} blank={blank} greenland={greenland} colours={colours} lands={lands} areas={areas} />}
           <path ref={outline} className="hover" />
           <circle ref={halo} className="hover" />
           {spots.map((p) => (

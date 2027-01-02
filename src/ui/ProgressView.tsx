@@ -3,7 +3,8 @@ import { regions, type RegionId } from '../data';
 import { askable, type Mode } from '../data/modes';
 import { countCountries, statusOf, together, type AllProgress, type Status } from '../engine/progress';
 import { t } from '../i18n';
-import { CountrySheet } from './CountrySheet';
+import { isArea } from '../i18n/areas';
+import { AreaSheet, CountrySheet } from './CountrySheet';
 import { PageHeader } from './Header';
 import { MapView, type Mark } from './MapView';
 import { ModeSwitch, WholeWorld } from './ModeSwitch';
@@ -44,7 +45,7 @@ export function ProgressView({ open, progress: all, onBack, unsureIn, onStrength
         <Who />
       </PageHeader>
       <div className="lands">
-        <MapView map={region ?? 'world'} active={active} marks={marks} focus={null} resetKey={0} lands hoverNames onTap={([id]) => setSelected(id ?? null)} />
+        <MapView map={region ?? 'world'} active={active} marks={marks} focus={null} resetKey={0} lands hoverNames areas onTap={([id]) => setSelected(id ?? null)} />
         {region && <button className="secondary whole" aria-label={t.world} onClick={() => setRegion(null)}><WholeWorld /></button>}
       </div>
       <div className="below">
@@ -63,7 +64,8 @@ export function ProgressView({ open, progress: all, onBack, unsureIn, onStrength
         </div>
         <button className="primary" disabled={waiting === 0} onClick={() => onStrengthen(games, where)}>{t.strengthen}<small>{t.unsureIn(gameName, waiting)}</small></button>
       </div>
-      {selected && <CountrySheet id={selected} open={open} progress={all} onClose={() => setSelected(null)} />}
+      {selected && isArea(selected) && <AreaSheet id={selected} onClose={() => setSelected(null)} />}
+      {selected && !isArea(selected) && <CountrySheet id={selected} open={open} progress={all} onClose={() => setSelected(null)} />}
     </main>
   );
 }

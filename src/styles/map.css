@@ -20,6 +20,8 @@
 .map .ring.m-reveal { animation: blink .5s 3 alternate; }
 
 /* .map prefix: must win over the white country borders */
+/* Catches the mouse and the finger around a small island */
+.map .reach { fill: none; stroke: transparent; pointer-events: all; }
 .map .hover { fill: none; stroke: var(--ink); stroke-opacity: .6; pointer-events: none; }
 .map .name {
   fill: var(--ink);

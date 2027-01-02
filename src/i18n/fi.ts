@@ -88,6 +88,10 @@ export const fi = {
   brutal: 'Armoton',
   smallOnes: 'Pienet valtiot',
   /** Places on the map that are no countries of the game. */
+  belongsTo: 'Valtio',
+  disputed: 'Alueen asemasta kiistellään, joten sitä ei kysytä.',
+  noCountry: 'Tämä ei ole itsenäinen maa, joten sitä ei kysytä.',
+  areaTapped: (name: string) => `${name}: tämä ei ole itsenäinen maa, joten sitä ei kysytä. Kokeile toista kohtaa.`,
   notAsked: { GL: 'Grönlanti kuuluu Tanskaan, joten sitä ei kysytä. Kokeile toista kohtaa.', EH: 'Länsi-Saharan asemasta kiistellään, joten sitä ei kysytä. Kokeile toista kohtaa.' } as Record<string, string>,
   typeHelp: 'Pienet kirjoitusvirheet eivät haittaa.',
   typeCountry: 'Kirjoita maa',

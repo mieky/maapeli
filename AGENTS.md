@@ -54,7 +54,7 @@ The most important rule. What a child has learned and won must survive every rel
 
 ## Facts
 
-- 197 countries: the members of the UN, its two observers, Taiwan and Kosovo. Places that are not asked, such as Western Sahara and Greenland, are grey and say so.
+- 197 countries: the members of the UN, its two observers, Taiwan and Kosovo. Places that are not asked, such as Western Sahara and Greenland, are grey and say so. On the progress map each of them tells what it is (`src/i18n/areas.ts`), but they count for nothing.
 - Nothing that is disputed is asked, such as the capitals of Israel and Palestine, or borders that are not agreed on.
 - Every claim is checked against a source, listed in `scripts/`. If it may be true of another country too, it is not asked. Avoid what soon goes out of date.
 - A claim may leave a name out so as not to give the answer away, but what is told after the answer then says it (`trivia-more.json`).
