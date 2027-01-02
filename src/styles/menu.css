@@ -49,7 +49,7 @@
   border-radius: 0;
   background: none;
   color: var(--ink);
-  font-size: 1rem;
+  font-size: var(--t-text);
   font-weight: 600;
   text-align: left;
 }
@@ -59,7 +59,7 @@
 .two { position: relative; display: grid; grid-template-columns: 38px 38px; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
 .two::before { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 38px; border-radius: 999px; background: var(--detail); transition: transform .2s; }
 .two.second::before { transform: translateX(38px); }
-.two b { position: relative; display: grid; place-items: center; height: 26px; color: var(--muted); font-size: .88rem; font-weight: 700; transition: color .2s; }
+.two b { position: relative; display: grid; place-items: center; height: 26px; color: var(--muted); font-size: var(--t-small); font-weight: 700; transition: color .2s; }
 .two:not(.second) b:first-child, .two.second b:last-child { color: var(--on-detail); }
 #root .menu-box .two svg { width: 17px; height: 17px; color: inherit; }
 

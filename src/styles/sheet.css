@@ -64,8 +64,8 @@ html:has(.sheet[open]) { overflow: hidden; }
   background: var(--ground);
   touch-action: none;
 }
-#root .sheet-head h2 { margin: 0; font-size: 1.35rem; }
-.sheet-foot .primary { min-height: 60px; font-size: 1.3rem; }
+#root .sheet-head h2 { margin: 0; font-size: var(--t-title); }
+.sheet-foot .primary { min-height: 60px; font-size: var(--t-title); }
 
 /* In the dark a sheet stands out from the page by being lighter, with a fine edge; its cards are lighter still */
 :root[data-theme=dark] .sheet {

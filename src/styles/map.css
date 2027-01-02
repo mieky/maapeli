@@ -66,7 +66,7 @@
   border-radius: 10px;
   background: var(--ink);
   color: var(--on-ink);
-  font-size: .95rem;
+  font-size: var(--t-text);
   font-weight: 700;
   white-space: nowrap;
   pointer-events: none;

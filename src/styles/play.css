@@ -12,7 +12,7 @@
 @media (min-width: 561px) {
   .sheet.choosing { width: 620px; margin: auto; border-radius: 24px; }
 }
-.choosing h2 { margin: 0 0 12px; font-size: 1.1rem; }
+.choosing h2 { margin: 0 0 12px; font-size: var(--t-large); }
 
 /* Free play: lower tiles, so that the continents come into view, and the number of countries above the button */
 .games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
@@ -28,8 +28,8 @@
   border: 0;
   border-radius: 16px;
   background: var(--paper) var(--shade);
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: var(--t-text);
+  font-weight: 600;
   background-color: var(--tile);
   box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--own) 28%, transparent), var(--raised);
   gap: 5px;
@@ -50,7 +50,7 @@
   padding: 9px 14px;
   border: 2px dashed color-mix(in srgb, var(--muted) 75%, transparent);
   border-radius: 14px;
-  font-size: .92rem;
+  font-size: var(--t-small);
   line-height: 1.3;
 }
 .to-come svg { flex: none; width: 22px; height: 22px; fill: currentColor; }
@@ -72,12 +72,13 @@
 
 /* Above the fixed foot of free play the next row of continents peeks out, as a sign that there are more */
 .choosing .sheet-foot { gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1.5px solid color-mix(in srgb, var(--muted) 35%, transparent); }
-.how-many { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; font-weight: 700; }
+.how-many { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; font: 700 var(--t-large) var(--display); }
+.how-many .switch { font-family: system-ui, sans-serif; }
 .how-many .switch { width: 100%; }
-#root .how-many .switch button { min-height: 44px; padding-inline: 6px; font-size: 1rem; display: grid; place-items: center; flex: 1 1 0; }
+#root .how-many .switch button { min-height: 44px; padding-inline: 6px; font-size: var(--t-text); display: grid; place-items: center; flex: 1 1 0; }
 @media (max-width: 350px) {
-  .how-many { gap: 8px; font-size: .88rem; }
-  #root .how-many .switch button { min-width: 38px; padding-inline: 4px; font-size: .92rem; }
+  .how-many { gap: 8px; font-size: var(--t-small); }
+  #root .how-many .switch button { min-width: 38px; padding-inline: 4px; font-size: var(--t-small); }
 }
 @media (max-height: 480px) {
   .choosing .sheet-foot:has(.how-many) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 14px; }
@@ -112,7 +113,7 @@
   border-radius: 14px;
   background: var(--paper) var(--shade);
   box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--own) 28%, transparent), var(--raised);
-  font-size: 1rem;
+  font-size: var(--t-text);
   font-weight: 600;
   line-height: 1.1;
 }
@@ -122,14 +123,11 @@
   color: var(--on-ink);
 }
 #root .chips .all { grid-column: 1 / -1; }
-/* The shape of the continent, to find it without reading */
-#root .chips button:not(.all) { gap: 6px; text-align: left; }
-.chips button:not(.all) svg { flex: none; width: 30px; height: 28px; margin-block: -4px; fill: var(--detail); }
-.chips button[aria-pressed=true]:not(.all) svg { fill: currentColor; }
-@media (max-width: 560px) {
-  #root .chips button:not(.all) { padding-inline: 4px; font-size: .95rem; }
-  .chips button:not(.all) svg { width: 27px; height: 25px; }
-}
+/* The shape of the continent, only hinted at behind its name */
+#root .chips button:not(.all) { position: relative; overflow: hidden; }
+.chips button:not(.all) svg { position: absolute; top: 50%; left: -6px; width: 64px; height: 60px; translate: 0 -50%; fill: var(--detail); opacity: .2; -webkit-mask: linear-gradient(90deg, #000 45%, transparent); mask: linear-gradient(90deg, #000 45%, transparent); }
+.chips button[aria-pressed=true]:not(.all) svg { fill: currentColor; opacity: .28; }
+.chips button:not(.all) span { position: relative; }
 .chips .all svg { width: 18px; height: 18px; fill: currentColor; }
 @media (min-width: 561px) {
   #root .chips button:not(.all) { grid-column: span 2; }

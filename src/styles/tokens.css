@@ -31,6 +31,11 @@
   --learning: #f2bf3d;
   --unseen: #fffdf6;
   --display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  /* Four sizes of text are enough: what is said beside something, names and choices, what stands out, and titles. Only the title of a page, a question and figures are larger */
+  --t-small: .88rem;
+  --t-text: 1rem;
+  --t-large: 1.125rem;
+  --t-title: 1.35rem;
   color-scheme: light;
   /* Light from above: raised surfaces shade towards the bottom, sunken ones have a shadow at the top */
   --shade: linear-gradient(rgba(255, 255, 255, .16), rgba(23, 50, 77, .07));

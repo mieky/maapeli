@@ -23,7 +23,7 @@ h1, h2, .primary { font-family: var(--display); }
   padding: 10px 28px;
   border-radius: 16px;
   font-weight: 700;
-  font-size: 1.15rem;
+  font-size: var(--t-large);
   border: 3px solid var(--ink);
 }
 .primary { background: var(--sun); color: #17324d; border: 0; box-shadow: 0 4px 0 var(--sun-edge); }
@@ -39,7 +39,7 @@ h1, h2, .primary { font-family: var(--display); }
   border-radius: 50%;
   border: 0;
   background: var(--paper);
-  font-size: 1.2rem;
+  font-size: var(--t-large);
 }
 
 /* One choice out of a few */
@@ -132,7 +132,7 @@ h1, h2, .primary { font-family: var(--display); }
   border-radius: 14px;
   background: var(--paper);
   color: var(--ink);
-  font-size: 1rem;
+  font-size: var(--t-text);
   line-height: 1.35;
   text-align: center;
   text-wrap: balance;
@@ -167,9 +167,9 @@ button > .symbol { fill: currentColor; }
 
 /* The level: a quiet track on the sea next to the button that plays. Only the chosen one has a colour and its symbol, three would be too much */
 #root .level.switch { background: color-mix(in srgb, var(--ink) 9%, transparent); border-radius: 999px; box-shadow: none; }
-#root .level button { min-height: 36px; padding-block: 0; border-radius: 999px; font-size: .95rem; white-space: nowrap; }
+#root .level button { min-height: 36px; padding-block: 0; border-radius: 999px; font-size: var(--t-text); white-space: nowrap; }
 @media (max-width: 350px) {
-  #root .level button { padding-inline: 5px; font-size: .9rem; }
+  #root .level button { padding-inline: 5px; font-size: var(--t-small); }
   #root .level .mood { margin-right: 5px; }
 }
 /* Low to look at, but a finger hits more than what is seen */
@@ -187,7 +187,7 @@ button > .symbol { fill: currentColor; }
 #root .level .thumb:has(+ .label .mood-brutal) { background: var(--level-brutal); }
 
 /* Only the chosen game has its name; the others are known by their pictures */
-#root .modes button { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 4px 8px; font-size: 1rem; }
+#root .modes button { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 4px 8px; font-size: var(--t-text); }
 .modes .label > span { display: flex; align-items: center; justify-content: center; gap: 9px; white-space: nowrap; }
 .modes button:not([aria-pressed=true]) .label > span > span:last-child {
   position: absolute;
@@ -197,7 +197,7 @@ button > .symbol { fill: currentColor; }
   clip-path: inset(50%);
 }
 @media (max-width: 350px) {
-  #root .modes button { padding-inline: 4px; font-size: .9rem; }
+  #root .modes button { padding-inline: 4px; font-size: var(--t-small); }
   #root .modes svg { width: 20px; height: 20px; }
 }
 .symbol .line { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }

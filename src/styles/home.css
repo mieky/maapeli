@@ -12,11 +12,11 @@
 }
 .home header { display: flex; align-items: center; justify-content: space-between; }
 .tools { display: flex; gap: 10px; }
-.lang { font-size: 1rem; font-weight: 700; }
+.lang { font-size: var(--t-text); font-weight: 700; }
 
 /* Leads to another page, unlike the switches beside it */
 .home h1 { font-size: clamp(2.2rem, 8vw, 3.4rem); font-weight: 800; line-height: 1; letter-spacing: -.02em; }
-.home h2 { font-size: 1.05rem; margin: 0 0 8px; }
+.home h2 { font-size: var(--t-text); margin: 0 0 8px; }
 
 /* By day the sea is deeper behind a map, so that pale countries stand out. At night the contrast is there already. */
 .world { display: block; width: calc(100% + 2 * var(--side)); margin: 0 calc(-1 * var(--side)); overflow: visible; }
@@ -30,8 +30,8 @@
 .credits .lead p { margin: 0; font: 700 clamp(1.2rem, 4.6vw, 1.6rem)/1.3 var(--display); letter-spacing: -.01em; text-wrap: pretty; }
 .credits dl { display: grid; gap: 8px; margin: 0; padding-block: 18px; border-block: var(--rule); }
 .credits dl > div { display: grid; grid-template-columns: 5em 1fr; gap: 2px 12px; align-items: baseline; }
-.credits dt { color: var(--muted); font-size: .95rem; }
-.credits dd { margin: 0; font-size: 1.1rem; font-weight: 700; line-height: 1.3; }
+.credits dt { color: var(--muted); font-size: var(--t-small); }
+.credits dd { margin: 0; font-size: var(--t-large); font-weight: 700; line-height: 1.3; }
 .credits h2, .credits summary { font: 800 1.2rem/1.2 var(--display); }
 .credits h2 { margin: 0 0 6px; }
 .credits p { max-width: 64ch; margin: 0; line-height: 1.5; }
@@ -51,7 +51,7 @@
   .credits dl > div { grid-template-columns: 1fr; }
   .credits .side-by-side { grid-template-columns: 1fr 1fr; }
 }
-.credits ul { margin: 0; padding-left: 1.2em; font-size: .95rem; overflow-wrap: anywhere; }
+.credits ul { margin: 0; padding-left: 1.2em; font-size: var(--t-small); overflow-wrap: anywhere; }
 .credits li { margin-top: 6px; }
 .credits a { color: inherit; text-underline-offset: 3px; }
 @media (min-width: 1000px) {
@@ -97,7 +97,7 @@
   .front h1:lang(en) { font-size: 1.5rem; }
 }
 .news { display: grid; gap: 3px; margin: 0; line-height: 1.3; text-wrap: balance; }
-.news em { color: var(--muted); font-size: .9rem; font-style: normal; }
+.news em { color: var(--muted); font-size: var(--t-small); font-style: normal; }
 
 /* The next game, still to open */
 .news svg {
@@ -112,7 +112,7 @@
   animation: arrive .5s .15s cubic-bezier(.2, 1.3, .4, 1) both;
 }
 /* A quiet line first, and then the name of the game like a title */
-.news:has(svg) em { font-size: 1rem; }
+.news:has(svg) em { font-size: var(--t-text); }
 .news:has(svg) strong { font: 800 1.6rem/1.15 var(--display); letter-spacing: -.01em; }
 
 /* What is new on the home page is a matter of its own: barely raised, so that it does not look like a button */
@@ -172,7 +172,7 @@
 
 /* The only large button of the home page tells what it starts */
 .front .start { position: relative; display: grid; width: 100%; margin-inline: auto; gap: 4px; max-width: 460px; }
-.first-time { margin: 0 0 24px; text-align: center; color: var(--muted); font-size: 1.1rem; font-weight: 600; text-wrap: balance; }
+.first-time { margin: 0 0 24px; text-align: center; color: var(--muted); font-size: var(--t-large); font-weight: 600; text-wrap: balance; }
 .first-time strong {
   display: block;
   margin-bottom: 6px;
@@ -209,7 +209,7 @@
   line-height: 1.2;
 }
 #root .mine svg { grid-row: span 2; width: 24px; height: 24px; fill: var(--detail); }
-.mine span { color: var(--muted); font-size: .88rem; }
+.mine span { color: var(--muted); font-size: var(--t-small); }
 .mine b { color: var(--ink); font-weight: 700; }
 @media (min-width: 700px) {
   .front .start .primary { min-height: 76px; }
@@ -246,7 +246,7 @@
   padding-inline: 18px;
   text-align: center;
 }
-.front .start .primary small { font-size: .95rem; font-weight: 600; text-wrap: balance; }
+.front .start .primary small { font-size: var(--t-small); font-weight: 600; text-wrap: balance; }
 .front .start .primary > :is(span, small) { grid-column: 2; }
 .front .start .primary .symbol { grid-row: 1 / span 2; align-self: center; width: 42px; height: 42px; margin: 0; }
 .front .start .primary span:last-child { grid-row: 1 / span 2; align-self: center; }
@@ -258,7 +258,7 @@
   border-radius: 14px;
   background: none;
   color: var(--detail);
-  font-size: 1.05rem;
+  font-size: var(--t-text);
   font-weight: 700;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -302,7 +302,7 @@
 }
 @media (max-width: 350px) {
   #root .mine > button > span { font-size: .7rem; letter-spacing: -.01em; }
-  .front .start .primary small { font-size: .85rem; }
+  .front .start .primary small { font-size: .84rem; }
   .front .mine span { font-size: .78rem; }
 }
 @media (min-width: 700px) and (min-height: 600px) {
@@ -328,7 +328,7 @@
     align-self: stretch;
     margin: 0 0 4px;
     padding: 0 26px;
-    font-size: 1.15rem;
+    font-size: var(--t-large);
     background-color: var(--detail);
     color: var(--on-detail);
     box-shadow: 0 4px 0 color-mix(in srgb, var(--detail), #06202c 35%), 0 9px 16px -5px rgba(0, 0, 0, .3);
@@ -365,7 +365,7 @@
   #root .front .mine > button > svg { width: 28px; height: 28px; }
   #root .front .mine > button:only-of-type { flex: 1; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding-right: 20px; }
   #root .front .mine > button:only-of-type > :is(svg, strong, span) { grid-row: 1; margin: 0; }
-  #root .front .mine > button:only-of-type > span { grid-column: 3; font-size: 1rem; }
+  #root .front .mine > button:only-of-type > span { grid-column: 3; font-size: var(--t-text); }
   #root .front .mine:has(> button:nth-of-type(3)) button { column-gap: 10px; padding-inline: 13px 6px; white-space: nowrap; }
 }
 @media (min-width: 1000px) and (min-height: 600px), (min-width: 560px) and (max-height: 480px) {
@@ -389,7 +389,7 @@
     box-shadow: none;
   }
   #root .front .mine > button:only-of-type > svg { grid-row: 1 / span 2; }
-  #root .front .mine > button:only-of-type > span { grid-area: 2 / 2; font-size: .88rem; }
+  #root .front .mine > button:only-of-type > span { grid-area: 2 / 2; font-size: var(--t-small); }
   #root .front .mine > button:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
   .front .mine .note { width: 300px; right: 0; left: auto; margin: 0; top: calc(100% + 8px); bottom: auto; }
   .front .mine .note::before { top: -6px; right: 60px; bottom: auto; }
@@ -406,12 +406,12 @@
   .front .where { grid-area: 3 / 1; margin: 8px 0 0; }
   .front .start { grid-area: 3 / 2; align-self: center; }
   .front .start .primary { min-height: 68px; }
-  .front .start .primary small { font-size: .88rem; }
+  .front .start .primary small { font-size: var(--t-small); }
   .front .tools { align-self: center; margin-top: 0; }
   .front .mine { top: calc(12px + env(safe-area-inset-top)); gap: 0; min-height: 0; }
   #root .front .mine > button, #root .front .mine:has(> button:nth-of-type(3)) button, #root .front .mine > button:only-of-type { column-gap: 7px; min-height: 48px; padding-inline: 9px; }
   #root .front .mine > button > svg { width: 20px; height: 20px; }
-  .front .mine strong { font-size: .95rem; }
+  .front .mine strong { font-size: var(--t-text); }
   #root .front .mine > button > span { font-size: .78rem; }
 }
 @media (max-width: 760px) and (max-height: 480px) {

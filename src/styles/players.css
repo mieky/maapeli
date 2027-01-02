@@ -5,7 +5,7 @@
 .send svg { width: 24px; height: 24px; }
 .transfer .sheet-body { gap: 12px; }
 .transfer ol { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; }
-.transfer .muted { margin-top: 6px; color: var(--muted); font-size: .92rem; }
+.transfer .muted { margin-top: 6px; color: var(--muted); font-size: var(--t-small); }
 .transfer input {
   width: 100%;
   min-height: 48px;
@@ -50,8 +50,8 @@
   background: var(--shade) var(--paper);
   color: var(--ink);
 }
-.players li.now > .face { width: 48px; height: 48px; font-size: 1.4rem; }
-.players li.now label { flex: 1; display: grid; gap: 4px; min-width: 0; font-size: .9rem; color: var(--muted); }
+.players li.now > .face { width: 48px; height: 48px; font-size: var(--t-title); }
+.players li.now label { flex: 1; display: grid; gap: 4px; min-width: 0; font-size: var(--t-small); color: var(--muted); }
 .sheet.players .switch-to {
   flex: 1;
   min-width: 0;
@@ -71,8 +71,8 @@
 }
 .sheet.players .switch-to :is(strong, small, span) { margin: 0; }
 .players .switch-to strong { display: block; overflow: hidden; text-overflow: ellipsis; }
-.players .switch-to small { color: var(--muted); font-size: .85rem; }
-.sheet.players .remove { flex: none; width: 48px; height: 48px; border: 0; background: none; color: var(--muted); font-size: 1.1rem; }
+.players .switch-to small { color: var(--muted); font-size: var(--t-small); }
+.sheet.players .remove { flex: none; width: 48px; height: 48px; border: 0; background: none; color: var(--muted); font-size: var(--t-large); }
 .players input {
   width: 100%;
   min-height: 48px;
@@ -82,7 +82,7 @@
   background: color-mix(in srgb, var(--sea) 35%, var(--paper));
   color: var(--ink);
   font-family: inherit;
-  font-size: 1.1rem;
+  font-size: var(--t-large);
   font-weight: 600;
 }
 .players form { display: flex; gap: 10px; }
@@ -106,7 +106,7 @@
 .players .colors button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--ink); }
 .face svg { width: 62%; height: 62%; fill: currentColor; }
 .transfer label { display: grid; gap: 8px; margin-top: 6px; }
-.arrival p.muted { font-size: .92rem; color: var(--muted); }
+.arrival p.muted { font-size: var(--t-small); color: var(--muted); }
 
 /* The player's face comes in once, after the first game */
 .who.arriving .face { animation: face-in .9s .5s cubic-bezier(.2, .8, .3, 1.2) both; }
@@ -114,8 +114,8 @@
   .who.arriving .face { animation: face-fade .9s .5s both; }
 }
 .players li.leaving { display: grid; gap: 8px; padding: 14px; }
-.players .leaving strong { font-size: 1.1rem; }
-.players .leaving p { margin: 0; font-size: .95rem; }
+.players .leaving strong { font-size: var(--t-large); }
+.players .leaving p { margin: 0; font-size: var(--t-small); }
 #root .players .leaving .danger { color: var(--bad-text); border-color: var(--bad-text); }
 
 /* The player is in the same corner of every page, the face in line with what is below it */
@@ -154,15 +154,15 @@
   right: calc(20px + env(safe-area-inset-right));
   margin-top: 0;
 }
-:is(.arrival .stack, .leaving) button small { display: block; font-family: var(--body, system-ui, sans-serif); font-size: .88rem; font-weight: 500; }
+:is(.arrival .stack, .leaving) button small { display: block; font-family: var(--body, system-ui, sans-serif); font-size: var(--t-small); font-weight: 500; }
 .arrival h1 + h2 { margin-bottom: 0; }
 .arrival .stack { margin-top: 0; gap: 10px; }
 .arrival p { text-wrap: balance; }
 .who-moves { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 16px; background: var(--paper); }
 .who-moves > span { min-width: 0; }
 .who-moves :is(strong, small) { display: block; overflow: hidden; text-overflow: ellipsis; }
-.who-moves strong { font-size: 1.15rem; }
-.who-moves small { color: var(--muted); font-size: .88rem; }
+.who-moves strong { font-size: var(--t-large); }
+.who-moves small { color: var(--muted); font-size: var(--t-small); }
 
 /* Players: what belongs to one is on their card, a new one is the last on the list, and only leaving is a big button */
 .sheet.players .row-link {
@@ -180,7 +180,7 @@
   border-radius: 0;
   background: none;
   color: var(--detail);
-  font-size: 1rem;
+  font-size: var(--t-text);
   font-weight: 700;
   text-align: left;
 }
@@ -196,10 +196,10 @@
 }
 .players li.new .face { background: color-mix(in srgb, var(--sea) 60%, var(--paper)); color: var(--detail); font-size: 1.5rem; }
 .players li.adding { display: grid; gap: 10px; padding: 16px; }
-.players .adding p { margin: 0; font-size: .92rem; }
+.players .adding p { margin: 0; font-size: var(--t-small); }
 .players form input { flex: 1; min-width: 0; }
 .players .for-good { align-items: end; margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--line); }
-.players .for-good label { flex: 1; min-width: 0; display: grid; gap: 6px; font-size: .95rem; }
+.players .for-good label { flex: 1; min-width: 0; display: grid; gap: 6px; font-size: var(--t-text); }
 
 /* Beside a field: the button and the edge below it are together as high as the field */
 #root .players .for-good .danger { flex: none; width: auto; min-height: 44px; height: 44px; margin: 0; padding: 0 16px; margin-bottom: 4px; }
@@ -212,7 +212,7 @@
   border: 0;
   background: none;
   color: var(--detail);
-  font-size: 1rem;
+  font-size: var(--t-text);
   font-weight: 700;
 }
 
@@ -233,7 +233,7 @@
   border: 0;
   border-radius: 14px;
   background-color: var(--paper);
-  font-size: 1rem;
+  font-size: var(--t-text);
   box-shadow: var(--raised);
 }
 @media (max-width: 350px) {
@@ -251,7 +251,7 @@
 /* A link from another device: whose progress it has and who plays here, each on a card, in the middle of the page */
 #root .arrival { --between: clamp(14px, 3.4dvh, 36px); gap: var(--between); max-width: 500px; }
 .arrival::after { content: ""; margin-bottom: auto; }
-#root .arrival > h1 { color: var(--muted); font-size: 1.3rem; letter-spacing: 0; }
+#root .arrival > h1 { color: var(--muted); font-size: var(--t-title); letter-spacing: 0; }
 #root .arrival > h2 { margin: calc(8px - var(--between)) 0 0; font-size: clamp(1.5rem, 6vw, 1.9rem); line-height: 1.1; text-wrap: balance; }
 .arrival dl { display: grid; gap: clamp(10px, 2dvh, 20px); width: 100%; margin: 0; text-align: left; }
 .arrival dt { margin: 0 0 5px 14px; color: var(--muted); font-size: .76rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
@@ -267,15 +267,15 @@
   box-shadow: 0 1px 3px rgba(8, 22, 34, .12);
 }
 .arrival dd + dd { margin-top: 8px; }
-.arrival dd .face { grid-row: span 2; width: 48px; height: 48px; font-size: 1.4rem; }
-.arrival dd strong { grid-column: 2 / -1; overflow: hidden; text-overflow: ellipsis; font-size: 1.2rem; line-height: 1.2; }
-.arrival dd > span:not(.face) { display: flex; align-items: center; gap: 6px; font-size: .95rem; white-space: nowrap; }
+.arrival dd .face { grid-row: span 2; width: 48px; height: 48px; font-size: var(--t-title); }
+.arrival dd strong { grid-column: 2 / -1; overflow: hidden; text-overflow: ellipsis; font-size: var(--t-large); line-height: 1.2; }
+.arrival dd > span:not(.face) { display: flex; align-items: center; gap: 6px; font-size: var(--t-small); white-space: nowrap; }
 .arrival dd .symbol { flex: none; width: 17px; height: 17px; margin: 0; fill: var(--detail); }
 #root .arrival .stack { max-width: none; gap: 12px; }
 .arrival .stack small { text-wrap: balance; }
 @media (max-width: 350px) {
   .arrival dd { column-gap: 10px; padding-inline: 12px; }
-  .arrival dd > span:not(.face) { gap: 4px; font-size: .85rem; }
+  .arrival dd > span:not(.face) { gap: 4px; font-size: var(--t-small); }
   .arrival dd .face { width: 40px; height: 40px; }
 }
 
@@ -309,7 +309,7 @@
   background: #14804a;
   color: #fff;
   font-style: normal;
-  font-size: .95rem;
+  font-size: var(--t-small);
 }
 @media (min-width: 700px) and (min-height: 600px) {
   /* Where there is room, the players hang from the face in the corner, as the settings do from their button. So does what opens from them */

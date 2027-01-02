@@ -54,14 +54,14 @@
   border-radius: 16px;
   border: 3px solid transparent;
   background: var(--paper);
-  font-size: 1.15rem;
+  font-size: var(--t-large);
   font-weight: 700;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
 .choices.flags button { padding: 8px; }
 .choices .flag { width: 100%; }
-.choices small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 6px; font-size: .85rem; }
+.choices small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 6px; font-size: var(--t-small); }
 .choices button:disabled { cursor: default; opacity: 1; }
 .choices button.right { background: var(--ok); color: #fff; border-color: var(--ok); }
 .choices button.wrong { background: var(--bad); color: #fff; border-color: var(--bad); }
@@ -81,8 +81,8 @@
 }
 .card .locator { width: 100%; height: auto; max-width: 100%; max-height: calc(var(--stage) - 28px); justify-self: center; }
 .card .flag { width: min(100%, (var(--stage) - 28px) * 1.5); justify-self: center; }
-.card strong { display: block; font-family: var(--display); font-size: 1.3rem; line-height: 1.15; }
-.card div > span { display: block; margin-top: 4px; font-size: .95rem; }
+.card strong { display: block; font-family: var(--display); font-size: var(--t-title); line-height: 1.15; }
+.card div > span { display: block; margin-top: 4px; font-size: var(--t-small); }
 .locator {
   display: block;
   aspect-ratio: 4 / 3;
@@ -96,22 +96,22 @@
 .locator circle { fill: none; stroke: var(--ok); stroke-width: 3; }
 @media (max-width: 480px) {
   .choices.many { gap: 10px; }
-  .choices.many button { font-size: .95rem; padding: 8px 4px; }
+  .choices.many button { font-size: var(--t-text); padding: 8px 4px; }
 }
 @media (orientation: landscape) and (max-height: 480px) {
   /* Phone on its side: question and choices next to each other */
   .quiz { --stage: 130px; }
   .quiz .dots li { height: 6px; }
   .quiz .round-btn, .quiz .aim { width: 40px; height: 40px; }
-  .quiz .ask h1 { font-size: 1.4rem; }
+  .quiz .ask h1 { font-size: var(--t-title); }
   .quiz .board { display: grid; grid-template-columns: 1fr 1fr; align-content: center; align-items: center; gap: 16px; padding-block: 6px; }
   .quiz .board > * { max-width: none; }
   .quiz .choices { gap: 8px; }
-  .quiz .choices button { min-height: 44px; padding: 4px 8px; font-size: 1rem; }
-  .quiz .choices.many button { font-size: .9rem; }
+  .quiz .choices button { min-height: 44px; padding: 4px 8px; font-size: var(--t-text); }
+  .quiz .choices.many button { font-size: var(--t-small); }
   .quiz .card { grid-template-columns: 1fr 1.4fr; padding: 10px; }
   .quiz .card .locator { display: none; }
-  .quiz footer { min-height: 68px; padding-block: 6px; font-size: .95rem; }
+  .quiz footer { min-height: 68px; padding-block: 6px; font-size: var(--t-text); }
   .quiz footer .primary { min-height: 48px; }
 }
 
@@ -177,16 +177,16 @@
 @media (max-width: 600px) {
   .stage .place { grid-template-columns: 1fr 1.5fr; gap: 12px; }
   .place .locator { display: none; }
-  .place div > span { font-size: .88rem; line-height: 1.3; }
-  .place strong { font-size: 1.1rem; }
+  .place div > span { font-size: var(--t-small); line-height: 1.3; }
+  .place strong { font-size: var(--t-large); }
 }
 @media (orientation: landscape) and (max-height: 480px) {
   .quiz.places { --stage: 56dvh; }
   .quiz .stage .place { grid-template-columns: 1fr 2.2fr; gap: 12px; padding: 10px; }
   .place .photo { height: calc(var(--stage) - 20px); }
   .place .locator { display: none; }
-  .place strong { font-size: 1.05rem; }
-  .place div > span { font-size: .85rem; line-height: 1.25; }
+  .place strong { font-size: var(--t-text); }
+  .place div > span { font-size: var(--t-small); line-height: 1.25; }
 }
 #root :is(.switch, .typed input) { box-shadow: var(--sunken); }
 #root .choices button.dim { box-shadow: none; }
@@ -234,7 +234,7 @@
 #root .stage .doors .flag { display: block; width: 52px; height: auto; margin: 8px 0 0; justify-self: start; }
 #root .stage .doors > div:has(.flag) { display: grid; justify-items: start; justify-content: start; }
 @media (max-width: 360px) {
-  .quiz .ask h1 { font-size: 1.25rem; }
+  .quiz .ask h1 { font-size: var(--t-title); }
 }
 
 /* The largest country: outlines on the buttons. Rows on a narrow screen, side by side on a wide one */
@@ -253,7 +253,7 @@
 
 /* Long names in the narrow rows of putting in order: more room, and broken where the language allows */
 .sizes strong { display: block; line-height: 1.2; hyphens: auto; -webkit-hyphens: auto; }
-#root .sizes small { margin-top: 2px; font-size: .9rem; font-weight: 500; }
+#root .sizes small { margin-top: 2px; font-size: var(--t-small); font-weight: 500; }
 .sizes .right path, .sizes .wrong path { fill: #fff; }
 #root .sizes button.dim { opacity: 1; }
 @media (min-width: 561px) {
@@ -298,10 +298,10 @@
 }
 .bubble p { margin: 0; font-family: var(--display), system-ui, sans-serif; font-size: clamp(2rem, 9vw, 3.4rem); font-weight: 800; line-height: 1.25; }
 .bubble p.long { font-size: clamp(1.5rem, 6.6vw, 2.8rem); }
-.bubble small { color: var(--muted); font-size: 1rem; }
+.bubble small { color: var(--muted); font-size: var(--t-text); }
 .spoken span { overflow-wrap: anywhere; }
 @media (max-width: 560px) {
-  .stage .spoken > div > span { font-size: .84rem; line-height: 1.28; }
+  .stage .spoken > div > span { font-size: var(--t-small); line-height: 1.28; }
 }
 #root .stage .spoken { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
 .spoken .around { width: 100%; height: auto; max-height: calc(var(--stage) - 24px); }
@@ -316,7 +316,7 @@
   .stage .place:has(.photo) { grid-template-columns: 1fr 1.9fr; gap: 10px; padding: 10px; }
   .stage .place .photo { height: calc(var(--stage) - 20px); }
   .stage .place div:not(.locator) > span { font-size: .8rem; line-height: 1.22; }
-  .stage .place strong { font-size: 1rem; line-height: 1.15; }
+  .stage .place strong { font-size: var(--t-text); line-height: 1.15; }
   .stage .place .where-is .flag { width: 22px; }
 }
 @media (max-width: 340px) {
@@ -360,7 +360,7 @@
   border: 2px dashed var(--border-strong);
   border-radius: 50%;
   font-family: var(--display);
-  font-size: 1.1rem;
+  font-size: var(--t-large);
 }
 .placed .place-no { border: 0; background: var(--ink); color: var(--on-ink); }
 .sizes :is(.right, .wrong) .place-no { border: 0; background: #fff; color: #17304a; }
@@ -376,7 +376,7 @@
 }
 @media (max-width: 560px) {
   #root .sizes.in-order button { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); }
-  .sizes.in-order strong { font-size: 1.05rem; }
+  .sizes.in-order strong { font-size: var(--t-text); }
 }
 
 /* Putting in order by dragging */
@@ -441,7 +441,6 @@
   font: 800 .95rem/1 system-ui, sans-serif;
 }
 .choices button.right::after { content: "✓"; border-color: var(--ok); color: #1c6b38; }
-.quiz .dots li.missed { height: 4px; }
 @media (min-width: 561px) and (min-height: 620px) {
   /* Six flags to choose from: two rows that fit above the footer on a wide, low screen */
   .choices.flags:has(button:nth-child(4)) { width: clamp(360px, calc((100dvh - 600px) * 2.25 + 90px), 720px); }
@@ -453,12 +452,12 @@
   /* After an answer on a large screen: what is told about the country fills its place between the flag and the map */
   .stage .card:not(.place) > div { text-align: center; }
   .stage .card:not(.place) strong { font-size: 1.8rem; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
-  .stage .card:not(.place) div > span { font-size: 1.25rem; }
-  .choices.flags:not(.two-lines) small { font-size: 1.05rem; }
+  .stage .card:not(.place) div > span { font-size: var(--t-title); }
+  .choices.flags:not(.two-lines) small { font-size: var(--t-text); }
 }
 @media (min-width: 700px) and (min-height: 760px) {
   .stage .card.place strong { font-size: 1.5rem; }
-  .stage .card.place div:not(.locator) > span { font-size: 1.1rem; line-height: 1.35; }
+  .stage .card.place div:not(.locator) > span { font-size: var(--t-large); line-height: 1.35; }
 }
 @media (hover: hover) and (pointer: fine) {
   /* With a keyboard the options can be picked by number. On pictures the number hangs over the corner, so as not to cover any of them */
@@ -471,7 +470,7 @@
     left: 16px;
     transform: translateY(-50%);
     color: inherit;
-    font-size: .9rem;
+    font-size: var(--t-small);
     font-weight: 600;
     line-height: 1;
     opacity: .55;
@@ -488,7 +487,7 @@
     background: var(--paper);
     box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
     color: var(--muted);
-    font-size: .85rem;
+    font-size: var(--t-small);
     opacity: 1;
     transform: none;
   }
