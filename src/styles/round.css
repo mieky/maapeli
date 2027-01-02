@@ -8,14 +8,15 @@
   row-gap: 8px;
   padding: calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left));
 }
-.ask span { color: var(--muted); font-size: .95rem; }
+.ask span { color: var(--muted); font-size: var(--t-small); }
 .ask h1 { font-size: clamp(1.5rem, 5.5vw, 2.4rem); font-weight: 800; line-height: 1.05; letter-spacing: -.01em; }
 .dots { grid-column: 1 / -1; list-style: none; display: flex; gap: 5px; margin: 0; padding: 0; }
 .dots li { flex: 1; height: 8px; border-radius: 4px; background: var(--paper); position: relative; }
 .dots .now { background: var(--ink); }
 .dots .first { background: var(--ok); }
 .dots .second { background: var(--half); }
-.dots .missed { background: var(--bad); height: 4px; align-self: center; }
+/* Broken in two, so that it is told from the others without colours too */
+.dots .missed { background: linear-gradient(115deg, var(--bad) calc(50% - 1.5px), transparent 0 calc(50% + 1.5px), var(--bad) 0); }
 .tally { grid-column: 1 / -1; font-weight: 700; }
 .game footer {
   display: flex;
@@ -26,7 +27,7 @@
   min-height: calc(84px + env(safe-area-inset-bottom));
   padding: 12px calc(20px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
 }
-.game footer.is-first strong, .game footer.is-second strong { color: var(--ok-text); font-size: 1.3rem; }
+.game footer.is-first strong, .game footer.is-second strong { color: var(--ok-text); font-size: var(--t-title); }
 .game footer.is-missed strong, .game footer.is-retry strong { color: var(--bad-text); }
 .game footer .primary { flex: none; }
 @media (orientation: landscape) and (max-height: 480px) {
@@ -41,7 +42,7 @@
 /* back when the country is let go Every country right on an endless round */
 .all-right { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
 .all-right p { flex: 1 1 260px; }
-.game footer .all-right strong { display: block; color: var(--ok-text); font-size: 1.3rem; line-height: 1.2; }
+.game footer .all-right strong { display: block; color: var(--ok-text); font-size: var(--t-title); line-height: 1.2; }
 .all-right > div:last-child { display: flex; flex: 0 1 auto; gap: 10px; }
 .all-right .secondary { border-width: 2px; }
 @media (max-width: 560px) {
@@ -68,10 +69,10 @@
 .game header:has(.aim) { grid-template-columns: auto 1fr auto; }
 @media (max-width: 430px) {
   .quiz header:has(.aim) { column-gap: 10px; }
-  .quiz header:has(.aim) h1 { font-size: 1.2rem; line-height: 1.2; }
+  .quiz header:has(.aim) h1 { font-size: var(--t-large); line-height: 1.2; }
 }
 @media (max-width: 360px) {
-  .quiz header:has(.aim) h1 { font-size: 1.05rem; }
+  .quiz header:has(.aim) h1 { font-size: var(--t-text); }
   .quiz header:has(.aim) :is(.round-btn, .aim) { width: 42px; height: 42px; }
 }
 @media (min-width: 561px) and (min-height: 620px) {
