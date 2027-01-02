@@ -29,7 +29,7 @@ const PAGES = {
     alt: 'Maapallo, jossa karttaneula osoittaa keltaista Suomea',
   },
   en: {
-    url: `${SITE}en/`, image: 'share-world-en.jpg', locale: 'en_GB', name: 'Countries', title: 'Countries: learn the world',
+    url: `${SITE}en/`, image: 'share-world-en.jpg', locale: 'en_GB', name: 'Globert', title: 'Globert: learn the countries of the world',
     text: 'Find countries on the map, learn flags, capitals and landmarks, and win trophies.',
     alt: 'A globe with a pin on Finland, which is yellow',
   },
@@ -68,7 +68,7 @@ const bothLanguages = (): Plugin => {
       let html = readFileSync(join(out, 'index.html'), 'utf8');
       html = swap(html, pageInfo(PAGES.fi), pageInfo(PAGES.en));
       html = swap(html, '<html lang="fi"', '<html lang="en"');
-      html = swap(html, 'apple-mobile-web-app-title" content="Maapeli"', 'apple-mobile-web-app-title" content="Countries"');
+      html = swap(html, 'apple-mobile-web-app-title" content="Maapeli"', 'apple-mobile-web-app-title" content="Globert"');
       mkdirSync(join(out, 'en'), { recursive: true });
       writeFileSync(join(out, 'en/index.html'), html);
       // Tells the game at the old address that this one is ready

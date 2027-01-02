@@ -50,7 +50,7 @@ export const en: Strings = {
   landmarks: landmarkTexts as Record<string, string[]>,
   regions: { europe: 'Europe', asia: 'Asia', africa: 'Africa', 'north-america': 'North America', 'south-america': 'South America', oceania: 'Oceania' },
   modes: { find: 'Map', flags: 'Flags', capitals: 'Capitals', landmarks: 'Trivia' },
-  gameName: 'Countries',
+  gameName: 'Globert',
   lang: 'en',
   language: 'Language',
   whatToPractise: 'What to practise?',

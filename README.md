@@ -1,6 +1,6 @@
 # Maapeli
 
-A browser game for learning the countries of the world, made for kids and touch screens. In Finnish and English; the browser's language decides which comes first.
+A browser game for learning the countries of the world, made for kids and touch screens. In Finnish and English, where it is called Globert; the browser's language decides which comes first.
 
 **Play: [in English](https://maapeli.mike.fi/en/) · Pelaa: [suomeksi](https://maapeli.mike.fi/)**
 
