@@ -63,6 +63,12 @@ interface Props extends Choices {
   onLang: (to: Lang) => void;
 }
 
+/** "139/197 countries": the number first, and stronger than what it counts. */
+function Count({ children }: { children: string }) {
+  const at = children.indexOf(' ');
+  return <span><b>{children.slice(0, at)}</b>{children.slice(at)}</span>;
+}
+
 /** The map, and one button to play, for which only the level is chosen. Free play with all its choices is behind the link below it. */
 export function Home({ onPlay, news, onOpenAll, progress, known, onProgress, medals, onTrophies, specialsOpen, onSpecials, onCredits, sound, onSound, onLang, ...choices }: Props) {
   const { parts, settings: s, onChange, brutal, next } = choices;
@@ -116,9 +122,9 @@ export function Home({ onPlay, news, onOpenAll, progress, known, onProgress, med
 
       {/* Quiet: seldom needed in order to play */}
       {mine.some(Boolean) && <nav className="mine" style={{ '--on': ((fresh === 'trophies' && has('progress') ? 1 : 0) + 0.5) / mine.filter(Boolean).length } as CSSProperties}>
-        {has('progress') && <button className={arriving('progress')} onClick={onProgress}><Sign of="known" /><strong>{t.myProgress}</strong><span>{t.countriesOf(known, askable('find').length)}</span></button>}
-        {has('trophies') && <button className={arriving('trophies')} onClick={onTrophies}><Sign of="medals" /><strong>{t.trophies}</strong><span>{t.medals(medals, MEDALS)}</span></button>}
-        {onSpecials && <button onClick={onSpecials}><GameIcon game="specials" /><strong>{t.specials}</strong><span>{t.openOf(specialsOpen, specials.length)}</span></button>}
+        {has('progress') && <button className={arriving('progress')} onClick={onProgress}><Sign of="known" /><strong>{t.myProgress}</strong><Count>{t.countriesOf(known, askable('find').length)}</Count></button>}
+        {has('trophies') && <button className={arriving('trophies')} onClick={onTrophies}><Sign of="medals" /><strong>{t.trophies}</strong><Count>{t.medals(medals, MEDALS)}</Count></button>}
+        {onSpecials && <button onClick={onSpecials}><GameIcon game="specials" /><strong>{t.specials}</strong><Count>{t.openOf(specialsOpen, specials.length)}</Count></button>}
         {bubble('progress', 'trophies')}
       </nav>}
       {changing && <GameSheet {...choices} onClose={() => setChanging(false)} />}
