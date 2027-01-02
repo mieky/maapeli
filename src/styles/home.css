@@ -167,7 +167,18 @@
 .logo .cheek { fill: #f58ba8; }
 .logo :is(.eye, .mouth) { stroke: #17324d; stroke-linecap: round; stroke-linejoin: round; }
 .logo .eye { fill: none; stroke-width: 1.8; }
-.logo .mouth { fill: #17324d; stroke-width: .9; }
+.logo .mouth { fill: #17324d; stroke-width: .9; transform-box: fill-box; transform-origin: center; transition: transform .3s; }
+/* Asleep: a smaller mouth, and z, zz, zzz rising between the globe and the name */
+.logo.asleep .mouth { transform: scale(.55); }
+.snore i { position: absolute; left: calc(100% - 5px); top: -2px; color: var(--detail); font: 800 11px/1 var(--display); animation: snore-1 4.8s infinite; }
+.snore i:nth-child(2) { translate: 7px -5px; font-size: 13px; animation-name: snore-2; }
+.snore i:nth-child(3) { translate: 15px -10px; font-size: 15px; animation-name: snore-3; }
+@keyframes snore-1 { 0%, 8% { opacity: 0; } 14%, 86% { opacity: 1; } 94%, 100% { opacity: 0; } }
+@keyframes snore-2 { 0%, 30% { opacity: 0; } 36%, 86% { opacity: 1; } 94%, 100% { opacity: 0; } }
+@keyframes snore-3 { 0%, 52% { opacity: 0; } 58%, 86% { opacity: 1; } 94%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .snore i { animation: none; }
+}
 .front > header h1 { margin-right: auto; font-size: 1.8rem; }
 @media (min-width: 561px) and (min-height: 481px) {
   .front > header h1 { font-size: 2.3rem; }
