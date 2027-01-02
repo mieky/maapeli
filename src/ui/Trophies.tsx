@@ -113,7 +113,7 @@ type Aim = (x: Trophy) => void;
 const IN_ONE_GO: Feat[] = ['bestStreak', 'longest'];
 
 /** The special game a medal is from, if any. */
-const specialOf = (x: Trophy): SpecialId | null => (x.kind === 'special' ? x.special : x.id === 'small' ? 'small' : null);
+export const specialOf = (x: Trophy): SpecialId | null => (x.kind === 'special' ? x.special : x.id === 'small' ? 'small' : null);
 
 /** One trophy up close: how it is won, what each medal takes and how far the next one is. */
 export function TrophySheet({ trophy: x, earned, value, hard = 0, onAim, onClose }: { trophy: Trophy; earned: Earned; value: number; /** Right on the hard level, towards the brutal one. */ hard?: number; onAim?: Aim | undefined; onClose: () => void }) {
@@ -127,7 +127,7 @@ export function TrophySheet({ trophy: x, earned, value, hard = 0, onAim, onClose
   const inRow = x.kind === 'region' || x.kind === 'special' || (x.kind === 'feat' && !IN_ONE_GO.includes(x.feat));
   const how = x.kind === 'region' ? t.trophyHow[x.mode] : x.kind === 'feat' ? t.trophyHow[x.feat] : x.kind === 'special' ? t.trophyHow[x.special] : x.kind === 'mode' ? t.finishGame : t.finishAll;
   return (
-    <Sheet label={trophyName(x)} className="trophy" onClose={onClose} action={next && (x.kind === 'region' || x.kind === 'special') && onAim && <button className="primary" onClick={() => onAim(x)}>{t.aimAtThis}</button>}>
+    <Sheet label={trophyName(x)} className="trophy" onClose={onClose} action={next && (x.kind === 'region' || game) && onAim && <button className="primary" onClick={() => onAim(x)}>{t.aimAtThis}</button>}>
       <Coin trophy={x} tier={tier} />
       {x.kind === 'region' && <p className="muted">{t.modes[x.mode]}</p>}
       <p>{how}</p>

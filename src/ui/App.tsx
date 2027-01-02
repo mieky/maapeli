@@ -22,7 +22,7 @@ import { Result } from './Result';
 import { playCorrect, playFanfare, playHint, playMastered, playTap, playWrong, setSoundEnabled, soundEnabled, soundsOnTouch } from './sound';
 import { SpecialOpened } from './Specials';
 import { SpecialsPage } from './SpecialsPage';
-import { LevelOpened, NearTrophy, NewTrophies, Trophies } from './Trophies';
+import { LevelOpened, NearTrophy, NewTrophies, Trophies, specialOf } from './Trophies';
 import { moveAway } from '../move';
 import { applyUpdate, useUpdateReady } from './update';
 
@@ -200,7 +200,8 @@ export function App() {
   const level = settings.level === 'brutal' && !brutalOpen(earned) ? 'hard' : settings.level;
   /** A round towards a medal. The player's own choices stay as they are. */
   const aim = (x: Trophy) => {
-    if (x.kind === 'special') { playSpecial(x.special); return; }
+    const game = specialOf(x);
+    if (game) { playSpecial(game); return; }
     const goal = goalOf(x, everything, stats, earned);
     if (goal) begin(goalRound(goal, progress, level));
   };
