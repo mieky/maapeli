@@ -64,6 +64,7 @@ The most important rule. What a child has learned and won must survive every rel
 
 ## Lessons learned
 
+- Safari on a phone shows what is outside the page: above it the colour of the body, which also is behind the clock, and below it what is fixed behind the page (`--above` and `--below` in `controls.css`). No other browser shows this, so it has to be looked at on a phone.
 - Safari on a phone is the most important browser and the easiest to break. Sounds must start straight from a tap. One long wide line in an SVG can take seconds to draw, so edges are drawn in short pieces.
 - A map that looks right from afar may not when zoomed: check both.
 - Look at pages at 320 px wide, in the dark theme and in both languages. Finnish words are long, and so are the names of some countries.

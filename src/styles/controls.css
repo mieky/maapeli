@@ -1,12 +1,19 @@
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; background: var(--sea); }
+html { -webkit-text-size-adjust: 100%; background: var(--above, var(--sea)); }
 body {
   margin: 0;
-  background: var(--sea);
+  background: var(--above, var(--sea));
   color: var(--ink);
   font: 18px/1.4 system-ui, -apple-system, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
+/* A page with a band at the top goes on in its colour above the page: Safari on a phone paints that, under the clock and when the page is pulled down, in the colour of the body.
+   Below the page, behind Safari's bar and when it is pulled up, it goes on as the page ends: that is fixed behind the page, from the middle of the screen to well past its lower edge.
+   The colour above a round is set in RoundHeader, as it is that of the game */
+:root:has(.front) { --above: var(--paper); --below: var(--sea); }
+:root:has(.round) { --below: var(--paper); }
+body:has(.front, .round)::after { content: ""; position: fixed; z-index: -1; inset: 50% 0 -400px; background: var(--below); pointer-events: none; }
+:is(.front, .game) { background: var(--sea); }
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
 button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 h1, h2, p { margin: 0; }

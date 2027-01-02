@@ -1,5 +1,5 @@
 import { Sign } from './Sign';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { t } from '../i18n';
 import { regions } from '../data';
 import { happening } from '../data/history';
@@ -8,6 +8,7 @@ import { autoNext, cleared, clearedCount, streak, target, type Round } from '../
 import { Confetti } from './Confetti';
 import { useKeys } from './keys';
 import { Badge } from './Specials';
+import { tint } from './theme';
 
 /** The top of a page with a way back, a line on what it is about, and a title. */
 export const PageHeader = ({ label, title, onBack, children }: { label?: string; title: string; onBack: () => void; children?: ReactNode }) => (
@@ -24,8 +25,17 @@ interface Props { round: Round; label: string; title: string; goal?: Aim | undef
 
 export function RoundHeader({ round: r, label, title, goal, onExit }: Props) {
   useKeys({ Escape: onExit });  // the same as the ✕
+  const game = r.mix ? 'mix' : r.special ?? r.mode;
+  const band = useRef<HTMLElement>(null);
+  // The browser goes on with the colour of the band above the page
+  useLayoutEffect(() => {
+    const root = document.documentElement.style;
+    root.setProperty('--above', getComputedStyle(band.current!, '::before').backgroundColor);
+    tint();
+    return () => { root.removeProperty('--above'); tint(); };
+  }, [game]);
   return (
-    <header className={`round of-${r.mix ? 'mix' : r.special ?? r.mode}${r.mix ? ' mixed' : ''}`}>
+    <header ref={band} className={`round of-${game}${r.mix ? ' mixed' : ''}`}>
       {/* Which game the question is from, in the same place on every device */}
       <Badge of={r.special ?? r.mode} />
       <div className="ask">

@@ -137,11 +137,6 @@
   .front > header h1 { font-size: 2.3rem; }
   .front .logo { height: 50px; }
 }
-/* Safari on a phone paints what is above the page, under the clock and when it is pulled down, in the colour of the body: there it goes on from the band.
-   Below the page, behind its bar and when it is pulled up, that would be wrong: there the sea is fixed behind the page, from the middle of the screen to well past its lower edge */
-:is(html, body):has(.front) { background: var(--paper); }
-.home.front { background: var(--sea); }
-.front::after { content: ""; position: fixed; z-index: -1; inset: 50% 0 -400px; background: var(--sea); pointer-events: none; }
 .front .where { position: relative; flex: 1 1 0; min-height: 0; margin-inline: calc(-1 * var(--side)); }
 .front .world { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
 
