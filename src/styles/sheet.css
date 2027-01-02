@@ -49,7 +49,7 @@ html:has(.sheet[open]) { overflow: hidden; }
   pointer-events: none;
 }
 
-/* A sheet can be pulled down by its title row */
+/* A sheet can always be pulled down by its title row */
 .sheet-head {
   position: sticky;
   top: 0;
