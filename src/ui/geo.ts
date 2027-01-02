@@ -143,7 +143,7 @@ const views: Record<Exclude<MapId, 'us'>, { rotate: [number, number]; points: [n
 
 export interface Placed { id: string; d: string }
 export interface Spot { id: string; x: number; y: number; size: number; box: [[number, number], [number, number]] }
-export interface Layout { paths: Placed[]; spots: Map<string, Spot> }
+export interface Layout { paths: Placed[]; spots: Map<string, Spot>; /** Which place on the Earth is at a point of the map. */ placeAt: (x: number, y: number) => [number, number] | null }
 
 function projectionFor(map: MapId, width: number, height: number, pad: number): GeoProjection {
   // Alaska and Hawaii in the corner, as on American maps
@@ -216,7 +216,7 @@ export function layout(map: MapId, width: number, height: number, pad = 14, near
       box: ok ? box : [[p[0], p[1]], [p[0], p[1]]],
     });
   }
-  return { paths, spots };
+  return { paths, spots, placeAt: (x, y) => projection.invert?.([x, y]) ?? null };
 }
 
 const masses = new Map<MapId, Geometry>();

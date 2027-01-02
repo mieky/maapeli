@@ -4,6 +4,8 @@ import type { Level } from '../engine/round';
 /** Small symbols for the main actions, so that they are found without reading. */
 const SIGNS = {
   /** Drawn, as the characters for these differ in size and place from one font to another. */
+  plus: <path className="line" d="M12 5v14M5 12h14" />,
+  minus: <path className="line" d="M5 12h14" />,
   close: <path className="line" d="m5.500 5.500 13 13m0-13-13 13" />,
   remove: <path className="line" d="M4 6.500h16M9 6V3.500h6V6M6 6.500 7 20.500h10L18 6.500M10 10.500v6m4-6v6" />,
   endless: <path className="line" d="M12 12C9.500 8.500 8 7.300 6.300 7.300a4.700 4.700 0 0 0 0 9.400C8 16.700 9.500 15.500 12 12s4-4.700 5.700-4.700a4.700 4.700 0 0 1 0 9.400C16 16.700 14.500 15.500 12 12Z" />,

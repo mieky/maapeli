@@ -60,3 +60,29 @@ export function areaOf(id: string): string {
 }
 /** Why it is not asked. */
 export const areaWhy = (id: string): string => (AREAS[id]!.of === DISPUTED ? t.disputed : t.noCountry);
+
+/** Parts of countries far from the rest of them, which the map tells by their own name: the country, a box around it from west and south to east and north, and the name. */
+export const PARTS: [of: string, box: [number, number, number, number], name: Both][] = [
+  ['FR', [-55, 2, -51, 6], ['Ranskan Guayana', 'French Guiana']],
+  ['FR', [-62, 15.7, -60.9, 16.7], ['Guadeloupe', 'Guadeloupe']],
+  ['FR', [-61.4, 14.2, -60.7, 15], ['Martinique', 'Martinique']],
+  ['FR', [55, -21.6, 56, -20.7], ['Réunion', 'Réunion']],
+  ['FR', [44.8, -13.2, 45.5, -12.5], ['Mayotte', 'Mayotte']],
+  ['US', [-180, 51, -129.9, 72], ['Alaska', 'Alaska']],
+  ['US', [-161, 18, -154, 23], ['Havaiji', 'Hawaii']],
+  ['NL', [-68.6, 11.9, -68, 12.5], ['Bonaire', 'Bonaire']],
+  ['ES', [-19, 27, -13, 30], ['Kanariansaaret', 'Canary Islands']],
+  ['PT', [-32, 36, -24, 40], ['Azorit', 'Azores']],
+  ['PT', [-17.6, 32, -16, 33.3], ['Madeira', 'Madeira']],
+  ['NO', [8, 76, 35, 81], ['Huippuvuoret', 'Svalbard']],
+  ['RU', [19, 54, 23, 55.4], ['Kaliningrad', 'Kaliningrad']],
+  ['AO', [11.8, -5.9, 13.3, -4.2], ['Kabinda', 'Cabinda']],
+  ['YE', [52, 11.8, 55, 13], ['Sokotra', 'Socotra']],
+  ['IN', [92, 6.5, 94.5, 14], ['Andamaanit ja Nikobaarit', 'Andaman and Nicobar Islands']],
+  ['EC', [-92.5, -2, -88.5, 2], ['Galápagossaaret', 'Galápagos Islands']],
+];
+/** The name of the part of a country at this place, if it has one of its own. */
+export function partName(of: string, [lon, lat]: [number, number]): string | null {
+  const part = PARTS.find(([c, [w, s, e, n]]) => c === of && lon >= w && lon <= e && lat >= s && lat <= n);
+  return part ? inLang(part[2]) : null;
+}

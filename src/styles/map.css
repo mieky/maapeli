@@ -1,5 +1,5 @@
 .map { flex: 1; min-height: 0; position: relative; }
-.map svg { position: absolute; inset: 0; display: block; touch-action: none; -webkit-user-select: none; user-select: none; }
+.map > svg { position: absolute; inset: 0; display: block; touch-action: none; -webkit-user-select: none; user-select: none; }
 .map path { stroke: var(--border); stroke-linejoin: round; }
 .off { fill: var(--off); }
 .c0 { fill: var(--c0); }
@@ -23,6 +23,9 @@
 /* Catches the mouse and the finger around a small island */
 .map .reach { fill: none; stroke: transparent; pointer-events: all; }
 .map .hover { fill: none; stroke: var(--ink); stroke-opacity: .6; pointer-events: none; }
+/* On the coloured lands of progress a light line, with a dark one under it that parts it from pale lands and the sea */
+.lands .map .hover { stroke: #fffdf6; stroke-opacity: 1; }
+.lands .map .hover.under { stroke: #17324d; stroke-opacity: .45; }
 .map .name {
   fill: var(--ink);
   stroke: var(--paper);
@@ -43,10 +46,12 @@
   border-radius: 14px;
   border: 0;
   background: var(--paper);
-  font-size: 1.6rem;
-  line-height: 1;
-  font-weight: 600;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--ink);
 }
+.zoom .symbol { width: 24px; height: 24px; }
 @media (prefers-reduced-motion: reduce) {
   .map .ring.m-reveal { animation: none; }
 }
