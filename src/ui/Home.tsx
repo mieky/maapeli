@@ -9,7 +9,7 @@ import type { Part } from '../engine/welcome';
 import { t, type Lang } from '../i18n';
 import { Notice } from './Notice';
 import { GameSheet, type Choices } from './GameSheet';
-import { Globe } from './Globe';
+import { Globe, Mood } from './Globe';
 import { worldPicture } from './geo';
 import { GameIcon } from './ModeSwitch';
 import { Options } from './Options';
@@ -107,7 +107,7 @@ export function Home({ onPlay, news, onOpenAll, progress, known, onProgress, med
 
       <div className="start">
         {!has('find') && <p className="first-time"><strong>{t.firstTime[0]}</strong>{t.firstTime[1]}</p>}
-        {has('choices') && <Switch className={`level${arriving('choices')}`} label={t.level} value={levels.includes(s.level) ? s.level : 'hard'} onPick={(level) => onChange({ ...s, level })} options={levels.map((id) => ({ id, content: <><Sign of={id} />{t[id]}</> }))} />}
+        {has('choices') && <Switch className={`level${arriving('choices')}`} label={t.level} value={levels.includes(s.level) ? s.level : 'hard'} onPick={(level) => onChange({ ...s, level })} options={levels.map((id) => ({ id, content: <><Mood of={id} />{t[id]}</> }))} />}
         <button className="primary" onClick={onPlay}><Sign of="play" /><span>{t.play}</span>{has('find') && <small>{newGame ? t.newParts[newGame].join(' ') : what}</small>}</button>
         {/* Only once there is something to choose from */}
         {(has('choices') || modes.filter(has).length > 1) && <button className={`choose${arriving(...modes, 'choices', 'mix')}`} aria-haspopup="dialog" onClick={() => setChanging(true)}>{t.freePlay}</button>}

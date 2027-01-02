@@ -162,12 +162,13 @@
 #root .logo:active { transform: scale(.92); }
 .logo::after { content: ""; position: absolute; inset: -5px; }
 .logo svg { display: block; width: 100%; height: 100%; border-radius: 50%; }
-.logo circle { fill: #8fd0ee; }
-.logo .land { fill: #5db97a; }
-.logo .cheek { fill: #f58ba8; }
-.logo :is(.eye, .mouth) { stroke: #17324d; stroke-linecap: round; stroke-linejoin: round; }
-.logo .eye { fill: none; stroke-width: 1.8; }
-.logo .mouth { fill: #17324d; stroke-width: .9; }
+.globert circle { fill: #8fd0ee; }
+.globert .dot { fill: #17324d; }
+.globert .land { fill: #5db97a; }
+.globert .cheek { fill: #f58ba8; }
+.globert :is(.eye, .mouth) { stroke: #17324d; stroke-linecap: round; stroke-linejoin: round; }
+.globert .eye { fill: none; stroke-width: 1.8; }
+.globert .mouth { fill: #17324d; stroke-width: .9; }
 .front > header h1 { margin-right: auto; font-size: 1.8rem; }
 @media (min-width: 561px) and (min-height: 481px) {
   .front > header h1 { font-size: 2.3rem; }

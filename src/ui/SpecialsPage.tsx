@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { openCount, specials, type SpecialId } from '../engine/specials';
 import { nextMedal, trophies, valueOf, type Earned, type Everything, type Stats, type Trophy } from '../engine/trophies';
 import { t } from '../i18n';
+import { Mood } from './Globe';
 import { PageHeader } from './Header';
 import { Who } from './Players';
 import { Specials, type Told } from './Specials';
-import { Sign } from './Sign';
 import { Switch } from './Switch';
 import { Medal, TrophySheet } from './Trophies';
 
@@ -29,7 +29,7 @@ export function SpecialsPage({ level, onLevel, progress, stats, earned, onPlay, 
   return (
     <main className="home trophies">
       <PageHeader label={t.specials} title={t.openOf(openCount(earned), specials.length)} onBack={onBack}><Who /></PageHeader>
-      {level && openCount(earned) > 0 && <Switch className="level" label={t.level} value={level} onPick={(x) => { if (x !== level) onLevel(x); }} options={(['easy', 'hard'] as const).map((id) => ({ id, content: <><Sign of={id} />{t[id]}</> }))} />}
+      {level && openCount(earned) > 0 && <Switch className="level" label={t.level} value={level} onPick={(x) => { if (x !== level) onLevel(x); }} options={(['easy', 'hard'] as const).map((id) => ({ id, content: <><Mood of={id} />{t[id]}</> }))} />}
       <Specials progress={progress} stats={stats} earned={earned} medal={medal} onAbout={setAbout} onPlay={onPlay} onCode={onCode} byLink={byLink} />
       {about && <TrophySheet trophy={MEDAL_OF[about]} earned={earned} value={valueOf(MEDAL_OF[about], progress, stats, earned)} onAim={() => onPlay(about)} onClose={() => setAbout(null)} />}
     </main>

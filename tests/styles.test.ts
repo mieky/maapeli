@@ -4,7 +4,7 @@ import { TAPS } from '../src/ui/sound';
 
 const code = readdirSync('src/ui').map((f) => readFileSync(`src/ui/${f}`, 'utf8')).join('\n');
 /** Made of two parts in the code, such as of-${mode}. */
-const MADE = /^(of|picked|enamel|land|m|is|sign|at)-|^tier\d$|^c\d$/;
+const MADE = /^(of|picked|enamel|land|m|is|sign|mood|at)-|^tier\d$|^c\d$/;
 const classesIn = (selectors: string) => [...new Set([...selectors.matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]!))];
 const unknown = (selectors: string) => classesIn(selectors).filter((c) => !MADE.test(c) && !new RegExp(`(?<![\\w.-])${c}(?![\\w-])`).test(code));
 

@@ -1,4 +1,4 @@
-import { Sign, SIGNS } from './Sign';
+import { SIGNS } from './Sign';
 import { isOther } from '../data/specials';
 import { memo, useMemo, useState, type ReactNode } from 'react';
 import { modes } from '../data/modes';
@@ -10,6 +10,7 @@ import { t } from '../i18n';
 import { Confetti } from './Confetti';
 import { continentOutline } from './geo';
 import { GLOBE, ICONS } from './ModeSwitch';
+import { Mood } from './Globe';
 import { PageHeader } from './Header';
 import { Sheet } from './Sheet';
 import { Who } from './Players';
@@ -234,7 +235,7 @@ export function NewTrophies({ ids, earned, valueIn, onAim, opened = [] }: { ids:
   );
 }
 /** The brutal level opened: a row like the others. */
-export const LevelOpened = () => <li className="of-brutal"><span className="badge"><Sign of="brutal" /></span><p><strong>{t.brutal}</strong>{t.newLevel}</p></li>;
+export const LevelOpened = () => <li className="of-brutal"><span className="badge"><Mood of="brutal" /></span><p><strong>{t.brutal}</strong>{t.newLevel}</p></li>;
 
 /** A medal within reach, suggested on the result page. */
 export function NearTrophy({ goal: { trophy, tier, left }, onAim }: { goal: Goal; onAim: Aim }) {

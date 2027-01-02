@@ -9,9 +9,7 @@ export const SIGNS = {
   again: <path d="M12 4a8 8 0 1 0 8 8h-3a5 5 0 1 1-5-5v3.500L18 5.500 12 .500Z" />,
   home: <path d="M12 2 1.500 11.500 3.500 13.500 5 12.200V21h5.500v-6h3v6H19v-8.800l1.500 1.300 2-2Z" />,
   known: <path fillRule="evenodd" d="m2 5 6.500-2.500L15.500 5 22 2.500V19l-6.500 2.500L8.500 19 2 21.500Zm7.500.200v11.900l5 1.800V7Z" />,
-  /** The levels: a gentle hill, a steep mountain with snow on top, and a skull. */
-  easy: <path d="M1 20C6 20 7 8 12 8s6 12 11 12Z" />,
-  hard: <path d="M12 2 8.400 8.600l2.100 1.700L12 8.800l1.500 1.500 2.100-1.700ZM7.400 10.400 1.500 21h21l-5.900-10.600-3 2.500-1.600-1.600-1.600 1.600Z" />,
+  /** The brutal level, on its medal. On the buttons the levels are moods of the globe. */
   brutal: <path fillRule="evenodd" d="M12 1.500a9.500 9.500 0 0 0-5.500 17.200V22h3v-2.500h1.500V22h2v-2.500h1.500V22h3v-3.300A9.500 9.500 0 0 0 12 1.500ZM8.300 9.200a2.400 2.400 0 1 1 0 4.800 2.400 2.400 0 0 1 0-4.800Zm7.400 0a2.400 2.400 0 1 1 0 4.800 2.400 2.400 0 0 1 0-4.800ZM12 14.200l1.500 2.600h-3Z" />,
   /** A bright idea: something to know. */
   hint: <path d="M12 1.500a7.500 7.500 0 0 0-4.500 13.500c.8.6 1.200 1.400 1.200 2.300v.7h6.600v-.7c0-.9.4-1.700 1.200-2.300A7.500 7.500 0 0 0 12 1.500ZM8.700 19.300h6.600v1.200c0 1.100-.9 2-2 2h-2.600c-1.100 0-2-.9-2-2Z" />,

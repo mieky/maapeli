@@ -170,11 +170,11 @@ button > .symbol { fill: currentColor; }
 #root .level button { border-radius: 999px; font-size: .95rem; }
 #root .level button[aria-pressed=true] { color: #fff; }
 #root .level button[aria-pressed=false] { color: var(--muted); }
-#root .level button[aria-pressed=false] .symbol { display: none; }
-#root .level .symbol { width: 17px; height: 17px; }
+#root .level button[aria-pressed=false] .mood { display: none; }
+.level .mood { width: 24px; height: 24px; margin: -4px 7px -4px -4px; border-radius: 50%; vertical-align: -3px; }
 #root .level .thumb { border-radius: 999px; background: var(--level-easy); box-shadow: var(--drop); }
-#root .level .thumb:has(+ .label .sign-hard) { background: var(--level-hard); }
-#root .level .thumb:has(+ .label .sign-brutal) { background: var(--level-brutal); }
+#root .level .thumb:has(+ .label .mood-hard) { background: var(--level-hard); }
+#root .level .thumb:has(+ .label .mood-brutal) { background: var(--level-brutal); }
 
 /* Only the chosen game has its name; the others are known by their pictures */
 #root .modes button { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 4px 8px; font-size: 1rem; }
