@@ -9,6 +9,7 @@ import type { Part } from '../engine/welcome';
 import { t, type Lang } from '../i18n';
 import { Notice } from './Notice';
 import { GameSheet, type Choices } from './GameSheet';
+import { Globe } from './Globe';
 import { worldPicture } from './geo';
 import { GameIcon } from './ModeSwitch';
 import { Options } from './Options';
@@ -62,15 +63,10 @@ interface Props extends Choices {
   onLang: (to: Lang) => void;
 }
 
-/** The globe rolls once when the game is opened, not every time one comes back to the home page. */
-let rolled = false;
-
 /** The map, and one button to play, for which only the level is chosen. Free play with all its choices is behind the link below it. */
 export function Home({ onPlay, news, onOpenAll, progress, known, onProgress, medals, onTrophies, specialsOpen, onSpecials, onCredits, sound, onSound, onLang, ...choices }: Props) {
   const { parts, settings: s, onChange, brutal, next } = choices;
   useEffect(() => { tint(); return tint; }, []);
-  const [rolls] = useState(!rolled);
-  useEffect(() => { rolled = true; }, []);
   const has = (x: Part) => parts.includes(x);
   const arriving = (...at: Part[]) => (news.some((x) => at.includes(x)) ? ' arriving' : '');
   // What is new is told in a bubble next to it, until the next tap. Many at once were asked for, and need no telling
@@ -98,7 +94,7 @@ export function Home({ onPlay, news, onOpenAll, progress, known, onProgress, med
   return (
     <main className="home front">
       <header>
-        <img className={`logo${rolls ? ' rolls' : ''}`} src="/icons/favicon.svg" alt="" />
+        <Globe />
         <h1>{t.gameName} <small title={__COMMIT__} aria-label={`${t.version} ${__VERSION__}`}>v{__VERSION__}</small></h1>
         <div className="tools">
           <Options sound={sound} onSound={onSound} auto={s.auto !== false} onAuto={(auto) => onChange({ ...s, auto })} onLang={onLang} onCredits={onCredits} onOpenAll={onOpenAll} />
