@@ -1,6 +1,8 @@
 import { geoArea, geoOrthographic, geoPath, type GeoPermissibleObjects } from 'd3-geo';
 import { useEffect, useRef } from 'react';
 import drawn from '../data/globe.json';
+import { t } from '../i18n';
+import { playCheer } from './sound';
 
 /** The happy globe of the icon as a ball: the same drawing (public/icons/favicon.svg) as places on it, and some land on the far side too. */
 const ring = (p: number[][]): GeoPermissibleObjects => {
@@ -18,31 +20,53 @@ const ball = geoOrthographic().translate([0, 0]).scale(13.2).clipAngle(90).preci
 const at = (turn: number) => { const path = geoPath(ball.rotate([turn, 0])); return parts.map((x) => path(x.shape) ?? ''); };
 const facing = at(0);
 
-const TURN = 1300;
-const WAIT = 250;
-const ease = (x: number) => (x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
+const gently = (x: number) => (x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
+const atOnce = (x: number) => 1 - (1 - x) ** 3;
 
 /** It turns once around to greet when the game is opened, not every time one comes back to the home page. */
 let greeted = false;
 
+/** A tap turns it around with a small cheer. Taps in a row add to the speed. */
 export function Globe() {
   const svg = useRef<SVGSVGElement>(null);
-  useEffect(() => {
-    if (greeted || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const paths = [...svg.current!.querySelectorAll('path')];
-    const show = (ds: string[]) => paths.forEach((x, i) => x.setAttribute('d', ds[i]!));
-    const start = performance.now() + WAIT;
-    let frame = requestAnimationFrame(function turn(now) {
-      const done = Math.min(1, Math.max(0, (now - start) / TURN));
+  const now = useRef({ turn: 0, goal: 0, frame: 0, taps: 0, tapped: 0 });
+  function turnAround(ms: number, ease: (x: number) => number, wait = 0, onDone?: () => void) {
+    const s = now.current;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    cancelAnimationFrame(s.frame);
+    const from = s.turn;
+    s.goal += 360;
+    const start = performance.now() + wait;
+    const step = (time: number) => {
+      const done = Math.min(1, Math.max(0, (time - start) / ms));
       // The way the Earth turns: from left to right
-      if (done < 1) { show(at(360 * ease(done))); frame = requestAnimationFrame(turn); } else { show(facing); greeted = true; }
-    });
-    return () => { cancelAnimationFrame(frame); show(facing); };
+      s.turn = from + (s.goal - from) * ease(done);
+      if (done === 1) { s.turn = s.goal = 0; onDone?.(); }
+      const ds = s.turn ? at(s.turn % 360) : facing;
+      svg.current!.querySelectorAll('path').forEach((x, i) => x.setAttribute('d', ds[i]!));
+      if (done < 1) s.frame = requestAnimationFrame(step);
+    };
+    s.frame = requestAnimationFrame(step);
+  }
+  useEffect(() => {
+    const s = now.current;
+    if (!greeted) turnAround(1300, gently, 250, () => { greeted = true; });
+    return () => { cancelAnimationFrame(s.frame); s.turn = s.goal = 0; };
   }, []);
+  function onTap() {
+    const s = now.current;
+    greeted = true;
+    s.taps = performance.now() - s.tapped < 1200 ? s.taps + 1 : 0;
+    s.tapped = performance.now();
+    playCheer(s.taps);
+    turnAround(1000, atOnce);
+  }
   return (
-    <svg ref={svg} className="logo" viewBox="-13.2 -13.2 26.4 26.4" aria-hidden="true">
-      <circle r="13.2" />
-      {parts.map((x, i) => <path key={i} className={x.look} d={facing[i]} />)}
-    </svg>
+    <button className="logo" aria-label={t.spinGlobe} onClick={onTap}>
+      <svg ref={svg} viewBox="-13.2 -13.2 26.4 26.4" aria-hidden="true">
+        <circle r="13.2" />
+        {parts.map((x, i) => <path key={i} className={x.look} d={facing[i]} />)}
+      </svg>
+    </button>
   );
 }

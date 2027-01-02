@@ -51,6 +51,7 @@ export const en: Strings = {
   regions: { europe: 'Europe', asia: 'Asia', africa: 'Africa', 'north-america': 'North America', 'south-america': 'South America', oceania: 'Oceania' },
   modes: { find: 'Map', flags: 'Flags', capitals: 'Capitals', landmarks: 'Trivia' },
   gameName: 'Globert',
+  spinGlobe: 'Spin the globe',
   lang: 'en',
   language: 'Language',
   whatToPractise: 'What to practise?',

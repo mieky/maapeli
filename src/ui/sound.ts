@@ -193,6 +193,33 @@ export function playTap(button?: Element): void {
   }, 0.008);  // hardly any lead: a touch must be heard at once
 }
 
+/** How the cheer climbs when the globe is tapped many times in a row: a pentatonic scale, in semitones, and then it stays at the top. */
+const CHEERS = [0, 2, 4, 7, 9, 12];
+
+/** The globe is happy to be tapped: two chirps that slip upwards, like a small bird or a toy. Pure tones without the overtones of a voice, so that it is not a human. */
+export function playCheer(nth = 0): void {
+  const up = 2 ** (CHEERS[Math.min(nth, CHEERS.length - 1)]! / 12);
+  play((ac, t) => {
+    const chirp = (from: number, to: number, end: number, at: number, dur: number, vol: number) => {
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.frequency.setValueAtTime(from * up, at);
+      osc.frequency.exponentialRampToValueAtTime(to * up, at + dur * .45);
+      osc.frequency.exponentialRampToValueAtTime(end * up, at + dur);
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(vol, at + 0.012);
+      gain.gain.setValueAtTime(vol, at + dur * .5);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      osc.connect(gain).connect(output ?? ac.destination);
+      osc.start(at);
+      osc.stop(at + dur + 0.02);
+    };
+    chirp(700, 930, 930, t, 0.09, 0.13);
+    chirp(880, 1560, 1400, t + 0.11, 0.26, 0.13);
+    chirp(1760, 3120, 2800, t + 0.11, 0.2, 0.018);  // a little sparkle on top
+  }, 0.008);
+}
+
 /** "Try again": two notes that end upward, friendlier than a wrong answer. */
 export function playHint(): void {
   play((ac, t) => {
@@ -210,8 +237,8 @@ export function playMastered(): void {
 export function soundTaps(): () => void {
   const onClick = (e: MouseEvent) => {
     const button = (e.target as Element).closest('button');
-    // The sound button answers for itself: silence when turned off, a tap when turned on
-    if (button && !button.disabled && !button.closest('.sound')) playTap(button);
+    // The sound button answers for itself: silence when turned off, a tap when turned on. So does the globe
+    if (button && !button.disabled && !button.closest('.sound, .logo')) playTap(button);
   };
   document.addEventListener('click', onClick, true);
   return () => document.removeEventListener('click', onClick, true);

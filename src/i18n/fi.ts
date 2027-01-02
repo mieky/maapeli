@@ -68,6 +68,7 @@ export const fi = {
   regions: regionNames,
   modes: modeNames,
   gameName: 'Maapeli',
+  spinGlobe: 'Pyöräytä palloa',
   lang: 'fi' as 'fi' | 'en',
   language: 'Kieli',
   whatToPractise: 'Mitä harjoitellaan?',
