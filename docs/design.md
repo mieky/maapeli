@@ -77,4 +77,5 @@ Nothing that can be pressed is lower than 44 px. Low screens may use 62–64 px 
 - A medal up close has one sentence and its goals, with the progress on the row of the next one. What a country takes to be known and the code for a friend open with a tap.
 - All medals are on one page, Awards, in groups; those of the special games last, once the game is open. The page of the special games is for playing.
 - Medals: the enamel tells the subject, the metal (bronze, silver, gold) how good it is. In a row, such as how well one country is known or a special game on its page, the picture stays that of the subject and a small round medal of the metal alone follows its name.
+- The app icon is the globe with its continents in their own colours and the pin, on the yellow of the Play button, so that it stands out among other icons. Android crops its own version (`icon-maskable-512.png`) round, so the globe is smaller in it.
 - Every colour is a variable with a light and a dark value, in `src/styles/tokens.css`.
