@@ -13,9 +13,13 @@ function saved(): Theme | null {
 /** The theme on screen. index.html sets it before the first paint, so that the page does not flash. */
 export const theme = (): Theme => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 
+/** The browser's own bars go on with the colour of the page, which is another one on the home page. */
+export function tint(): void {
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.body).backgroundColor);
+}
 function show(to: Theme): void {
   document.documentElement.dataset.theme = to;
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', to === 'dark' ? '#0f2433' : '#c5e4ee');
+  tint();
 }
 show(saved() ?? deviceTheme());
 

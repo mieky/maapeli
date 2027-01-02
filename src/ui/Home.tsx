@@ -15,6 +15,7 @@ import { Options } from './Options';
 import { Who } from './Players';
 import { Sign } from './Sign';
 import { Switch } from './Switch';
+import { tint } from './theme';
 
 const W = 760;
 const H = 330;
@@ -64,6 +65,7 @@ interface Props extends Choices {
 /** The map, and one button to play, for which only the level is chosen. Free play with all its choices is behind the link below it. */
 export function Home({ onPlay, news, onOpenAll, progress, known, onProgress, medals, onTrophies, specialsOpen, onSpecials, onCredits, sound, onSound, onLang, ...choices }: Props) {
   const { parts, settings: s, onChange, brutal, next } = choices;
+  useEffect(() => { tint(); return tint; }, []);
   const has = (x: Part) => parts.includes(x);
   const arriving = (...at: Part[]) => (news.some((x) => at.includes(x)) ? ' arriving' : '');
   // What is new is told in a bubble next to it, until the next tap. Many at once were asked for, and need no telling

@@ -62,10 +62,6 @@
 @media (hover: hover) and (pointer: fine) {
   #root .tools .round-btn:hover { background-color: color-mix(in srgb, var(--ink) 9%, transparent); }
 }
-@media (max-width: 350px) {
-  /* Phones with the browser's bars showing: everything a little lower, so that the whole page is in sight */
-  .front h1 { font-size: 1.8rem; }
-}
 #root .tools .options[aria-expanded=true] { background: var(--paper); color: var(--ink); }
 
 /* The version beside the game's name */
@@ -135,18 +131,17 @@
   height: 4px;
   background: linear-gradient(90deg, #7c5bc0 16.6%, #c9568f 0 33.3%, #3b74c4 0 50%, #37945f 0 66.6%, #cf5258 0 83.3%, #1f8c96 0);
 }
-.front .logo { height: 52px; margin: -2px 10px -2px 0; }
-.front > header h1 { margin-right: auto; }
-@media (min-width: 561px) {
-  .front > header h1 { font-size: 2.7rem; }
+.front .logo { height: 44px; margin-right: 10px; }
+.front > header h1 { margin-right: auto; font-size: 1.8rem; }
+@media (min-width: 561px) and (min-height: 481px) {
+  .front > header h1 { font-size: 2.3rem; }
+  .front .logo { height: 50px; }
 }
-@media (max-height: 480px) {
-  .front > header h1 { font-size: 1.8rem; }
-  .front .logo { height: 44px; }
-}
-@media (max-width: 350px) {
-  .front .logo { display: none; }
-}
+/* Safari on a phone paints what is above the page, under the clock and when it is pulled down, in the colour of the body: there it goes on from the band.
+   Below the page it takes the colour of what is fixed to the bottom edge, which is the sea */
+:is(html, body):has(.front) { background: var(--paper); }
+.home.front { background: var(--sea); }
+.front::after { content: ""; position: fixed; z-index: 1; inset: auto 0 0; height: 4px; background: var(--sea); pointer-events: none; }
 .front .where { position: relative; flex: 1 1 0; min-height: 0; margin-inline: calc(-1 * var(--side)); }
 .front .world { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
 
