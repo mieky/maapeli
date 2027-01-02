@@ -1,4 +1,5 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { select } from 'd3-selection';
 import 'd3-transition';
 import { zoom, zoomIdentity, zoomTransform, type ZoomBehavior, type ZoomTransform } from 'd3-zoom';
@@ -113,7 +114,8 @@ export function MapView({ map, active, marks, blank = false, colours, greenland 
     const el = wrap.current!;
     const measure = () => setSize([el.clientWidth, el.clientHeight]);
     measure();
-    const ro = new ResizeObserver(measure);
+    // At once: otherwise the map is seen for a moment in its old size, under what came beside it
+    const ro = new ResizeObserver(() => flushSync(measure));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
