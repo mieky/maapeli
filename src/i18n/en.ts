@@ -66,7 +66,7 @@ export const en: Strings = {
   where: 'Where?',
   level: 'Level',
   easy: 'Easy',
-  hard: 'Hard',
+  hard: 'Challenging',
   brutal: 'Brutal',
   smallOnes: 'Small countries',
   /** Places on the map that are no countries of the game. */
@@ -311,7 +311,7 @@ export const en: Strings = {
   specialOpened: (name) => `Special game open: ${name}!`,
   tryNow: 'Try it',
   newSpecial: 'New special game',
-  toBrutal: (n, goal) => `Opens when you get half of the countries in all the games right on Hard: ${n}/${goal}`,
+  toBrutal: (n, goal) => `Opens when you get half of the countries in all the games right on Challenging: ${n}/${goal}`,
   newLevel: 'New level, now open in every game',
   newTier: (tier) => `New ${tierNames[tier]!.toLowerCase()} medal`,
   haveCode: 'I have a code',
