@@ -16,7 +16,7 @@ export const SPECIAL_ICONS: Record<SpecialId, ReactNode> = {
 };
 export const nameOf = (x: SpecialId) => (x === 'states' ? t.states : x === 'neighbours' ? t.neighbours : x === 'shapes' ? t.shapes : x === 'bigger' ? t.bigger : x === 'hello' ? t.hello : x === 'history' ? t.history : x === 'nature' ? t.nature : t.smallOnes);
 
-interface Props { progress: Everything; stats: Stats; earned: Earned; /** Its coin if won, and what the next medal takes. */ medal: (x: SpecialId) => { coin: ReactNode; text: string }; onAbout: (x: SpecialId) => void; onPlay: (x: SpecialId) => void; onCode: (code: string) => SpecialId[] | null; /** What a link just opened. */ byLink: { opened: SpecialId[] | null } | null }
+interface Props { progress: Everything; stats: Stats; earned: Earned; /** A small medal if won, and what the next medal takes. */ medal: (x: SpecialId) => { won: ReactNode; text: string }; onAbout: (x: SpecialId) => void; onPlay: (x: SpecialId) => void; onCode: (code: string) => SpecialId[] | null; /** What a link just opened. */ byLink: { opened: SpecialId[] | null } | null }
 
 /** The special games: those still locked tell how they open, but not what they are. */
 export function Specials({ progress, stats, earned, medal, onAbout, onPlay, onCode, byLink }: Props) {
@@ -34,12 +34,12 @@ export function Specials({ progress, stats, earned, medal, onAbout, onPlay, onCo
             </div>
           );
         }
-        const { coin, text: left } = medal(x);
+        const { won, text: left } = medal(x);
         return (
           <div className="special" key={x}>
             <button className="about-it" aria-haspopup="dialog" onClick={() => onAbout(x)}>
-              {coin ?? <svg className={`badge of-${x}`} viewBox="0 0 24 24" aria-hidden="true">{SPECIAL_ICONS[x]}</svg>}
-              <span><strong>{nameOf(x)}</strong>{left}</span>
+              <svg className={`badge of-${x}`} viewBox="0 0 24 24" aria-hidden="true">{SPECIAL_ICONS[x]}</svg>
+              <span><strong>{nameOf(x).replace(/\S+$/, '')}<span className="last">{nameOf(x).match(/\S+$/)}{won}</span></strong>{left}</span>
             </button>
             <button className="primary" onClick={() => onPlay(x)}>{t.play}</button>
           </div>

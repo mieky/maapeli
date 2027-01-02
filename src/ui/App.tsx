@@ -254,7 +254,7 @@ export function App() {
 
   if (!round && page === 'credits') return <Credits onBack={() => setPage('home')} />;
   if (!round && page === 'trophies') {
-    return <Trophies progress={everything} stats={stats} earned={earned} onSpecials={specialsNear ? () => setPage('specials') : undefined} onCode={(code) => { const opened = openWithCode(code); if (opened) { setByLink({ opened }); setPage('specials'); } return opened; }} onAim={aim} onBack={() => setPage('home')} />;
+    return <Trophies progress={everything} stats={stats} earned={earned} specialsNear={specialsNear} onCode={(code) => { const opened = openWithCode(code); if (opened) { setByLink({ opened }); setPage('specials'); } return opened; }} onAim={aim} onBack={() => setPage('home')} />;
   }
   if (!round && page === 'specials') {
     return <SpecialsPage level={parts.includes('choices') ? specialLevel(settings.level) : undefined} onLevel={(level) => change({ ...settings, level })} progress={everything} stats={stats} earned={earned} onPlay={playSpecial} onCode={openWithCode} byLink={byLink} onBack={() => { setByLink(null); setPage('home'); }} />;

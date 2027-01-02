@@ -6,7 +6,7 @@ import { Who } from './Players';
 import { GiveCode, Specials } from './Specials';
 import { Sign } from './Sign';
 import { Switch } from './Switch';
-import { Coin, TrophySheet } from './Trophies';
+import { Medal, TrophySheet } from './Trophies';
 
 /** The medal of each special game. That of the small countries is older than the special games. */
 const MEDAL_OF = Object.fromEntries(specials.map((x) => [x, trophies.find((y) => y.id === (x === 'small' ? 'small' : `special.${x}`))!])) as Record<SpecialId, Trophy>;
@@ -21,7 +21,7 @@ export function SpecialsPage({ level, onLevel, progress, stats, earned, onPlay, 
     const tier = earned[trophy.id] ?? 0;
     const next = nextMedal(trophy, tier);
     return {
-      coin: tier > 0 ? <Coin trophy={trophy} tier={tier} /> : null,
+      won: tier > 0 ? <Medal tier={tier} /> : null,
       text: next ? t.nextTier(next.tier, Math.min(valueOf(trophy, progress, stats, earned), next.goal), next.goal) : t.tiers[tier],
     };
   };

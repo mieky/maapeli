@@ -328,7 +328,6 @@ export const fi = {
   statesFound: 'osavaltiota löytyi',
   specials: 'Erikoispelit',
   openOf: (n: number, total: number) => `${n}/${total} auki`,
-  medalsHere: (n: number) => (n === 1 ? '1 mitali' : `${n} mitalia`),
   specialOpened: (name: string) => `Erikoispeli aukesi: ${name}!`,
   tryNow: 'Kokeile',
   newSpecial: 'Uusi erikoispeli',

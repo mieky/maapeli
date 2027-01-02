@@ -7,11 +7,7 @@ import { Flag } from './Country';
 import { GameIcon } from './ModeSwitch';
 import { Sheet } from './Sheet';
 import { Sign } from './Sign';
-
-/** A medal small enough for a row: only the metal tells them apart. */
-const Medal = ({ tier }: { tier: number }) => (
-  <svg className={`medal tier${tier}`} viewBox="0 0 24 24" aria-hidden="true"><path d="M5 1h5l2 4 2-4h5l-4.500 9h-5Z" /><circle cx="12" cy="15.500" r="7" /></svg>
-);
+import { Medal } from './Trophies';
 
 /** A country on the progress page: what it is like, and how well it is known in each game. */
 export function CountrySheet({ id, open, progress, onClose }: { id: string; open: Mode[]; progress: AllProgress; onClose: () => void }) {

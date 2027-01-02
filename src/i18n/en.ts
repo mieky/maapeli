@@ -303,7 +303,6 @@ export const en: Strings = {
   statesFound: 'states found',
   specials: 'Special games',
   openOf: (n, total) => `${n}/${total} open`,
-  medalsHere: (n) => (n === 1 ? '1 medal' : `${n} medals`),
   specialOpened: (name) => `Special game open: ${name}!`,
   tryNow: 'Try it',
   newSpecial: 'New special game',

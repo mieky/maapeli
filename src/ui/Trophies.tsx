@@ -2,7 +2,7 @@ import { Sign } from './Sign';
 import { isOther } from '../data/specials';
 import { memo, useMemo, useState, type ReactNode } from 'react';
 import { modes } from '../data/modes';
-import { type SpecialId } from '../engine/specials';
+import { isOpen, type SpecialId } from '../engine/specials';
 import type { Goal } from '../engine/goals';
 import { BRUTAL_AT, hardInAll } from '../engine/progress';
 import { brutalOpen, medalCount, MEDALS, nextMedal, partsOf, trophies, valueOf, type Earned, type Everything, type Feat, type Stats, type Tier, type Trophy } from '../engine/trophies';
@@ -12,7 +12,12 @@ import { continentOutline } from './geo';
 import { GLOBE, ICONS } from './ModeSwitch';
 import { Sheet } from './Sheet';
 import { Who } from './Players';
-import { CodeRow, nameOf, SPECIAL_ICONS } from './Specials';
+import { CodeRow, GiveCode, nameOf, SPECIAL_ICONS } from './Specials';
+
+/** A medal small enough for a row: only the metal tells them apart. */
+export const Medal = ({ tier }: { tier: number }) => (
+  <svg className={`medal tier${tier}`} viewBox="0 0 24 24" aria-hidden="true"><path d="M5 1h5l2 4 2-4h5l-4.500 9h-5Z" /><circle cx="12" cy="15.500" r="7" /></svg>
+);
 
 // 24 x 24 symbols
 const FEATS: Record<Feat, ReactNode> = {
@@ -140,19 +145,21 @@ export function TrophySheet({ trophy: x, earned, value, hard = 0, onAim, onClose
   );
 }
 
-/** Their medals are on their own page. */
-const OF_SPECIALS = trophies.filter((x) => x.kind === 'special' || x.id === 'small');
+/** The special game a medal is from, if any. */
+const specialOf = (x: Trophy): SpecialId | null => (x.kind === 'special' ? x.special : x.id === 'small' ? 'small' : null);
 
-interface Props { progress: Everything; stats: Stats; earned: Earned; /** To the page that has the medals of the special games, once there is one. */ onSpecials: (() => void) | undefined; onCode: (code: string) => SpecialId[] | null; onAim: Aim; onBack: () => void }
+interface Props { progress: Everything; stats: Stats; earned: Earned; /** Whether the special games have been told of. Until then a code can be given here. */ specialsNear: boolean; onCode: (code: string) => SpecialId[] | null; onAim: Aim; onBack: () => void }
 
-export function Trophies({ progress, stats, earned, onSpecials, onCode, onAim, onBack }: Props) {
+export function Trophies({ progress, stats, earned, specialsNear, onCode, onAim, onBack }: Props) {
   const [open, setOpen] = useState<Trophy | null>(null);
   // Remembered, so that opening a sheet only has the sheet to draw
   const list = useMemo(() => [
     ...modes.map((m) => ({ title: t.modes[m], items: trophies.filter((x) => x.kind === 'region' && x.mode === m) })),
     { title: t.playing, items: trophies.filter((x) => x.kind === 'feat' && x.feat !== 'small') },
     { title: t.finishing, items: trophies.filter((x) => x.kind === 'mode' || x.kind === 'platinum') },
-  ].map((s) => (
+    // The ones still locked stay a secret
+    { title: t.specials, items: trophies.filter((x) => { const game = specialOf(x); return game && (isOpen(game, earned) || earned[x.id]); }) },
+  ].filter((s) => s.items.length > 0).map((s) => (
     <section key={s.title}>
       <h2>{s.title}</h2>
       <ul>
@@ -160,11 +167,12 @@ export function Trophies({ progress, stats, earned, onSpecials, onCode, onAim, o
           const tier = earned[x.id] ?? 0;
           const medal = nextMedal(x, tier);
           const value = valueOf(x, progress, stats, earned);
+          const game = specialOf(x);
           return (
             <li key={x.id}><button aria-haspopup="dialog" onClick={() => setOpen(x)}>
               <Coin trophy={x} tier={tier} />
-              <strong>{trophyName(x)}</strong>
-              {x.kind === 'feat' && <span>{t.feats[x.feat].text}</span>}
+              <strong>{game ? nameOf(game) : trophyName(x)}</strong>
+              {x.kind === 'feat' && !game && <span>{t.feats[x.feat].text}</span>}
               <small>{medal ? t.nextTier(medal.tier, Math.min(value, medal.goal), medal.goal) : t.tiers[tier]}</small>
             </button></li>
           );
@@ -172,6 +180,7 @@ export function Trophies({ progress, stats, earned, onSpecials, onCode, onAim, o
       </ul>
     </section>
   )), [progress, stats, earned]);
+  const openGame = open && specialOf(open);
   return (
     <main className="home trophies">
       <header>
@@ -183,8 +192,8 @@ export function Trophies({ progress, stats, earned, onSpecials, onCode, onAim, o
         <Who />
       </header>
       {list}
-      {onSpecials ? <button className="to-specials" onClick={onSpecials}><strong>{t.specials}</strong><span>{t.medalsHere(medalCount(Object.fromEntries(OF_SPECIALS.map((x) => [x.id, earned[x.id] ?? 0]))))}</span></button> : <CodeRow locked onCode={onCode} />}
-      {open && <TrophySheet trophy={open} earned={earned} hard={hardInAll(progress)} value={valueOf(open, progress, stats, earned)} onAim={onAim} onClose={() => setOpen(null)} />}
+      {!specialsNear && <CodeRow locked onCode={onCode} />}
+      {open && <TrophySheet trophy={open} earned={earned} hard={hardInAll(progress)} value={valueOf(open, progress, stats, earned)} onAim={onAim} onClose={() => setOpen(null)}>{openGame && <GiveCode of={openGame} />}</TrophySheet>}
     </main>
   );
 }
