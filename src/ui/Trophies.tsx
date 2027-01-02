@@ -16,7 +16,7 @@ import { CodeRow, GiveCode, nameOf, SPECIAL_ICONS } from './Specials';
 
 /** A medal small enough for a row: only the metal tells them apart. */
 export const Medal = ({ tier }: { tier: number }) => (
-  <svg className={`medal tier${tier}`} viewBox="0 0 24 24" aria-hidden="true"><path d="M5 1h5l2 4 2-4h5l-4.500 9h-5Z" /><circle cx="12" cy="15.500" r="7" /></svg>
+  <svg className={`medal tier${tier}`} viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500" /></svg>
 );
 
 // 24 x 24 symbols
@@ -112,41 +112,55 @@ type Aim = (x: Trophy) => void;
 /** These are won in one go, so what is missing cannot be collected bit by bit. */
 const IN_ONE_GO: Feat[] = ['bestStreak', 'longest'];
 
+/** The special game a medal is from, if any. */
+const specialOf = (x: Trophy): SpecialId | null => (x.kind === 'special' ? x.special : x.id === 'small' ? 'small' : null);
+
 /** One trophy up close: how it is won, what each medal takes and how far the next one is. */
-export function TrophySheet({ trophy: x, earned, value, hard = 0, onAim, onClose, children }: { trophy: Trophy; earned: Earned; value: number; /** Right on the hard level, towards the brutal one. */ hard?: number; onAim?: Aim | undefined; onClose: () => void; children?: ReactNode }) {
+export function TrophySheet({ trophy: x, earned, value, hard = 0, onAim, onClose }: { trophy: Trophy; earned: Earned; value: number; /** Right on the hard level, towards the brutal one. */ hard?: number; onAim?: Aim | undefined; onClose: () => void }) {
   const tier = earned[x.id] ?? 0;
   const next = nextMedal(x, tier);
+  const game = specialOf(x);
+  const [more, setMore] = useState<'rule' | 'code' | null>(null);
+  const toggle = (what: 'rule' | 'code') => () => setMore(more === what ? null : what);
+  const ofCountries = x.kind === 'region' || (x.kind === 'special' && !isOther(x.special)) || x.id === 'known' || x.id === 'small';
+  // How far it is stands on the row of the next medal, where the rows are its medals and it is collected bit by bit
+  const inRow = x.kind === 'region' || x.kind === 'special' || (x.kind === 'feat' && !IN_ONE_GO.includes(x.feat));
   const how = x.kind === 'region' ? t.trophyHow[x.mode] : x.kind === 'feat' ? t.trophyHow[x.feat] : x.kind === 'special' ? t.trophyHow[x.special] : x.kind === 'mode' ? t.finishGame : t.finishAll;
   return (
     <Sheet label={trophyName(x)} className="trophy" onClose={onClose} action={next && (x.kind === 'region' || x.kind === 'special') && onAim && <button className="primary" onClick={() => onAim(x)}>{t.aimAtThis}</button>}>
       <Coin trophy={x} tier={tier} />
       {x.kind === 'region' && <p className="muted">{t.modes[x.mode]}</p>}
-      <p className="got">{t.gotTrophy[tier]}</p>
       <p>{how}</p>
       {x.id === 'brutal' && !brutalOpen(earned) && <p><strong>{t.toBrutal(hard, BRUTAL_AT)}</strong></p>}
       <ol className="goals">
-        {rowsOf(x, tier, earned).map((r) => (
-          <li key={r.name} className={`tier${r.tier} ${r.won ? 'won-tier' : ''}`}>
-            <i aria-hidden="true">{r.won && '✓'}</i>
+        {rowsOf(x, tier, earned).map((r) => {
+          const now = inRow && r.tier === next?.tier && value > 0;
+          return <li key={r.name} className={`tier${r.tier} ${r.won ? 'won-tier' : ''}`}>
+            {r.won ? <i role="img" aria-label={t.gotTrophy[r.tier]}>✓</i> : <i />}
             <strong>{r.name}</strong>
-            <span>{r.text}</span>
-          </li>
-        ))}
+            <span>{now && `${Math.min(value, next.goal)}/`}{r.text}</span>
+            {now && <progress value={Math.min(value, next.goal)} max={next.goal} aria-hidden="true" />}
+          </li>;
+        })}
       </ol>
-      {!next ? <p>{x.kind === 'mode' ? t.gameFinished : x.kind === 'platinum' ? t.allFinished : t.allTiers}</p> : (
+      {!next ? <p>{x.kind === 'mode' ? t.gameFinished : x.kind === 'platinum' ? t.allFinished : t.allTiers}</p> : !inRow && (
         <div className="to-next">
           {value > 0 && <progress value={Math.min(value, next.goal)} max={next.goal} aria-hidden="true" />}
           <p>{x.kind === 'feat' && IN_ONE_GO.includes(x.feat) ? t.bestSoFar(next.tier, value, next.goal) : t.toNextTier(next.tier, Math.max(next.goal - value, 1))}</p>
         </div>
       )}
-      {(x.kind === 'region' || (x.kind === 'special' && !isOther(x.special)) || x.id === 'known' || x.id === 'small') && <p className="muted">{t.countryRule}</p>}
-      {children}
+      {(ofCountries || game) && (
+        <div className="more">
+          {ofCountries && <button className="link" aria-expanded={more === 'rule'} onClick={toggle('rule')}>{t.whenKnown}</button>}
+          {game && <button className="link" aria-expanded={more === 'code'} onClick={toggle('code')}>{t.giveCode}</button>}
+        </div>
+      )}
+      {more === 'rule' && <p className="muted">{t.countryRule}</p>}
+      {more === 'code' && game && <GiveCode of={game} />}
     </Sheet>
   );
 }
 
-/** The special game a medal is from, if any. */
-const specialOf = (x: Trophy): SpecialId | null => (x.kind === 'special' ? x.special : x.id === 'small' ? 'small' : null);
 
 interface Props { progress: Everything; stats: Stats; earned: Earned; /** Whether the special games have been told of. Until then a code can be given here. */ specialsNear: boolean; onCode: (code: string) => SpecialId[] | null; onAim: Aim; onBack: () => void }
 
@@ -171,7 +185,7 @@ export function Trophies({ progress, stats, earned, specialsNear, onCode, onAim,
           return (
             <li key={x.id}><button aria-haspopup="dialog" onClick={() => setOpen(x)}>
               <Coin trophy={x} tier={tier} />
-              <strong>{game ? nameOf(game) : trophyName(x)}</strong>
+              <strong>{trophyName(x)}</strong>
               {x.kind === 'feat' && !game && <span>{t.feats[x.feat].text}</span>}
               <small>{medal ? t.nextTier(medal.tier, Math.min(value, medal.goal), medal.goal) : t.tiers[tier]}</small>
             </button></li>
@@ -180,7 +194,6 @@ export function Trophies({ progress, stats, earned, specialsNear, onCode, onAim,
       </ul>
     </section>
   )), [progress, stats, earned]);
-  const openGame = open && specialOf(open);
   return (
     <main className="home trophies">
       <header>
@@ -193,7 +206,7 @@ export function Trophies({ progress, stats, earned, specialsNear, onCode, onAim,
       </header>
       {list}
       {!specialsNear && <CodeRow locked onCode={onCode} />}
-      {open && <TrophySheet trophy={open} earned={earned} hard={hardInAll(progress)} value={valueOf(open, progress, stats, earned)} onAim={onAim} onClose={() => setOpen(null)}>{openGame && <GiveCode of={openGame} />}</TrophySheet>}
+      {open && <TrophySheet trophy={open} earned={earned} hard={hardInAll(progress)} value={valueOf(open, progress, stats, earned)} onAim={onAim} onClose={() => setOpen(null)} />}
     </main>
   );
 }

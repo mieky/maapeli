@@ -34,7 +34,7 @@ const feats: Record<Feat, { name: string; text: string }> = {
   longest: { name: 'Kestävyys', text: 'Vastaa moneen Loputtomassa pelissä' },
   brutal: { name: 'Peloton', text: 'Vastaa oikein Armottomalla' },
   known: { name: 'Maailman tuntija', text: 'Osaa maita kaikissa peleissä' },
-  small: { name: 'Kääpiövaltioiden tuntija', text: 'Opi pienimpiä valtioita' },
+  small: { name: 'Pienet valtiot', text: 'Opi pienimpiä valtioita' },
 };
 
 /** Also right when typed. */
@@ -268,8 +268,9 @@ export const fi = {
     longest: 'Valitse Vapaassa pelissä maiden määräksi loputon (∞) ja vastaa niin moneen kysymykseen kuin jaksat.',
     brutal: 'Vastaa oikein ensimmäisellä yrityksellä Armottomalla tasolla. Taso aukeaa kaikkiin peleihin kerralla.',
     known: 'Opi maita kaikissa peleissä. Sama maa lasketaan jokaisessa pelissä erikseen.',
-    small: 'Opi maailman 25 pienintä valtiota kartalla, lippuina, pääkaupunkeina ja tietovisassa. Jokainen peli lasketaan erikseen.',
+    small: 'Opi maailman 25 pienintä valtiota kaikissa neljässä pelissä.',
   } as Record<Mode | Feat | 'shapes' | 'neighbours' | 'bigger' | 'hello' | 'history' | 'states' | 'nature', string>,
+  whenKnown: 'Milloin maan osaa?',
   countryRule: 'Maan osaa, kun vastaa oikein ensimmäisellä yrityksellä. Jos maa on joskus mennyt väärin, tarvitaan kaksi oikein peräkkäin.',
   trophyGoal: (what: Feat | 'region' | 'states' | 'hello' | 'history' | 'nature', n: number): string => ({
     region: n === 1 ? '1 osattu maa' : `${n} osattua maata`,

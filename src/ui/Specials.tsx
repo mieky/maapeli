@@ -60,7 +60,7 @@ export function GiveCode({ of }: { of: SpecialId }) {
   const copy = () => navigator.clipboard.writeText(`${location.origin}${location.pathname}#koodi=${CODES[of].toLowerCase()}`).then(() => setCopied(true), () => undefined);
   return (
     <div className="give-code">
-      <p>{t.giveCode}<strong>{CODES[of]}</strong></p>
+      <p><strong>{CODES[of]}</strong></p>
       {navigator.clipboard && <button className="secondary" onClick={copy}>{copied ? t.copied : t.copyLink}</button>}
     </div>
   );

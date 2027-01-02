@@ -16,7 +16,7 @@ const feats: Record<Feat, { name: string; text: string }> = {
   longest: { name: 'Stamina', text: 'Answers in one Endless game' },
   brutal: { name: 'Fearless', text: 'Right answers on Brutal' },
   known: { name: 'World expert', text: 'Know countries in every game' },
-  small: { name: 'Microstate expert', text: 'Learn the smallest countries' },
+  small: { name: 'Small countries', text: 'Learn the smallest countries' },
 };
 
 /** In a sentence some countries need an article: "That is the Netherlands." */
@@ -246,8 +246,9 @@ export const en: Strings = {
     longest: 'Choose endless (∞) as the number of countries in Free play and answer as many questions as you can.',
     brutal: 'Answer right on the first try on the Brutal level. It opens in every game at once.',
     known: 'Learn countries in every game. The same country counts separately in each game.',
-    small: 'Learn the 25 smallest countries of the world on the map, by flag, by capital and in the trivia game. Each game counts separately.',
+    small: 'Learn the 25 smallest countries of the world in all four games.',
   },
+  whenKnown: 'When is a country known?',
   countryRule: 'You know a country when you get it right on the first try. If you have ever missed it, it takes two in a row.',
   trophyGoal: (what, n) => ({
     region: n === 1 ? '1 country known' : `${n} countries known`,
