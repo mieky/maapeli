@@ -29,7 +29,7 @@ let greeted = false;
 /** A tap turns it around with a small cheer. Taps in a row add to the speed. */
 export function Globe() {
   const svg = useRef<SVGSVGElement>(null);
-  const now = useRef({ turn: 0, goal: 0, frame: 0, taps: 0, tapped: 0 });
+  const now = useRef({ turn: 0, goal: 0, frame: 0 });
   function turnAround(ms: number, ease: (x: number) => number, wait = 0, onDone?: () => void) {
     const s = now.current;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -54,11 +54,8 @@ export function Globe() {
     return () => { cancelAnimationFrame(s.frame); s.turn = s.goal = 0; };
   }, []);
   function onTap() {
-    const s = now.current;
     greeted = true;
-    s.taps = performance.now() - s.tapped < 1200 ? s.taps + 1 : 0;
-    s.tapped = performance.now();
-    playCheer(s.taps);
+    playCheer();
     turnAround(1000, atOnce);
   }
   return (

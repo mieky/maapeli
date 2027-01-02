@@ -193,12 +193,15 @@ export function playTap(button?: Element): void {
   }, 0.008);  // hardly any lead: a touch must be heard at once
 }
 
-/** How the cheer climbs when the globe is tapped many times in a row: a pentatonic scale, in semitones, and then it stays at the top. */
-const CHEERS = [0, 2, 4, 7, 9, 12];
+/** How high the cheer of the globe may be: a pentatonic scale, in semitones, so that any two in a row sound good together. */
+const CHEERS = [-3, 0, 2, 4, 7, 9, 12];
+let cheer = 1;
 
-/** The globe is happy to be tapped: two chirps that slip upwards, like a small bird or a toy. Pure tones without the overtones of a voice, so that it is not a human. */
-export function playCheer(nth = 0): void {
-  const up = 2 ** (CHEERS[Math.min(nth, CHEERS.length - 1)]! / 12);
+/** The globe is happy to be tapped: two chirps that slip upwards, like a small bird or a toy. Pure tones without the overtones of a voice, so that it is not a human.
+ *  Each time at another height, never the same twice in a row. */
+export function playCheer(): void {
+  cheer = (cheer + 1 + Math.floor(Math.random() * (CHEERS.length - 1))) % CHEERS.length;
+  const up = 2 ** (CHEERS[cheer]! / 12);
   play((ac, t) => {
     const chirp = (from: number, to: number, end: number, at: number, dur: number, vol: number) => {
       const osc = ac.createOscillator();
