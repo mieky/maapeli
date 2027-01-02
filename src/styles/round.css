@@ -12,12 +12,14 @@
 .ask h1 { font-size: clamp(1.5rem, 5.5vw, 2.4rem); font-weight: 800; line-height: 1.05; letter-spacing: -.01em; }
 /* What is still to come is an empty groove: paper would be hard to see on the sea, and mean something to press */
 .dots { grid-column: 1 / -1; list-style: none; display: flex; gap: 5px; margin: 0; padding: 0; }
-.dots li { flex: 1; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 17%, transparent); position: relative; }
-.dots .now { background: var(--ink); }
-.dots .first { background: var(--ok); }
-.dots .second { background: var(--half); }
+.dots li { flex: 1; height: 8px; border-radius: 4px; background-color: color-mix(in srgb, var(--ink) 15%, transparent); box-shadow: inset 0 1px 2px color-mix(in srgb, var(--ink) 22%, transparent); position: relative; }
+/* What is done lies in its groove and is a little round: light from above, as on the buttons */
+.dots :is(.now, .first, .second, .missed) { background-image: linear-gradient(rgba(255, 255, 255, .3), rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, .16)); box-shadow: none; }
+.dots .now { background-color: var(--ink); }
+.dots .first { background-color: var(--ok); }
+.dots .second { background-color: var(--half); }
 /* Broken in two, so that it is told from the others without colours too */
-.dots .missed { background: linear-gradient(115deg, var(--bad) calc(50% - 1.5px), transparent 0 calc(50% + 1.5px), var(--bad) 0); }
+.dots .missed { background-color: var(--bad); mask: linear-gradient(115deg, #000 calc(50% - 1.5px), transparent 0 calc(50% + 1.5px), #000 0); }
 .tally { grid-column: 1 / -1; font-weight: 700; }
 .game footer {
   display: flex;
