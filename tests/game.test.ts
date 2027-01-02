@@ -1411,6 +1411,7 @@ describe('languages', () => {
       expect(l.countries.length, l.code).toBeGreaterThan(0);
       expect(l.id).toMatch(/^L-[A-Z]{2}$/);
       expect([l.hello, l.say.fi, l.say.en].every((x) => x.length > 1), l.code).toBe(true);
+      expect([l.means.fi || l.code === 'fi', l.means.en || l.code === 'en'].every(Boolean), l.code).toBe(true);
     }
   });
   it.each(['easy', 'hard'] as const)('%s: official in exactly one of the options', (level) => {

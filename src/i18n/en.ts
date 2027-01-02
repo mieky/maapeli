@@ -288,6 +288,7 @@ export const en: Strings = {
   whereSpoken: 'Who says this?',
   helloHelp: 'In which country is this an official language?',
   saidAs: (say) => `Say: ${say}`,
+  inYourWords: (hello, literally) => `It means: ${hello}${literally ? ` Word for word: ${literally}.` : ''}`,
   officialIn: (names, more) => `Official in ${names.map(the).join(', ')}${more > 0 ? ` and ${more} more` : ''}`,
   bySize: 'Area',
   whichIsBiggest: 'Which is largest?',

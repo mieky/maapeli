@@ -302,6 +302,8 @@
 #root .stage .spoken { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
 .spoken .around { width: 100%; height: auto; max-height: calc(var(--stage) - 24px); }
 .spoken .around circle { stroke-width: 2.5px; }
+/* On the smallest screens the map alone tells where it is spoken */
+@media (max-width: 359px) { .spoken > div > span:last-child { display: none; } }
 @media (min-width: 561px) and (min-height: 501px) {
   /* The photo on the answer card is shown whole where there is room: a tall strip would cut the landmark off */
   .stage .place:has(.photo) { grid-template-columns: 1.5fr 1.25fr .8fr; }

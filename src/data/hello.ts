@@ -3,7 +3,7 @@ import facts from './facts.json';
 
 /** A language, asked by its greeting. Its id starts with `L-`, so it is never mixed up with a country. */
 export interface Language {
-  id: string; code: string; hello: string; say: { fi: string; en: string }; easy: boolean;
+  id: string; code: string; hello: string; say: { fi: string; en: string }; means: { fi: string; en: string }; easy: boolean;
   countries: string[];  // where it is an official language
   avoid: Set<string>;   // where it is also understood, or people greet much the same way: never a wrong answer there
 }
@@ -95,6 +95,93 @@ to|Mālō e lelei!|maaloo e lelei|MAH-loh eh leh-LAY|sm tvl
 mh|Iakwe!|jokwe|YAWK-way|FM
 tpi|Gude!|gude|goo-DAY|SB VU
 `;
+
+// Code | what the greeting is in Finnish | and in English, after = what it says word for word. Left out in the language itself
+// Checked against the articles of Wiktionary
+const MEANS = `
+en|Hei!|
+es|Hei!|Hello!
+fr|Hyvää päivää!|Good day!
+ar|Hei!|Hello!
+pt|Hei!|Hello!
+de|Hyvää päivää!|Good day!
+nl|Hyvää huomenta!|Good morning!
+ru|Hei!|Hi!
+it|Hei! = palvelijasi|Hi! = your servant
+sw|Hei!|Hello!
+el|Hei! = terveyttä sinulle|Hello! = health to you
+tr|Hei!|Hello!
+sv|Hei!|Hi!
+no|Hei!|Hi!
+da|Hyvää huomenta!|Good morning!
+fi||Hi!
+is|Hyvää päivää!|Good day!
+zh|Hei! = sinä hyvä|Hello! = you good
+ja|Hyvää päivää!|Good afternoon!
+ko|Hei! = oletko rauhassa|Hello! = are you at peace
+hi|Hei! = kumarrus sinulle|Hello! = a bow to you
+he|Hei! = rauha|Hello! = peace
+pl|Hei!|Hi!
+uk|Hei!|Hi!
+et|Hei!|Hello!
+lv|Hei!|Hello!
+lt|Hei! = hyvä|Hi! = good
+be|Hyvää päivää!|Good day!
+bg|Hei! = ole terve|Hello! = be healthy
+mk|Terve!|Hi!
+sr|Terve!|Hi!
+bs|Hyvää päivää!|Good day!
+hr|Hei!|Hi!
+sl|Hei!|Hi!
+cs|Hyvää päivää!|Good day!
+sk|Hyvää päivää!|Good day!
+hu|Hei!|Hi!
+ro|Hyvää päivää!|Good day!
+sq|Hei!|Hello!
+ga|Hei! = Jumala sinulle|Hello! = God to you
+mt|Hyvää huomenta!|Good morning!
+lb|Hei!|Hi!
+rm|Hei!|Hello!
+hy|Hei!|Hello!
+ka|Hei! Sana tulee voitosta.|Hello! The word comes from victory.
+az|Hei! = rauha|Hello! = peace
+kk|Hei! = rauha|Hello! = peace
+uz|Hei! = rauha|Hello! = peace
+fa|Hei! = rauha|Hello! = peace
+ur|Rauha olkoon kanssanne!|Peace be upon you!
+ne|Hei! = kumarrus sinulle|Hello! = a bow to you
+si|Hei! = elä pitkään|Hello! = may you live long
+ta|Hei!|Hello!
+dz|Hei!|Hello!
+my|Hei!|Hello!
+th|Hei!|Hello!
+lo|Hei! = voi hyvin|Hello! = be well
+km|Hei!|Hello!
+vi|Hei!|Hello!
+id|Hyvää huomenta!|Good morning!
+fil|Mitä kuuluu?|How are you?
+mn|Hei! = voitko hyvin|Hello! = are you well
+am|Hei! = rauha|Hello! = peace
+so|Hyvää huomenta!|Good morning!
+ber|Hei!|Hello!
+tn|Hei!|Hello!
+zu|Hei! = me näemme sinut|Hello! = we see you
+rw|Hei!|Hello!
+mg|Hei!|Hello!
+ha|Hei!|Hello!
+bm|Hei!|Hello!
+sg|Hei!|Hello!
+ht|Hyvää päivää!|Good day!
+ay|Hei!|Hello!
+mi|Hei! = ole terve|Hello! = be healthy
+fj|Hei!|Hello!
+sm|Hei!|Hello!
+to|Hei!|Hello!
+mh|Hei!|Hello!
+tpi|Hyvää päivää!|Good day!
+`;
+const means = new Map(MEANS.trim().split('\n').map((line) => { const [code, fi, en] = line.split('|') as [string, string, string]; return [code, { fi, en }] as const; }));
+
 const SHORT: Record<string, string> = { ber: 'ZG', fil: 'TL', tpi: 'TP' };  // ids of two letters, as in the transfer link
 
 export const languages: Language[] = LIST.trim().split('\n').map((line) => {
@@ -102,7 +189,7 @@ export const languages: Language[] = LIST.trim().split('\n').map((line) => {
   const code = name.replace('*', '');
   const at = where(code);
   const avoid = near.split(' ').filter(Boolean).flatMap((x) => (/^[A-Z]{2}$/.test(x) ? [x] : where(x)));
-  return { id: `L-${SHORT[code] ?? code.toUpperCase()}`, code, hello, say: { fi, en }, easy: name !== code, countries: at, avoid: new Set([...at, ...avoid]) };
+  return { id: `L-${SHORT[code] ?? code.toUpperCase()}`, code, hello, say: { fi, en }, means: means.get(code)!, easy: name !== code, countries: at, avoid: new Set([...at, ...avoid]) };
 });
 const index = new Map(languages.map((l) => [l.id, l]));
 export const language = (id: string): Language => index.get(id)!;

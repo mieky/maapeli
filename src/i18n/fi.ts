@@ -313,6 +313,7 @@ export const fi = {
   whereSpoken: 'Missä puhutaan näin?',
   helloHelp: 'Missä maassa tämä on virallinen kieli?',
   saidAs: (say: string) => `Lausutaan: ${say}`,
+  inYourWords: (hello: string, literally?: string) => `Suomeksi: ${hello}${literally ? ` Sanasta sanaan: ${literally}.` : ''}`,
   officialIn: (names: string[], more: number) => `Virallinen kieli: ${names.join(', ')}${more > 0 ? ` ja ${more} ${more === 1 ? 'muu maa' : 'muuta maata'}` : ''}`,
   bySize: 'Pinta-ala',
   whichIsBiggest: 'Mikä on suurin?',

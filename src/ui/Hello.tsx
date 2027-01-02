@@ -55,6 +55,7 @@ export function HelloCard({ id, at }: { id: string; at: string }) {
       <div>
         <strong>{languageName(l.code)}</strong>
         <span><b lang={l.code} dir="auto">{l.hello}</b> {t.saidAs(l.say[t.lang])}</span>
+        {l.means[t.lang] && <span>{t.inYourWords(...(l.means[t.lang].split(' = ') as [string, string?]))}</span>}
         <span>{t.officialIn([at, ...shown].map(countryName), others.length - shown.length)}</span>
       </div>
     </div>
