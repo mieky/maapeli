@@ -42,7 +42,7 @@ export function RoundHeader({ round: r, label, title, goal, onExit }: Props) {
       {/* Which game the question is from, in the same place on every device */}
       <Badge of={r.special ?? r.mode} />
       <div className="ask">
-        <span>{label}</span>
+        {label && <span>{label}</span>}
         <h1>{title}</h1>
       </div>
       {/* How many are still needed, and then the medal itself */}

@@ -85,6 +85,8 @@ export function Quiz({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
   const wild = r.special === 'nature' || r.special === 'islands' ? naturalThing(asked)! : null;
   const text = (id: string) => (wild ? natureName(id) : pickCapital ? capitalName(id) : countryName(id));
 
+  // Without a picture the question itself is on the stage, right above the answers
+  const whose = r.mode === 'capitals' && r.reverse && !r.special;
   const claim = places && isClaim(r.landmark);
   const doors = r.special === 'neighbours';
   const shape = r.special === 'shapes';
@@ -93,7 +95,7 @@ export function Quiz({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
   const right = doors || hello ? r.neighbour ?? asked : asked;
   const [label, title] = wild ? [r.special === 'islands' ? t.islands : t.nature, t.whichNature[wild.kind]] : hello ? [r.level === 'easy' ? helloHint(asked, right) : t.greeting, t.whereSpoken] : sizes ? (r.by === 'people' ? [t.byPeople, r.order ? t.orderByPeople : t.whereMostPeople] : [t.bySize, r.order ? t.orderBySize : t.whichIsBiggest]) : doors ? [t.whichNeighbour, countryName(asked)] : shape ? [r.level === 'easy' ? t.regions[country(asked).region] : t.shape, t.whichCountry] : claim ? [t.claim, t.whichCountry] : places ? [t.landmark, t.whereIsThis] : flags
     ? r.reverse ? [t.pickFlag, countryName(asked)] : [t.flag, t.whoseFlag]
-    : r.reverse ? [t.whoseCapital, capitalName(asked)] : [t.whatCapital, countryName(asked)];
+    : whose ? ['', t.modes.capitals] : [t.whatCapital, countryName(asked)];
 
   // As on the map, only the easy level tells what the wrong pick was
   const wrongText = lastWrong === undefined ? '' : r.order ? t.wrongOrder : sizes ? (r.by === 'people' ? t.notMostPeople : t.notBiggest)(countryName(lastWrong)) : r.level !== 'easy' ? t.wrong
@@ -103,7 +105,7 @@ export function Quiz({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
 
   const cls = (id: string) => (r.phase === 'done' && id === right ? 'right' : r.wrong.includes(id) ? 'wrong' : r.phase === 'done' ? 'dim' : '');
   return (
-    <main className={`game quiz ${places || doors || shape || hello || wild ? 'places' : ''}${claim ? ' claims' : ''}`}>
+    <main className={`game quiz ${places || doors || shape || hello || wild ? 'places' : ''}${claim ? ' claims' : ''}${whose ? ' asks-below' : ''}`}>
       <RoundHeader round={r} label={label} title={title} goal={goal} onExit={onExit} />
       <div className="board">
         {sizes ? <Sizes key={r.index} round={r} done={!!outcome} cls={cls} disabled={(id) => !!outcome || r.wrong.includes(id)} onPick={onPick} onArranged={(ids) => setArranged({ at: r.index, ids })} /> : <>
@@ -115,7 +117,7 @@ export function Quiz({ round: r, auto, goal, onPick, onNext, onExit }: Props) {
             : doors ? (outcome ? <NeighbourCard id={asked} /> : r.level === 'easy' ? <Around key={asked} id={asked} /> : <Flag id={asked} />)
             : claim ? (outcome ? <ClaimCard id={asked} claim={r.landmark} /> : <p className="claim of-landmarks" key={r.landmark}><strong>{title}</strong>{triviaOf(r.landmark)}</p>)
             : places ? (outcome ? <LandmarkCard id={r.landmark} /> : <Photo key={r.landmark} id={r.landmark} />)
-            : outcome ? <CountryCard id={asked} /> : r.reverse ? <span className="unknown" aria-hidden="true">?</span> : <Flag id={asked} />}
+            : outcome ? <CountryCard id={asked} /> : r.reverse ? <p className="whose" key={asked}><span>{t.whoseCapital}</span><strong>{capitalName(asked)}</strong></p> : <Flag id={asked} />}
         </div>
         {r.level === 'brutal' ? <TypedAnswer key={r.index} round={r} onPick={onPick} /> : (
         <div className={`choices ${pickFlag ? `flags${r.options.some((id) => countryName(id).length > ONE_LINE) ? ' two-lines' : ''}${r.options.some((id) => countryName(id).length > TWO_LINES) ? ' three-lines' : ''}` : r.options.length > 3 ? 'many' : ''}`} key={r.index}>
